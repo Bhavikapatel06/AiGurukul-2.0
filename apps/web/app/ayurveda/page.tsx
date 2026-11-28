@@ -133,20 +133,6 @@ export default function AyurvedaPage() {
             <span className="ayurveda-breadcrumb-leaf" style={{ color: 'rgba(212, 175, 55, 0.35)', userSelect: 'none' }}>›</span>
             <span className="ayurveda-breadcrumb-leaf" style={{ color: '#EDE8D5', fontWeight: 500 }}>Medicinal Plants</span>
           </nav>
-
-          {/* Badge */}
-          <span
-            className="ayurveda-subnav-badge"
-            style={{
-              fontSize: '0.82rem',
-              color: '#b8ae96',
-              fontWeight: 400,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <span>{AYURVEDIC_PLANTS.length} Classical Herbs</span>
-            <span className="ayurveda-badge-verbose"> · Dravyaguna Materia Medica</span>
-          </span>
         </div>
       </div>
 
