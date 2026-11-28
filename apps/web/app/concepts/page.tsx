@@ -1442,6 +1442,7 @@ export default function AncientKnowledgePage() {
               return (
                 <button
                   key={book.id}
+                  type="button"
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => {
@@ -1452,57 +1453,9 @@ export default function AncientKnowledgePage() {
                   }}
                   title={book.title}
                   className={`library-tab-button ${isSelected ? 'active' : ''}`}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '7px',
-                    padding: '5px 12px',
-                    background: isSelected ? 'rgba(212, 175, 55, 0.14)' : 'transparent',
-                    border: isSelected ? '1px solid var(--gold-radiance)' : '1px solid transparent',
-                    borderBottom: isSelected ? '2px solid var(--gold-radiance)' : '2px solid transparent',
-                    borderRadius: '6px',
-                    color: isSelected ? 'var(--gold-radiance)' : '#EDE8D5',
-                    fontFamily: 'var(--font-serif)',
-                    fontSize: '13.5px',
-                    fontWeight: isSelected ? 600 : 500,
-                    letterSpacing: '0.01em',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                    minHeight: '34px',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                    outline: 'none',
-                    boxShadow: isSelected ? '0 2px 8px rgba(212, 175, 55, 0.2)' : 'none',
-                    WebkitTapHighlightColor: 'transparent',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.color = '#F2D675';
-                      e.currentTarget.style.background = 'rgba(212, 175, 55, 0.06)';
-                      e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.25)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.color = '#EDE8D5';
-                      e.currentTarget.style.background = 'transparent';
-                      e.currentTarget.style.borderColor = 'transparent';
-                    }
-                  }}
                 >
-                  <span className="library-tab-icon" style={{ fontSize: '15px', lineHeight: 1, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{book.icon}</span>
-                  <span
-                    className="library-tab-name"
-                    style={{
-                      fontSize: '13.5px',
-                      fontWeight: isSelected ? 600 : 500,
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {book.title}
-                  </span>
+                  <span className="library-tab-icon">{book.icon}</span>
+                  <span className="library-tab-name">{book.title}</span>
                 </button>
               );
             })}
