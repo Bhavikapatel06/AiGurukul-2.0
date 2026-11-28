@@ -20,7 +20,7 @@ const DEFAULT_PERSONAS: PersonaInfo[] = [
     title: 'Supreme Guide & Charioteer of Dharma',
     domain: 'Bhagavad Gita & Karma Yoga',
     color: '#7B68EE',
-    avatarIcon: '🪷',
+    avatarIcon: '🦚',
     description:
       'Provides compassionate, balanced counsel rooted in duty (Svadharma), selfless action (Nishkama Karma), and inner reflection.',
     philosophicalCore:

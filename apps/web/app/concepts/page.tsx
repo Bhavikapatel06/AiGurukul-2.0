@@ -61,7 +61,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     id: 'gita',
     title: 'Bhagavad Gita',
     sanskritTitle: 'श्रीमद्भगवद्गीता',
-    icon: '🪷',
+    icon: '🕉️',
     color: '#D4AF37',
     author: 'Maharishi Vedavyasa (Krishna-Arjuna Dialogue)',
     period: '~500 BCE – 200 BCE',
@@ -1313,16 +1313,17 @@ export default function AncientKnowledgePage() {
       }}
     >
       {/* ===================================================================
-          1. CLEAN TOP SUBHEADER (Back Option & Compact Links)
+          1. CLEAN TOP SUBHEADER (Back Option & Compact Links — 0 Dead Space)
           =================================================================== */}
       <div
         className="library-subnav-bar"
         style={{
           borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
           background: 'rgba(13, 11, 8, 0.98)',
-          padding: '0.65rem 1.25rem',
+          padding: '0.45rem 1.25rem',
           position: 'relative',
           zIndex: 50,
+          margin: 0,
         }}
       >
         <div
@@ -1336,7 +1337,7 @@ export default function AncientKnowledgePage() {
             width: '100%',
           }}
         >
-          {/* Back Option to Sanctum Home */}
+          {/* Back Option with simple name "Back" */}
           <Link
             href="/"
             className="library-back-link"
@@ -1352,10 +1353,10 @@ export default function AncientKnowledgePage() {
             }}
           >
             <span style={{ fontSize: '0.95rem', lineHeight: 1 }}>←</span>
-            <span>Sanctum Home</span>
+            <span>Back</span>
           </Link>
 
-          {/* Simple Text Links with single Sign In to Track */}
+          {/* Simple Text Links without redundant Sign In */}
           <div
             className="library-subnav-links"
             style={{
@@ -1365,38 +1366,6 @@ export default function AncientKnowledgePage() {
               fontSize: '0.85rem',
             }}
           >
-            {isAuthenticated ? (
-              <span
-                style={{
-                  color: '#5eead4',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.25rem',
-                  fontWeight: 400,
-                }}
-              >
-                <span>
-                  {completedCount}/{currentBook.chapters.length} Read ({progressPercent}%)
-                </span>
-              </span>
-            ) : (
-              <Link
-                href="/login"
-                style={{
-                  color: 'var(--gold-radiance)',
-                  textDecoration: 'none',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  fontWeight: 400,
-                  transition: 'color 0.15s ease',
-                }}
-              >
-                <span>Sign In to Track</span>
-              </Link>
-            )}
-
-            <span style={{ color: 'rgba(212, 175, 55, 0.3)', userSelect: 'none' }}>·</span>
-
             <Link
               href="/wisdom"
               style={{
@@ -1431,7 +1400,7 @@ export default function AncientKnowledgePage() {
       </div>
 
       {/* ===================================================================
-          2. SCRIPTURE NAVIGATION (Thin Gold Underline, Compact & No Dead Space)
+          2. SCRIPTURE NAVIGATION (Sleek Compact Bar, No Overlap, Gold Highlight)
           =================================================================== */}
       <nav
         aria-label="Scripture Selection"
@@ -1439,15 +1408,15 @@ export default function AncientKnowledgePage() {
         style={{
           borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
           background: 'rgba(13, 11, 8, 0.98)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          position: 'sticky',
-          top: 'calc(3.6rem + 2px)',
-          zIndex: 95,
-          padding: '0.2rem 0',
+          position: 'relative',
+          top: 'auto',
+          zIndex: 40,
+          padding: '3px 0',
+          margin: 0,
+          marginBottom: '1.25rem',
         }}
       >
-        <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 1rem' }}>
+        <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 1.25rem' }}>
           {/* Horizontally scrollable navigation for all 6 scriptures */}
           <div
             className="library-tabs-container"
@@ -1455,7 +1424,8 @@ export default function AncientKnowledgePage() {
               display: 'flex',
               alignItems: 'center',
               flexWrap: 'nowrap',
-              gap: '18px',
+              justifyContent: 'center',
+              gap: '12px',
               overflowX: 'auto',
               overflowY: 'hidden',
               scrollbarWidth: 'none',
@@ -1463,12 +1433,12 @@ export default function AncientKnowledgePage() {
               touchAction: 'pan-x pan-y',
               width: '100%',
               boxSizing: 'border-box',
+              padding: '2px 1.25rem',
             }}
             role="tablist"
           >
             {ANCIENT_BOOKS.map((book) => {
               const isSelected = book.id === currentBook.id;
-              const bCompleted = (completedChapters[book.id] || []).length;
               return (
                 <button
                   key={book.id}
@@ -1486,94 +1456,61 @@ export default function AncientKnowledgePage() {
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: '8px',
-                    padding: '8px 2px',
-                    background: 'transparent',
-                    border: 'none',
+                    gap: '7px',
+                    padding: '5px 12px',
+                    background: isSelected ? 'rgba(212, 175, 55, 0.14)' : 'transparent',
+                    border: isSelected ? '1px solid var(--gold-radiance)' : '1px solid transparent',
                     borderBottom: isSelected ? '2px solid var(--gold-radiance)' : '2px solid transparent',
+                    borderRadius: '6px',
                     color: isSelected ? 'var(--gold-radiance)' : '#EDE8D5',
                     fontFamily: 'var(--font-serif)',
-                    fontSize: '15px',
-                    fontWeight: 400,
+                    fontSize: '13.5px',
+                    fontWeight: isSelected ? 600 : 500,
                     letterSpacing: '0.01em',
                     cursor: 'pointer',
-                    transition: 'color 0.15s ease, border-color 0.15s ease',
-                    minHeight: '40px',
+                    transition: 'all 0.15s ease',
+                    minHeight: '34px',
                     whiteSpace: 'nowrap',
                     flexShrink: 0,
                     outline: 'none',
-                    boxShadow: 'none',
+                    boxShadow: isSelected ? '0 2px 8px rgba(212, 175, 55, 0.2)' : 'none',
+                    WebkitTapHighlightColor: 'transparent',
                   }}
                   onMouseEnter={(e) => {
                     if (!isSelected) {
                       e.currentTarget.style.color = '#F2D675';
+                      e.currentTarget.style.background = 'rgba(212, 175, 55, 0.06)';
+                      e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.25)';
                     }
                   }}
                   onMouseLeave={(e) => {
                     if (!isSelected) {
                       e.currentTarget.style.color = '#EDE8D5';
+                      e.currentTarget.style.background = 'transparent';
+                      e.currentTarget.style.borderColor = 'transparent';
                     }
                   }}
                 >
-                  <span className="library-tab-icon" style={{ fontSize: '15px', lineHeight: 1, flexShrink: 0 }}>{book.icon}</span>
+                  <span className="library-tab-icon" style={{ fontSize: '15px', lineHeight: 1, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{book.icon}</span>
                   <span
                     className="library-tab-name"
                     style={{
-                      fontSize: '15px',
-                      fontWeight: 400,
+                      fontSize: '13.5px',
+                      fontWeight: isSelected ? 600 : 500,
                       whiteSpace: 'nowrap',
                       flexShrink: 0,
                     }}
                   >
                     {book.title}
                   </span>
-                  {isAuthenticated && bCompleted > 0 ? (
-                    <span
-                      className="library-tab-badge completed"
-                      style={{
-                        fontSize: '12px',
-                        padding: '1px 6px',
-                        borderRadius: '9999px',
-                        background: 'rgba(94, 234, 212, 0.12)',
-                        border: '1px solid rgba(94, 234, 212, 0.25)',
-                        color: '#5eead4',
-                        fontWeight: 400,
-                        lineHeight: 1.2,
-                        flexShrink: 0,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {bCompleted}/{book.chapters.length}
-                    </span>
-                  ) : (
-                    <span
-                      className={`library-tab-badge ${isSelected ? 'active' : ''}`}
-                      style={{
-                        fontSize: '12px',
-                        padding: '1px 6px',
-                        borderRadius: '9999px',
-                        background: isSelected ? 'rgba(212, 175, 55, 0.12)' : 'rgba(255, 255, 255, 0.05)',
-                        border: isSelected ? '1px solid rgba(212, 175, 55, 0.25)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        color: isSelected ? 'var(--gold-radiance)' : '#a89f88',
-                        fontWeight: 400,
-                        lineHeight: 1.2,
-                        flexShrink: 0,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {book.chapters.length} ch
-                    </span>
-                  )}
                 </button>
               );
             })}
-            {/* Trailing breathing space spacer so the last scripture is never clipped on mobile horizontal swiping */}
-            <div style={{ flexShrink: 0, width: '16px', height: '1px' }} aria-hidden="true" />
           </div>
         </div>
       </nav>
 
-      <main className="library-main-container" style={{ maxWidth: '1440px', margin: '0 auto', padding: '1.75rem 1.25rem 3.5rem', position: 'relative', zIndex: 10 }}>
+      <main className="library-main-container" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 1.25rem 3.5rem', position: 'relative', zIndex: 10 }}>
         {/* ===================================================================
             3. SCRIPTURE HERO & PRIMARY ACTIONS HUB
             =================================================================== */}
@@ -1596,8 +1533,8 @@ export default function AncientKnowledgePage() {
           <div
             style={{
               display: 'flex',
-              alignItems: 'baseline',
-              gap: '0.75rem 1.25rem',
+              alignItems: 'center',
+              gap: '1rem',
               flexWrap: 'wrap',
               marginBottom: '0.85rem',
               width: '100%',
@@ -1630,6 +1567,8 @@ export default function AncientKnowledgePage() {
                 letterSpacing: '0.02em',
                 wordBreak: 'break-word',
                 maxWidth: '100%',
+                lineHeight: 1.2,
+                display: 'inline-block',
               }}
             >
               {currentBook.sanskritTitle}
@@ -2864,12 +2803,14 @@ export default function AncientKnowledgePage() {
             inset: 0,
             background: 'rgba(0, 0, 0, 0.88)',
             backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
             zIndex: 1000,
             display: 'flex',
             justifyContent: 'center',
-            alignItems: 'flex-start',
+            alignItems: 'center',
             padding: '1rem',
-            overflowY: 'auto',
+            overflow: 'hidden',
+            boxSizing: 'border-box',
           }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveModalChapter(null);
@@ -2883,28 +2824,36 @@ export default function AncientKnowledgePage() {
               borderRadius: '16px',
               maxWidth: '920px',
               width: '100%',
+              maxHeight: 'calc(100vh - 2.5rem)',
+              height: '100%',
               boxShadow: '0 24px 64px rgba(0, 0, 0, 0.9)',
               position: 'relative',
-              margin: '2rem auto',
+              margin: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
               overflow: 'hidden',
+              boxSizing: 'border-box',
             }}
           >
             {/* ---------------------------------------------------------------
-                STICKY PROPER HEADER FORMAT (As requested: Neat, Clean, Functional)
+                RESPONSIVE READING TOOLBAR (TEXT ONLY - CLEAN & ACCESSIBLE)
                 --------------------------------------------------------------- */}
             <header
               className="library-modal-header"
               style={{
-                position: 'sticky',
+                flexShrink: 0,
+                position: 'relative',
                 top: 0,
-                zIndex: 30,
-                background: 'rgba(18, 15, 10, 0.96)',
+                zIndex: 20,
+                background: 'rgba(18, 15, 10, 0.98)',
                 backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
                 borderBottom: '1px solid rgba(212, 175, 55, 0.25)',
-                padding: '0.9rem 1.5rem',
+                padding: '0.85rem 1.35rem',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.5rem',
+                boxSizing: 'border-box',
               }}
             >
               {/* Top Row: Scripture Breadcrumb & Quick Controls */}
@@ -2916,11 +2865,12 @@ export default function AncientKnowledgePage() {
                   justifyContent: 'space-between',
                   gap: '0.75rem',
                   flexWrap: 'wrap',
+                  width: '100%',
                 }}
               >
-                {/* Left: Breadcrumb & Chapter Status */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.82rem', flexWrap: 'wrap' }}>
-                  <span style={{ color: '#b8ae96' }}>📜 {currentBook.title}</span>
+                {/* Left: Breadcrumb & Chapter Status (Text Only) */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', flexWrap: 'wrap' }}>
+                  <span style={{ color: '#b8ae96', fontWeight: 500 }}>{currentBook.title}</span>
                   <span style={{ color: 'rgba(212, 175, 55, 0.4)' }}>›</span>
                   <span style={{ color: 'var(--gold-radiance)', fontWeight: 600 }}>
                     Chapter {activeModalChapter.number} of {totalChapters}
@@ -2938,7 +2888,7 @@ export default function AncientKnowledgePage() {
                           fontWeight: 600,
                         }}
                       >
-                        ✓ Read
+                        Read
                       </span>
                     ) : (
                       <span
@@ -2952,13 +2902,13 @@ export default function AncientKnowledgePage() {
                           fontWeight: 600,
                         }}
                       >
-                        ⏳ Remaining
+                        Remaining
                       </span>
                     )
                   )}
                 </div>
 
-                {/* Right: Actions (Font Scaler, Audio, Bookmark, Copy, Close) */}
+                {/* Right: Actions (Font Scaler, Audio, Bookmark, Copy, Close) - TEXT ONLY */}
                 <div className="library-modal-toolbar" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                   {/* Font Size Scaler */}
                   <div
@@ -2966,8 +2916,9 @@ export default function AncientKnowledgePage() {
                       display: 'flex',
                       alignItems: 'center',
                       background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(212, 175, 55, 0.2)',
+                      border: '1px solid rgba(212, 175, 55, 0.25)',
                       borderRadius: '6px',
+                      overflow: 'hidden',
                     }}
                   >
                     <button
@@ -2977,12 +2928,13 @@ export default function AncientKnowledgePage() {
                         background: 'transparent',
                         border: 'none',
                         color: '#b8ae96',
-                        fontSize: '0.75rem',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
                         cursor: 'pointer',
                       }}
                       title="Smaller Text"
                     >
-                      A-
+                      A−
                     </button>
                     <button
                       onClick={() => setFontSizeScale((prev) => Math.min(1.3, prev + 0.1))}
@@ -2991,9 +2943,10 @@ export default function AncientKnowledgePage() {
                         background: 'transparent',
                         border: 'none',
                         color: '#b8ae96',
-                        fontSize: '0.85rem',
+                        fontSize: '0.78rem',
+                        fontWeight: 600,
                         cursor: 'pointer',
-                        borderLeft: '1px solid rgba(212, 175, 55, 0.15)',
+                        borderLeft: '1px solid rgba(212, 175, 55, 0.2)',
                       }}
                       title="Larger Text"
                     >
@@ -3001,29 +2954,27 @@ export default function AncientKnowledgePage() {
                     </button>
                   </div>
 
-                  {/* Audio Recite Shloka Toggle */}
+                  {/* Audio Recite Shloka Toggle (Text Only) */}
                   <button
                     onClick={() => handleToggleRecitation(activeModalChapter)}
                     style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.3rem',
-                      padding: '0.3rem 0.6rem',
+                      padding: '0.3rem 0.65rem',
                       borderRadius: '6px',
                       background: isReciting ? 'rgba(212, 175, 55, 0.25)' : 'rgba(255, 255, 255, 0.04)',
                       border: '1px solid rgba(212, 175, 55, 0.3)',
-                      color: isReciting ? 'var(--gold-radiance)' : '#b8ae96',
+                      color: isReciting ? 'var(--gold-radiance)' : '#EDE8D5',
                       fontSize: '0.78rem',
                       fontWeight: 600,
                       cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
                     }}
                     title="Audio recitation of Sanskrit shloka"
                   >
-                    <span>{isReciting ? '⏹' : '🔊'}</span>
-                    <span>{isReciting ? 'Stop' : 'Recite'}</span>
+                    {isReciting ? 'Stop' : 'Recite'}
                   </button>
 
-                  {/* Bookmark / Mark Complete */}
+                  {/* Bookmark / Mark Complete (Text Only) */}
                   <button
                     onClick={() => handleToggleCompleted(activeModalChapter.id)}
                     style={{
@@ -3039,30 +2990,35 @@ export default function AncientKnowledgePage() {
                       fontSize: '0.78rem',
                       fontWeight: 600,
                       cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
                     }}
                     title={isAuthenticated ? "Toggle completion status" : "Sign in to save progress"}
                   >
-                    {isAuthenticated && bookCompletedList.includes(activeModalChapter.id) ? '✓ Done' : 'Mark Read'}
+                    {isAuthenticated && bookCompletedList.includes(activeModalChapter.id) ? 'Completed' : 'Mark Read'}
                   </button>
 
-                  {/* Copy Shloka Action */}
+                  {/* Copy Shloka Action (Text Only) */}
                   <button
                     onClick={() => handleCopyShloka(activeModalChapter)}
                     style={{
-                      padding: '0.3rem 0.6rem',
+                      padding: '0.3rem 0.65rem',
                       borderRadius: '6px',
                       background: copiedFeedback ? 'rgba(212, 175, 55, 0.25)' : 'rgba(255, 255, 255, 0.04)',
                       border: '1px solid rgba(212, 175, 55, 0.3)',
-                      color: copiedFeedback ? 'var(--gold-radiance)' : '#b8ae96',
+                      color: copiedFeedback ? 'var(--gold-radiance)' : '#EDE8D5',
                       fontSize: '0.78rem',
+                      fontWeight: 600,
                       cursor: 'pointer',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
                     }}
                     title="Copy shloka and translation to clipboard"
                   >
-                    {copiedFeedback ? '✓ Copied' : '📋 Copy'}
+                    {copiedFeedback ? 'Copied' : 'Copy'}
                   </button>
 
-                  {/* Modal Close Button */}
+                  {/* Modal Close Button (Text Only) */}
                   <button
                     onClick={() => setActiveModalChapter(null)}
                     style={{
@@ -3071,21 +3027,20 @@ export default function AncientKnowledgePage() {
                       background: 'rgba(212, 175, 55, 0.15)',
                       border: '1px solid rgba(212, 175, 55, 0.45)',
                       color: 'var(--gold-radiance)',
-                      fontSize: '0.82rem',
-                      fontWeight: 700,
+                      fontSize: '0.8rem',
+                      fontWeight: 600,
                       cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.3rem',
+                      whiteSpace: 'nowrap',
+                      transition: 'all 0.15s ease',
                     }}
                     title="Close (Press Escape)"
                   >
-                    <span>✕ Close</span>
+                    Close
                   </button>
                 </div>
               </div>
 
-              {/* Bottom Header Bar: Chapter Stepper Navigation */}
+              {/* Bottom Header Bar: Chapter Stepper Navigation (Text Only) */}
               <div
                 style={{
                   display: 'flex',
@@ -3094,7 +3049,8 @@ export default function AncientKnowledgePage() {
                   borderTop: '1px solid rgba(212, 175, 55, 0.12)',
                   paddingTop: '0.45rem',
                   gap: '0.5rem',
-                  flexWrap: 'wrap',
+                  flexWrap: 'nowrap',
+                  width: '100%',
                 }}
               >
                 <button
@@ -3103,7 +3059,6 @@ export default function AncientKnowledgePage() {
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.35rem',
                     background: 'transparent',
                     border: 'none',
                     color: currentChapterIdx <= 0 ? 'rgba(154, 144, 120, 0.35)' : 'var(--gold-radiance)',
@@ -3111,9 +3066,11 @@ export default function AncientKnowledgePage() {
                     fontWeight: 600,
                     cursor: currentChapterIdx <= 0 ? 'not-allowed' : 'pointer',
                     padding: '0.25rem 0.5rem',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                   }}
                 >
-                  <span>◀ Prev</span>
+                  Prev
                 </button>
 
                 {/* Chapter Quick Jump Selector */}
@@ -3149,7 +3106,6 @@ export default function AncientKnowledgePage() {
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '0.35rem',
                     background: 'transparent',
                     border: 'none',
                     color:
@@ -3160,21 +3116,28 @@ export default function AncientKnowledgePage() {
                     fontWeight: 600,
                     cursor: currentChapterIdx >= currentBook.chapters.length - 1 ? 'not-allowed' : 'pointer',
                     padding: '0.25rem 0.5rem',
+                    whiteSpace: 'nowrap',
+                    flexShrink: 0,
                   }}
                 >
-                  <span>Next ▶</span>
+                  Next
                 </button>
               </div>
             </header>
 
             {/* ---------------------------------------------------------------
-                MODAL SCROLLABLE CONTENT BODY
+                MODAL SCROLLABLE CONTENT BODY (VERTICAL SCROLLING GUARANTEED)
                 --------------------------------------------------------------- */}
             <div
               className="library-modal-body"
               style={{
+                flex: '1 1 auto',
+                overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehaviorY: 'contain',
                 padding: '2rem 2.25rem 3rem',
                 fontSize: `${fontSizeScale}rem`,
+                boxSizing: 'border-box',
               }}
             >
               {/* Chapter Main Title presentation */}
@@ -3480,7 +3443,7 @@ export default function AncientKnowledgePage() {
                     gap: '0.4rem',
                   }}
                 >
-                  📖 Read Full Chapter Online ↗
+                  Read Full Chapter Online ↗
                 </a>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
@@ -3494,11 +3457,9 @@ export default function AncientKnowledgePage() {
                       fontSize: '0.88rem',
                       fontWeight: 700,
                       textDecoration: 'none',
-                      gap: '0.4rem',
                     }}
                   >
-                    <span>💬</span>
-                    <span>Ask Sage About This Shloka</span>
+                    Ask Sage About This Shloka
                   </Link>
 
                   <Link
@@ -3510,7 +3471,7 @@ export default function AncientKnowledgePage() {
                       textDecoration: 'none',
                     }}
                   >
-                    🎯 Take Quiz
+                    Take Quiz
                   </Link>
                 </div>
               </div>

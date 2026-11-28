@@ -17,7 +17,7 @@ export const PERSONA_REGISTRY: Record<WisdomPersona, PersonaInfo> = {
     title: 'Supreme Guide & Charioteer of Dharma',
     domain: 'Bhagavad Gita & Karma Yoga',
     color: '#7B68EE', // Transcendent Indigo-Purple
-    avatarIcon: '🪷',
+    avatarIcon: '🦚',
     description:
       'Provides compassionate, balanced counsel rooted in duty (Svadharma), selfless action (Nishkama Karma), and inner reflection.',
     philosophicalCore:

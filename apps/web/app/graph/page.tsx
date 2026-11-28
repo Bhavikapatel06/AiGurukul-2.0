@@ -7,7 +7,6 @@ import {
   KnowledgeNodeDTO,
   KnowledgeEdgeDTO,
   GraphOverviewDTO,
-  GraphPathResultDTO,
   GraphEntityType,
 } from '@ai-gurukul/types';
 import { FALLBACK_GRAPH_OVERVIEW } from '../../lib/knowledge-graph-fallback';
@@ -65,12 +64,6 @@ export default function KnowledgeGraphPage() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('all');
   const [activeNode, setActiveNode] = useState<KnowledgeNodeDTO | null>(null);
-
-  // Path Finder State
-  const [pathSource, setPathSource] = useState<string>('samkhya');
-  const [pathTarget, setPathTarget] = useState<string>('ayurveda');
-  const [pathResult, setPathResult] = useState<GraphPathResultDTO | null>(null);
-  const [pathLoading, setPathLoading] = useState<boolean>(false);
 
   // Canvas Viewport Controls
   const [zoom, setZoom] = useState<number>(1);
@@ -230,7 +223,7 @@ export default function KnowledgeGraphPage() {
     setDraggingNodeSlug(nodeSlug);
   };
 
-  // Window-level mouse tracking for smooth continuous dragging
+  // Window-level mouse and touch tracking for smooth continuous dragging on desktop & mobile
   useEffect(() => {
     if (!draggingNodeSlug) return;
 
@@ -250,12 +243,34 @@ export default function KnowledgeGraphPage() {
       setDraggingNodeSlug(null);
     };
 
+    const onWindowTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const coords = getSvgCoords(touch.clientX, touch.clientY);
+      if (!coords) return;
+      hasDraggedRef.current = true;
+      const newX = Math.round(coords.x - dragOffsetRef.current.offsetX);
+      const newY = Math.round(coords.y - dragOffsetRef.current.offsetY);
+      setNodePositions((prev) => ({
+        ...prev,
+        [draggingNodeSlug]: { x: newX, y: newY },
+      }));
+    };
+
+    const onWindowTouchEnd = () => {
+      setDraggingNodeSlug(null);
+    };
+
     window.addEventListener('mousemove', onWindowMouseMove);
     window.addEventListener('mouseup', onWindowMouseUp);
+    window.addEventListener('touchmove', onWindowTouchMove, { passive: false });
+    window.addEventListener('touchend', onWindowTouchEnd);
 
     return () => {
       window.removeEventListener('mousemove', onWindowMouseMove);
       window.removeEventListener('mouseup', onWindowMouseUp);
+      window.removeEventListener('touchmove', onWindowTouchMove);
+      window.removeEventListener('touchend', onWindowTouchEnd);
     };
   }, [draggingNodeSlug, getSvgCoords]);
 
@@ -301,22 +316,7 @@ export default function KnowledgeGraphPage() {
     return set;
   }, [positionedNodes, searchQuery, selectedType]);
 
-  // Highlighted path slugs from Path Finder
-  const pathSlugSet = useMemo(() => {
-    if (!pathResult || !pathResult.found) return new Set<string>();
-    return new Set(pathResult.nodePath.map((n) => n.slug));
-  }, [pathResult]);
-
-  // Edges on the discovered path
-  const pathEdgeKeySet = useMemo(() => {
-    if (!pathResult || !pathResult.found) return new Set<string>();
-    const set = new Set<string>();
-    pathResult.edgePath.forEach((e) => {
-      set.add(`${e.sourceSlug}->${e.targetSlug}`);
-      set.add(`${e.targetSlug}->${e.sourceSlug}`);
-    });
-    return set;
-  }, [pathResult]);
+  
 
   // Active neighborhood (1-hop connected nodes)
   const activeNeighborhoodSlugs = useMemo(() => {
@@ -338,82 +338,7 @@ export default function KnowledgeGraphPage() {
     };
   }, [activeNode, edges]);
 
-  // Path finder trigger
-  const handleFindPath = async () => {
-    if (!pathSource || !pathTarget || pathSource === pathTarget) return;
-
-    setPathLoading(true);
-    try {
-      const res = await apiClient<GraphPathResultDTO>(
-        `/graph/path?source=${encodeURIComponent(pathSource)}&target=${encodeURIComponent(pathTarget)}`
-      );
-      if (res.success && res.data) {
-        setPathResult(res.data);
-        setPathLoading(false);
-        return;
-      }
-    } catch {
-      // Fall through to client-side BFS
-    }
-
-    // Client-side BFS pathfinder fallback (works offline or when API is unreachable)
-    const queue: Array<{ current: string; nodePath: KnowledgeNodeDTO[]; edgePath: KnowledgeEdgeDTO[] }> = [
-      {
-        current: pathSource,
-        nodePath: nodeMap.has(pathSource) ? [nodeMap.get(pathSource)!] : [],
-        edgePath: [],
-      },
-    ];
-    const visited = new Set<string>([pathSource]);
-    let foundResult: GraphPathResultDTO | null = null;
-
-    while (queue.length > 0) {
-      const { current, nodePath, edgePath } = queue.shift()!;
-      if (current === pathTarget) {
-        foundResult = {
-          found: true,
-          source: pathSource,
-          target: pathTarget,
-          length: edgePath.length,
-          nodePath,
-          edgePath,
-        };
-        break;
-      }
-      if (edgePath.length >= 4) continue;
-
-      for (const e of edges) {
-        let nextSlug: string | null = null;
-        if (e.sourceSlug === current) nextSlug = e.targetSlug;
-        else if (e.targetSlug === current) nextSlug = e.sourceSlug;
-
-        if (nextSlug && !visited.has(nextSlug) && nodeMap.has(nextSlug)) {
-          visited.add(nextSlug);
-          queue.push({
-            current: nextSlug,
-            nodePath: [...nodePath, nodeMap.get(nextSlug)!],
-            edgePath: [...edgePath, e],
-          });
-        }
-      }
-    }
-
-    setPathResult(
-      foundResult || {
-        found: false,
-        source: pathSource,
-        target: pathTarget,
-        length: 0,
-        nodePath: [],
-        edgePath: [],
-      }
-    );
-    setPathLoading(false);
-  };
-
-  const clearPath = () => {
-    setPathResult(null);
-  };
+  
 
   if (loading) {
     return (
@@ -433,110 +358,20 @@ export default function KnowledgeGraphPage() {
   }
 
   return (
-    <div className="temple-container" style={{ padding: '2rem 1.5rem 5rem', maxWidth: '1360px' }}>
-      {/* Breadcrumb Navigation */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '2rem',
-          paddingBottom: '1rem',
-          borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Link
-            href="/"
-            style={{
-              color: 'var(--text-dust)',
-              fontSize: '0.9rem',
-              textDecoration: 'none',
-              transition: 'color 0.2s',
-            }}
-          >
-            ← Sanctum
+    <div className="graph-page-container">
+      {/* Header Section with Inline Back Button on Same Row */}
+      <section className="graph-hero-section">
+        <div className="graph-title-row">
+          <Link href="/" className="graph-header-back" title="Back to Sanctum" aria-label="Back to Sanctum">
+            <span style={{ fontSize: '1.25rem', lineHeight: 1 }}>←</span>
           </Link>
-          <span style={{ color: 'rgba(212, 175, 55, 0.3)' }}>/</span>
-          <span style={{ color: 'var(--gold-radiance)', fontSize: '0.9rem', fontWeight: 600 }}>
-            Vedic Knowledge Graph &amp; Ontology
-          </span>
+          <h1 className="gold-gradient-text graph-hero-title">
+            The Vedic Knowledge Graph
+          </h1>
+          <div className="graph-title-spacer" aria-hidden="true" />
         </div>
-        <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <span
-            className="badge"
-            style={{
-              borderColor: 'rgba(212, 175, 55, 0.4)',
-              color: 'var(--gold-radiance)',
-              fontSize: '0.75rem',
-            }}
-          >
-            🕸️ 32 Nodes • 56 Edges
-          </span>
-          <span
-            className="badge"
-            style={{
-              borderColor: 'rgba(94, 234, 212, 0.4)',
-              color: '#5eead4',
-              fontSize: '0.75rem',
-            }}
-          >
-            BFS Pathfinder Active
-          </span>
-          <span
-            className="badge"
-            style={{
-              borderColor: 'rgba(242, 214, 117, 0.4)',
-              color: 'var(--gold-radiance)',
-              fontSize: '0.75rem',
-            }}
-          >
-            🖐️ Draggable Nodes Active
-          </span>
-        </div>
-      </div>
-
-      {/* Header Section */}
-      <section style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-        <div
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.5rem',
-            marginBottom: '0.75rem',
-          }}
-        >
-          <span
-            className="badge"
-            style={{ borderColor: 'var(--gold-sacred)', color: 'var(--gold-radiance)' }}
-          >
-            🕸️ Semantic Ontology &amp; Shastric RAG
-          </span>
-          <span className="badge">Phase 4B Active</span>
-        </div>
-        <h1
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '2.75rem',
-            marginBottom: '0.75rem',
-            letterSpacing: '0.02em',
-          }}
-          className="gold-gradient-text"
-        >
-          The Vedic Knowledge Graph
-        </h1>
-        <p
-          style={{
-            color: 'var(--text-dust)',
-            maxWidth: '780px',
-            margin: '0 auto',
-            fontSize: '1.05rem',
-            lineHeight: '1.7',
-          }}
-        >
-          Explore the interconnected matrix of classical Indian philosophy. Navigate doctrines,
-          canonical texts, philosophical traditions (*Darshanas*), and sages connected through
-          authoritative semantic relationships.
+        <p className="graph-hero-desc">
+          Explore the connections between classical Indian philosophy, doctrines, sacred texts, the six Darshanas, and great sages through an interconnected Vedic knowledge graph.
         </p>
       </section>
 
@@ -581,252 +416,64 @@ export default function KnowledgeGraphPage() {
 
       {/* Statistics Bar */}
       {statistics && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-            gap: '1rem',
-            marginBottom: '2rem',
-          }}
-        >
-          <div className="temple-card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>
+        <div className="graph-stats-grid">
+          <div className="temple-card graph-stat-card">
+            <div className="graph-stat-val" style={{ color: 'var(--gold-radiance)' }}>
               {statistics.totalNodes}
             </div>
-            <div
-              style={{ fontSize: '0.8rem', color: 'var(--text-dust)', textTransform: 'uppercase' }}
-            >
+            <div className="graph-stat-lbl">
               Philosophical Nodes
             </div>
           </div>
-          <div className="temple-card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#4fd1c5' }}>
+          <div className="temple-card graph-stat-card">
+            <div className="graph-stat-val" style={{ color: '#4fd1c5' }}>
               {statistics.totalEdges}
             </div>
-            <div
-              style={{ fontSize: '0.8rem', color: 'var(--text-dust)', textTransform: 'uppercase' }}
-            >
+            <div className="graph-stat-lbl">
               Semantic Edges
             </div>
           </div>
-          <div className="temple-card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#C46B3A' }}>
+          <div className="temple-card graph-stat-card">
+            <div className="graph-stat-val" style={{ color: '#C46B3A' }}>
               {statistics.entityTypeCounts.tradition || 0}
             </div>
-            <div
-              style={{ fontSize: '0.8rem', color: 'var(--text-dust)', textTransform: 'uppercase' }}
-            >
+            <div className="graph-stat-lbl">
               Darshanas (Schools)
             </div>
           </div>
-          <div className="temple-card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#7B68EE' }}>
+          <div className="temple-card graph-stat-card">
+            <div className="graph-stat-val" style={{ color: '#7B68EE' }}>
               {statistics.entityTypeCounts.concept || 0}
             </div>
-            <div
-              style={{ fontSize: '0.8rem', color: 'var(--text-dust)', textTransform: 'uppercase' }}
-            >
+            <div className="graph-stat-lbl">
               Doctrines (Tattvas)
             </div>
           </div>
-          <div className="temple-card" style={{ padding: '1rem', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.6rem', fontWeight: 700, color: '#D4AF37' }}>
+          <div className="temple-card graph-stat-card">
+            <div className="graph-stat-val" style={{ color: '#D4AF37' }}>
               {statistics.entityTypeCounts.text || 0}
             </div>
-            <div
-              style={{ fontSize: '0.8rem', color: 'var(--text-dust)', textTransform: 'uppercase' }}
-            >
+            <div className="graph-stat-lbl">
               Canonical Texts
             </div>
           </div>
         </div>
       )}
 
-      {/* Interactive Path Finder Toolbar */}
-      <div
-        className="temple-card"
-        style={{
-          padding: '1.25rem 1.75rem',
-          marginBottom: '2rem',
-          background: 'rgba(22, 19, 14, 0.9)',
-          border: '1px solid rgba(212, 175, 55, 0.25)',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '1rem',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span style={{ fontSize: '1.25rem' }}>🧭</span>
-            <div>
-              <div style={{ fontWeight: 600, color: 'var(--gold-radiance)', fontSize: '0.95rem' }}>
-                Semantic Path Finder (Breadth-First Traversal)
-              </div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-dust)' }}>
-                Discover the exact conceptual lineage connecting any two Vedic entities
-              </div>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <select
-              value={pathSource}
-              onChange={(e) => setPathSource(e.target.value)}
-              className="form-input"
-              style={{
-                width: '180px',
-                padding: '0.5rem 0.75rem',
-                fontSize: '0.85rem',
-                background: 'var(--surface-stone)',
-                color: 'var(--text-vellum)',
-                borderColor: 'rgba(212, 175, 55, 0.3)',
-              }}
-            >
-              {positionedNodes.map((n) => (
-                <option key={n.slug} value={n.slug}>
-                  {n.name}
-                </option>
-              ))}
-            </select>
-
-            <span style={{ color: 'var(--gold-radiance)', fontWeight: 700 }}>→</span>
-
-            <select
-              value={pathTarget}
-              onChange={(e) => setPathTarget(e.target.value)}
-              className="form-input"
-              style={{
-                width: '180px',
-                padding: '0.5rem 0.75rem',
-                fontSize: '0.85rem',
-                background: 'var(--surface-stone)',
-                color: 'var(--text-vellum)',
-                borderColor: 'rgba(212, 175, 55, 0.3)',
-              }}
-            >
-              {positionedNodes.map((n) => (
-                <option key={n.slug} value={n.slug}>
-                  {n.name}
-                </option>
-              ))}
-            </select>
-
-            <button
-              onClick={handleFindPath}
-              disabled={pathLoading || pathSource === pathTarget}
-              className="btn-sacred"
-              style={{ padding: '0.5rem 1.25rem', fontSize: '0.85rem' }}
-            >
-              {pathLoading ? 'Tracing...' : 'Trace Connection'}
-            </button>
-
-            {pathResult && (
-              <button
-                onClick={clearPath}
-                className="btn-outline-sacred"
-                style={{ padding: '0.5rem 0.85rem', fontSize: '0.85rem' }}
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Path Result Banner */}
-        {pathResult && (
-          <div
-            style={{
-              marginTop: '1.25rem',
-              padding: '1rem',
-              borderRadius: '6px',
-              background: pathResult.found ? 'rgba(58, 155, 140, 0.15)' : 'rgba(239, 68, 68, 0.15)',
-              border: `1px solid ${pathResult.found ? 'rgba(58, 155, 140, 0.35)' : 'rgba(239, 68, 68, 0.3)'}`,
-            }}
-          >
-            {pathResult.found ? (
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    marginBottom: '0.5rem',
-                  }}
-                >
-                  <span style={{ color: '#4fd1c5', fontWeight: 600, fontSize: '0.9rem' }}>
-                    ✨ Semantic Connection Discovered ({pathResult.length} hops):
-                  </span>
-                </div>
-                <div
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}
-                >
-                  {pathResult.nodePath.map((n, i) => (
-                    <React.Fragment key={n.slug}>
-                      <button
-                        onClick={() => setActiveNode(n)}
-                        style={{
-                          background: 'rgba(13, 11, 8, 0.8)',
-                          border: `1px solid ${TYPE_CONFIG[n.entityType]?.color || 'var(--gold-sacred)'}`,
-                          color: TYPE_CONFIG[n.entityType]?.color || 'var(--text-vellum)',
-                          padding: '0.35rem 0.75rem',
-                          borderRadius: '4px',
-                          cursor: 'pointer',
-                          fontSize: '0.85rem',
-                          fontWeight: 600,
-                        }}
-                      >
-                        {n.name}
-                      </button>
-                      {i < pathResult.nodePath.length - 1 && (
-                        <span style={{ color: 'var(--text-dust)', fontSize: '0.8rem' }}>
-                          —[{pathResult.edgePath[i]?.relationship.toUpperCase()}]—&gt;
-                        </span>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div style={{ color: '#fca5a5', fontSize: '0.85rem' }}>
-                No direct semantic path found within 4 hops between {pathSource} and {pathTarget}.
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
       {/* Filter and Search Bar */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          marginBottom: '1.5rem',
-        }}
-      >
-        {/* Type Filter Pills */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+      <div className="graph-filter-container">
+        {/* Category Filter Pills (Desktop and Laptop Only) */}
+        <div className="graph-filter-pills graph-filter-desktop-pills" role="tablist" aria-label="Category Filters">
           <button
             onClick={() => setSelectedType('all')}
+            className={`graph-filter-pill ${selectedType === 'all' ? 'active' : ''}`}
             style={{
-              padding: '0.4rem 0.9rem',
-              borderRadius: '20px',
-              border: `1px solid ${selectedType === 'all' ? 'var(--gold-radiance)' : 'rgba(212, 175, 55, 0.2)'}`,
-              background: selectedType === 'all' ? 'var(--gold-radiance)' : 'rgba(13, 11, 8, 0.6)',
+              borderColor: selectedType === 'all' ? 'var(--gold-radiance)' : 'rgba(212, 175, 55, 0.25)',
+              background: selectedType === 'all' ? 'var(--gold-radiance)' : 'rgba(13, 11, 8, 0.65)',
               color: selectedType === 'all' ? '#0D0B08' : 'var(--text-vellum)',
-              fontWeight: 600,
-              fontSize: '0.85rem',
-              cursor: 'pointer',
             }}
           >
-            All Entities ({nodes.length})
+            <span>All Entities ({nodes.length || 35})</span>
           </button>
           {(Object.keys(TYPE_CONFIG) as GraphEntityType[]).map((t) => {
             const isSelected = selectedType === t;
@@ -835,54 +482,58 @@ export default function KnowledgeGraphPage() {
               <button
                 key={t}
                 onClick={() => setSelectedType(t)}
+                className={`graph-filter-pill ${isSelected ? 'active' : ''}`}
                 style={{
-                  padding: '0.4rem 0.9rem',
-                  borderRadius: '20px',
-                  border: `1px solid ${isSelected ? cfg.color : 'rgba(212, 175, 55, 0.2)'}`,
-                  background: isSelected ? cfg.color : 'rgba(13, 11, 8, 0.6)',
+                  borderColor: isSelected ? cfg.color : 'rgba(212, 175, 55, 0.25)',
+                  background: isSelected ? cfg.color : 'rgba(13, 11, 8, 0.65)',
                   color: isSelected ? '#0D0B08' : 'var(--text-vellum)',
-                  fontWeight: 600,
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
                 }}
               >
-                <span>{cfg.icon}</span> {cfg.label}
+                <span>{cfg.icon}</span> <span>{cfg.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Search Input */}
-        <div style={{ position: 'relative', width: '280px' }}>
+        {/* Compact Responsive Dropdown Selector (Mobile Only) */}
+        <div className="graph-filter-mobile-wrap">
+          <select
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value)}
+            className="graph-filter-mobile-select"
+            aria-label="Filter entities by category"
+          >
+            <option value="all" className="graph-dropdown-option">
+              All Entities ({nodes.length || 35})
+            </option>
+            {(Object.keys(TYPE_CONFIG) as GraphEntityType[]).map((t) => {
+              const cfg = TYPE_CONFIG[t];
+              return (
+                <option key={t} value={t} className="graph-dropdown-option">
+                  {cfg.icon} {cfg.label}
+                </option>
+              );
+            })}
+          </select>
+        </div>
+
+        {/* Search Input Container */}
+        <div className="graph-search-container">
+          <span className="graph-search-icon" aria-hidden="true">🔍</span>
           <input
             type="text"
             placeholder="Search concepts, texts, sages..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="form-input"
-            style={{
-              width: '100%',
-              padding: '0.5rem 1rem',
-              fontSize: '0.85rem',
-              borderColor: 'rgba(212, 175, 55, 0.3)',
-            }}
+            className="graph-search-input"
+            aria-label="Search knowledge graph"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              style={{
-                position: 'absolute',
-                right: '10px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: 'var(--text-dust)',
-                cursor: 'pointer',
-              }}
+              className="graph-search-clear"
+              title="Clear search"
+              aria-label="Clear search"
             >
               ✕
             </button>
@@ -892,7 +543,7 @@ export default function KnowledgeGraphPage() {
 
       {/* Main Graph Visualization & Drawer Container */}
       <div
-        className="graph-workspace-grid"
+        className={`graph-workspace-grid ${activeNode ? 'with-drawer' : ''}`}
         style={{
           display: 'grid',
           gridTemplateColumns: activeNode ? '1fr 380px' : '1fr',
@@ -900,58 +551,20 @@ export default function KnowledgeGraphPage() {
         }}
       >
         {/* Visual SVG Canvas Card */}
-        <div
-          className="temple-card"
-          style={{
-            position: 'relative',
-            padding: 0,
-            overflow: 'hidden',
-            background: 'radial-gradient(circle at center, #1A1610 0%, #0D0B08 85%)',
-            border: '1px solid rgba(212, 175, 55, 0.3)',
-            minHeight: '700px',
-          }}
-        >
+        <div className="temple-card graph-canvas-card">
           {/* Canvas Controls Overlay */}
-          <div
-            style={{
-              position: 'absolute',
-              top: '1rem',
-              right: '1rem',
-              zIndex: 10,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '0.4rem',
-            }}
-          >
+          <div className="graph-canvas-controls">
             <button
               onClick={() => setZoom((z) => Math.min(z + 0.15, 2.0))}
               title="Zoom In"
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '6px',
-                background: 'rgba(13, 11, 8, 0.85)',
-                border: '1px solid rgba(212, 175, 55, 0.3)',
-                color: 'var(--gold-radiance)',
-                fontSize: '1.1rem',
-                cursor: 'pointer',
-              }}
+              className="graph-canvas-btn"
             >
               +
             </button>
             <button
               onClick={() => setZoom((z) => Math.max(z - 0.15, 0.6))}
               title="Zoom Out"
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '6px',
-                background: 'rgba(13, 11, 8, 0.85)',
-                border: '1px solid rgba(212, 175, 55, 0.3)',
-                color: 'var(--gold-radiance)',
-                fontSize: '1.1rem',
-                cursor: 'pointer',
-              }}
+              className="graph-canvas-btn"
             >
               -
             </button>
@@ -962,16 +575,7 @@ export default function KnowledgeGraphPage() {
                 setNodePositions({});
               }}
               title="Reset View & Node Positions"
-              style={{
-                width: '34px',
-                height: '34px',
-                borderRadius: '6px',
-                background: 'rgba(13, 11, 8, 0.85)',
-                border: '1px solid rgba(212, 175, 55, 0.3)',
-                color: 'var(--gold-radiance)',
-                fontSize: '0.8rem',
-                cursor: 'pointer',
-              }}
+              className="graph-canvas-btn"
             >
               ⟲
             </button>
@@ -981,11 +585,14 @@ export default function KnowledgeGraphPage() {
           <svg
             ref={svgRef}
             width="100%"
-            height="700"
+            height="100%"
             viewBox="0 0 1200 800"
+            preserveAspectRatio="xMidYMid meet"
+            className="graph-svg-canvas"
             style={{
               cursor: draggingNodeSlug ? 'grabbing' : 'grab',
               userSelect: 'none',
+              touchAction: draggingNodeSlug ? 'none' : 'pan-x pan-y',
               transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)`,
               transformOrigin: 'center center',
               transition: draggingNodeSlug ? 'none' : 'transform 0.25s ease-out',
@@ -1015,16 +622,6 @@ export default function KnowledgeGraphPage() {
               >
                 <polygon points="0 0, 10 3.5, 0 7" fill="#F2D675" />
               </marker>
-              <marker
-                id="arrowhead-path"
-                markerWidth="10"
-                markerHeight="7"
-                refX="24"
-                refY="3.5"
-                orient="auto"
-              >
-                <polygon points="0 0, 10 3.5, 0 7" fill="#4fd1c5" />
-              </marker>
             </defs>
 
             {/* Connecting Edges */}
@@ -1037,7 +634,6 @@ export default function KnowledgeGraphPage() {
                 const sPos = nodePositions[e.sourceSlug] || { x: sNode.x, y: sNode.y };
                 const tPos = nodePositions[e.targetSlug] || { x: tNode.x, y: tNode.y };
 
-                const isPathEdge = pathEdgeKeySet.has(`${e.sourceSlug}->${e.targetSlug}`);
                 const isSelectedEdge =
                   activeNode &&
                   (e.sourceSlug === activeNode.slug || e.targetSlug === activeNode.slug);
@@ -1046,11 +642,7 @@ export default function KnowledgeGraphPage() {
                 let strokeWidth = 1.2;
                 let markerId = 'url(#arrowhead)';
 
-                if (isPathEdge) {
-                  strokeColor = '#4fd1c5';
-                  strokeWidth = 3;
-                  markerId = 'url(#arrowhead-path)';
-                } else if (isSelectedEdge) {
+                if (isSelectedEdge) {
                   strokeColor = '#F2D675';
                   strokeWidth = 2.2;
                   markerId = 'url(#arrowhead-active)';
@@ -1060,8 +652,7 @@ export default function KnowledgeGraphPage() {
                 const isDimmed =
                   activeNeighborhoodSlugs &&
                   !activeNeighborhoodSlugs.has(e.sourceSlug) &&
-                  !activeNeighborhoodSlugs.has(e.targetSlug) &&
-                  !isPathEdge;
+                  !activeNeighborhoodSlugs.has(e.targetSlug);
 
                 return (
                   <g
@@ -1089,7 +680,6 @@ export default function KnowledgeGraphPage() {
                 const isVisible = visibleSlugs.has(node.slug);
                 const isSelected = activeNode?.slug === node.slug;
                 const isNeighbor = activeNeighborhoodSlugs?.has(node.slug);
-                const isPathNode = pathSlugSet.has(node.slug);
                 const isBeingDragged = draggingNodeSlug === node.slug;
 
                 const pos = nodePositions[node.slug] || { x: node.x, y: node.y };
@@ -1102,7 +692,7 @@ export default function KnowledgeGraphPage() {
                 let opacity = 1;
                 if (!isVisible) {
                   opacity = 0.15;
-                } else if (activeNeighborhoodSlugs && !isNeighbor && !isPathNode) {
+                } else if (activeNeighborhoodSlugs && !isNeighbor && !isSelected) {
                   opacity = 0.25;
                 }
 
@@ -1114,6 +704,7 @@ export default function KnowledgeGraphPage() {
                     style={{
                       cursor: isBeingDragged ? 'grabbing' : 'grab',
                       transition: isBeingDragged ? 'none' : 'opacity 0.2s ease-in-out',
+                      touchAction: 'none',
                     }}
                     onMouseDown={(e) => handleNodeMouseDown(e, node.slug)}
                     onTouchStart={(e) => handleNodeTouchStart(e, node.slug)}
@@ -1125,12 +716,12 @@ export default function KnowledgeGraphPage() {
                   >
                     <title>{node.name} ({node.sanskritName || node.entityType}) — Drag to reposition</title>
 
-                    {/* Outer Glow Halo for active or path node or dragged node */}
-                    {(isSelected || isPathNode || isBeingDragged) && (
+                    {/* Outer Glow Halo for active or dragged node */}
+                    {(isSelected || isBeingDragged) && (
                       <circle
                         r={baseRadius + 10}
                         fill="none"
-                        stroke={isPathNode ? '#4fd1c5' : 'var(--gold-radiance)'}
+                        stroke="var(--gold-radiance)"
                         strokeWidth="2.5"
                         strokeDasharray="3,3"
                         opacity={0.85}
@@ -1212,24 +803,7 @@ export default function KnowledgeGraphPage() {
           </svg>
 
           {/* Bottom Left Legend */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '1rem',
-              left: '1rem',
-              right: '1rem',
-              background: 'rgba(13, 11, 8, 0.85)',
-              padding: '0.6rem 1rem',
-              borderRadius: '6px',
-              border: '1px solid rgba(212, 175, 55, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '1rem',
-              flexWrap: 'wrap',
-              fontSize: '0.75rem',
-            }}
-          >
+          <div className="graph-legend-overlay">
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center' }}>
               {(Object.keys(TYPE_CONFIG) as GraphEntityType[]).map((t) => (
                 <div key={t} style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -1262,18 +836,7 @@ export default function KnowledgeGraphPage() {
 
         {/* Slide-out Sanctum Detail Drawer */}
         {activeNode && (
-          <div
-            className="temple-card"
-            style={{
-              background: 'var(--surface-stone)',
-              border: '1px solid rgba(212, 175, 55, 0.35)',
-              padding: '1.75rem',
-              display: 'flex',
-              flexDirection: 'column',
-              maxHeight: '700px',
-              overflowY: 'auto',
-            }}
-          >
+          <div className="temple-card graph-detail-drawer">
             {/* Drawer Top Header */}
             <div
               style={{
@@ -1460,6 +1023,7 @@ export default function KnowledgeGraphPage() {
                       <div
                         key={e.targetSlug + e.relationship}
                         onClick={() => targetNode && setActiveNode(targetNode)}
+                        className="graph-drawer-connection"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -1509,6 +1073,7 @@ export default function KnowledgeGraphPage() {
                       <div
                         key={e.sourceSlug + e.relationship}
                         onClick={() => sourceNode && setActiveNode(sourceNode)}
+                        className="graph-drawer-connection"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -1541,38 +1106,6 @@ export default function KnowledgeGraphPage() {
               )}
             </div>
 
-            {/* Quick Actions in Drawer */}
-            <div
-              style={{
-                marginTop: 'auto',
-                paddingTop: '1rem',
-                borderTop: '1px solid rgba(212, 175, 55, 0.2)',
-              }}
-            >
-              <button
-                onClick={() => {
-                  setPathSource(activeNode.slug);
-                }}
-                className="btn-outline-sacred"
-                style={{
-                  width: '100%',
-                  padding: '0.45rem',
-                  fontSize: '0.8rem',
-                  marginBottom: '0.5rem',
-                }}
-              >
-                Set as Path Origin [From]
-              </button>
-              <button
-                onClick={() => {
-                  setPathTarget(activeNode.slug);
-                }}
-                className="btn-outline-sacred"
-                style={{ width: '100%', padding: '0.45rem', fontSize: '0.8rem' }}
-              >
-                Set as Path Destination [To]
-              </button>
-            </div>
           </div>
         )}
       </div>

@@ -44,8 +44,11 @@ export function GlobalNavbar() {
     { href: '/documents', label: 'RAG' },
   ];
 
+  const isGraphPage = pathname === '/graph';
+
   return (
     <header
+      className={`global-navbar-header ${isGraphPage ? 'navbar-graph-page' : ''}`}
       style={{
         borderBottom: '1px solid rgba(212, 175, 55, 0.22)',
         background: 'rgba(13, 11, 8, 0.94)',
@@ -69,7 +72,7 @@ export function GlobalNavbar() {
       />
 
       <div
-        className="global-navbar-container"
+        className={`global-navbar-container ${isGraphPage ? 'navbar-graph-container' : ''}`}
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -110,7 +113,7 @@ export function GlobalNavbar() {
               transition: 'transform 0.3s ease',
             }}
           >
-            🪷
+            🕉️
           </span>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span
@@ -226,7 +229,7 @@ export function GlobalNavbar() {
                     fontSize: '0.8rem',
                   }}
                 >
-                  🪷
+                  🕉️
                 </div>
                 <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
                   <span
@@ -417,7 +420,7 @@ export function GlobalNavbar() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '1.25rem' }}>🪷</span>
+              <span style={{ fontSize: '1.25rem' }}>🕉️</span>
               <span
                 style={{
                   fontFamily: 'var(--font-serif)',
@@ -543,7 +546,7 @@ export function GlobalNavbar() {
                       fontSize: '1rem',
                     }}
                   >
-                    🪷
+                    🕉️
                   </div>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-vellum)' }}>

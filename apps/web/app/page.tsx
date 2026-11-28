@@ -169,7 +169,7 @@ export default function HomePage() {
               fontWeight: 600,
             }}
           >
-            🪷 AI GURUKUL 2.0 • ALL PHASES COMPLETE
+            🕉️ AI GURUKUL 2.0 • ALL PHASES COMPLETE
           </span>
           <span
             className="badge hero-badge"
