@@ -220,7 +220,7 @@ export function GlobalFooter() {
                 marginBottom: '1rem',
               }}
             >
-              <span style={{ fontSize: '1.75rem' }}>🪷</span>
+              <span style={{ fontSize: '1.75rem' }}>🕉️</span>
               <span
                 style={{
                   fontFamily: 'var(--font-serif, serif)',

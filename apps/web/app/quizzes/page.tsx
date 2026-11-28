@@ -61,7 +61,7 @@ interface QuizAttemptResult {
 }
 
 const DOMAIN_LABELS: Record<string, { label: string; icon: string; color: string }> = {
-  all: { label: 'All Traditions', icon: '🪷', color: '#D4AF37' },
+  all: { label: 'All Traditions', icon: '🕉️', color: '#D4AF37' },
   custom: { label: 'My Quizzes', icon: '✨', color: '#ec4899' },
   gita: { label: 'Bhagavad Gita', icon: '🏹', color: '#7B68EE' },
   chanakya: { label: 'Chanakya Neeti', icon: '🏛️', color: '#C46B3A' },
@@ -1291,7 +1291,7 @@ export default function QuizzesPage() {
             {/* Quiz Cards Grid */}
             {loading ? (
               <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-dust)' }}>
-                <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🪷</div>
+                <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🕉️</div>
                 Loading classical Vedic assessments...
               </div>
             ) : quizzes.length === 0 ? (
