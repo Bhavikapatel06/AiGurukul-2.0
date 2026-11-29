@@ -1032,15 +1032,33 @@ export default function QuizzesPage() {
           <div>
             {/* Card Navigation Segmented Tabs */}
             <div className="quiz-tabs-container">
-              <div className="card-nav-tabs">
+              <div
+                className="card-nav-tabs"
+                role="tablist"
+                aria-label="Quiz Categories"
+                onWheel={(e) => {
+                  if (e.deltaY !== 0 && e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
+                    e.currentTarget.scrollLeft += e.deltaY;
+                  }
+                }}
+              >
                 {Object.entries(DOMAIN_LABELS).map(([domainKey, meta]) => {
                   const isActive = selectedDomain === domainKey;
                   return (
                     <button
                       key={domainKey}
                       type="button"
+                      role="tab"
+                      aria-selected={isActive}
                       suppressHydrationWarning
-                      onClick={() => setSelectedDomain(domainKey)}
+                      onClick={(e) => {
+                        setSelectedDomain(domainKey);
+                        (e.currentTarget as HTMLElement)?.scrollIntoView?.({
+                          behavior: 'smooth',
+                          block: 'nearest',
+                          inline: 'nearest',
+                        });
+                      }}
                       className={`card-nav-tab ${isActive ? 'active' : ''}`}
                       style={{
                         padding: '0.45rem 0.95rem',

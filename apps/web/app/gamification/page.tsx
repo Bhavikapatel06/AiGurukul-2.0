@@ -1301,35 +1301,8 @@ export default function GamificationPage() {
       >
         {/* DESKTOP HEADER (Screens > 768px) */}
         <div className="game-header-desktop" style={{ width: '100%', justifyContent: 'space-between', alignItems: 'center' }}>
-          {/* Left: Branding + Exit + Title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <a
-              href="/"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                textDecoration: 'none',
-                color: '#F2D675',
-                marginRight: '0.25rem',
-              }}
-              title="Return to Sacred Sanctum Home"
-            >
-              <span style={{ fontSize: '1.3rem' }}>🪷</span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-serif, serif)',
-                  fontWeight: 800,
-                  fontSize: '0.95rem',
-                  letterSpacing: '0.08em',
-                  color: '#F2D675',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                AI GURUKUL
-              </span>
-            </a>
-
+          {/* Left: Exit + Title */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0, flex: '1 1 auto', marginRight: '1rem' }}>
             <button
               onClick={() => {
                 if (screen === 'boutique') setScreen('saga-map');
@@ -1347,10 +1320,12 @@ export default function GamificationPage() {
                 borderRadius: '6px',
                 border: 'none',
                 cursor: 'pointer',
-                display: 'flex',
+                display: 'inline-flex',
                 alignItems: 'center',
                 gap: '0.4rem',
+                flexShrink: 0,
                 transition: 'transform 0.15s ease',
+                whiteSpace: 'nowrap',
               }}
             >
               ← EXIT
@@ -1360,14 +1335,15 @@ export default function GamificationPage() {
               className="game-header-title"
               style={{
                 fontFamily: 'var(--font-serif, serif)',
-                fontSize: '1.15rem',
+                fontSize: 'clamp(0.95rem, 1.3vw, 1.15rem)',
                 fontWeight: 700,
                 color: '#F2D675',
-                letterSpacing: '0.08em',
+                letterSpacing: '0.06em',
                 textTransform: 'uppercase',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
+                minWidth: 0,
               }}
             >
               {screen === 'categories' && 'VEDIC CHRONICLES: SELECT YOUR REALM'}
@@ -1378,7 +1354,7 @@ export default function GamificationPage() {
           </div>
 
           {/* Right: Seeker Capsule, Switch User, Rules, Sound, Coins, Shop */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <div className="game-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0, flexWrap: 'nowrap' }}>
             {/* Seeker Profile Capsule */}
             <button
               onClick={() => setShowProfileModal(true)}
@@ -1520,117 +1496,84 @@ export default function GamificationPage() {
 
         {/* MOBILE HEADER (Screens <= 768px) */}
         <div className="game-header-mobile" style={{ width: '100%' }}>
-          {/* Row 1: Logo & Exit on Left | Rules & Title on Right */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '0.45rem', gap: '0.35rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
-              <a
-                href="/"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  textDecoration: 'none',
-                  color: '#F2D675',
-                }}
-                title="Return to Sacred Sanctum Home"
-              >
-                <span style={{ fontSize: '1.05rem', lineHeight: 1 }}>🪷</span>
-                <span
-                  className="game-brand-text"
-                  style={{
-                    fontFamily: 'var(--font-serif, serif)',
-                    fontWeight: 800,
-                    fontSize: 'clamp(0.72rem, 2.3vw, 0.82rem)',
-                    letterSpacing: '0.04em',
-                    color: '#F2D675',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  AI GURUKUL
-                </span>
-              </a>
+          {/* Row 1: Exit on Left | Title in Center | Rules on Right */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '0.45rem', gap: '0.5rem' }}>
+            <button
+              onClick={() => {
+                if (screen === 'boutique') setScreen('saga-map');
+                else if (screen === 'puzzle-play') setScreen('saga-map');
+                else if (screen === 'saga-map') setScreen('categories');
+                else if (screen === 'categories') window.location.href = '/';
+              }}
+              className="game-exit-btn"
+              style={{
+                background: '#D4AF37',
+                color: '#0D0B08',
+                fontWeight: 700,
+                fontSize: 'clamp(0.68rem, 2.2vw, 0.76rem)',
+                letterSpacing: '0.03em',
+                padding: '0.28rem 0.55rem',
+                borderRadius: '5px',
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.2rem',
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              ← EXIT
+            </button>
 
-              <button
-                onClick={() => {
-                  if (screen === 'boutique') setScreen('saga-map');
-                  else if (screen === 'puzzle-play') setScreen('saga-map');
-                  else if (screen === 'saga-map') setScreen('categories');
-                  else if (screen === 'categories') window.location.href = '/';
-                }}
-                className="game-exit-btn"
-                style={{
-                  background: '#D4AF37',
-                  color: '#0D0B08',
-                  fontWeight: 700,
-                  fontSize: 'clamp(0.66rem, 2.1vw, 0.74rem)',
-                  letterSpacing: '0.03em',
-                  padding: '0.26rem 0.48rem',
-                  borderRadius: '5px',
-                  border: 'none',
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.2rem',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                ← EXIT
-              </button>
-            </div>
+            <span
+              className="game-realm-pill"
+              style={{
+                fontFamily: 'var(--font-serif, serif)',
+                fontSize: 'clamp(0.68rem, 2.3vw, 0.8rem)',
+                fontWeight: 700,
+                color: '#F2D675',
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                textAlign: 'center',
+                flex: '1 1 auto',
+                minWidth: 0,
+              }}
+            >
+              {screen === 'categories' && 'VEDIC CHRONICLES'}
+              {screen === 'saga-map' && `${activeCategoryData.name} SAGA`}
+              {screen === 'puzzle-play' && `L${selectedLevelId}: ${activeCategoryData.name}`}
+              {screen === 'boutique' && 'DIVINE BOUTIQUE'}
+            </span>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0, minWidth: 0 }}>
-              {/* Rules Button - prominent, fully visible, never clipped */}
-              <button
-                onClick={() => setShowTutorial(true)}
-                title="How to Play / Rules"
-                className="game-rules-btn"
-                style={{
-                  background: 'rgba(212, 175, 55, 0.16)',
-                  border: '1px solid #D4AF37',
-                  color: '#F2D675',
-                  padding: '0.24rem 0.45rem',
-                  borderRadius: '6px',
-                  fontSize: 'clamp(0.66rem, 2.1vw, 0.74rem)',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.2rem',
-                  whiteSpace: 'nowrap',
-                  boxShadow: '0 0 8px rgba(212, 175, 55, 0.25)',
-                  flexShrink: 0,
-                }}
-              >
-                <span style={{ fontSize: '0.8rem' }}>📜</span>
-                <span>Rules</span>
-              </button>
-
-              {/* Realm Title Pill */}
-              <span
-                className="game-realm-pill"
-                style={{
-                  fontFamily: 'var(--font-serif, serif)',
-                  fontSize: 'clamp(0.64rem, 2.1vw, 0.72rem)',
-                  fontWeight: 700,
-                  color: '#F2D675',
-                  background: 'rgba(212, 175, 55, 0.12)',
-                  border: '1px solid rgba(212, 175, 55, 0.3)',
-                  borderRadius: '6px',
-                  padding: '0.22rem 0.45rem',
-                  letterSpacing: '0.03em',
-                  textTransform: 'uppercase',
-                  whiteSpace: 'nowrap',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  flexShrink: 0,
-                }}
-              >
-                {screen === 'categories' && 'SELECT REALM'}
-                {screen === 'saga-map' && `${activeCategoryData.name} SAGA`}
-                {screen === 'puzzle-play' && `L${selectedLevelId}`}
-                {screen === 'boutique' && 'BOUTIQUE'}
-              </span>
-            </div>
+            {/* Rules Button */}
+            <button
+              onClick={() => setShowTutorial(true)}
+              title="How to Play / Rules"
+              className="game-rules-btn"
+              style={{
+                background: 'rgba(212, 175, 55, 0.16)',
+                border: '1px solid #D4AF37',
+                color: '#F2D675',
+                padding: '0.26rem 0.55rem',
+                borderRadius: '6px',
+                fontSize: 'clamp(0.68rem, 2.2vw, 0.76rem)',
+                fontWeight: 700,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '0.25rem',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 0 8px rgba(212, 175, 55, 0.25)',
+                flexShrink: 0,
+              }}
+            >
+              <span style={{ fontSize: '0.8rem' }}>📜</span>
+              <span>Rules</span>
+            </button>
           </div>
 
           {/* Row 2: Seeker Capsule & Switch on Left | Sound, Coins, Shop on Right */}
