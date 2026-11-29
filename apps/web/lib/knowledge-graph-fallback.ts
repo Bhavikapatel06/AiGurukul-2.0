@@ -505,6 +505,33 @@ export const CANONICAL_KNOWLEDGE_EDGES: SeedEdge[] = [
     weight: 10,
   },
   {
+    sourceSlug: 'arthashastra-text',
+    targetSlug: 'arthashastra-tradition',
+    relationship: 'expounds',
+    description:
+      'Foundational Sanskrit treatise articulating the Arthashastra tradition of statecraft and economics.',
+    sourceReference: 'Arthashastra 1.1',
+    weight: 10,
+  },
+  {
+    sourceSlug: 'chanakya',
+    targetSlug: 'arthashastra-tradition',
+    relationship: 'affiliated_with',
+    description:
+      'Pioneered and systematized the Arthashastra tradition of statecraft and civic governance.',
+    sourceReference: 'Arthashastra 1.1',
+    weight: 10,
+  },
+  {
+    sourceSlug: 'arthashastra-tradition',
+    targetSlug: 'danda-neeti',
+    relationship: 'expounds',
+    description:
+      'Articulates Danda Neeti as principled rule of law upholding civic order and deterrence.',
+    sourceReference: 'Arthashastra 1.4.3',
+    weight: 9,
+  },
+  {
     sourceSlug: 'samkhya-karika',
     targetSlug: 'samkhya',
     relationship: 'expounds',
