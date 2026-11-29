@@ -4066,29 +4066,37 @@ option.graph-dropdown-option:checked {
 .graph-filter-pill {
   padding: 0.42rem 0.95rem !important;
   border-radius: 22px !important;
-  font-weight: 600 !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  font-weight: 400 !important;
   font-size: 0.83rem !important;
   cursor: pointer !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 0.4rem !important;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
   white-space: nowrap !important;
   outline: none !important;
   box-sizing: border-box !important;
   user-select: none !important;
+  box-shadow: none !important;
 }
 
 .graph-filter-pill:hover:not(.active) {
-  border-color: rgba(212, 175, 55, 0.45) !important;
-  color: var(--gold-radiance) !important;
-  background: rgba(212, 175, 55, 0.08) !important;
-  transform: translateY(-1px) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+  border-color: rgba(212, 175, 55, 0.3) !important;
+  color: #F2E8CF !important;
+  background: rgba(212, 175, 55, 0.06) !important;
+  box-shadow: none !important;
+}
+
+.graph-filter-pill:focus-visible {
+  outline: 1.5px solid rgba(242, 214, 117, 0.55) !important;
+  outline-offset: 2px !important;
 }
 
 .graph-filter-pill.active {
-  box-shadow: 0 2px 12px rgba(212, 175, 55, 0.35) !important;
+  font-weight: 400 !important;
+  box-shadow: none !important;
 }
 
 /* 7. Search Box Container */
