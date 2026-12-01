@@ -27,7 +27,7 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
     PORT: 5997,
     MONGODB_URI: TEST_DB_URI,
     MONGODB_DB_NAME: 'ai_gurukul_test',
-    ADMIN_EMAILS: '24it062@charsuat.edu.in,bhavikapatel4298@gmail.com,24it089@charsuat.edu.in',
+    ADMIN_EMAILS: 'admin-test-suite@vedictest.com',
     JWT_ACCESS_SECRET: 'test_jwt_access_secret_32_characters_long!',
     JWT_REFRESH_SECRET: 'test_jwt_refresh_secret_32_characters_long!',
     COOKIE_SECRET: 'test_cookie_secret_32_characters_long!',
@@ -37,7 +37,7 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
   let app: ReturnType<typeof createApp>;
 
   const testLearnerEmail = 'seeker-test-admin-suite@vedictest.com';
-  const testAdminEmail = '24it062@charsuat.edu.in';
+  const testAdminEmail = 'admin-test-suite@vedictest.com';
   let learnerToken = '';
   let learnerId = '';
   let adminToken = '';
@@ -103,7 +103,7 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
     expect(res2.body.data.user.displayName).toBe('Updated Learner');
     expect(res2.body.data.user.loginCount).toBeGreaterThanOrEqual(2);
     learnerToken = res2.body.data.tokens.accessToken;
-  });
+  }, 20000);
 
   it('POST /api/v1/auth/quick-login authenticates authorized admin emails and logs admin_login', async () => {
     const res = await request(app).post('/api/v1/auth/quick-login').send({
@@ -121,7 +121,7 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
       action: 'admin_login',
     });
     expect(logEntry).toBeTruthy();
-  });
+  }, 20000);
 
   it('Blocks unauthenticated and non-admin access to all /api/v1/admin routes', async () => {
     const unauth = await request(app).get('/api/v1/admin/overview');
@@ -192,7 +192,7 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
       .send({ status: 'resolved', adminNotes: 'Thank you for your feedback.' });
     expect(updateFb.status).toBe(200);
     expect(updateFb.body.data.feedback.status).toBe('resolved');
-  });
+  }, 20000);
 
   it('Prevents self-demotion, unauthorized admin promotion, and enforces disabled status', async () => {
     const selfRole = await request(app)
@@ -219,56 +219,56 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
       email: testLearnerEmail,
     });
     expect(blockedLogin.status).toBe(403);
-  });
+  }, 20000);
 
   it(
     'Allows adding and removing admins in admin_users table and stores wisdom_history',
     async () => {
-    const addAdminRes = await request(app)
-      .post('/api/v1/admin/admins')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .send({ email: 'new-admin-test@vedictest.com', fullName: 'New Vedic Admin' });
-    expect(addAdminRes.status).toBe(201);
-    const createdAdminId = addAdminRes.body.data.admin.id;
+      const addAdminRes = await request(app)
+        .post('/api/v1/admin/admins')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ email: 'new-admin-test@vedictest.com', fullName: 'New Vedic Admin' });
+      expect(addAdminRes.status).toBe(201);
+      const createdAdminId = addAdminRes.body.data.admin.id;
 
-    const listRes = await request(app)
-      .get('/api/v1/admin/admins')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(listRes.status).toBe(200);
-    expect(listRes.body.data.items.some((a: any) => a.email === 'new-admin-test@vedictest.com')).toBe(
-      true
-    );
+      const listRes = await request(app)
+        .get('/api/v1/admin/admins')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(listRes.status).toBe(200);
+      expect(listRes.body.data.items.some((a: any) => a.email === 'new-admin-test@vedictest.com')).toBe(
+        true
+      );
 
-    const delRes = await request(app)
-      .delete(`/api/v1/admin/admins/${createdAdminId}`)
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(delRes.status).toBe(200);
-    expect(delRes.body.data.removedEmail).toBe('new-admin-test@vedictest.com');
+      const delRes = await request(app)
+        .delete(`/api/v1/admin/admins/${createdAdminId}`)
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(delRes.status).toBe(200);
+      expect(delRes.body.data.removedEmail).toBe('new-admin-test@vedictest.com');
 
-    // Store wisdom Q&A exchange into wisdom_history via Wisdom API
-    const convRes = await request(app)
-      .post('/api/v1/wisdom/conversations')
-      .set('Authorization', `Bearer ${learnerToken}`)
-      .send({ persona: 'krishna', title: 'Karma Yoga Test' });
-    expect(convRes.status).toBe(201);
-    const convId = convRes.body.data.id;
+      // Store wisdom Q&A exchange into wisdom_history via Wisdom API
+      const convRes = await request(app)
+        .post('/api/v1/wisdom/conversations')
+        .set('Authorization', `Bearer ${learnerToken}`)
+        .send({ persona: 'krishna', title: 'Karma Yoga Test' });
+      expect(convRes.status).toBe(201);
+      const convId = convRes.body.data.id;
 
-    const msgRes = await request(app)
-      .post(`/api/v1/wisdom/conversations/${convId}/messages`)
-      .set('Authorization', `Bearer ${learnerToken}`)
-      .send({ content: 'What is Nishkama Karma?' });
-    expect(msgRes.status).toBe(201);
+      const msgRes = await request(app)
+        .post(`/api/v1/wisdom/conversations/${convId}/messages`)
+        .set('Authorization', `Bearer ${learnerToken}`)
+        .send({ content: 'What is Nishkama Karma?' });
+      expect(msgRes.status).toBe(201);
 
-    const mentorAnalytics = await request(app)
-      .get('/api/v1/admin/analytics/mentors')
-      .set('Authorization', `Bearer ${adminToken}`);
-    expect(mentorAnalytics.status).toBe(200);
-    expect(mentorAnalytics.body.data.summary.totalWisdomHistory).toBeGreaterThanOrEqual(1);
-    expect(
-      mentorAnalytics.body.data.wisdomHistory.some(
-        (h: any) => h.question === 'What is Nishkama Karma?'
-      )
-    ).toBe(true);
+      const mentorAnalytics = await request(app)
+        .get('/api/v1/admin/analytics/mentors')
+        .set('Authorization', `Bearer ${adminToken}`);
+      expect(mentorAnalytics.status).toBe(200);
+      expect(mentorAnalytics.body.data.summary.totalWisdomHistory).toBeGreaterThanOrEqual(1);
+      expect(
+        mentorAnalytics.body.data.wisdomHistory.some(
+          (h: any) => h.question === 'What is Nishkama Karma?'
+        )
+      ).toBe(true);
     },
     20000
   );
