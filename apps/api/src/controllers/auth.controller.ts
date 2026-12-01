@@ -5,6 +5,7 @@ import {
   ChangePasswordDTO,
   LoginRequestDTO,
   RegisterRequestDTO,
+  SimpleLoginRequestDTO,
   UpdateProfileDTO,
 } from '@ai-gurukul/types';
 import { AuthService } from '../services/auth.service.js';
@@ -18,12 +19,13 @@ export class AuthController {
     this.config = config;
   }
 
-  private getCookieOptions(maxAgeMs: number): CookieOptions {
+  private getCookieOptions(maxAgeMs: number, req?: Request): CookieOptions {
+    const isHttps = Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
     const isProd = this.config.NODE_ENV === 'production';
     return {
       httpOnly: true,
-      secure: isProd,
-      sameSite: 'strict',
+      secure: isProd && isHttps,
+      sameSite: isProd && isHttps ? 'none' : 'lax',
       path: '/',
       maxAge: maxAgeMs,
     };
@@ -31,24 +33,26 @@ export class AuthController {
 
   private setAuthCookies(
     res: Response,
-    tokens: { accessToken: string; refreshToken: string }
+    tokens: { accessToken: string; refreshToken: string },
+    req?: Request
   ): void {
     // 15 minutes access token cookie
-    res.cookie('access_token', tokens.accessToken, this.getCookieOptions(15 * 60 * 1000));
+    res.cookie('access_token', tokens.accessToken, this.getCookieOptions(15 * 60 * 1000, req));
     // 7 days refresh token cookie
     res.cookie(
       'refresh_token',
       tokens.refreshToken,
-      this.getCookieOptions(7 * 24 * 60 * 60 * 1000)
+      this.getCookieOptions(7 * 24 * 60 * 60 * 1000, req)
     );
   }
 
-  private clearAuthCookies(res: Response): void {
+  private clearAuthCookies(res: Response, req?: Request): void {
+    const isHttps = Boolean(req?.secure || req?.headers?.['x-forwarded-proto'] === 'https');
     const isProd = this.config.NODE_ENV === 'production';
     const clearOptions: CookieOptions = {
       httpOnly: true,
-      secure: isProd,
-      sameSite: isProd ? 'strict' : 'lax',
+      secure: isProd && isHttps,
+      sameSite: isProd && isHttps ? 'none' : 'lax',
       path: '/',
     };
     res.clearCookie('access_token', clearOptions);
@@ -66,10 +70,33 @@ export class AuthController {
       const result = await this.authService.register(dto, clientInfo);
 
       if (result.tokens) {
-        this.setAuthCookies(res, result.tokens);
+        this.setAuthCookies(res, result.tokens, req);
       }
 
       res.status(201).json({
+        success: true,
+        data: result,
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public quickLogin = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const dto = req.body as SimpleLoginRequestDTO;
+      const clientInfo = {
+        ipAddress: req.ip,
+        userAgent: req.headers['user-agent'],
+      };
+
+      const result = await this.authService.quickLogin(dto, clientInfo);
+
+      if (result.tokens) {
+        this.setAuthCookies(res, result.tokens, req);
+      }
+
+      res.status(200).json({
         success: true,
         data: result,
       });
@@ -89,7 +116,7 @@ export class AuthController {
       const result = await this.authService.login(dto, clientInfo);
 
       if (result.tokens) {
-        this.setAuthCookies(res, result.tokens);
+        this.setAuthCookies(res, result.tokens, req);
       }
 
       res.status(200).json({
@@ -112,7 +139,7 @@ export class AuthController {
       const result = await this.authService.googleLogin(idToken, clientInfo);
 
       if (result.tokens) {
-        this.setAuthCookies(res, result.tokens);
+        this.setAuthCookies(res, result.tokens, req);
       }
 
       res.status(200).json({
@@ -135,7 +162,7 @@ export class AuthController {
       const result = await this.authService.refreshSession(refreshToken, clientInfo);
 
       if (result.tokens) {
-        this.setAuthCookies(res, result.tokens);
+        this.setAuthCookies(res, result.tokens, req);
       }
 
       res.status(200).json({
@@ -151,7 +178,7 @@ export class AuthController {
     try {
       const refreshToken = req.cookies?.refresh_token || req.body?.refreshToken;
       await this.authService.logout(refreshToken);
-      this.clearAuthCookies(res);
+      this.clearAuthCookies(res, req);
 
       res.status(200).json({
         success: true,
@@ -200,7 +227,7 @@ export class AuthController {
       const userId = req.user!.sub;
       const dto = req.body as ChangePasswordDTO;
       await this.authService.changePassword(userId, dto);
-      this.clearAuthCookies(res);
+      this.clearAuthCookies(res, req);
 
       res.status(200).json({
         success: true,

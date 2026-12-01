@@ -1721,41 +1721,48 @@ input[type="password"] {
 /* Hero Badges Bar Mobile: Keep in 1 or 2 lines by decreasing font size and padding */
 @media (max-width: 768px) {
   .hero-badges-container {
-    gap: 0.35rem !important;
+    gap: 0.45rem !important;
     margin-bottom: 1rem !important;
   }
 
   .hero-badge {
-    font-size: 0.65rem !important;
-    padding: 0.22rem 0.52rem !important;
-    letter-spacing: 0.03em !important;
-    white-space: nowrap !important;
+    font-size: 0.75rem !important;
+    padding: 0.3rem 0.72rem !important;
+    letter-spacing: 0.01em !important;
+    white-space: normal !important;
+    max-width: 100%;
+    text-align: center;
+    line-height: 1.35;
   }
 }
 
 @media (max-width: 440px) {
   .hero-badges-container {
-    gap: 0.28rem !important;
+    gap: 0.4rem !important;
   }
 
   .hero-badge {
-    font-size: 0.56rem !important;
-    padding: 0.18rem 0.4rem !important;
-    letter-spacing: 0.02em !important;
-    white-space: nowrap !important;
+    font-size: 0.72rem !important;
+    padding: 0.28rem 0.65rem !important;
+    letter-spacing: 0.01em !important;
+    white-space: normal !important;
+    max-width: 100%;
+    text-align: center;
   }
 }
 
 @media (max-width: 350px) {
   .hero-badges-container {
-    gap: 0.22rem !important;
+    gap: 0.35rem !important;
   }
 
   .hero-badge {
-    font-size: 0.5rem !important;
-    padding: 0.15rem 0.32rem !important;
+    font-size: 0.68rem !important;
+    padding: 0.25rem 0.55rem !important;
     letter-spacing: 0.01em !important;
-    white-space: nowrap !important;
+    white-space: normal !important;
+    max-width: 100%;
+    text-align: center;
   }
 }
 

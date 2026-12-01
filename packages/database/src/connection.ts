@@ -3,6 +3,7 @@ import { Logger } from '@ai-gurukul/logging';
 
 export interface DatabaseConnectionOptions {
   uri: string;
+  dbName?: string;
   logger: Logger;
 }
 
@@ -10,10 +11,12 @@ export class DatabaseService {
   private static instance: DatabaseService | null = null;
   private isConnected = false;
   private uri: string;
+  private dbName?: string;
   private logger: Logger;
 
   private constructor(options: DatabaseConnectionOptions) {
     this.uri = options.uri;
+    this.dbName = options.dbName;
     this.logger = options.logger.child({ module: 'DatabaseService' });
     this.setupListeners();
   }
@@ -51,8 +54,9 @@ export class DatabaseService {
     }
 
     try {
-      this.logger.info({ uri: this.sanitizeUri(this.uri) }, 'Connecting to MongoDB...');
+      this.logger.info({ uri: this.sanitizeUri(this.uri), dbName: this.dbName }, 'Connecting to MongoDB...');
       await mongoose.connect(this.uri, {
+        ...(this.dbName ? { dbName: this.dbName } : {}),
         maxPoolSize: 20,
         minPoolSize: 5,
         serverSelectionTimeoutMS: 5000,

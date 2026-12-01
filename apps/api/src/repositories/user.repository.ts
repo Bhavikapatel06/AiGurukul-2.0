@@ -1,14 +1,22 @@
 import { BaseRepository, IUserDocument, UserModel } from '@ai-gurukul/database';
-import { OAuthProviderInfo, UserPreferences, UserRole } from '@ai-gurukul/types';
+import {
+  OAuthProviderInfo,
+  UserAccountStatus,
+  UserPreferences,
+  UserRole,
+} from '@ai-gurukul/types';
 
 export interface CreateUserData {
   email: string;
   displayName: string;
   passwordHash?: string | null;
   role?: UserRole;
+  status?: UserAccountStatus;
   oauthProviders?: OAuthProviderInfo[];
   preferences?: Partial<UserPreferences>;
   isEmailVerified?: boolean;
+  lastLogin?: Date | null;
+  loginCount?: number;
 }
 
 export class UserRepository extends BaseRepository<IUserDocument> {
@@ -62,12 +70,48 @@ export class UserRepository extends BaseRepository<IUserDocument> {
       displayName: data.displayName.trim(),
       passwordHash: data.passwordHash || null,
       role: data.role || 'learner',
+      status: data.status || 'active',
       oauthProviders: data.oauthProviders || [],
       preferences,
       isEmailVerified: data.isEmailVerified ?? false,
+      lastLogin: data.lastLogin ?? new Date(),
+      loginCount: data.loginCount ?? 1,
     });
 
     return doc.save();
+  }
+
+  public async recordLogin(
+    userId: string,
+    updates?: { displayName?: string; role?: UserRole }
+  ): Promise<IUserDocument | null> {
+    const setFields: Record<string, unknown> = {
+      lastLogin: new Date(),
+    };
+    if (updates?.displayName && updates.displayName.trim().length >= 2) {
+      setFields.displayName = updates.displayName.trim();
+    }
+    if (updates?.role) {
+      setFields.role = updates.role;
+    }
+
+    return this.model
+      .findByIdAndUpdate(
+        userId,
+        {
+          $set: setFields,
+          $inc: { loginCount: 1 },
+        },
+        { new: true }
+      )
+      .exec();
+  }
+
+  public async updateStatus(
+    userId: string,
+    status: UserAccountStatus
+  ): Promise<IUserDocument | null> {
+    return this.model.findByIdAndUpdate(userId, { $set: { status } }, { new: true }).exec();
   }
 
   public async updatePassword(userId: string, passwordHash: string): Promise<IUserDocument | null> {

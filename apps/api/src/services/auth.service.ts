@@ -4,16 +4,26 @@ import {
   AuthResponseData,
   ChangePasswordDTO,
   ConflictError,
+  ForbiddenError,
   LoginRequestDTO,
   NotFoundError,
   RegisterRequestDTO,
+  SimpleLoginRequestDTO,
   UnauthorizedError,
   BadRequestError,
   UpdateProfileDTO,
   UserDTO,
+  UserRole,
 } from '@ai-gurukul/types';
-import { UserRepository, SessionRepository } from '../repositories/index.js';
+import {
+  AdminLogRepository,
+  AdminUserRepository,
+  SessionRepository,
+  UserActivityRepository,
+  UserRepository,
+} from '../repositories/index.js';
 import { GoogleAuthService } from './google-auth.service.js';
+import { detectDeviceType } from '../utils/device.util.js';
 import {
   hashPassword,
   verifyPassword,
@@ -35,19 +45,134 @@ export class AuthService {
   private readonly googleAuthService: GoogleAuthService;
   private readonly config: ApiConfig;
   private readonly logger: Logger;
+  private readonly activityRepo: UserActivityRepository;
+  private readonly adminLogRepo: AdminLogRepository;
+  private readonly adminUserRepo: AdminUserRepository;
 
   constructor(
     userRepo: UserRepository,
     sessionRepo: SessionRepository,
     googleAuthService: GoogleAuthService,
     config: ApiConfig,
-    logger: Logger
+    logger: Logger,
+    activityRepo?: UserActivityRepository,
+    adminLogRepo?: AdminLogRepository,
+    adminUserRepo?: AdminUserRepository
   ) {
     this.userRepo = userRepo;
     this.sessionRepo = sessionRepo;
     this.googleAuthService = googleAuthService;
     this.config = config;
     this.logger = logger;
+    this.activityRepo = activityRepo || new UserActivityRepository();
+    this.adminLogRepo = adminLogRepo || new AdminLogRepository();
+    this.adminUserRepo = adminUserRepo || new AdminUserRepository();
+  }
+
+  private async isAuthorizedAdminEmail(email: string): Promise<boolean> {
+    return this.adminUserRepo.isAuthorizedAdminEmail(email, this.config.ADMIN_EMAILS);
+  }
+
+  private async recordLoginSideEffects(
+    user: { _id: unknown; email: string; displayName: string; role: UserRole },
+    loginMethod: 'name_email' | 'password' | 'google',
+    clientInfo: ClientConnectionInfo
+  ): Promise<void> {
+    const userIdStr = String(user._id);
+    const deviceType = detectDeviceType(clientInfo.userAgent);
+
+    await Promise.allSettled([
+      this.activityRepo.recordActivity({
+        userId: userIdStr,
+        userEmail: user.email,
+        userName: user.displayName,
+        eventType: 'login',
+        feature: 'auth',
+        path: '/login',
+        metadata: { loginMethod, role: user.role },
+        deviceType,
+      }),
+      ...(user.role === 'admin'
+        ? [
+            this.adminLogRepo.recordLog({
+              adminId: userIdStr,
+              adminEmail: user.email,
+              adminName: user.displayName,
+              action: 'admin_login',
+              targetType: 'session',
+              targetId: userIdStr,
+              targetEmail: user.email,
+              details: { loginMethod },
+              ipAddress: clientInfo.ipAddress,
+              userAgent: clientInfo.userAgent,
+            }),
+          ]
+        : []),
+    ]);
+  }
+
+  /**
+   * Prototype Name + Email login flow.
+   * NOTE: Does not verify email ownership via password/OTP. Before enabling production
+   * admin access on public networks, integrate OTP or magic-link email verification.
+   */
+  public async quickLogin(
+    dto: SimpleLoginRequestDTO,
+    clientInfo: ClientConnectionInfo = {}
+  ): Promise<AuthResponseData> {
+    const normalizedEmail = dto.email.toLowerCase().trim();
+    const trimmedName = dto.fullName.trim();
+    const isAdminEmail = await this.isAuthorizedAdminEmail(normalizedEmail);
+
+    let user = await this.userRepo.findByEmail(normalizedEmail);
+
+    if (user) {
+      if (user.status === 'disabled') {
+        throw new ForbiddenError('Your account has been disabled by an administrator');
+      }
+
+      let targetRole: UserRole = user.role;
+      if (isAdminEmail) {
+        targetRole = 'admin';
+      } else if (user.role === 'admin') {
+        targetRole = 'learner';
+      }
+
+      user =
+        (await this.userRepo.recordLogin(user._id.toString(), {
+          displayName: trimmedName,
+          role: targetRole,
+        })) || user;
+    } else {
+      user = await this.userRepo.createUser({
+        email: normalizedEmail,
+        displayName: trimmedName,
+        role: isAdminEmail ? 'admin' : 'learner',
+        status: 'active',
+        isEmailVerified: false,
+        lastLogin: new Date(),
+        loginCount: 1,
+      });
+    }
+
+    const tokens = await this.createSessionAndIssueTokens(
+      user._id.toString(),
+      user,
+      clientInfo,
+      'name_email'
+    );
+
+    await this.recordLoginSideEffects(user, 'name_email', clientInfo);
+
+    this.logger.info(
+      { userId: user._id.toString(), role: user.role, isAdminEmail },
+      'User authenticated via name & email login'
+    );
+
+    return {
+      user: user.toDTO(),
+      tokens,
+    };
   }
 
   /**
@@ -101,17 +226,28 @@ export class AuthService {
       throw new UnauthorizedError('Invalid email or password');
     }
 
+    if (user.status === 'disabled') {
+      throw new ForbiddenError('Your account has been disabled by an administrator');
+    }
+
     const isValid = await verifyPassword(dto.password, user.passwordHash);
     if (!isValid) {
       throw new UnauthorizedError('Invalid email or password');
     }
 
-    const tokens = await this.createSessionAndIssueTokens(user._id.toString(), user, clientInfo);
+    const updatedUser = (await this.userRepo.recordLogin(user._id.toString())) || user;
+    const tokens = await this.createSessionAndIssueTokens(
+      updatedUser._id.toString(),
+      updatedUser,
+      clientInfo,
+      'password'
+    );
+    await this.recordLoginSideEffects(updatedUser, 'password', clientInfo);
 
-    this.logger.info({ userId: user._id.toString() }, 'User logged in successfully');
+    this.logger.info({ userId: updatedUser._id.toString() }, 'User logged in successfully');
 
     return {
-      user: user.toDTO(),
+      user: updatedUser.toDTO(),
       tokens,
     };
   }
@@ -166,10 +302,21 @@ export class AuthService {
       throw new UnauthorizedError('Unable to authenticate with Google identity');
     }
 
-    const tokens = await this.createSessionAndIssueTokens(user._id.toString(), user, clientInfo);
+    if (user.status === 'disabled') {
+      throw new ForbiddenError('Your account has been disabled by an administrator');
+    }
+
+    const updatedUser = (await this.userRepo.recordLogin(user._id.toString())) || user;
+    const tokens = await this.createSessionAndIssueTokens(
+      updatedUser._id.toString(),
+      updatedUser,
+      clientInfo,
+      'google'
+    );
+    await this.recordLoginSideEffects(updatedUser, 'google', clientInfo);
 
     return {
-      user: user.toDTO(),
+      user: updatedUser.toDTO(),
       tokens,
     };
   }
@@ -196,6 +343,11 @@ export class AuthService {
     if (!user) {
       await this.sessionRepo.invalidateSession(session._id.toString());
       throw new UnauthorizedError('User account not found');
+    }
+
+    if (user.status === 'disabled') {
+      await this.sessionRepo.invalidateSession(session._id.toString());
+      throw new ForbiddenError('Your account has been disabled by an administrator');
     }
 
     // Refresh Token Rotation (RTR): Invalidate old refresh token and issue new one
@@ -234,7 +386,19 @@ export class AuthService {
   public async logout(refreshToken?: string): Promise<void> {
     if (refreshToken) {
       const tokenHash = hashRefreshToken(refreshToken);
-      await this.sessionRepo.invalidateByTokenHash(tokenHash);
+      const invalidated = await this.sessionRepo.invalidateByTokenHash(tokenHash);
+      if (invalidated) {
+        await this.activityRepo
+          .recordActivity({
+            userId: invalidated.userId,
+            eventType: 'logout',
+            feature: 'auth',
+            path: '/logout',
+            durationSeconds: invalidated.durationSeconds ?? 0,
+            deviceType: invalidated.deviceType || 'unknown',
+          })
+          .catch(() => {});
+      }
     }
   }
 
@@ -252,6 +416,9 @@ export class AuthService {
     const user = await this.userRepo.findById(userId);
     if (!user) {
       throw new NotFoundError('User not found');
+    }
+    if (user.status === 'disabled') {
+      throw new ForbiddenError('Your account has been disabled by an administrator');
     }
     return user.toDTO();
   }
@@ -303,7 +470,8 @@ export class AuthService {
   private async createSessionAndIssueTokens(
     userId: string,
     user: { _id: unknown; email: string; displayName: string; role: string },
-    clientInfo: ClientConnectionInfo
+    clientInfo: ClientConnectionInfo,
+    loginMethod: 'name_email' | 'password' | 'google' = 'password'
   ) {
     const refreshToken = generateRefreshToken();
     const refreshTokenHash = hashRefreshToken(refreshToken);
@@ -312,6 +480,8 @@ export class AuthService {
     await this.sessionRepo.createSession({
       userId,
       refreshTokenHash,
+      loginMethod,
+      deviceType: detectDeviceType(clientInfo.userAgent),
       userAgent: clientInfo.userAgent,
       ipAddress: clientInfo.ipAddress,
       expiresAt,

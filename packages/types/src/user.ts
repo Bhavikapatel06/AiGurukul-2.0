@@ -1,4 +1,5 @@
 import { SupportedLanguage } from './language.js';
+import { DeviceCategory, UserAccountStatus } from './admin.js';
 export { SupportedLanguage };
 
 export type UserRole = 'learner' | 'scholar' | 'admin';
@@ -22,9 +23,12 @@ export interface UserDTO {
   email: string;
   displayName: string;
   role: UserRole;
+  status?: UserAccountStatus;
   preferences: UserPreferences;
   isEmailVerified: boolean;
   oauthProviders?: OAuthProviderInfo[];
+  lastLogin?: string | null;
+  loginCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,8 +37,13 @@ export interface SessionDTO {
   id: string;
   userId: string;
   isValid: boolean;
+  loginMethod?: 'name_email' | 'password' | 'google';
+  deviceType?: DeviceCategory;
   userAgent?: string;
   ipAddress?: string;
+  lastActivityAt?: string | null;
+  logoutAt?: string | null;
+  durationSeconds?: number;
   expiresAt: string;
   createdAt: string;
   updatedAt: string;

@@ -1,9 +1,13 @@
 import { BaseRepository, ISessionDocument, SessionModel } from '@ai-gurukul/database';
+import { DeviceCategory } from '@ai-gurukul/types';
 import { Types } from 'mongoose';
+import { detectDeviceType } from '../utils/device.util.js';
 
 export interface CreateSessionData {
   userId: string | Types.ObjectId;
   refreshTokenHash: string;
+  loginMethod?: 'name_email' | 'password' | 'google';
+  deviceType?: DeviceCategory;
   userAgent?: string;
   ipAddress?: string;
   expiresAt: Date;
@@ -15,12 +19,16 @@ export class SessionRepository extends BaseRepository<ISessionDocument> {
   }
 
   public async createSession(data: CreateSessionData): Promise<ISessionDocument> {
+    const userAgent = data.userAgent || 'unknown';
     const session = new this.model({
       userId: typeof data.userId === 'string' ? new Types.ObjectId(data.userId) : data.userId,
       refreshTokenHash: data.refreshTokenHash,
-      userAgent: data.userAgent || 'unknown',
+      loginMethod: data.loginMethod || 'password',
+      deviceType: data.deviceType || detectDeviceType(userAgent),
+      userAgent,
       ipAddress: data.ipAddress || 'unknown',
       expiresAt: data.expiresAt,
+      lastActivityAt: new Date(),
       isValid: true,
     });
 
@@ -60,11 +68,31 @@ export class SessionRepository extends BaseRepository<ISessionDocument> {
   }
 
   public async invalidateSession(sessionId: string): Promise<void> {
-    await this.model.findByIdAndUpdate(sessionId, { $set: { isValid: false } }).exec();
+    await this.model
+      .findByIdAndUpdate(sessionId, { $set: { isValid: false, logoutAt: new Date() } })
+      .exec();
   }
 
-  public async invalidateByTokenHash(refreshTokenHash: string): Promise<void> {
-    await this.model.updateMany({ refreshTokenHash }, { $set: { isValid: false } }).exec();
+  public async invalidateByTokenHash(refreshTokenHash: string): Promise<ISessionDocument | null> {
+    const existing = await this.model.findOne({ refreshTokenHash }).exec();
+    if (!existing) return null;
+    const now = new Date();
+    const durationSeconds = existing.createdAt
+      ? Math.max(0, Math.round((now.getTime() - existing.createdAt.getTime()) / 1000))
+      : 0;
+    return this.model
+      .findByIdAndUpdate(
+        existing._id,
+        {
+          $set: {
+            isValid: false,
+            logoutAt: now,
+            durationSeconds,
+          },
+        },
+        { new: true }
+      )
+      .exec();
   }
 
   public async invalidateAllUserSessions(userId: string | Types.ObjectId): Promise<void> {

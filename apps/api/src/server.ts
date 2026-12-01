@@ -10,6 +10,7 @@ import {
 } from '@ai-gurukul/database';
 import Redis from 'ioredis';
 import { createApp } from './app.js';
+import { AdminUserRepository } from './repositories/admin-user.repository.js';
 import { Server } from 'node:http';
 
 process.on('unhandledRejection', (reason, promise) => {
@@ -29,6 +30,7 @@ async function bootstrap(): Promise<void> {
   // Initialize MongoDB connection
   const dbService = DatabaseService.getInstance({
     uri: config.MONGODB_URI,
+    dbName: config.MONGODB_DB_NAME,
     logger,
   });
 
@@ -37,6 +39,7 @@ async function bootstrap(): Promise<void> {
     // Run idempotent seeds asynchronously in background without blocking server port binding
     (async () => {
       try {
+        await new AdminUserRepository().ensureSeededFromEnv(config.ADMIN_EMAILS).catch(() => {});
         await seedCanonicalWisdom().catch(() => {});
         await seedCanonicalKnowledgeGraph().catch(() => {});
         await seedCanonicalDocuments().catch(() => {});
