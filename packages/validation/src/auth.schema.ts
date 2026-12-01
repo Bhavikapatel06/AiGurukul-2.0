@@ -23,6 +23,15 @@ export const LoginRequestSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+export const SimpleLoginRequestSchema = z.object({
+  fullName: z
+    .string()
+    .min(2, 'Full name must be at least 2 characters long')
+    .max(80, 'Full name must be at most 80 characters long')
+    .trim(),
+  email: z.string().email('Please enter a valid email address').toLowerCase().trim(),
+});
+
 export const GoogleAuthRequestSchema = z.object({
   idToken: z.string().min(1, 'Google ID token is required'),
 });

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../hooks/useAuth';
+import { trackActivity } from '../../lib/activity';
 
 // =========================================================================
 // DATA STRUCTURES
@@ -1131,6 +1132,13 @@ export default function AncientKnowledgePage() {
   const handleOpenChapter = useCallback(
     (chapter: ChapterDetail) => {
       setActiveModalChapter(chapter);
+      trackActivity({
+        eventType: 'scripture_read',
+        feature: 'library',
+        entityId: `${currentBook.id}:${chapter.id}`,
+        entityTitle: chapter.englishTitle || chapter.sanskritTitle || chapter.id,
+        metadata: { bookId: currentBook.id, chapterNumber: chapter.number },
+      });
       if (user?.id) {
         setLastReadChapters((prev) => {
           const next = { ...prev, [currentBook.id]: chapter.id };

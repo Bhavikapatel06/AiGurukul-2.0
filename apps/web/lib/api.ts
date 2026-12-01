@@ -11,11 +11,50 @@ export interface ApiResponse<T = any> {
   };
 }
 
+let inFlightRefresh: Promise<boolean> | null = null;
+
+async function attemptSessionRefresh(): Promise<boolean> {
+  if (typeof window === 'undefined') return false;
+  if (inFlightRefresh) return inFlightRefresh;
+
+  inFlightRefresh = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({}),
+      });
+      if (!res.ok) return false;
+      const json = await res.json().catch(() => null);
+      if (json?.success && json?.data?.user) {
+        if (json.data.tokens?.accessToken) {
+          localStorage.setItem('aigurukul_access_token', json.data.tokens.accessToken);
+        }
+        localStorage.setItem('aigurukul_user', JSON.stringify(json.data.user));
+        window.dispatchEvent(
+          new CustomEvent('aigurukul_auth_state_changed', { detail: { user: json.data.user } })
+        );
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
 export async function apiClient<T>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  allowRetry = true
 ): Promise<ApiResponse<T>> {
-  const url = `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const url = `${API_BASE_URL}${normalizedEndpoint}`;
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -39,6 +78,28 @@ export async function apiClient<T>(
       headers,
       credentials: 'include', // Includes HttpOnly cookies (access_token & refresh_token)
     });
+
+    const isAuthMutation =
+      normalizedEndpoint.startsWith('/auth/login') ||
+      normalizedEndpoint.startsWith('/auth/quick-login') ||
+      normalizedEndpoint.startsWith('/auth/register') ||
+      normalizedEndpoint.startsWith('/auth/refresh') ||
+      normalizedEndpoint.startsWith('/auth/logout');
+
+    if (res.status === 401 && allowRetry && !isAuthMutation && typeof window !== 'undefined') {
+      const refreshed = await attemptSessionRefresh();
+      if (refreshed) {
+        const retryHeaders: Record<string, string> = {
+          'Content-Type': 'application/json',
+          ...(options.headers as Record<string, string>),
+        };
+        const freshToken = localStorage.getItem('aigurukul_access_token');
+        if (freshToken) {
+          retryHeaders['Authorization'] = `Bearer ${freshToken}`;
+        }
+        return apiClient<T>(normalizedEndpoint, { ...options, headers: retryHeaders }, false);
+      }
+    }
 
     const json = (await res.json().catch(() => null)) as ApiResponse<T>;
 

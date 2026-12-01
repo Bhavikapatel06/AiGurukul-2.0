@@ -11,3 +11,8 @@ export * from './quiz.repository.js';
 export * from './quiz-attempt.repository.js';
 export * from './gamification.repository.js';
 export * from './manuscript.repository.js';
+export * from './user-activity.repository.js';
+export * from './feedback.repository.js';
+export * from './admin-log.repository.js';
+export * from './admin-user.repository.js';
+export * from './wisdom-history.repository.js';

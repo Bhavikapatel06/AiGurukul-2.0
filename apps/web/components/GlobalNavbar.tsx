@@ -1,25 +1,52 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../hooks/useAuth';
 
 export function GlobalNavbar() {
-  const pathname = usePathname();
-  const { user, loading, logout } = useAuth();
+  const pathname = usePathname() || '/';
+  const router = useRouter();
+  const { user, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [mobileAccountExpanded, setMobileAccountExpanded] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
 
-  // Close mobile drawer on ESC key
+  // Close menus on route change
+  useEffect(() => {
+    setAccountMenuOpen(false);
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
+  // Close menus on ESC key or outside click
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
+      if (e.key === 'Escape') {
+        if (accountMenuOpen) setAccountMenuOpen(false);
+        if (mobileMenuOpen) setMobileMenuOpen(false);
+      }
+    };
+    const handleMouseDown = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+    window.addEventListener('mousedown', handleMouseDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('mousedown', handleMouseDown);
+    };
+  }, [mobileMenuOpen, accountMenuOpen]);
+
+  const handleSignOut = async () => {
+    setAccountMenuOpen(false);
+    setMobileMenuOpen(false);
+    await logout();
+    router.replace('/login');
+  };
 
   // Prevent background scroll when mobile drawer is open
   useEffect(() => {
@@ -201,78 +228,207 @@ export function GlobalNavbar() {
         </nav>
 
         {/* Right Side User / Auth Profile Widget (Right-aligned) */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.6rem', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.6rem', flexShrink: 0, position: 'relative' }}>
           {user ? (
-            <div className="navbar-auth-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-              <div
+            <div className="navbar-auth-desktop" ref={accountMenuRef} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <button
+                type="button"
+                suppressHydrationWarning
+                onClick={() => setAccountMenuOpen((prev) => !prev)}
+                aria-expanded={accountMenuOpen}
+                aria-haspopup="menu"
+                aria-label="Open account menu"
                 style={{
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.5rem',
-                  padding: '0.25rem 0.55rem',
-                  borderRadius: '7px',
-                  background: 'rgba(212, 175, 55, 0.08)',
-                  border: '1px solid rgba(212, 175, 55, 0.2)',
+                  padding: '0.26rem 0.7rem 0.26rem 0.3rem',
+                  borderRadius: '999px',
+                  background: accountMenuOpen ? 'rgba(212, 175, 55, 0.16)' : 'rgba(212, 175, 55, 0.08)',
+                  border: '1px solid rgba(212, 175, 55, 0.32)',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s ease',
                 }}
               >
-                <div
+                <span
+                  aria-hidden="true"
                   style={{
                     width: '26px',
                     height: '26px',
                     borderRadius: '50%',
                     background:
-                      'linear-gradient(135deg, rgba(212, 175, 55, 0.3) 0%, rgba(13, 11, 8, 0.9) 100%)',
-                    border: '1px solid var(--gold-sacred)',
-                    display: 'flex',
+                      'linear-gradient(135deg, rgba(212, 175, 55, 0.28) 0%, rgba(18, 15, 11, 0.96) 100%)',
+                    border: '1px solid rgba(212, 175, 55, 0.6)',
+                    color: 'var(--gold-radiance)',
+                    display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    fontSize: '0.8rem',
+                    fontSize: '0.78rem',
+                    fontWeight: 700,
+                    fontFamily: 'var(--font-serif)',
+                    flexShrink: 0,
                   }}
                 >
-                  🕉️
-                </div>
-                <div style={{ textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
-                  <span
-                    title={user.displayName || user.email}
-                    style={{
-                      fontWeight: 600,
-                      fontSize: '0.8rem',
-                      color: 'var(--text-vellum)',
-                      maxWidth: '120px',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}
-                  >
-                    {user.displayName || user.email?.split('@')[0] || 'Seeker'}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: '0.62rem',
-                      color: 'var(--gold-radiance)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.04em',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {user.role || 'learner'}
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                suppressHydrationWarning
-                onClick={logout}
-                className="btn-outline-sacred"
-                style={{
-                  padding: '0.32rem 0.7rem',
-                  fontSize: '0.78rem',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                }}
-              >
-                Sign Out
+                  {(user.displayName || user.email || 'S').trim().charAt(0).toUpperCase()}
+                </span>
+                <span
+                  style={{
+                    fontWeight: 600,
+                    fontSize: '0.82rem',
+                    color: 'var(--text-vellum)',
+                    maxWidth: '140px',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  }}
+                >
+                  {user.displayName || user.email?.split('@')[0] || 'Seeker'}
+                </span>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontSize: '0.68rem',
+                    color: 'var(--gold-radiance)',
+                    transform: accountMenuOpen ? 'rotate(180deg)' : 'none',
+                    transition: 'transform 0.2s ease',
+                  }}
+                >
+                  ▾
+                </span>
               </button>
+
+              {accountMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="User Account Menu"
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 0.55rem)',
+                    right: 0,
+                    width: '280px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(180deg, #16120D 0%, #0D0B08 100%)',
+                    border: '1px solid rgba(212, 175, 55, 0.36)',
+                    boxShadow: '0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(212, 175, 55, 0.08)',
+                    padding: '1rem',
+                    zIndex: 1100,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.75rem',
+                  }}
+                >
+                  {/* Full Name & Email */}
+                  <div style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.16)', paddingBottom: '0.7rem' }}>
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-serif)',
+                        fontSize: '0.96rem',
+                        fontWeight: 700,
+                        color: 'var(--gold-radiance)',
+                        wordBreak: 'break-word',
+                      }}
+                    >
+                      {user.displayName || 'Seeker'}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        color: 'var(--text-dust)',
+                        marginTop: '0.2rem',
+                        wordBreak: 'break-all',
+                      }}
+                    >
+                      {user.email}
+                    </div>
+                  </div>
+
+                  {/* Account Details */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.32rem',
+                      fontSize: '0.76rem',
+                      color: '#b8ae96',
+                      background: 'rgba(212, 175, 55, 0.05)',
+                      border: '1px solid rgba(212, 175, 55, 0.14)',
+                      borderRadius: '8px',
+                      padding: '0.6rem 0.7rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Role</span>
+                      <strong style={{ color: 'var(--text-vellum)', textTransform: 'capitalize' }}>
+                        {user.role || 'learner'}
+                      </strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Status</span>
+                      <strong style={{ color: '#86EFAC', textTransform: 'capitalize' }}>
+                        {user.status || 'active'}
+                      </strong>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Sessions</span>
+                      <strong style={{ color: 'var(--text-vellum)' }}>{user.loginCount ?? 1}</strong>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <Link
+                      href="/gamification"
+                      onClick={() => setAccountMenuOpen(false)}
+                      className="btn-sacred"
+                      style={{
+                        width: '100%',
+                        textAlign: 'center',
+                        padding: '0.52rem 0.85rem',
+                        fontSize: '0.82rem',
+                        borderRadius: '7px',
+                        textDecoration: 'none',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      Continue Playing Sagas
+                    </Link>
+
+                    {user.role === 'admin' && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="btn-outline-sacred"
+                        style={{
+                          width: '100%',
+                          textAlign: 'center',
+                          padding: '0.46rem 0.85rem',
+                          fontSize: '0.8rem',
+                          borderRadius: '7px',
+                          textDecoration: 'none',
+                          boxSizing: 'border-box',
+                        }}
+                      >
+                        Admin Dashboard
+                      </Link>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      className="btn-outline-sacred"
+                      style={{
+                        width: '100%',
+                        padding: '0.46rem 0.85rem',
+                        fontSize: '0.8rem',
+                        borderRadius: '7px',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="navbar-auth-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -280,25 +436,13 @@ export function GlobalNavbar() {
                 href="/login"
                 className="btn-outline-sacred"
                 style={{
-                  padding: '0.35rem 0.8rem',
-                  fontSize: '0.82rem',
-                  textDecoration: 'none',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="btn-sacred"
-                style={{
                   padding: '0.35rem 0.85rem',
                   fontSize: '0.82rem',
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',
                 }}
               >
-                Enroll
+                Login
               </Link>
             </div>
           )}
@@ -521,59 +665,105 @@ export function GlobalNavbar() {
             </div>
 
             {user ? (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  padding: '0.75rem 1rem',
-                  borderRadius: '10px',
-                  background: 'rgba(212, 175, 55, 0.08)',
-                  border: '1px solid rgba(212, 175, 55, 0.25)',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <div
-                    style={{
-                      width: '34px',
-                      height: '34px',
-                      borderRadius: '50%',
-                      background: 'rgba(212, 175, 55, 0.2)',
-                      border: '1px solid var(--gold-sacred)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '1rem',
-                    }}
-                  >
-                    🕉️
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--text-vellum)' }}>
-                      {user.displayName || user.email?.split('@')[0] || 'Seeker'}
-                    </div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--gold-radiance)', textTransform: 'uppercase' }}>
-                      {user.role || 'learner'}
-                    </div>
-                  </div>
-                </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 <button
                   type="button"
-                  suppressHydrationWarning
-                  onClick={() => {
-                    logout();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="btn-outline-sacred"
+                  onClick={() => setMobileAccountExpanded((p) => !p)}
                   style={{
-                    padding: '0.4rem 0.85rem',
-                    fontSize: '0.82rem',
-                    borderRadius: '6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '100%',
+                    padding: '0.75rem 1rem',
+                    borderRadius: '10px',
+                    background: 'rgba(212, 175, 55, 0.08)',
+                    border: '1px solid rgba(212, 175, 55, 0.25)',
                     cursor: 'pointer',
                   }}
                 >
-                  Sign Out
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                    <span
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '50%',
+                        background:
+                          'linear-gradient(135deg, rgba(212, 175, 55, 0.28) 0%, rgba(18, 15, 11, 0.96) 100%)',
+                        border: '1px solid rgba(212, 175, 55, 0.6)',
+                        color: 'var(--gold-radiance)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.85rem',
+                        fontWeight: 700,
+                        fontFamily: 'var(--font-serif)',
+                      }}
+                    >
+                      {(user.displayName || user.email || 'S').trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span style={{ fontWeight: 600, fontSize: '0.94rem', color: 'var(--text-vellum)' }}>
+                      {user.displayName || user.email?.split('@')[0] || 'Seeker'}
+                    </span>
+                  </div>
+                  <span style={{ color: 'var(--gold-radiance)', fontSize: '0.8rem' }}>
+                    {mobileAccountExpanded ? '▴' : '▾'}
+                  </span>
                 </button>
+
+                {mobileAccountExpanded && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.65rem',
+                      padding: '0.85rem 1rem',
+                      borderRadius: '10px',
+                      background: 'rgba(18, 15, 11, 0.95)',
+                      border: '1px solid rgba(212, 175, 55, 0.24)',
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700, color: 'var(--gold-radiance)', fontSize: '0.92rem' }}>
+                        {user.displayName}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-dust)', wordBreak: 'break-all' }}>
+                        {user.email}
+                      </div>
+                    </div>
+                    <div style={{ fontSize: '0.76rem', color: '#b8ae96', display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Role: <strong style={{ color: 'var(--text-vellum)', textTransform: 'capitalize' }}>{user.role || 'learner'}</strong></span>
+                      <span>Status: <strong style={{ color: '#86EFAC' }}>{user.status || 'active'}</strong></span>
+                      <span>Logins: <strong style={{ color: 'var(--text-vellum)' }}>{user.loginCount ?? 1}</strong></span>
+                    </div>
+                    <Link
+                      href="/gamification"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="btn-sacred"
+                      style={{ textAlign: 'center', padding: '0.55rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.85rem' }}
+                    >
+                      Continue Playing Sagas
+                    </Link>
+                    {user.role === 'admin' && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="btn-outline-sacred"
+                        style={{ textAlign: 'center', padding: '0.5rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.84rem' }}
+                      >
+                        Admin Dashboard
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      suppressHydrationWarning
+                      onClick={handleSignOut}
+                      className="btn-outline-sacred"
+                      style={{ padding: '0.5rem', fontSize: '0.84rem', borderRadius: '8px', cursor: 'pointer' }}
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <div style={{ display: 'flex', gap: '0.75rem' }}>

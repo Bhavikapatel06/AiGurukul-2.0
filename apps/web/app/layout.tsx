@@ -3,6 +3,8 @@ import { Cinzel, Plus_Jakarta_Sans } from 'next/font/google';
 import '../styles/globals.css';
 import { GlobalNavbar } from '../components/GlobalNavbar';
 import { GlobalFooter } from '../components/GlobalFooter';
+import { AppTelemetryAndFeedback } from '../components/AppTelemetryAndFeedback';
+import { AuthGate } from '../components/AuthGate';
 
 const cinzel = Cinzel({
   subsets: ['latin'],
@@ -38,7 +40,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${cinzel.variable} ${plusJakartaSans.variable}`} suppressHydrationWarning>
       <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%', maxWidth: '100vw', overflowX: 'hidden' }} suppressHydrationWarning>
         <GlobalNavbar />
-        <main style={{ flex: 1, width: '100%', overflowX: 'hidden' }}>{children}</main>
+        <main style={{ flex: 1, width: '100%', overflowX: 'hidden' }}>
+          <AuthGate>{children}</AuthGate>
+        </main>
+        <AppTelemetryAndFeedback />
         <GlobalFooter />
       </body>
     </html>

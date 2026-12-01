@@ -1,4 +1,5 @@
 import { Router, RequestHandler } from 'express';
+import { ApiConfig } from '@ai-gurukul/config';
 import { HealthController } from '../controllers/health.controller.js';
 import { AuthController } from '../controllers/auth.controller.js';
 import { AdminController } from '../controllers/admin.controller.js';
@@ -10,6 +11,10 @@ import { RAGController } from '../controllers/rag.controller.js';
 import { QuizController } from '../controllers/quiz.controller.js';
 import { GamificationController } from '../controllers/gamification.controller.js';
 import { LanguageController } from '../controllers/language.controller.js';
+import { ActivityController } from '../controllers/activity.controller.js';
+import { FeedbackController } from '../controllers/feedback.controller.js';
+import { UserRepository } from '../repositories/user.repository.js';
+import { AdminUserRepository } from '../repositories/admin-user.repository.js';
 import { createHealthRouter } from './health.routes.js';
 import { createAuthRouter } from './auth.routes.js';
 import { createAdminRouter } from './admin.routes.js';
@@ -21,6 +26,8 @@ import { createRAGRouter } from './rag.routes.js';
 import { createQuizRouter } from './quiz.routes.js';
 import { createGamificationRouter } from './gamification.routes.js';
 import { createLanguageRouter } from './language.routes.js';
+import { createActivityRouter } from './activity.routes.js';
+import { createFeedbackRouter } from './feedback.routes.js';
 
 export interface AppRoutersOptions {
   healthController: HealthController;
@@ -34,6 +41,11 @@ export interface AppRoutersOptions {
   quizController?: QuizController;
   gamificationController?: GamificationController;
   languageController?: LanguageController;
+  activityController?: ActivityController;
+  feedbackController?: FeedbackController;
+  userRepo?: UserRepository;
+  adminUserRepo?: AdminUserRepository;
+  config?: ApiConfig;
   jwtSecret?: string;
   authLimiter?: RequestHandler;
 }
@@ -52,6 +64,11 @@ export function createApiRouter(options: AppRoutersOptions): Router {
     quizController,
     gamificationController,
     languageController,
+    activityController,
+    feedbackController,
+    userRepo,
+    adminUserRepo,
+    config,
     jwtSecret = 'default_secret',
   } = options;
 
@@ -117,9 +134,21 @@ export function createApiRouter(options: AppRoutersOptions): Router {
     v1.use('/languages', createLanguageRouter({ controller: languageController }));
   }
 
+  // Mount Activity and Feedback routes
+  if (activityController) {
+    v1.use('/activity', createActivityRouter({ activityController, jwtSecret }));
+  }
+
+  if (feedbackController) {
+    v1.use('/feedback', createFeedbackRouter({ feedbackController, jwtSecret }));
+  }
+
   // Mount Admin routes if controller provided
   if (adminController) {
-    v1.use('/admin', createAdminRouter({ adminController, jwtSecret }));
+    v1.use(
+      '/admin',
+      createAdminRouter({ adminController, jwtSecret, config, userRepo, adminUserRepo })
+    );
   }
 
   router.use('/api/v1', v1);

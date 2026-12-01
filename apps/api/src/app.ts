@@ -15,6 +15,9 @@ import { HealthService } from './services/health.service.js';
 import { AuthController } from './controllers/auth.controller.js';
 import { AuthService } from './services/auth.service.js';
 import { AdminController } from './controllers/admin.controller.js';
+import { AdminService } from './services/admin.service.js';
+import { ActivityController } from './controllers/activity.controller.js';
+import { FeedbackController } from './controllers/feedback.controller.js';
 import { WisdomController } from './controllers/wisdom.controller.js';
 import { WisdomService } from './services/wisdom.service.js';
 import { AyurvedaController } from './controllers/ayurveda.controller.js';
@@ -47,6 +50,11 @@ import {
   QuizAttemptRepository,
   GamificationRepository,
   ManuscriptRepository,
+  UserActivityRepository,
+  FeedbackRepository,
+  AdminLogRepository,
+  AdminUserRepository,
+  WisdomHistoryRepository,
 } from './repositories/index.js';
 import { GoogleAuthService } from './services/google-auth.service.js';
 import { DatabaseService } from '@ai-gurukul/database';
@@ -209,11 +217,25 @@ export function createApp(options: CreateAppOptions): Express {
   const quizAttemptRepo = options.quizAttemptRepo || new QuizAttemptRepository();
   const gamificationRepo = options.gamificationRepo || new GamificationRepository();
   const manuscriptRepo = options.manuscriptRepo || new ManuscriptRepository();
+  const activityRepo = new UserActivityRepository();
+  const feedbackRepo = new FeedbackRepository();
+  const adminLogRepo = new AdminLogRepository();
+  const adminUserRepo = new AdminUserRepository();
+  const wisdomHistoryRepo = new WisdomHistoryRepository();
 
   const googleAuthService = new GoogleAuthService(config, logger);
   const authService =
     options.authService ||
-    new AuthService(userRepo, sessionRepo, googleAuthService, config, logger);
+    new AuthService(
+      userRepo,
+      sessionRepo,
+      googleAuthService,
+      config,
+      logger,
+      activityRepo,
+      adminLogRepo,
+      adminUserRepo
+    );
 
   const storageProvider = StorageProviderFactory.create(config.STORAGE_PROVIDER);
   const embeddingProvider = EmbeddingProviderFactory.create(config.EMBEDDING_PROVIDER);
@@ -251,7 +273,8 @@ export function createApp(options: CreateAppOptions): Express {
       userRepo,
       aiProvider,
       logger,
-      ragService
+      ragService,
+      wisdomHistoryRepo
     );
 
   const ayurvedaService = options.ayurvedaService || new AyurvedaService(ayurvedaRepo);
@@ -274,7 +297,17 @@ export function createApp(options: CreateAppOptions): Express {
   const healthService = new HealthService(dbService, redisClient);
   const healthController = new HealthController(healthService);
   const authController = new AuthController(authService, config);
-  const adminController = new AdminController(userRepo);
+  const adminService = new AdminService(
+    userRepo,
+    sessionRepo,
+    feedbackRepo,
+    adminLogRepo,
+    config,
+    adminUserRepo
+  );
+  const adminController = new AdminController(adminService);
+  const activityController = new ActivityController(activityRepo, userRepo);
+  const feedbackController = new FeedbackController(feedbackRepo, userRepo, activityRepo);
   const wisdomController = new WisdomController(wisdomService);
   const ayurvedaController = new AyurvedaController(ayurvedaService);
   const knowledgeGraphController = new KnowledgeGraphController(graphService);
@@ -297,6 +330,11 @@ export function createApp(options: CreateAppOptions): Express {
     quizController,
     gamificationController,
     languageController,
+    activityController,
+    feedbackController,
+    userRepo,
+    adminUserRepo,
+    config,
     jwtSecret: config.JWT_ACCESS_SECRET,
     authLimiter,
   });

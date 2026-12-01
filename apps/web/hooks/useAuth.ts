@@ -2,7 +2,13 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { apiClient } from '../lib/api';
-import { UserDTO, RegisterRequestDTO, LoginRequestDTO, AuthResponseData } from '@ai-gurukul/types';
+import {
+  UserDTO,
+  RegisterRequestDTO,
+  LoginRequestDTO,
+  SimpleLoginRequestDTO,
+  AuthResponseData,
+} from '@ai-gurukul/types';
 
 const TOKEN_KEY = 'aigurukul_access_token';
 const USER_KEY = 'aigurukul_user';
@@ -56,18 +62,6 @@ export function useAuth() {
   }, []);
 
   const fetchProfile = useCallback(async () => {
-    const token = typeof window !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null;
-
-    // If there is no token, seeker is unauthenticated - do not issue failing requests to /auth/me
-    if (!token) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(USER_KEY);
-      }
-      setUser(null);
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     setError(null);
 
@@ -84,22 +78,14 @@ export function useAuth() {
       setUser(activeUser);
       if (typeof window !== 'undefined') {
         localStorage.setItem(USER_KEY, JSON.stringify(activeUser));
+        notifyAuthState(activeUser);
       }
     } else {
-      // If server explicitly returns Unauthorized or invalid token, clear expired credentials
-      if (
-        res.error?.code === 'UNAUTHORIZED' ||
-        res.error?.code === 'AUTHENTICATION_ERROR' ||
-        res.error?.code === 'HTTP_ERROR' ||
-        res.error?.message?.toLowerCase().includes('token') ||
-        res.error?.message?.toLowerCase().includes('unauthorized')
-      ) {
-        if (typeof window !== 'undefined') {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(USER_KEY);
-        }
-        setUser(null);
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
       }
+      setUser(null);
     }
     setLoading(false);
   }, []);
@@ -107,6 +93,33 @@ export function useAuth() {
   useEffect(() => {
     fetchProfile();
   }, [fetchProfile]);
+
+  const quickLogin = async (dto: SimpleLoginRequestDTO): Promise<UserDTO | null> => {
+    setLoading(true);
+    setError(null);
+    const res = await apiClient<AuthResponseData>('/auth/quick-login', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    });
+
+    if (res.success && res.data?.user) {
+      const authenticatedUser = res.data.user;
+      if (typeof window !== 'undefined') {
+        if (res.data.tokens?.accessToken) {
+          localStorage.setItem(TOKEN_KEY, res.data.tokens.accessToken);
+        }
+        localStorage.setItem(USER_KEY, JSON.stringify(authenticatedUser));
+        notifyAuthState(authenticatedUser);
+      }
+      setUser(authenticatedUser);
+      setLoading(false);
+      return authenticatedUser;
+    } else {
+      setError(res.error?.message || 'Unable to sign in');
+      setLoading(false);
+      return null;
+    }
+  };
 
   const login = async (dto: LoginRequestDTO): Promise<boolean> => {
     setLoading(true);
@@ -184,6 +197,7 @@ export function useAuth() {
     isAuthenticated: Boolean(user),
     loading,
     error,
+    quickLogin,
     login,
     register,
     logout,

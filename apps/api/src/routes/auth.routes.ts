@@ -5,6 +5,7 @@ import { validateBody } from '../middlewares/validate.middleware.js';
 import {
   RegisterRequestSchema,
   LoginRequestSchema,
+  SimpleLoginRequestSchema,
   GoogleAuthRequestSchema,
   RefreshTokenRequestSchema,
   UpdateProfileSchema,
@@ -26,6 +27,12 @@ export function createAuthRouter(options: AuthRoutesOptions): Router {
 
   // Public authentication endpoints with brute-force protection
   router.post('/register', limit, validateBody(RegisterRequestSchema), authController.register);
+  router.post(
+    '/quick-login',
+    limit,
+    validateBody(SimpleLoginRequestSchema),
+    authController.quickLogin
+  );
   router.post('/login', limit, validateBody(LoginRequestSchema), authController.login);
   router.post('/google', limit, validateBody(GoogleAuthRequestSchema), authController.googleLogin);
   router.post('/refresh', limit, validateBody(RefreshTokenRequestSchema), authController.refresh);

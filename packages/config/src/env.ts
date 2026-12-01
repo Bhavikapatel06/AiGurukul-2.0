@@ -16,6 +16,8 @@ export const ApiEnvSchema = CommonEnvSchema.extend({
   PORT: z.coerce.number().default(10000),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   MONGODB_URI: z.string().default('mongodb://localhost:27017/aigurukul_dev'),
+  MONGODB_DB_NAME: z.string().default('ai_gurukul'),
+  ADMIN_EMAILS: z.string().default(''),
   REDIS_URL: z.string().default('redis://localhost:6379'),
 
   // Secrets (Provide sensible local dev defaults if not in production)
@@ -56,6 +58,18 @@ export const WorkerEnvSchema = CommonEnvSchema.extend({
 
 export type ApiConfig = z.infer<typeof ApiEnvSchema>;
 export type WorkerConfig = z.infer<typeof WorkerEnvSchema>;
+
+export function parseAdminEmails(raw?: string): string[] {
+  if (!raw) return [];
+  return Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((email) => email.trim().toLowerCase())
+        .filter((email) => email.length > 0 && email.includes('@'))
+    )
+  );
+}
 
 export function loadApiConfig(overrides?: Record<string, unknown>): ApiConfig {
   const isTest = (overrides?.NODE_ENV || process.env.NODE_ENV) === 'test';

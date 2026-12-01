@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { ForbiddenError, JwtUserPayload, UnauthorizedError, UserRole } from '@ai-gurukul/types';
+import { ApiConfig, parseAdminEmails } from '@ai-gurukul/config';
+import { UserRepository } from '../repositories/user.repository.js';
+import { AdminUserRepository } from '../repositories/admin-user.repository.js';
 import { verifyAccessToken } from '../utils/crypto.util.js';
 
 // Extend Express Request interface to include authenticated user
@@ -59,6 +62,60 @@ export function requireRole(allowedRoles: UserRole[]) {
     }
 
     return next();
+  };
+}
+
+/**
+ * Middleware that enforces strict backend admin verification against MongoDB and the configured
+ * authorized admin email allowlist.
+ */
+export function requireAdmin(
+  jwtSecret: string,
+  config: ApiConfig,
+  userRepo: UserRepository,
+  adminUserRepo?: AdminUserRepository
+) {
+  const resolvedAdminRepo = adminUserRepo || new AdminUserRepository();
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    requireAuth(jwtSecret)(req, _res, async (authErr?: unknown) => {
+      if (authErr) {
+        return next(authErr);
+      }
+
+      try {
+        if (!req.user) {
+          return next(new UnauthorizedError('Authentication required'));
+        }
+
+        const user = await userRepo.findById(req.user.sub);
+        if (!user) {
+          return next(new UnauthorizedError('User account no longer exists'));
+        }
+
+        if (user.status === 'disabled') {
+          return next(new ForbiddenError('Your account has been disabled by an administrator'));
+        }
+
+        const allowedAdminEmails = await resolvedAdminRepo.getAuthorizedEmails(config.ADMIN_EMAILS);
+        if (config.NODE_ENV !== 'test' && allowedAdminEmails.length === 0) {
+          return next(new ForbiddenError('Admin access is not configured on this server'));
+        }
+
+        const emailAllowed =
+          allowedAdminEmails.length === 0 ||
+          allowedAdminEmails.includes(user.email.toLowerCase().trim());
+
+        if (user.role !== 'admin' || !emailAllowed) {
+          return next(
+            new ForbiddenError('Access denied: Account is not authorized for admin dashboard')
+          );
+        }
+
+        return next();
+      } catch (err) {
+        return next(err);
+      }
+    });
   };
 }
 

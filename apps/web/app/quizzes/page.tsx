@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { apiClient } from '../../lib/api';
+import { trackActivity } from '../../lib/activity';
 
 interface QuizSummary {
   id: string;
@@ -155,6 +156,13 @@ export default function QuizzesPage() {
       const res = await apiClient<ActiveQuiz>(`/quizzes/${quizId}`);
       if (res.success && res.data) {
         setActiveQuiz(res.data);
+        trackActivity({
+          eventType: 'quiz_started',
+          feature: 'quiz',
+          entityId: quizId,
+          entityTitle: res.data.title,
+          metadata: { domain: res.data.domain, difficulty: res.data.difficulty },
+        });
         setCurrentQuestionIdx(0);
         setSelectedAnswers({});
         setQuizTimer(0);
@@ -193,6 +201,20 @@ export default function QuizzesPage() {
 
       if (res.success && res.data) {
         setAttemptResult(res.data);
+        trackActivity({
+          eventType: 'quiz_completed',
+          feature: 'quiz',
+          entityId: activeQuiz.id,
+          entityTitle: activeQuiz.title,
+          durationSeconds: quizTimer,
+          metadata: {
+            domain: activeQuiz.domain,
+            difficulty: activeQuiz.difficulty,
+            score: res.data.score,
+            percentage: res.data.percentage,
+            passed: res.data.passed,
+          },
+        });
       } else {
         setErrorMsg(res.error?.message || 'Failed to evaluate quiz submission');
       }
@@ -260,6 +282,13 @@ export default function QuizzesPage() {
 
       if (res.success && res.data) {
         setActiveQuiz(res.data);
+        trackActivity({
+          eventType: 'quiz_started',
+          feature: 'quiz',
+          entityId: res.data.id,
+          entityTitle: res.data.title,
+          metadata: { domain: res.data.domain, difficulty: res.data.difficulty },
+        });
         setCurrentQuestionIdx(0);
         setSelectedAnswers({});
         setQuizTimer(0);
