@@ -154,7 +154,7 @@ export default function HomePage() {
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
-            gap: '0.65rem',
+            gap: '0.55rem',
             marginBottom: '1.25rem',
             flexWrap: 'wrap',
           }}
@@ -162,47 +162,70 @@ export default function HomePage() {
           <span
             className="badge hero-badge"
             style={{
-              borderColor: 'var(--gold-sacred)',
-              color: 'var(--gold-radiance)',
-              background: 'rgba(212, 175, 55, 0.12)',
-              padding: '0.35rem 0.95rem',
-              fontWeight: 600,
+              borderColor: 'rgba(212, 175, 55, 0.24)',
+              color: '#D5CCB4',
+              background: 'rgba(212, 175, 55, 0.04)',
+              padding: '0.32rem 0.8rem',
+              fontSize: '0.76rem',
+              fontWeight: 500,
+              textTransform: 'none',
+              letterSpacing: '0.02em',
+              whiteSpace: 'nowrap',
             }}
           >
-            🕉️ AI GURUKUL 2.0 • ALL PHASES COMPLETE
+            <span aria-hidden="true" style={{ opacity: 0.8 }}>🌐</span>
+            <span>6 Languages</span>
           </span>
           <span
             className="badge hero-badge"
             style={{
-              borderColor: 'rgba(94, 234, 212, 0.4)',
-              color: '#5eead4',
-              background: 'rgba(94, 234, 212, 0.08)',
-              padding: '0.35rem 0.85rem',
+              borderColor: 'rgba(212, 175, 55, 0.24)',
+              color: '#D5CCB4',
+              background: 'rgba(212, 175, 55, 0.04)',
+              padding: '0.32rem 0.8rem',
+              fontSize: '0.76rem',
+              fontWeight: 500,
+              textTransform: 'none',
+              letterSpacing: '0.02em',
+              whiteSpace: 'nowrap',
             }}
           >
-            ✓ 204 Unit &amp; Integration Tests
+            <span aria-hidden="true" style={{ opacity: 0.8 }}>🧘</span>
+            <span>5 Wisdom Mentors</span>
           </span>
           <span
             className="badge hero-badge"
             style={{
-              borderColor: 'rgba(56, 189, 248, 0.4)',
-              color: '#38bdf8',
-              background: 'rgba(56, 189, 248, 0.08)',
-              padding: '0.35rem 0.85rem',
+              borderColor: 'rgba(212, 175, 55, 0.24)',
+              color: '#D5CCB4',
+              background: 'rgba(212, 175, 55, 0.04)',
+              padding: '0.32rem 0.8rem',
+              fontSize: '0.76rem',
+              fontWeight: 500,
+              textTransform: 'none',
+              letterSpacing: '0.02em',
+              whiteSpace: 'nowrap',
             }}
           >
-            🪶 6 Languages &amp; Virtual Keyboards
+            <span aria-hidden="true" style={{ opacity: 0.8 }}>📜</span>
+            <span>6 Knowledge Traditions</span>
           </span>
           <span
             className="badge hero-badge"
             style={{
-              borderColor: 'rgba(234, 179, 8, 0.4)',
-              color: '#eab308',
-              background: 'rgba(234, 179, 8, 0.08)',
-              padding: '0.35rem 0.85rem',
+              borderColor: 'rgba(212, 175, 55, 0.24)',
+              color: '#D5CCB4',
+              background: 'rgba(212, 175, 55, 0.04)',
+              padding: '0.32rem 0.8rem',
+              fontSize: '0.76rem',
+              fontWeight: 500,
+              textTransform: 'none',
+              letterSpacing: '0.02em',
+              whiteSpace: 'nowrap',
             }}
           >
-            🏆 5 Seeker Tiers &amp; 3x4 Jigsaw
+            <span aria-hidden="true" style={{ opacity: 0.8 }}>🏆</span>
+            <span>Interactive Learning</span>
           </span>
         </div>
 

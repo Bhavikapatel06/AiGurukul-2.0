@@ -8,3 +8,4 @@ export * from './graph.js';
 export * from './quiz.js';
 export * from './gamification.js';
 export * from './language.js';
+export * from './admin.js';

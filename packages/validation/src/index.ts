@@ -7,3 +7,4 @@ export * from './rag.schema.js';
 export * from './quiz.schema.js';
 export * from './gamification.schema.js';
 export * from './language.schema.js';
+export * from './admin.schema.js';

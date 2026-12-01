@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../hooks/useAuth';
+import { trackActivity } from '../../lib/activity';
 import {
   ConversationDTO,
   MessageCitation,
@@ -454,6 +455,13 @@ export default function WisdomChatPage() {
 
     const persona = overridePersona || selectedPersona;
     setInputText('');
+    trackActivity({
+      eventType: 'mentor_chat',
+      feature: 'mentor',
+      entityId: persona,
+      entityTitle: `Mentor: ${persona}`,
+      metadata: { persona },
+    });
 
     // Append user message locally for immediate feedback
     const tempUserMsg: MessageDTO = {

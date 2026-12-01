@@ -2,6 +2,7 @@ import {
   ConversationRepository,
   MessageRepository,
   WisdomVerseRepository,
+  WisdomHistoryRepository,
   UserRepository,
 } from '../repositories/index.js';
 import { AIProvider, AIMessage } from '@ai-gurukul/ai';
@@ -42,6 +43,7 @@ export class WisdomService {
   private readonly aiProvider: AIProvider;
   private readonly logger: Logger;
   private readonly ragService?: RAGService;
+  private readonly wisdomHistoryRepo: WisdomHistoryRepository;
 
   constructor(
     conversationRepo: ConversationRepository,
@@ -50,7 +52,8 @@ export class WisdomService {
     userRepo: UserRepository,
     aiProvider: AIProvider,
     logger: Logger,
-    ragService?: RAGService
+    ragService?: RAGService,
+    wisdomHistoryRepo?: WisdomHistoryRepository
   ) {
     this.conversationRepo = conversationRepo;
     this.messageRepo = messageRepo;
@@ -59,6 +62,33 @@ export class WisdomService {
     this.aiProvider = aiProvider;
     this.logger = logger;
     this.ragService = ragService;
+    this.wisdomHistoryRepo = wisdomHistoryRepo || new WisdomHistoryRepository();
+  }
+
+  private async saveWisdomHistoryEntry(params: {
+    userId: string;
+    userName?: string;
+    userEmail?: string;
+    conversationId: string;
+    persona: string;
+    question: string;
+    answer: string;
+    citationsCount: number;
+  }): Promise<void> {
+    await this.wisdomHistoryRepo
+      .recordExchange({
+        userId: params.userId,
+        userName: params.userName || null,
+        userEmail: params.userEmail || null,
+        conversationId: params.conversationId,
+        persona: params.persona,
+        question: params.question,
+        answer: params.answer,
+        citationsCount: params.citationsCount,
+      })
+      .catch((err) => {
+        this.logger.warn({ err }, 'Non-blocking wisdom_history write failed');
+      });
   }
 
   /**
@@ -254,6 +284,16 @@ export class WisdomService {
       messages.push(assistantMsg.toDTO());
 
       await this.conversationRepo.updateActivity(conversation._id.toString(), 2);
+      await this.saveWisdomHistoryEntry({
+        userId,
+        userName: user?.displayName,
+        userEmail: user?.email,
+        conversationId: conversation._id.toString(),
+        persona,
+        question: initialMessage,
+        answer: cleanContent,
+        citationsCount: citations.length,
+      });
     }
 
     return {
@@ -402,6 +442,16 @@ export class WisdomService {
 
       // 10. Update conversation activity and message counts
       await this.conversationRepo.updateActivity(conversationId, 2);
+      await this.saveWisdomHistoryEntry({
+        userId,
+        userName: user?.displayName,
+        userEmail: user?.email,
+        conversationId,
+        persona: conversation.persona,
+        question: query,
+        answer: cleanContent,
+        citationsCount: citations.length,
+      });
 
       // 11. Signal SSE completion with clean content
       callbacks.onDone({
@@ -487,6 +537,16 @@ export class WisdomService {
     });
 
     await this.conversationRepo.updateActivity(conversationId, 2);
+    await this.saveWisdomHistoryEntry({
+      userId,
+      userName: user?.displayName,
+      userEmail: user?.email,
+      conversationId,
+      persona: conversation.persona,
+      question: query,
+      answer: cleanContent,
+      citationsCount: citations.length,
+    });
 
     return assistantMsg.toDTO();
   }

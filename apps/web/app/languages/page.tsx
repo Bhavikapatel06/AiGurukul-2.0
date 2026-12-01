@@ -13,6 +13,7 @@ import {
   ImageOCRResultDTO,
 } from '@ai-gurukul/types';
 import { apiClient } from '../../lib/api';
+import { trackActivity } from '../../lib/activity';
 
 const CANONICAL_MANUSCRIPTS: ManuscriptDTO[] = [
   {
@@ -776,6 +777,16 @@ export default function LanguagesPage() {
       });
       if (res.success && res.data) {
         setTransResult(res.data);
+        trackActivity({
+          eventType: 'translation_used',
+          feature: 'translation',
+          entityTitle: `${transSourceLang} -> ${transTargetLang}`,
+          metadata: {
+            sourceLanguage: transSourceLang,
+            targetLanguage: transTargetLang,
+            mode: 'translate',
+          },
+        });
       } else {
         setTransError(res.error?.message || 'Translation failed');
       }

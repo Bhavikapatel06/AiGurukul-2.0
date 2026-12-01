@@ -2,6 +2,7 @@ import { Schema, model, Document, Model } from 'mongoose';
 import {
   UserDTO,
   UserRole,
+  UserAccountStatus,
   WisdomPersona,
   SupportedLanguage,
   OAuthProviderInfo,
@@ -12,6 +13,7 @@ export interface IUserDocument extends Document {
   passwordHash?: string | null;
   displayName: string;
   role: UserRole;
+  status: UserAccountStatus;
   oauthProviders: OAuthProviderInfo[];
   preferences: {
     defaultPersona: WisdomPersona;
@@ -19,6 +21,8 @@ export interface IUserDocument extends Document {
     notificationsEnabled: boolean;
   };
   isEmailVerified: boolean;
+  lastLogin?: Date | null;
+  loginCount: number;
   createdAt: Date;
   updatedAt: Date;
   toDTO(): UserDTO;
@@ -86,12 +90,19 @@ export const UserSchema = new Schema<IUserDocument>(
       required: true,
       trim: true,
       minlength: 2,
-      maxlength: 50,
+      maxlength: 80,
     },
     role: {
       type: String,
       enum: ['learner', 'scholar', 'admin'],
       default: 'learner',
+      required: true,
+      index: true,
+    },
+    status: {
+      type: String,
+      enum: ['active', 'disabled'],
+      default: 'active',
       required: true,
       index: true,
     },
@@ -111,8 +122,19 @@ export const UserSchema = new Schema<IUserDocument>(
       type: Boolean,
       default: false,
     },
+    lastLogin: {
+      type: Date,
+      default: null,
+      index: true,
+    },
+    loginCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
   },
   {
+    collection: 'users',
     timestamps: true,
     strict: 'throw',
     toJSON: {
@@ -132,6 +154,8 @@ UserSchema.index(
   { 'oauthProviders.provider': 1, 'oauthProviders.providerId': 1 },
   { sparse: true }
 );
+UserSchema.index({ createdAt: -1 });
+UserSchema.index({ status: 1, role: 1 });
 
 // Method to format document cleanly as UserDTO
 UserSchema.methods.toDTO = function (): UserDTO {
@@ -140,6 +164,7 @@ UserSchema.methods.toDTO = function (): UserDTO {
     email: this.email,
     displayName: this.displayName,
     role: this.role,
+    status: this.status || 'active',
     preferences: {
       defaultPersona: this.preferences?.defaultPersona || 'krishna',
       language: this.preferences?.language || 'en',
@@ -147,6 +172,8 @@ UserSchema.methods.toDTO = function (): UserDTO {
     },
     isEmailVerified: this.isEmailVerified,
     oauthProviders: this.oauthProviders || [],
+    lastLogin: this.lastLogin ? this.lastLogin.toISOString() : null,
+    loginCount: this.loginCount ?? 0,
     createdAt: this.createdAt ? this.createdAt.toISOString() : new Date().toISOString(),
     updatedAt: this.updatedAt ? this.updatedAt.toISOString() : new Date().toISOString(),
   };
