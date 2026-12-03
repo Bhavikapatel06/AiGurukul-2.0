@@ -13,6 +13,7 @@ export function createActivityRouter(options: ActivityRoutesOptions): Router {
   const router = Router();
   const { activityController, jwtSecret } = options;
 
+  router.get('/', requireAuth(jwtSecret), activityController.listMine);
   router.post(
     '/',
     optionalAuth(jwtSecret),

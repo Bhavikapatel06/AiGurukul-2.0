@@ -12,9 +12,24 @@ export interface ApiResponse<T = any> {
 }
 
 let inFlightRefresh: Promise<boolean> | null = null;
+let refreshBlockedUntil = 0;
+
+function hasClientSessionHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return Boolean(
+      localStorage.getItem('aigurukul_access_token') || localStorage.getItem('aigurukul_user')
+    );
+  } catch {
+    return false;
+  }
+}
 
 async function attemptSessionRefresh(): Promise<boolean> {
   if (typeof window === 'undefined') return false;
+  if (!hasClientSessionHint() || Date.now() < refreshBlockedUntil) {
+    return false;
+  }
   if (inFlightRefresh) return inFlightRefresh;
 
   inFlightRefresh = (async () => {
@@ -25,9 +40,15 @@ async function attemptSessionRefresh(): Promise<boolean> {
         credentials: 'include',
         body: JSON.stringify({}),
       });
-      if (!res.ok) return false;
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          refreshBlockedUntil = Date.now() + 5000;
+        }
+        return false;
+      }
       const json = await res.json().catch(() => null);
       if (json?.success && json?.data?.user) {
+        refreshBlockedUntil = 0;
         if (json.data.tokens?.accessToken) {
           localStorage.setItem('aigurukul_access_token', json.data.tokens.accessToken);
         }
@@ -46,6 +67,10 @@ async function attemptSessionRefresh(): Promise<boolean> {
   })();
 
   return inFlightRefresh;
+}
+
+export function resetRefreshCooldown(): void {
+  refreshBlockedUntil = 0;
 }
 
 export async function apiClient<T>(
@@ -86,7 +111,13 @@ export async function apiClient<T>(
       normalizedEndpoint.startsWith('/auth/refresh') ||
       normalizedEndpoint.startsWith('/auth/logout');
 
-    if (res.status === 401 && allowRetry && !isAuthMutation && typeof window !== 'undefined') {
+    if (
+      res.status === 401 &&
+      allowRetry &&
+      !isAuthMutation &&
+      typeof window !== 'undefined' &&
+      hasClientSessionHint()
+    ) {
       const refreshed = await attemptSessionRefresh();
       if (refreshed) {
         const retryHeaders: Record<string, string> = {
@@ -108,6 +139,7 @@ export async function apiClient<T>(
         try {
           localStorage.removeItem('aigurukul_access_token');
           localStorage.removeItem('aigurukul_user');
+          window.dispatchEvent(new CustomEvent('aigurukul_auth_state_changed', { detail: { user: null } }));
         } catch {
           // ignore
         }
@@ -115,7 +147,7 @@ export async function apiClient<T>(
       return {
         success: false,
         error: json?.error || {
-          code: res.status === 401 ? 'UNAUTHORIZED' : 'HTTP_ERROR',
+          code: res.status === 401 ? 'UNAUTHORIZED' : `HTTP_${res.status}`,
           message: (json as any)?.message || `Request failed with status ${res.status}`,
         },
       };

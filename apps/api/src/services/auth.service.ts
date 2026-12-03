@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { ApiConfig } from '@ai-gurukul/config';
 import { Logger } from '@ai-gurukul/logging';
 import {
@@ -8,6 +9,7 @@ import {
   LoginRequestDTO,
   NotFoundError,
   RegisterRequestDTO,
+  ServiceUnavailableError,
   SimpleLoginRequestDTO,
   UnauthorizedError,
   BadRequestError,
@@ -69,6 +71,14 @@ export class AuthService {
     this.adminUserRepo = adminUserRepo || new AdminUserRepository();
   }
 
+  private ensureDatabaseReady(): void {
+    if (mongoose.connection.readyState !== 1) {
+      throw new ServiceUnavailableError(
+        'Database connection is currently unavailable. Please try again shortly.'
+      );
+    }
+  }
+
   private async isAuthorizedAdminEmail(email: string): Promise<boolean> {
     return this.adminUserRepo.isAuthorizedAdminEmail(email, this.config.ADMIN_EMAILS);
   }
@@ -112,16 +122,22 @@ export class AuthService {
   }
 
   /**
-   * Prototype Name + Email login flow.
-   * NOTE: Does not verify email ownership via password/OTP. Before enabling production
-   * admin access on public networks, integrate OTP or magic-link email verification.
+   * Classroom / Demo Name + Email Quick Login flow.
+   * Respects credentialed account boundaries: accounts registered with a password or Google OAuth
+   * cannot be impersonated via passwordless quick login.
    */
   public async quickLogin(
     dto: SimpleLoginRequestDTO,
     clientInfo: ClientConnectionInfo = {}
   ): Promise<AuthResponseData> {
+    this.ensureDatabaseReady();
+
     const normalizedEmail = dto.email.toLowerCase().trim();
     const trimmedName = dto.fullName.trim();
+    if (trimmedName.length < 2 || !normalizedEmail.includes('@')) {
+      throw new BadRequestError('Valid name and email address are required');
+    }
+
     const isAdminEmail = await this.isAuthorizedAdminEmail(normalizedEmail);
 
     let user = await this.userRepo.findByEmail(normalizedEmail);
@@ -129,6 +145,15 @@ export class AuthService {
     if (user) {
       if (user.status === 'disabled') {
         throw new ForbiddenError('Your account has been disabled by an administrator');
+      }
+
+      const hasCredentialedAuth =
+        Boolean(user.passwordHash) ||
+        (Array.isArray(user.oauthProviders) && user.oauthProviders.length > 0);
+      if (hasCredentialedAuth && !isAdminEmail) {
+        throw new UnauthorizedError(
+          'This email belongs to a password or Google-protected account. Please sign in with your verified credentials.'
+        );
       }
 
       let targetRole: UserRole = user.role;
@@ -144,15 +169,30 @@ export class AuthService {
           role: targetRole,
         })) || user;
     } else {
-      user = await this.userRepo.createUser({
-        email: normalizedEmail,
-        displayName: trimmedName,
-        role: isAdminEmail ? 'admin' : 'learner',
-        status: 'active',
-        isEmailVerified: false,
-        lastLogin: new Date(),
-        loginCount: 1,
-      });
+      try {
+        user = await this.userRepo.createUser({
+          email: normalizedEmail,
+          displayName: trimmedName,
+          role: isAdminEmail ? 'admin' : 'learner',
+          status: 'active',
+          isEmailVerified: false,
+          lastLogin: new Date(),
+          loginCount: 1,
+        });
+      } catch (err: any) {
+        // Handle concurrent quick-login creation race for the same normalized email
+        if (err?.code === 11000) {
+          user = await this.userRepo.findByEmail(normalizedEmail);
+          if (!user) throw err;
+          user =
+            (await this.userRepo.recordLogin(user._id.toString(), {
+              displayName: trimmedName,
+              role: isAdminEmail ? 'admin' : user.role,
+            })) || user;
+        } else {
+          throw err;
+        }
+      }
     }
 
     const tokens = await this.createSessionAndIssueTokens(
@@ -328,11 +368,13 @@ export class AuthService {
     refreshToken: string,
     clientInfo: ClientConnectionInfo = {}
   ): Promise<AuthResponseData> {
-    if (!refreshToken) {
+    if (typeof refreshToken !== 'string' || !refreshToken.trim()) {
       throw new UnauthorizedError('Refresh token is required');
     }
 
-    const tokenHash = hashRefreshToken(refreshToken);
+    this.ensureDatabaseReady();
+
+    const tokenHash = hashRefreshToken(refreshToken.trim());
     const session = await this.sessionRepo.findValidSessionByTokenHash(tokenHash);
 
     if (!session) {
@@ -413,6 +455,7 @@ export class AuthService {
    * Retrieves user profile by user ID.
    */
   public async getProfile(userId: string): Promise<UserDTO> {
+    this.ensureDatabaseReady();
     const user = await this.userRepo.findById(userId);
     if (!user) {
       throw new NotFoundError('User not found');

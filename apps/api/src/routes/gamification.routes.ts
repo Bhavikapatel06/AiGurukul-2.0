@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { GamificationController } from '../controllers/gamification.controller.js';
-import { requireAuth, optionalAuth } from '../middlewares/auth.middleware.js';
+import { requireAuth } from '../middlewares/auth.middleware.js';
 
 export interface GamificationRoutesOptions {
   controller: GamificationController;
@@ -11,28 +11,27 @@ export function createGamificationRouter(options: GamificationRoutesOptions): Ro
   const router = Router();
   const { controller, jwtSecret } = options;
   const authGuard = requireAuth(jwtSecret);
-  const optGuard = optionalAuth(jwtSecret);
 
-  // Profile, stats, XP, level
-  router.get('/profile', optGuard, controller.getProfile);
+  // Profile, stats, XP, level (Strictly isolated per authenticated user)
+  router.get('/profile', authGuard, controller.getProfile);
   router.post('/award-xp', authGuard, controller.awardXp);
 
   // Quests
-  router.get('/quests', optGuard, controller.getQuests);
-  router.post('/quests/:id/claim', optGuard, controller.claimQuest);
+  router.get('/quests', authGuard, controller.getQuests);
+  router.post('/quests/:id/claim', authGuard, controller.claimQuest);
 
   // Bazaar
   router.get('/bazaar', controller.getBazaarCatalog);
-  router.post('/bazaar/buy', optGuard, controller.buyBazaarItem);
+  router.post('/bazaar/buy', authGuard, controller.buyBazaarItem);
 
   // Inventory
-  router.get('/inventory', optGuard, controller.getInventory);
-  router.post('/inventory/equip', optGuard, controller.equipItem);
+  router.get('/inventory', authGuard, controller.getInventory);
+  router.post('/inventory/equip', authGuard, controller.equipItem);
 
   // Jigsaw Mini-Game (3x4)
   router.get('/jigsaw/puzzles', controller.getPuzzles);
   router.get('/jigsaw/puzzles/:id', controller.getPuzzleById);
-  router.post('/jigsaw/complete', optGuard, controller.submitJigsaw);
+  router.post('/jigsaw/complete', authGuard, controller.submitJigsaw);
 
   return router;
 }

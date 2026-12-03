@@ -1,20 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../hooks/useAuth';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { user, quickLogin, loading, error } = useAuth();
+  const { user, quickLogin, loading, submitting, error } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
+  const submitInFlightRef = useRef(false);
 
-  // If already logged in, remember session and return user to requested destination
+  // If already logged in, navigate immediately to the appropriate dashboard
   useEffect(() => {
-    if (!loading && user && !successMessage) {
+    if (!loading && user && !isRedirecting) {
       const redirectUrl =
         typeof window !== 'undefined'
           ? new URLSearchParams(window.location.search).get('redirect')
@@ -25,10 +26,11 @@ export default function LoginPage() {
         router.replace(redirectUrl && !redirectUrl.startsWith('/admin') ? redirectUrl : '/');
       }
     }
-  }, [loading, user, successMessage, router]);
+  }, [loading, user, isRedirecting, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitInFlightRef.current || submitting) return;
     setValidationError(null);
 
     const trimmedName = fullName.trim();
@@ -45,34 +47,34 @@ export default function LoginPage() {
       return;
     }
 
-    const authenticatedUser = await quickLogin({
-      fullName: trimmedName,
-      email: trimmedEmail,
-    });
+    submitInFlightRef.current = true;
+    try {
+      const authenticatedUser = await quickLogin({
+        fullName: trimmedName,
+        email: trimmedEmail,
+      });
 
-    if (authenticatedUser) {
-      const isAdmin = authenticatedUser.role === 'admin';
-      setSuccessMessage(
-        isAdmin
-          ? 'Admin access verified. Redirecting to Admin Dashboard...'
-          : 'Welcome to AI Gurukul. Entering sanctuary...'
-      );
-      const redirectUrl =
-        typeof window !== 'undefined'
-          ? new URLSearchParams(window.location.search).get('redirect')
-          : null;
+      if (authenticatedUser) {
+        setIsRedirecting(true);
+        const isAdmin = authenticatedUser.role === 'admin';
+        const redirectUrl =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('redirect')
+            : null;
 
-      setTimeout(() => {
         if (isAdmin) {
           router.replace(redirectUrl || '/admin');
         } else {
           router.replace(redirectUrl && !redirectUrl.startsWith('/admin') ? redirectUrl : '/');
         }
-      }, 350);
+      }
+    } finally {
+      submitInFlightRef.current = false;
     }
   };
 
   const displayError = validationError || error;
+  const isBusy = submitting || isRedirecting;
 
   return (
     <div className="temple-container" style={{ padding: '5rem 1.5rem', maxWidth: '480px' }}>
@@ -113,7 +115,7 @@ export default function LoginPage() {
           </div>
         )}
 
-        {successMessage && (
+        {isRedirecting && (
           <div
             role="status"
             style={{
@@ -127,7 +129,7 @@ export default function LoginPage() {
               textAlign: 'center',
             }}
           >
-            ✨ {successMessage}
+            ✨ Entering sanctuary...
           </div>
         )}
 
@@ -167,11 +169,39 @@ export default function LoginPage() {
           <button
             type="submit"
             className="btn-sacred"
-            disabled={loading}
-            style={{ width: '100%', marginTop: '1rem', padding: '0.85rem', fontSize: '0.98rem' }}
+            disabled={isBusy}
+            style={{
+              width: '100%',
+              marginTop: '1rem',
+              padding: '0.85rem',
+              fontSize: '0.98rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.5rem',
+            }}
           >
-            {loading ? 'Please wait...' : 'Continue'}
+            {isBusy ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: '14px',
+                    height: '14px',
+                    borderRadius: '50%',
+                    border: '2px solid rgba(13, 11, 8, 0.35)',
+                    borderTopColor: '#0D0B08',
+                    display: 'inline-block',
+                    animation: 'spin 0.8s linear infinite',
+                  }}
+                />
+                <span>Signing in...</span>
+              </>
+            ) : (
+              'Continue'
+            )}
           </button>
+          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </form>
       </div>
     </div>

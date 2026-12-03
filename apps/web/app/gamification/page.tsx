@@ -2518,6 +2518,18 @@ export default function GamificationPage() {
   useEffect(() => {
     if (!user?.id) {
       setUserLoaded(false);
+      setCoins(150);
+      setUnlockedLevels({
+        ramayana: 20,
+        mahabharata: 20,
+        ayurveda: 20,
+        temples: 20,
+        culture: 20,
+      });
+      setCompletedLevels([]);
+      setInventory([{ id: 'gold-crown', equipped: true }]);
+      setShowProfileModal(false);
+      setScreen('categories');
       return;
     }
 
@@ -3345,174 +3357,152 @@ export default function GamificationPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '1.5rem',
+            padding: '1rem',
+            overflowY: 'auto',
           }}
           onClick={() => setShowProfileModal(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Seeker Profile Progress"
             style={{
-              maxWidth: '560px',
+              maxWidth: '520px',
               width: '100%',
+              maxHeight: 'calc(100dvh - 2rem)',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
               background: '#16130B',
               border: '2px solid #D4AF37',
               borderRadius: '20px',
-              padding: '2rem',
+              padding: '1.25rem 1.35rem',
               boxShadow: '0 20px 60px rgba(0,0,0,0.9)',
               color: '#EDE8D5',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                <span style={{ fontSize: '1.8rem' }}>🧘</span>
-                <div>
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-serif, serif)', color: '#F2D675', fontSize: '1.3rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.9rem', flexShrink: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
+                <span style={{ fontSize: '1.65rem', flexShrink: 0 }}>🧘</span>
+                <div style={{ minWidth: 0 }}>
+                  <h3 style={{ margin: 0, fontFamily: 'var(--font-serif, serif)', color: '#F2D675', fontSize: '1.2rem', lineHeight: 1.25, wordBreak: 'break-word' }}>
                     {activeUser.displayName || activeUser.email}
                   </h3>
-                  <span style={{ fontSize: '0.75rem', color: '#9A9078' }}>
+                  <span style={{ display: 'block', fontSize: '0.74rem', color: '#9A9078', wordBreak: 'break-word' }}>
                     Seeker ID: {activeUser.id} • {activeUser.email}
                   </span>
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Close profile popup"
                 onClick={() => setShowProfileModal(false)}
                 style={{
                   background: 'transparent',
                   border: 'none',
                   color: '#9A9078',
-                  fontSize: '1.4rem',
+                  fontSize: '1.35rem',
+                  lineHeight: 1,
+                  padding: '0.2rem 0.35rem',
                   cursor: 'pointer',
+                  flexShrink: 0,
                 }}
               >
                 ✕
               </button>
             </div>
 
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, 1fr)',
-                gap: '0.85rem',
-                marginBottom: '1.5rem',
-              }}
-            >
+            <div style={{ overflowY: 'auto', minHeight: 0, paddingRight: '0.15rem' }}>
               <div
                 style={{
-                  background: 'rgba(212, 175, 55, 0.1)',
-                  border: '1px solid rgba(212, 175, 55, 0.3)',
-                  borderRadius: '12px',
-                  padding: '1rem',
-                  textAlign: 'center',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, 1fr)',
+                  gap: '0.75rem',
+                  marginBottom: '1rem',
                 }}
               >
-                <div style={{ fontSize: '0.75rem', color: '#9A9078', textTransform: 'uppercase' }}>Total Solved</div>
-                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#F2D675' }}>
-                  {completedLevels.length} / 100
-                </div>
-              </div>
-              <div
-                style={{
-                  background: 'rgba(212, 175, 55, 0.1)',
-                  border: '1px solid rgba(212, 175, 55, 0.3)',
-                  borderRadius: '12px',
-                  padding: '1rem',
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ fontSize: '0.75rem', color: '#9A9078', textTransform: 'uppercase' }}>Divine Vault</div>
-                <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#F2D675' }}>
-                  🪙 {coins}
-                </div>
-              </div>
-            </div>
-
-            <h4
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                color: '#D4AF37',
-                fontSize: '1rem',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                marginBottom: '0.8rem',
-              }}
-            >
-              Realm Progress Breakdown
-            </h4>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginBottom: '1.5rem' }}>
-              {CATEGORIES.map((cat) => {
-                const count = completedLevels.filter((k) => k.startsWith(`${cat.id}-`)).length;
-                const unlocked = unlockedLevels[cat.id] || 1;
-                const pct = Math.round((count / 20) * 100);
-                return (
-                  <div
-                    key={cat.id}
-                    style={{
-                      background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      borderRadius: '10px',
-                      padding: '0.75rem 1rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem', fontSize: '0.85rem' }}>
-                      <span style={{ fontWeight: 600, color: '#EDE8D5' }}>
-                        {cat.icon} {cat.name}
-                      </span>
-                      <span style={{ color: '#F2D675' }}>
-                        {count}/20 Solved (Lvl {unlocked} Active)
-                      </span>
-                    </div>
-                    <div style={{ width: '100%', height: '6px', background: 'rgba(0,0,0,0.5)', borderRadius: '3px', overflow: 'hidden' }}>
-                      <div
-                        style={{
-                          width: `${pct}%`,
-                          height: '100%',
-                          background: 'linear-gradient(90deg, #D4AF37, #10B981)',
-                          borderRadius: '3px',
-                          transition: 'width 0.4s ease',
-                        }}
-                      />
-                    </div>
+                <div
+                  style={{
+                    background: 'rgba(212, 175, 55, 0.1)',
+                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    borderRadius: '12px',
+                    padding: '0.7rem 0.85rem',
+                    textAlign: 'center',
+                  }}
+                >
+                  <div style={{ fontSize: '0.72rem', color: '#9A9078', textTransform: 'uppercase' }}>Total Solved</div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#F2D675' }}>
+                    {completedLevels.length} / 100
                   </div>
-                );
-              })}
-            </div>
+                </div>
+                <div
+                  style={{
+                    background: 'rgba(212, 175, 55, 0.1)',
+                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    borderRadius: '12px',
+                    padding: '0.7rem 0.85rem',
+                    textAlign: 'center',
+                  }}
+                >
+                  <div style={{ fontSize: '0.72rem', color: '#9A9078', textTransform: 'uppercase' }}>Divine Vault</div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#F2D675' }}>
+                    🪙 {coins}
+                  </div>
+                </div>
+              </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end' }}>
-              <button
-                onClick={() => {
-                  setShowProfileModal(false);
-                  logout();
-                  showToast('Logged out.');
-                }}
+              <h4
                 style={{
-                  background: 'rgba(239, 68, 68, 0.2)',
-                  color: '#F87171',
-                  border: '1px solid rgba(239, 68, 68, 0.4)',
-                  padding: '0.55rem 1.1rem',
-                  borderRadius: '8px',
-                  fontSize: '0.85rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  fontFamily: 'var(--font-serif, serif)',
+                  color: '#D4AF37',
+                  fontSize: '0.92rem',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  margin: '0 0 0.55rem 0',
                 }}
               >
-                Log Out
-              </button>
-              <button
-                onClick={() => setShowProfileModal(false)}
-                style={{
-                  background: '#D4AF37',
-                  color: '#0D0B08',
-                  border: 'none',
-                  padding: '0.55rem 1.25rem',
-                  borderRadius: '8px',
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                Close
-              </button>
+                Realm Progress Breakdown
+              </h4>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                {CATEGORIES.map((cat) => {
+                  const count = completedLevels.filter((k) => k.startsWith(`${cat.id}-`)).length;
+                  const unlocked = unlockedLevels[cat.id] || 1;
+                  const pct = Math.round((count / 20) * 100);
+                  return (
+                    <div
+                      key={cat.id}
+                      style={{
+                        background: 'rgba(255, 255, 255, 0.03)',
+                        border: '1px solid rgba(255, 255, 255, 0.08)',
+                        borderRadius: '10px',
+                        padding: '0.55rem 0.85rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem', fontSize: '0.82rem' }}>
+                        <span style={{ fontWeight: 600, color: '#EDE8D5' }}>
+                          {cat.icon} {cat.name}
+                        </span>
+                        <span style={{ color: '#F2D675', whiteSpace: 'nowrap' }}>
+                          {count}/20 Solved (Lvl {unlocked} Active)
+                        </span>
+                      </div>
+                      <div style={{ width: '100%', height: '6px', background: 'rgba(0,0,0,0.5)', borderRadius: '3px', overflow: 'hidden' }}>
+                        <div
+                          style={{
+                            width: `${pct}%`,
+                            height: '100%',
+                            background: 'linear-gradient(90deg, #D4AF37, #10B981)',
+                            borderRadius: '3px',
+                            transition: 'width 0.4s ease',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
