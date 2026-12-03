@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { Types } from 'mongoose';
 import { UserActivityRepository, UserRepository } from '../repositories/index.js';
 import { detectDeviceType, sanitizeActivityMetadata } from '../utils/device.util.js';
 
@@ -90,13 +91,36 @@ export class ActivityController {
 
   public listMine = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const userId = req.user?.sub;
+      if (!userId) {
+        res.status(401).json({
+          success: false,
+          error: { code: 'UNAUTHORIZED', message: 'Authentication required' },
+        });
+        return;
+      }
+
       const page = req.query.page ? Math.max(1, parseInt(req.query.page as string, 10) || 1) : 1;
       const limit = req.query.limit
         ? Math.min(50, Math.max(1, parseInt(req.query.limit as string, 10) || 20))
         : 20;
 
+      if (!Types.ObjectId.isValid(userId)) {
+        res.status(200).json({
+          success: true,
+          data: {
+            items: [],
+            total: 0,
+            page,
+            limit,
+            totalPages: 0,
+          },
+        });
+        return;
+      }
+
       const result = await this.activityRepo.paginate(
-        { userId: req.user!.sub },
+        { userId: new Types.ObjectId(userId) },
         { page, limit },
         undefined,
         { timestamp: -1 }

@@ -10,6 +10,9 @@ export interface DatabaseConnectionOptions {
 export class DatabaseService {
   private static instance: DatabaseService | null = null;
   private isConnected = false;
+  private manualDisconnect = false;
+  private connectPromise: Promise<typeof mongoose> | null = null;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private uri: string;
   private dbName?: string;
   private logger: Logger;
@@ -34,6 +37,10 @@ export class DatabaseService {
   private setupListeners(): void {
     mongoose.connection.on('connected', () => {
       this.isConnected = true;
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
       this.logger.info('MongoDB connection established successfully');
     });
 
@@ -44,8 +51,29 @@ export class DatabaseService {
 
     mongoose.connection.on('disconnected', () => {
       this.isConnected = false;
-      this.logger.warn('MongoDB connection lost. Reconnecting...');
+      this.logger.warn('MongoDB connection lost.');
+      if (!this.manualDisconnect) {
+        this.scheduleReconnect(3000);
+      }
     });
+  }
+
+  public scheduleReconnect(delayMs = 5000, onConnected?: () => void): void {
+    if (this.manualDisconnect || this.reconnectTimer || mongoose.connection.readyState === 1) {
+      return;
+    }
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      if (this.manualDisconnect || mongoose.connection.readyState === 1) return;
+      this.connect()
+        .then(() => {
+          onConnected?.();
+        })
+        .catch(() => {
+          this.scheduleReconnect(Math.min(30000, delayMs * 1.5), onConnected);
+        });
+    }, delayMs);
+    this.reconnectTimer.unref();
   }
 
   public async connect(): Promise<typeof mongoose> {
@@ -53,25 +81,46 @@ export class DatabaseService {
       return mongoose;
     }
 
-    try {
-      this.logger.info({ uri: this.sanitizeUri(this.uri), dbName: this.dbName }, 'Connecting to MongoDB...');
-      await mongoose.connect(this.uri, {
-        ...(this.dbName ? { dbName: this.dbName } : {}),
-        maxPoolSize: 20,
-        minPoolSize: 5,
-        serverSelectionTimeoutMS: 5000,
-        socketTimeoutMS: 45000,
-      });
-      this.isConnected = true;
-      return mongoose;
-    } catch (error) {
-      this.isConnected = false;
-      this.logger.error({ error }, 'Failed to connect to MongoDB');
-      throw error;
+    if (this.connectPromise) {
+      return this.connectPromise;
     }
+
+    this.manualDisconnect = false;
+    this.connectPromise = (async () => {
+      try {
+        this.logger.info(
+          { uri: this.sanitizeUri(this.uri), dbName: this.dbName },
+          'Connecting to MongoDB...'
+        );
+        await mongoose.connect(this.uri, {
+          ...(this.dbName ? { dbName: this.dbName } : {}),
+          maxPoolSize: 20,
+          minPoolSize: 2,
+          serverSelectionTimeoutMS: 10000,
+          connectTimeoutMS: 10000,
+          socketTimeoutMS: 45000,
+        });
+        this.isConnected = true;
+        return mongoose;
+      } catch (error) {
+        this.isConnected = false;
+        this.logger.error({ error }, 'Failed to connect to MongoDB');
+        throw error;
+      } finally {
+        this.connectPromise = null;
+      }
+    })();
+
+    return this.connectPromise;
   }
 
   public async disconnect(): Promise<void> {
+    this.manualDisconnect = true;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+
     if (!this.isConnected && mongoose.connection.readyState === 0) {
       return;
     }

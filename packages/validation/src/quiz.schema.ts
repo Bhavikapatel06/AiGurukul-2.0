@@ -43,14 +43,29 @@ export const createQuizSchema = z.object({
 });
 
 export const submitQuizAnswerSchema = z.object({
-  questionIndex: z.number().int().min(0),
-  selectedIndex: z.number().int().min(0),
+  questionId: z.string().optional(),
+  questionIndex: z.number().int().min(0, 'Question index must be non-negative'),
+  selectedIndex: z.number().int().min(-1, 'Selected index must be -1 or a valid option index'),
 });
 
 export const submitQuizAttemptSchema = z.object({
   quizId: z.string().min(1, 'Quiz ID is required'),
-  answers: z.array(submitQuizAnswerSchema).min(1, 'At least one answer must be submitted'),
+  answers: z.array(submitQuizAnswerSchema).default([]),
   timeSpentSeconds: z.number().min(0).optional(),
+  submissionStatus: z.enum(['submitted', 'timed_out']).optional(),
+  startTimeMs: z.number().min(0).optional(),
+  remainingSeconds: z.number().min(0).optional(),
+  clientSubmissionId: z.string().max(128).optional(),
+});
+
+export const saveQuizSessionSchema = z.object({
+  quizId: z.string().min(1, 'Quiz ID is required'),
+  quizTopic: z.string().min(1, 'Quiz topic is required').max(300),
+  currentQuestionIdx: z.number().int().min(0),
+  selectedAnswers: z.record(z.string(), z.number().int().min(-1)).default({}),
+  startTimeMs: z.number().int().min(0),
+  deadlineMs: z.number().int().min(0),
+  remainingSeconds: z.number().int().min(0),
 });
 
 export const generateDynamicQuizSchema = z.object({

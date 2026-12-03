@@ -6,6 +6,7 @@ export * from './rag.js';
 export * from './ayurveda.js';
 export * from './graph.js';
 export * from './quiz.js';
+export * from './canonical-quizzes.js';
 export * from './gamification.js';
 export * from './language.js';
 export * from './admin.js';

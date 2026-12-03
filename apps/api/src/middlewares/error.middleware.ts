@@ -43,7 +43,56 @@ export function createErrorMiddleware(logger: Logger) {
       return;
     }
 
-    // 3. Unhandled Internal Server Error
+    // 3. Mongoose / MongoDB Operational Errors
+    const errName = (err as any)?.name || '';
+    const errMsg = err?.message || '';
+    const errCode = (err as any)?.code;
+
+    if (
+      errName === 'MongoServerSelectionError' ||
+      errName === 'MongoNetworkError' ||
+      errMsg.includes('buffering timed out') ||
+      errMsg.includes('Client must be connected')
+    ) {
+      logger.error({ err, reqId }, 'Database connectivity error');
+      res.status(503).json({
+        success: false,
+        error: {
+          code: 'DATABASE_UNAVAILABLE',
+          message: 'Database service is temporarily unavailable. Please try again in a moment.',
+          requestId: reqId,
+        },
+      });
+      return;
+    }
+
+    if (errName === 'CastError') {
+      logger.warn({ err, reqId }, 'Invalid identifier format');
+      res.status(400).json({
+        success: false,
+        error: {
+          code: 'INVALID_ID',
+          message: 'Invalid identifier format provided',
+          requestId: reqId,
+        },
+      });
+      return;
+    }
+
+    if (errCode === 11000) {
+      logger.warn({ err, reqId }, 'Duplicate key conflict');
+      res.status(409).json({
+        success: false,
+        error: {
+          code: 'CONFLICT',
+          message: 'A record with these details already exists',
+          requestId: reqId,
+        },
+      });
+      return;
+    }
+
+    // 4. Unhandled Internal Server Error
     logger.error({ err, reqId }, 'Unhandled Internal Server Error');
     res.status(500).json({
       success: false,

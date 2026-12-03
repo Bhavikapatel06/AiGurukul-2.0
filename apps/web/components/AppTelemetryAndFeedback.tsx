@@ -66,8 +66,10 @@ export function AppTelemetryAndFeedback() {
     }
   }, [user]);
 
-  // Automatic, deduplicated non-blocking page activity tracker
+  // Automatic, deduplicated non-blocking page activity tracker (only after authentication)
   useEffect(() => {
+    if (!user?.id) return;
+
     const prev = routeStartRef.current;
     const now = Date.now();
     if (prev.path !== pathname) {
@@ -96,7 +98,7 @@ export function AppTelemetryAndFeedback() {
         metadata: { trigger: 'route_visit' },
       });
     }
-  }, [pathname]);
+  }, [pathname, user?.id]);
 
   const hideFeedbackButton =
     !user ||

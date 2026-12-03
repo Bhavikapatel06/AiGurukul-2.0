@@ -37,6 +37,8 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
   let app: ReturnType<typeof createApp>;
 
   const testLearnerEmail = 'seeker-test-admin-suite@vedictest.com';
+  const testPasswordProtectedEmail = 'protected-pw-user@vedictest.com';
+  const testFreshActivityEmail = 'fresh-activity-student@vedictest.com';
   const testAdminEmail = 'admin-test-suite@vedictest.com';
   let learnerToken = '';
   let learnerId = '';
@@ -49,9 +51,23 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
       await mongoose.connect(TEST_DB_URI, { dbName: 'ai_gurukul_test' });
     }
     await Promise.all([
-      UserModel.deleteMany({ email: { $in: [testLearnerEmail, testAdminEmail, 'new-admin-test@vedictest.com'] } }),
+      UserModel.deleteMany({
+        email: {
+          $in: [
+            testLearnerEmail,
+            testPasswordProtectedEmail,
+            testFreshActivityEmail,
+            testAdminEmail,
+            'new-admin-test@vedictest.com',
+          ],
+        },
+      }),
       AdminUserModel.deleteMany({}),
-      UserActivityModel.deleteMany({ userEmail: { $in: [testLearnerEmail, testAdminEmail] } }),
+      UserActivityModel.deleteMany({
+        userEmail: {
+          $in: [testLearnerEmail, testPasswordProtectedEmail, testFreshActivityEmail, testAdminEmail],
+        },
+      }),
       FeedbackModel.deleteMany({ userEmail: testLearnerEmail }),
       AdminLogModel.deleteMany({ adminEmail: testAdminEmail }),
       WisdomHistoryModel.deleteMany({ userEmail: testLearnerEmail }),
@@ -62,14 +78,28 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
 
   afterAll(async () => {
     await Promise.all([
-      UserModel.deleteMany({ email: { $in: [testLearnerEmail, testAdminEmail, 'new-admin-test@vedictest.com'] } }),
+      UserModel.deleteMany({
+        email: {
+          $in: [
+            testLearnerEmail,
+            testPasswordProtectedEmail,
+            testFreshActivityEmail,
+            testAdminEmail,
+            'new-admin-test@vedictest.com',
+          ],
+        },
+      }),
       AdminUserModel.deleteMany({}),
       SessionModel.deleteMany({
         userId: {
           $in: [learnerId, adminId].filter((id) => mongoose.Types.ObjectId.isValid(id)),
         },
       }),
-      UserActivityModel.deleteMany({ userEmail: { $in: [testLearnerEmail, testAdminEmail] } }),
+      UserActivityModel.deleteMany({
+        userEmail: {
+          $in: [testLearnerEmail, testPasswordProtectedEmail, testFreshActivityEmail, testAdminEmail],
+        },
+      }),
       FeedbackModel.deleteMany({ userEmail: testLearnerEmail }),
       AdminLogModel.deleteMany({ adminEmail: testAdminEmail }),
       ConversationModel.deleteMany({ userId: learnerId }),
@@ -272,4 +302,71 @@ describe('Admin Authorization, Name+Email Login, Activity & Feedback Integration
     },
     20000
   );
+
+  it('Handles /auth/me, /auth/refresh, password-account quick-login protection, and empty GET /api/v1/activity cleanly', async () => {
+    // 1. Unauthenticated /auth/me & empty /auth/refresh return 401 (never 500)
+    const unauthMe = await request(app).get('/api/v1/auth/me');
+    expect(unauthMe.status).toBe(401);
+
+    const emptyRefresh = await request(app).post('/api/v1/auth/refresh').send({});
+    expect(emptyRefresh.status).toBe(401);
+
+    // 2. Password-protected user cannot be impersonated via passwordless quick-login
+    const regRes = await request(app).post('/api/v1/auth/register').send({
+      email: testPasswordProtectedEmail,
+      password: 'SacredPassword123!',
+      displayName: 'Protected User',
+    });
+    expect(regRes.status).toBe(201);
+    const regRefreshToken = regRes.body.data.tokens.refreshToken;
+    const regAccessToken = regRes.body.data.tokens.accessToken;
+
+    const impersonateAttempt = await request(app).post('/api/v1/auth/quick-login').send({
+      fullName: 'Attacker',
+      email: testPasswordProtectedEmail,
+    });
+    expect(impersonateAttempt.status).toBe(401);
+
+    // 3. Valid /auth/me and /auth/refresh return 200 and rotated tokens
+    const meRes = await request(app)
+      .get('/api/v1/auth/me')
+      .set('Authorization', `Bearer ${regAccessToken}`);
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.data.user.email).toBe(testPasswordProtectedEmail);
+
+    const refreshRes = await request(app)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: regRefreshToken });
+    expect(refreshRes.status).toBe(200);
+    expect(refreshRes.body.data.tokens.accessToken).toBeTruthy();
+
+    // 4. Registered user with zero activity gets 200 OK empty list on GET /api/v1/activity
+    const unauthAct = await request(app).get('/api/v1/activity');
+    expect(unauthAct.status).toBe(401);
+
+    const emptyAct = await request(app)
+      .get('/api/v1/activity')
+      .set('Authorization', `Bearer ${regAccessToken}`);
+    expect(emptyAct.status).toBe(200);
+    expect(emptyAct.body.data.items).toEqual([]);
+    expect(emptyAct.body.data.total).toBe(0);
+
+    // 5. Quick login for a brand-new student returns 200 and user-isolated activity list
+    const qlRes = await request(app).post('/api/v1/auth/quick-login').send({
+      fullName: 'Fresh Student',
+      email: testFreshActivityEmail,
+    });
+    expect(qlRes.status).toBe(200);
+    const qlToken = qlRes.body.data.tokens.accessToken;
+    const qlUserId = qlRes.body.data.user.id;
+
+    const studentAct = await request(app)
+      .get('/api/v1/activity')
+      .set('Authorization', `Bearer ${qlToken}`);
+    expect(studentAct.status).toBe(200);
+    expect(Array.isArray(studentAct.body.data.items)).toBe(true);
+    studentAct.body.data.items.forEach((item: any) => {
+      expect(item.userId).toBe(qlUserId);
+    });
+  }, 20000);
 });

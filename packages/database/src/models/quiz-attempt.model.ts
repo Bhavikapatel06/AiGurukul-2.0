@@ -21,15 +21,21 @@ export interface IQuizAttemptDocument extends Document {
   userId?: Types.ObjectId;
   quizId: Types.ObjectId;
   quizTitle: string;
+  quizTopic?: string;
   domain: QuizDomain;
   difficulty: QuizDifficulty;
   score: number;
   totalQuestions: number;
   percentage: number;
   passed: boolean;
+  rewardUnlocked?: boolean;
+  submissionStatus?: 'submitted' | 'timed_out';
   answers: IQuizAttemptAnswerSubdocument[];
   weakAreas: string[];
   timeSpentSeconds?: number;
+  startTime?: Date;
+  remainingTimeSeconds?: number;
+  clientSubmissionId?: string;
   completedAt: Date;
   toDTO(): QuizAttemptDTO;
 }
@@ -66,6 +72,10 @@ export const QuizAttemptSchema = new Schema<IQuizAttemptDocument>(
       required: true,
       trim: true,
     },
+    quizTopic: {
+      type: String,
+      trim: true,
+    },
     domain: {
       type: String,
       required: true,
@@ -96,6 +106,15 @@ export const QuizAttemptSchema = new Schema<IQuizAttemptDocument>(
       type: Boolean,
       required: true,
     },
+    rewardUnlocked: {
+      type: Boolean,
+      default: false,
+    },
+    submissionStatus: {
+      type: String,
+      enum: ['submitted', 'timed_out'],
+      default: 'submitted',
+    },
     answers: {
       type: [QuizAttemptAnswerSchema],
       required: true,
@@ -107,6 +126,17 @@ export const QuizAttemptSchema = new Schema<IQuizAttemptDocument>(
     timeSpentSeconds: {
       type: Number,
       default: 0,
+    },
+    startTime: {
+      type: Date,
+    },
+    remainingTimeSeconds: {
+      type: Number,
+      default: 0,
+    },
+    clientSubmissionId: {
+      type: String,
+      trim: true,
     },
     completedAt: {
       type: Date,
@@ -121,6 +151,15 @@ export const QuizAttemptSchema = new Schema<IQuizAttemptDocument>(
 );
 
 QuizAttemptSchema.index({ userId: 1, quizId: 1, completedAt: -1 });
+QuizAttemptSchema.index({ userId: 1, domain: 1, completedAt: -1 });
+QuizAttemptSchema.index({ userId: 1, rewardUnlocked: 1 });
+QuizAttemptSchema.index(
+  { userId: 1, quizId: 1, clientSubmissionId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { clientSubmissionId: { $type: 'string' } },
+  }
+);
 QuizAttemptSchema.index({ quizId: 1, completedAt: -1 });
 
 QuizAttemptSchema.methods.toDTO = function (this: IQuizAttemptDocument): QuizAttemptDTO {
@@ -129,12 +168,15 @@ QuizAttemptSchema.methods.toDTO = function (this: IQuizAttemptDocument): QuizAtt
     userId: this.userId ? this.userId.toString() : undefined,
     quizId: this.quizId.toString(),
     quizTitle: this.quizTitle,
+    quizTopic: this.quizTopic || this.domain,
     domain: this.domain as QuizDomain,
     difficulty: this.difficulty as QuizDifficulty,
     score: this.score,
     totalQuestions: this.totalQuestions,
     percentage: this.percentage,
     passed: this.passed,
+    rewardUnlocked: Boolean(this.rewardUnlocked),
+    submissionStatus: this.submissionStatus || 'submitted',
     answers: this.answers.map((a) => ({
       questionIndex: a.questionIndex,
       questionText: a.questionText,
@@ -147,6 +189,8 @@ QuizAttemptSchema.methods.toDTO = function (this: IQuizAttemptDocument): QuizAtt
     })),
     weakAreas: [...this.weakAreas],
     timeSpentSeconds: this.timeSpentSeconds,
+    startTime: this.startTime?.toISOString(),
+    remainingTimeSeconds: this.remainingTimeSeconds,
     completedAt: this.completedAt.toISOString(),
   };
 };
