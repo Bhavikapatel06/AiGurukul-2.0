@@ -8,7 +8,7 @@ import { apiClient } from '../../lib/api';
 // TYPES & DATA DEFINITIONS
 // ---------------------------------------------------------------------------
 
-type GameCategory = 'ramayana' | 'mahabharata' | 'ayurveda' | 'temples' | 'wisdom';
+type GameCategory = 'ramayana' | 'mahabharata' | 'ayurveda' | 'temples' | 'culture';
 
 interface LevelData {
   id: number;
@@ -39,202 +39,451 @@ const CATEGORIES: { id: GameCategory; name: string; subtitle: string; icon: stri
   { id: 'mahabharata', name: 'MAHABHARATA', subtitle: 'The Great Epic of India', icon: '🦚', bannerColor: '#3b82f6' },
   { id: 'ayurveda', name: 'AYURVEDA', subtitle: 'Ancient science of life', icon: '🌿', bannerColor: '#10b981' },
   { id: 'temples', name: 'DIVINE TEMPLES', subtitle: 'Architectural Wonders', icon: '🕉️', bannerColor: '#a855f7' },
-  { id: 'wisdom', name: 'VEDIC WISDOM', subtitle: 'Chanakya & Immortal Sages', icon: '📜', bannerColor: '#f97316' },
+  { id: 'culture', name: 'INDIAN CULTURE', subtitle: 'Arts, Dance, Music & Heritage', icon: '🪔', bannerColor: '#f97316' },
 ];
 
 const CATEGORY_LEVELS: Record<GameCategory, LevelData[]> = {
   ramayana: [
     {
       id: 1,
-      name: 'Lord Rama',
+      name: 'Rama',
       title: 'Maryada Purushottam',
-      image: '/game/rama_real.png',
-      cartoon: '/game/rama_3d.png',
+      image: '/game/ramayan/Ramayan/1) rama.webp',
       answer: 'rama',
       aliases: ['ram', 'rama', 'lord rama', 'shree ram', 'shri ram', 'sri rama', 'maryada purushottam'],
       hints: [
-        'He is the seventh avatar of Lord Vishnu, born in Ayodhya to King Dasharatha.',
-        'Known across eternity as Maryada Purushottam—the supreme embodiment of dharma and duty.',
-        'He bent and broke the formidable Pinaka bow of Lord Shiva at Sita’s swayamvara.',
-        'Wielding the celestial Kodanda bow, he crossed the ocean and vanquished King Ravana.',
-        'His noble life is chronicled in the Valmiki Ramayana as a timeless guide for humanity.',
+        'He is the central hero of an ancient Indian epic.',
+        'He was born in the kingdom of Ayodhya.',
+        'His father was King Dasharatha.',
+        'He was the eldest among his brothers.',
+        'He won a famous bow contest.',
+        'He married Princess Sita.',
+        'He spent 14 years in exile.',
+        'He defeated the king of Lanka.',
+        'He is known for truth, courage, and righteousness.',
+        'He is the seventh avatar of Lord Vishnu.',
       ],
       loreQuote: 'Ramo Vigrahavan Dharmah — Rama is the living embodiment of righteousness.',
     },
     {
       id: 2,
-      name: 'Goddess Sita',
-      title: 'Daughter of Mother Earth',
-      image: '/game/sita_real.png',
-      cartoon: '/game/sita_real.png',
-      answer: 'sita',
-      aliases: ['sita', 'seeta', 'janaki', 'vaidehi', 'goddess sita', 'ma sita', 'maa sita'],
-      hints: [
-        'She is an incarnation of Goddess Lakshmi, embodying supreme grace and fortitude.',
-        'Discovered by King Janaka of Mithila while furrowing the sacred golden soil.',
-        'Epitome of selfless fidelity, she chose forest exile over the luxuries of the royal palace.',
-        'She proved her unblemished divine purity through the sacred Agni Pariksha.',
-        'Beloved mother of twin warrior princes Luv and Kush at Valmiki’s hermitage.',
-      ],
-      loreQuote: 'Her devotion is an ocean of silence, purity, and spiritual strength.',
-    },
-    {
-      id: 3,
-      name: 'Lord Hanuman',
+      name: 'Hanuman',
       title: 'Sankat Mochan & Mahavira',
-      image: '/game/hanuman_real.png',
-      cartoon: '/game/hanuman_real.png',
+      image: '/game/ramayan/Ramayan/2) hanuman.webp',
       answer: 'hanuman',
       aliases: ['hanuman', 'hanumana', 'maruti', 'bajrangbali', 'anjaneya', 'pavanputra', 'lord hanuman'],
       hints: [
-        'Divine son of Anjana and Vayudev, possessing limitless strength and boundless humility.',
-        'In his youth, he mistook the radiant morning sun for a golden fruit and leaped into the sky.',
-        'He traversed the vast ocean to Lanka in a single breath to find Mother Sita.',
-        'He lifted the entire Dronagiri mountain to bring Sanjeevani herb and revive Lakshmana.',
-        'The eternal Chiranjivi whose heart is consecrated as the permanent throne of Rama and Sita.',
+        'He is known for extraordinary strength.',
+        'He is a devoted follower of Lord Rama.',
+        'He belongs to the Vanara army.',
+        'His father is associated with the wind.',
+        'He could fly across the ocean.',
+        'He searched for Sita in Lanka.',
+        'He carried an entire mountain to save Lakshmana.',
+        'He burned parts of Lanka with his tail.',
+        'He is also called Bajrangbali.',
+        'He is the mighty son of Vayu.',
       ],
       loreQuote: 'Manojavam Maruta Tulya Vegam — Swift as thought and mighty as the cosmic wind.',
     },
     {
+      id: 3,
+      name: 'Sita',
+      title: 'Daughter of Mother Earth',
+      image: '/game/ramayan/Ramayan/3) sita.webp',
+      answer: 'sita',
+      aliases: ['sita', 'seeta', 'janaki', 'vaidehi', 'goddess sita', 'ma sita', 'maa sita'],
+      hints: [
+        'She is known for her purity and devotion.',
+        'She was raised by a king of Mithila.',
+        'She is the wife of Lord Rama.',
+        'She is also called Janaki.',
+        'She accompanied Rama into the forest.',
+        'She was abducted by the king of Lanka.',
+        'She spent time in Ashoka Vatika.',
+        'Hanuman found her in Lanka.',
+        'She is considered an incarnation of Goddess Lakshmi.',
+        'She is the princess who became Queen of Ayodhya.',
+      ],
+      loreQuote: 'Her devotion is an ocean of silence, purity, and spiritual strength.',
+    },
+    {
       id: 4,
+      name: 'Ravana',
+      title: 'Ten-Headed King of Lanka',
+      image: '/game/ramayan/Ramayan/4) ravana.webp',
+      answer: 'ravana',
+      aliases: ['ravana', 'ravan', 'dashanana', 'lankapati', 'king ravana'],
+      hints: [
+        'He ruled a magnificent golden kingdom.',
+        'He was a powerful and learned ruler.',
+        'He was a great devotee of Lord Shiva.',
+        'He was the brother of Kumbhakarna.',
+        'His sister was Shurpanakha.',
+        'He abducted Princess Sita.',
+        'He had ten heads.',
+        'He ruled the island kingdom of Lanka.',
+        'He was defeated by Lord Rama.',
+        'He is famously known as Dashanana.',
+      ],
+      loreQuote: 'Knowledge without humility and ethics becomes the instrument of one’s own ruin.',
+    },
+    {
+      id: 5,
       name: 'Lakshmana',
       title: 'The Inseparable Brother',
-      image: '/game/lakshman_real.png',
-      cartoon: '/game/lakshman_real.png',
+      image: '/game/ramayan/Ramayan/5) lakshmana.webp',
       answer: 'lakshmana',
       aliases: ['lakshman', 'lakshmana', 'laxman', 'saumitra'],
       hints: [
-        'Devoted younger brother of Sri Rama, revered as an incarnation of Adi Sheshanaga.',
-        'Forswore sleep for fourteen years (Gudakesha) to remain vigilant guardian of Rama and Sita.',
-        'Vanquished the invincible sorcerer prince Indrajit (Meghnada) on the battlefield.',
-        'Drew the legendary protective perimeter around their hermitage known as the Lakshmana Rekha.',
-        'Symbol of fierce loyalty, unbending duty, and martial mastery.',
+        'He was a prince of Ayodhya.',
+        'He was extremely loyal to his elder brother.',
+        'His mother was Queen Sumitra.',
+        'He was the younger brother of Rama.',
+        'He accompanied Rama during his exile.',
+        'He helped protect Sita in the forest.',
+        'He fought against Meghnad.',
+        'He was seriously injured during the war in Lanka.',
+        'Hanuman brought Sanjeevani to save him.',
+        'He is known as Rama\'s devoted younger brother.',
       ],
       loreQuote: 'Duty to an elder brother is the highest path of dharma.',
     },
     {
-      id: 5,
-      name: 'King Dasharatha',
-      title: 'Monarch of Ayodhya',
-      image: 'https://images.unsplash.com/photo-1566438480900-0609be27a4be?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1566438480900-0609be27a4be?q=80&w=700&auto=format&fit=crop',
-      answer: 'dasharatha',
-      aliases: ['dasharatha', 'dasharath', 'king dasharatha'],
-      hints: [
-        'Noble sovereign of the Ikshvaku dynasty ruling over the golden city of Ayodhya.',
-        'Mastered the rare art of Shabda-bhedi archery—striking any target purely by listening to sound.',
-        'Performed the sacred Putrakameshti Yajna to receive four divine sons.',
-        'Bound by an inviolable ancient boon given to Queen Kaikeyi, he sacrificed his own joy for truth.',
-      ],
-      loreQuote: 'Raghukula reeti sada chali aayi, pran jaayi par vachan na jaayi.',
-    },
-    {
       id: 6,
-      name: 'Sage Vishvamitra',
-      title: 'Brahmarshi of Sacred Astras',
-      image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop',
-      answer: 'vishvamitra',
-      aliases: ['vishvamitra', 'vishwamitra', 'kaushika', 'sage vishvamitra'],
+      name: 'Ayodhya',
+      title: 'Sacred Capital of Kosala',
+      image: '/game/ramayan/Ramayan/6) ayodhya.webp',
+      answer: 'ayodhya',
+      aliases: ['ayodhya', 'ayodhya city', 'ram mandir', 'ram janmabhoomi', 'saket', 'kosala'],
       hints: [
-        'Originally a powerful monarch who achieved the zenith of Brahmarshi through austere penance.',
-        'Initiator who brought the immortal Gayatri Mantra to the seeker realm.',
-        'Took young princes Rama and Lakshmana to sanctify his yajnas and liberate Tataka.',
-        'Conferred secret divine celestial astras (Bala and Atibala) upon Sri Rama.',
+        'It is an ancient city in India.',
+        'It was ruled by the Ikshvaku dynasty.',
+        'King Dasharatha ruled this kingdom.',
+        'It was the birthplace of Lord Rama.',
+        'It was the home of Rama and his brothers.',
+        'Kaikeyi\'s two boons changed its royal future.',
+        'Rama left this place for 14 years.',
+        'Bharata ruled the kingdom in Rama\'s absence.',
+        'It is associated with the Sarayu River.',
+        'It is known as Lord Rama\'s birthplace.',
       ],
-      loreQuote: 'Patience and tapasya transform royal ambition into cosmic wisdom.',
+      loreQuote: 'Where dharma reigns on the banks of the Sarayu, even the earth shines like heaven.',
     },
     {
       id: 7,
-      name: 'King Sugriva',
-      title: 'Lord of Kishkindha',
-      image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop',
-      answer: 'sugriva',
-      aliases: ['sugriva', 'sugreev', 'king sugriva'],
+      name: 'Bharata',
+      title: 'The Paduka Sovereign',
+      image: '/game/ramayan/Ramayan/7) bharata.webp',
+      answer: 'bharata',
+      aliases: ['bharat', 'bharata', 'prince bharata'],
       hints: [
-        'The Vanara sovereign of the mountainous kingdom of Kishkindha and son of Surya.',
-        'Forged an eternal bond of sacred friendship with Sri Rama before the consecrated fire.',
-        'Mobilized his vast legions across four cardinal directions to locate the captive Sita.',
-        'Showed the sacred power of an allied army united for universal righteousness.',
+        'He was a prince of Ayodhya.',
+        'His mother was Queen Kaikeyi.',
+        'He was one of Dasharatha\'s four sons.',
+        'He deeply respected his elder brother.',
+        'He was away from Ayodhya when Rama went into exile.',
+        'He refused to take the throne permanently.',
+        'He went to the forest to bring his brother back.',
+        'He placed Rama\'s sandals on the throne.',
+        'He governed Ayodhya during Rama\'s absence.',
+        'He is the brother who ruled using Rama\'s Padukas.',
       ],
-      loreQuote: 'A true friend is a haven of refuge in times of deep sorrow.',
+      loreQuote: 'True royalty is renunciation of personal ego in service of dharma.',
     },
     {
       id: 8,
       name: 'Jatayu',
-      title: 'The Valiant Protector',
-      image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop',
+      title: 'The Valiant Divine Eagle',
+      image: '/game/ramayan/Ramayan/8) Jatayu.webp',
       answer: 'jatayu',
       aliases: ['jatayu', 'king jatayu'],
       hints: [
-        'The noble king of eagles and lifelong friend of King Dasharatha.',
-        'Interception warrior who fearlessly battled Ravana in mid-air to rescue Mother Sita.',
-        'Clung to his dying breaths until he could impart crucial strategic intelligence to Sri Rama.',
-        'Attained direct Moksha and divine funeral rites performed tenderly by Sri Rama’s own hands.',
+        'He was a noble bird.',
+        'He was a close friend of King Dasharatha.',
+        'He was known for his bravery.',
+        'He witnessed Sita being taken away.',
+        'He tried to stop a powerful flying chariot.',
+        'He fought the king of Lanka in the sky.',
+        'He lost his wings during the battle.',
+        'He informed Rama about Sita\'s abduction.',
+        'Rama performed his final rites.',
+        'He was the brave vulture who sacrificed his life for Sita.',
       ],
       loreQuote: 'Valor is not in knowing you will win, but in fighting for what is right until the end.',
     },
     {
       id: 9,
-      name: 'Bharata',
-      title: 'The Paduka Sovereign',
-      image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop',
-      answer: 'bharata',
-      aliases: ['bharat', 'bharata'],
+      name: 'Lava and Kusha',
+      title: 'Twin Princes of Ayodhya',
+      image: '/game/ramayan/Ramayan/9) luva kusha.webp',
+      answer: 'lava and kusha',
+      aliases: ['lava and kusha', 'luv kush', 'luv and kush', 'lava kusha', 'luva kusha', 'lava', 'kusha', 'luv', 'kush'],
       hints: [
-        'The noble prince who vehemently refused the kingdom thrust upon him by his mother Kaikeyi.',
-        'Walked barefoot into the forest to implore Sri Rama to return to Ayodhya.',
-        'Placed Rama’s sacred wooden sandals (Padukas) upon the golden throne of Kosala.',
-        'Ruled for fourteen years from the simple ascetic hut of Nandigram as an humble servant.',
+        'They were raised in a forest hermitage.',
+        'Their mother was a princess of Mithila.',
+        'They were trained by a great sage.',
+        'They were skilled in archery.',
+        'They learned the story of the Ramayana.',
+        'They grew up away from the royal palace.',
+        'They were twin brothers.',
+        'They were sons of Lord Rama.',
+        'Their mother was Sita.',
+        'They are known as the twin princes of Ayodhya.',
       ],
-      loreQuote: 'True royalty is renunciation of personal ego in service of dharma.',
+      loreQuote: 'Raised in Valmiki’s hermitage, their voices carried the immortal song of dharma.',
     },
     {
       id: 10,
-      name: 'Ravana',
-      title: 'Ten-Headed King of Lanka',
-      image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=700&auto=format&fit=crop',
-      answer: 'ravana',
-      aliases: ['ravana', 'ravan', 'dashanana', 'lankapati', 'king ravana'],
+      name: 'Mandodari',
+      title: 'Wise Queen of Lanka',
+      image: '/game/ramayan/Ramayan/10) mandodari.webp',
+      answer: 'mandodari',
+      aliases: ['mandodari', 'queen mandodari'],
       hints: [
-        'The formidable ten-headed sovereign of Lanka endowed with immense tapasya.',
-        'A master of the Sama Veda and virtuoso player of the divine Veena.',
-        'Authored the thunderous Shiva Tandava Stotram in adoration of Mahadeva.',
-        'Fell from grace when unbound hubris led him to abduct Goddess Sita.',
+        'She was known for her wisdom.',
+        'She was a queen of Lanka.',
+        'She was the wife of a powerful king.',
+        'She belonged to a family of Asuras.',
+        'She was the mother of Meghnad.',
+        'She was known for her intelligence and virtue.',
+        'She warned her husband against his wrongdoing.',
+        'She disapproved of Sita\'s abduction.',
+        'Her husband was Ravana.',
+        'She was the chief queen of Lanka.',
       ],
-      loreQuote: 'Knowledge without humility and ethics becomes the instrument of one’s own ruin.',
+      loreQuote: 'Wisdom speaks with fearless clarity even in the corridors of pride.',
     },
-    // Levels 11-20
-    { id: 11, name: 'Kumbhakarna', title: 'The Sleeping Titan', image: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=700&auto=format&fit=crop', answer: 'kumbhakarna', aliases: ['kumbhakarna', 'kumbhkaran', 'kumbhakaran'], hints: ['Giant brother of Ravana cursed to sleep six months at a time.', 'Warned Ravana of his folly before honoring brotherly duty on the battlefield.'], loreQuote: 'Loyalty misdirected against dharma leads to tragedy.' },
-    { id: 12, name: 'Vibhishana', title: 'The Beacon of Conscience', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop', answer: 'vibhishana', aliases: ['vibhishana', 'vibhishan', 'bibhishan'], hints: ['Righteous younger brother of Ravana who chose dharma over family blindness.', 'Crowned sovereign of Lanka after the victory of Sri Rama.'], loreQuote: 'Righteousness transcends borders and blood ties.' },
-    { id: 13, name: 'Indrajit', title: 'Conqueror of the Heavens', image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=700&auto=format&fit=crop', answer: 'indrajit', aliases: ['indrajit', 'meghnada', 'meghnath'], hints: ['Son of Ravana, known as Meghnada because his birth cry sounded like thunder.', 'Defeated Indra and mastered illusionary warfare (Maya yuddha).'], loreQuote: 'Even supreme mystical power cannot withstand pure righteousness.' },
-    { id: 14, name: 'Angada', title: 'The Unshakeable Emissary', image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=700&auto=format&fit=crop', answer: 'angada', aliases: ['angad', 'angada'], hints: ['Valiant prince son of Vali who served as Rama’s bold final peace envoy.', 'Firmly planted his foot in Ravana’s court; no titan in Lanka could budge it.'], loreQuote: 'Unshakeable faith grounds the righteous in any hostile assembly.' },
-    { id: 15, name: 'Jambavan', title: 'King of the Bears & Elder Sage', image: 'https://images.unsplash.com/photo-1566438480900-0609be27a4be?q=80&w=700&auto=format&fit=crop', answer: 'jambavan', aliases: ['jambavan', 'jambavanta', 'jambavant'], hints: ['Immortal elder bear king who witnessed the Trivikrama avatar of Lord Vishnu.', 'Awakened Hanuman to his latent cosmic strength when despair struck the shore.'], loreQuote: 'True mentors awaken the dormant divine power within others.' },
-    { id: 16, name: 'Shabari', title: 'Devotion of Sweet Berries', image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?q=80&w=700&auto=format&fit=crop', answer: 'shabari', aliases: ['shabari', 'sabari'], hints: ['Humble ascetic forest disciple of Sage Matanga who waited decades for Sri Rama.', 'Offered sweet tasted berries with pure, childlike bhakti that delighted God.'], loreQuote: 'God seeks not grandeur, but unconditional purity of heart.' },
-    { id: 17, name: 'Nala and Nila', title: 'Master Architects of the Floating Bridge', image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=700&auto=format&fit=crop', answer: 'nala', aliases: ['nala', 'nila', 'nala and nila', 'nal neel', 'nal'], hints: ['Sons of Vishwakarma blessed with the gift to make heavy stones float upon the sea.', 'Engineered the 30-mile Ram Setu across the ocean in just five days.'], loreQuote: 'Divine skill and collective labor can bridge any impassable gulf.' },
-    { id: 18, name: 'Urmila', title: 'Silent Tapasya of Ayodhya', image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=700&auto=format&fit=crop', answer: 'urmila', aliases: ['urmila'], hints: ['Sister of Sita and faithful wife of Lakshmana who stayed back in Ayodhya.', 'Accepted fourteen years of deep yogic slumber so Lakshmana could stay awake.'], loreQuote: 'Unspoken sacrifice upholds the great epics from behind the scenes.' },
-    { id: 19, name: 'Maricha', title: 'The Golden Deer', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=700&auto=format&fit=crop', answer: 'maricha', aliases: ['maricha', 'mareech'], hints: ['Demon uncle of Ravana who disguised himself as an iridescent golden deer.', 'Warned Ravana repeatedly that crossing Rama’s path meant absolute doom.'], loreQuote: 'The glitter of illusion is often the doorway to capture.' },
-    { id: 20, name: 'Mandodari', title: 'Queen of Lanka', image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?q=80&w=700&auto=format&fit=crop', answer: 'mandodari', aliases: ['mandodari'], hints: ['Righteous chief queen of Ravana and daughter of divine architect Mayasura.', 'Constantly advised her husband to return Sita and avert cosmic cataclysm.'], loreQuote: 'Wisdom speaks even in the corridors of darkness.' },
+    {
+      id: 11,
+      name: 'Shurpanakha',
+      title: 'Sister of Lanka’s Sovereign',
+      image: '/game/ramayan/Ramayan/11) surpankha.webp',
+      answer: 'shurpanakha',
+      aliases: ['shurpanakha', 'surpanakha', 'surpankha', 'shurpankha'],
+      hints: [
+        'She belonged to the Rakshasa family.',
+        'She was known for her fierce nature.',
+        'She was the sister of a powerful Lankan king.',
+        'Her brothers included Ravana and Kumbhakarna.',
+        'She encountered Rama and Lakshmana in the forest.',
+        'She expressed her desire to marry Rama.',
+        'She approached Lakshmana after Rama refused her.',
+        'Her nose was cut by Lakshmana.',
+        'She complained to her brother about the incident.',
+        'Her actions played a role in Sita\'s abduction.',
+      ],
+      loreQuote: 'Unchecked passion and wrath become sparks that ignite great storms.',
+    },
+    {
+      id: 12,
+      name: 'Kumbhakarna',
+      title: 'The Sleeping Titan',
+      image: '/game/ramayan/Ramayan/12)KUMBHAKARNA (Sleeping giant).webp',
+      answer: 'kumbhakarna',
+      aliases: ['kumbhakarna', 'kumbhkaran', 'kumbhakaran'],
+      hints: [
+        'He belonged to the Rakshasa family.',
+        'He was known for his enormous size.',
+        'He was a powerful warrior.',
+        'He was the brother of Ravana.',
+        'He was also the brother of Vibhishana.',
+        'He was famous for sleeping for long periods.',
+        'He was awakened during the Lanka war.',
+        'He fought against Rama\'s army.',
+        'He was defeated by Lord Rama.',
+        'He is the giant brother of Ravana.',
+      ],
+      loreQuote: 'Loyalty misdirected against dharma leads to tragedy.',
+    },
+    {
+      id: 13,
+      name: 'Meghnad',
+      title: 'Indrajit, Conqueror of Heaven',
+      image: '/game/ramayan/Ramayan/13)Meghnad Indrajit.webp',
+      answer: 'meghnad',
+      aliases: ['meghnad', 'meghnada', 'meghnath', 'indrajit', 'indrajeet'],
+      hints: [
+        'He was a powerful warrior of Lanka.',
+        'He was the son of a mighty king.',
+        'His mother was Mandodari.',
+        'He was skilled in magical warfare.',
+        'He could use powerful divine weapons.',
+        'He was also called Indrajit.',
+        'He defeated Indra, the king of gods.',
+        'He used the Nagapasha against Rama and Lakshmana.',
+        'He fought against Lakshmana in the Lanka war.',
+        'He was Ravana\'s mighty son.',
+      ],
+      loreQuote: 'Even supreme mystical power cannot withstand pure righteousness.',
+    },
+    {
+      id: 14,
+      name: 'Vali',
+      title: 'Mighty King of Kishkindha',
+      image: '/game/ramayan/Ramayan/14)Vali.webp',
+      answer: 'vali',
+      aliases: ['vali', 'bali', 'king vali', 'king bali'],
+      hints: [
+        'He was a powerful Vanara king.',
+        'He ruled a kingdom of monkeys.',
+        'He was known for extraordinary strength.',
+        'His brother was Sugriva.',
+        'He had a son named Angada.',
+        'He had a conflict with his younger brother.',
+        'Rama promised to help Sugriva.',
+        'He fought Sugriva in a battle.',
+        'He was struck by Rama\'s arrow.',
+        'He was the mighty king of Kishkindha before Sugriva.',
+      ],
+      loreQuote: 'Strength without fairness fractures kinship and invites ruin.',
+    },
+    {
+      id: 15,
+      name: 'Janak Raja',
+      title: 'Philosopher King of Mithila',
+      image: '/game/ramayan/Ramayan/15)King Janaka.webp',
+      answer: 'janak raja',
+      aliases: ['janak raja', 'janaka', 'king janaka', 'raja janak', 'janak', 'king janak'],
+      hints: [
+        'He was a wise and respected ruler.',
+        'He ruled the kingdom of Mithila.',
+        'He was known for his spiritual knowledge.',
+        'He found a baby while ploughing a field.',
+        'He raised that child as his own daughter.',
+        'He organized a special bow contest.',
+        'He set a condition for his daughter\'s marriage.',
+        'Lord Rama broke the great bow at his court.',
+        'His daughter was Sita.',
+        'He is also known as King Janaka.',
+      ],
+      loreQuote: 'True detachment flourishes even amidst a royal crown.',
+    },
+    {
+      id: 16,
+      name: 'Shatrughna',
+      title: 'Destroyer of Enemies',
+      image: '/game/ramayan/Ramayan/16)Shatrughna – Rama_s Youngest Brother.webp',
+      answer: 'shatrughna',
+      aliases: ['shatrughna', 'shatrughan', 'satrughna'],
+      hints: [
+        'He was a prince of Ayodhya.',
+        'He was one of four royal brothers.',
+        'His mother was Queen Sumitra.',
+        'He was the youngest among the four brothers.',
+        'He was especially close to Bharata.',
+        'He was known for his loyalty and bravery.',
+        'He supported Bharata during Rama\'s exile.',
+        'He later defeated Lavanasura.',
+        'He ruled over the kingdom of Mathura.',
+        'His name means the destroyer of enemies.',
+      ],
+      loreQuote: 'Quiet devotion to duty makes the youngest pillar as steadfast as the eldest.',
+    },
+    {
+      id: 17,
+      name: 'Pushpak',
+      title: 'Celestial Flying Chariot',
+      image: '/game/ramayan/Ramayan/17) pushpak.webp',
+      answer: 'pushpak',
+      aliases: ['pushpak', 'pushpaka', 'pushpak vimana', 'pushpaka vimana', 'vimana'],
+      hints: [
+        'It was not an ordinary vehicle.',
+        'It could travel through the sky.',
+        'It was beautifully decorated.',
+        'It was originally associated with Kubera.',
+        'It was taken by a powerful king of Lanka.',
+        'It could carry many passengers.',
+        'It was used during the return journey from Lanka.',
+        'Rama travelled in it after defeating Ravana.',
+        'It brought Rama, Sita, and Lakshmana home.',
+        'It was the famous flying chariot of the Ramayana.',
+      ],
+      loreQuote: 'Born of divine craft, it carried righteousness home across the skies.',
+    },
+    {
+      id: 18,
+      name: 'Sanjeevani',
+      title: 'The Life-Restoring Herb',
+      image: '/game/ramayan/Ramayan/18) sanjeevani.webp',
+      answer: 'sanjeevani',
+      aliases: ['sanjeevani', 'sanjivani', 'sanjeevani herb', 'sanjeevani booti'],
+      hints: [
+        'It is associated with a life-saving remedy.',
+        'It is found in a mountain region.',
+        'It was needed during the great war in Lanka.',
+        'Lakshmana was seriously injured.',
+        'A special herb was needed to save him.',
+        'Hanuman was sent to find it.',
+        'Hanuman could not identify the exact herb.',
+        'He lifted an entire mountain.',
+        'Its medicinal power saved Lakshmana\'s life.',
+        'It is the magical life-restoring herb.',
+      ],
+      loreQuote: 'Even a mountain moves when devotion races against time to save a brother.',
+    },
+    {
+      id: 19,
+      name: 'Jambavan',
+      title: 'Wise King of Bears',
+      image: '/game/ramayan/Ramayan/19)Jambavan, the Bear Warrior King.webp',
+      answer: 'jambavan',
+      aliases: ['jambavan', 'jambavanta', 'jambavant', 'jambuvan'],
+      hints: [
+        'He was known for his wisdom and experience.',
+        'He was much older than many warriors.',
+        'He was a loyal ally of Lord Rama.',
+        'He belonged to the Vanara army\'s allies.',
+        'He was known as the King of Bears.',
+        'He helped the search party find Sita.',
+        'He reminded Hanuman of his hidden strength.',
+        'He encouraged Hanuman to leap across the ocean.',
+        'He played an important role in the battle against Ravana.',
+        'He was the wise bear king who awakened Hanuman\'s confidence.',
+      ],
+      loreQuote: 'True mentors awaken the dormant divine power within others.',
+    },
+    {
+      id: 20,
+      name: 'Shabari',
+      title: 'Devotion of Sweet Berries',
+      image: '/game/ramayan/Ramayan/20)Shabari Offering Berries by Her Forest Hut.webp',
+      answer: 'shabari',
+      aliases: ['shabari', 'sabari', 'shabri'],
+      hints: [
+        'She was a devoted follower of Lord Rama.',
+        'She lived a simple life in a forest.',
+        'She was a disciple of Sage Matanga.',
+        'She waited many years for a special visitor.',
+        'She lived in a hermitage.',
+        'She welcomed Rama and Lakshmana warmly.',
+        'She offered fruits to her guests.',
+        'She tasted each fruit before offering it.',
+        'Her devotion impressed Lord Rama.',
+        'She is remembered for offering tasted berries to Rama.',
+      ],
+      loreQuote: 'God seeks not grandeur, but unconditional purity of heart.',
+    },
   ],
   mahabharata: [
     {
       id: 1,
-      name: 'Lord Krishna',
+      name: 'Krishna',
       title: 'Yogeshvara & Gita Teacher',
-      image: '/game/krishna_real.png',
-      cartoon: '/game/krishna_3d.png',
+      image: '/game/mahabharat/Mahabharat/1) krishna.webp',
       answer: 'krishna',
       aliases: ['krishna', 'shri krishna', 'sri krishna', 'lord krishna', 'vasudeva', 'govinda', 'keshava'],
       hints: [
-        'He delivered the eternal seven hundred verses of the Bhagavad Gita at Kurukshetra.',
-        'The eighth avatar of Lord Vishnu, manifesting divine wisdom, playfulness, and cosmic governance.',
-        'He is the protector of cows (Gopala) who lifted the Govardhan mountain on his little finger.',
-        'Served as the humble, unarmed charioteer (Parthasarathy) for prince Arjuna.',
-        'Slew the tyrant Kamsa and established the oceanic citadel of Dwarka.',
+        'A divine personality who played an important role in an ancient Indian epic.',
+        'He is closely associated with a beautiful musical instrument.',
+        'His complexion is often described as dark or blue.',
+        'A peacock feather is one of his famous symbols.',
+        'He is known for his playful childhood stories.',
+        'He defeated the evil king Kansa.',
+        'He was born in Mathura and raised in Gokul.',
+        'He guided a great warrior during the Kurukshetra war.',
+        'He delivered the teachings of the Bhagavad Gita.',
+        'He served as Arjuna\'s charioteer and is worshipped as an avatar of Vishnu.',
       ],
       loreQuote: 'Yada yada hi dharmasya glanir bhavati bharata — Whenever dharma declines, I manifest.',
     },
@@ -242,355 +491,1667 @@ const CATEGORY_LEVELS: Record<GameCategory, LevelData[]> = {
       id: 2,
       name: 'Arjuna',
       title: 'The Incomparable Archer',
-      image: '/game/arjuna_real.png',
-      cartoon: '/game/arjuna_real.png',
+      image: '/game/mahabharat/Mahabharat/2) arjuna.webp',
       answer: 'arjuna',
       aliases: ['arjuna', 'arjun', 'partha', 'savyasachi', 'dhananjaya'],
       hints: [
-        'The third Pandava prince and beloved student of Dronacharya.',
-        'Wielded the celestial divine bow Gandiva, gifted by Agni and Varuna.',
-        'Known as Savyasachi because he could release devastating arrows with both hands equally.',
-        'Witnessed the staggering cosmic form (Vishwarupa) of Sri Krishna on the battlefield.',
-        'The symbol of laser-sharp concentration, focused entirely on the eye of the bird.',
+        'A legendary warrior known for exceptional skill.',
+        'He was one of five famous brothers.',
+        'He was especially talented in archery.',
+        'His teacher was Dronacharya.',
+        'He won a difficult archery competition to marry Draupadi.',
+        'His divine bow was known by a special name.',
+        'He was the son of Kunti and Indra.',
+        'Krishna became his charioteer during the great war.',
+        'He was a key warrior in the battle of Kurukshetra.',
+        'He is the Pandava who wielded the legendary Gandiva bow.',
       ],
       loreQuote: 'Focus your mind upon the task, undisturbed by doubt or attachment.',
     },
     {
       id: 3,
-      name: 'Bhishma Pitamaha',
-      title: 'The Great Patriarch of Vows',
-      image: '/game/bhishma_real.png',
-      cartoon: '/game/bhishma_real.png',
-      answer: 'bhishma',
-      aliases: ['bhishma', 'bheeshma', 'devavrata', 'pitamaha bhishma'],
+      name: 'Karna',
+      title: 'Danaveera Sun Prince',
+      image: '/game/mahabharat/Mahabharat/3) Karna.webp',
+      answer: 'karna',
+      aliases: ['karna', 'karan', 'radheya', 'danaveera', 'suryaputra'],
       hints: [
-        'Son of King Shantanu and Goddess Ganga, originally named Devavrata.',
-        'Took the terrible, unbending vow of lifelong celibacy to ensure his father’s joy.',
-        'Blessed with Iccha-Mrityu—the divine boon to choose the exact hour of his own death.',
-        'Imparted the profound Shanti Parva and Vishnu Sahasranama from his bed of arrows.',
+        'A great warrior whose life was filled with challenges.',
+        'He was famous for his generosity.',
+        'He was raised by a charioteer family.',
+        'He became a close friend of Duryodhana.',
+        'He was born with divine protection.',
+        'His father was the Sun God.',
+        'He possessed natural golden armour and earrings.',
+        'He was secretly related to the five Pandava brothers.',
+        'He fought against Arjuna during the Kurukshetra war.',
+        'He was Kunti\'s firstborn son, also known as Radheya.',
+      ],
+      loreQuote: 'Generosity without calculation is the ornament of the noble.',
+    },
+    {
+      id: 4,
+      name: 'Bhishma',
+      title: 'The Great Patriarch of Vows',
+      image: '/game/mahabharat/Mahabharat/4) Bhishma.webp',
+      answer: 'bhishma',
+      aliases: ['bhishma', 'bheeshma', 'devavrata', 'pitamaha bhishma', 'bhishma pitamaha'],
+      hints: [
+        'An elderly warrior respected by both sides.',
+        'He was known for his extraordinary vows.',
+        'He remained loyal to the throne of Hastinapura.',
+        'His original name was Devavrata.',
+        'He was the son of King Shantanu and Goddess Ganga.',
+        'He received the boon of choosing the time of his death.',
+        'He served as the commander of the Kaurava army.',
+        'His life was shaped by a promise of lifelong celibacy.',
+        'He continued fighting even after being struck by countless arrows.',
+        'He lay on a bed of arrows during his final days.',
       ],
       loreQuote: 'A vow of honor is more precious than an entire earthly empire.',
     },
     {
-      id: 4,
+      id: 5,
       name: 'Draupadi',
       title: 'Yajnaseni of the Sacred Flame',
-      image: '/game/draupadi_real.png',
-      cartoon: '/game/draupadi_real.png',
+      image: '/game/mahabharat/Mahabharat/5) draupadi.webp',
       answer: 'draupadi',
       aliases: ['draupadi', 'panchali', 'yajnaseni'],
       hints: [
-        'Born directly from the glowing embers of King Drupada’s sacred sacrificial altar.',
-        'Her dignity was miraculously protected by Sri Krishna when injustice stained the royal court.',
-        'A towering figure of intellectual brilliance, royal pride, and unyielding justice.',
+        'A powerful and respected woman in the Mahabharata.',
+        'Her story is closely connected with the five brothers.',
+        'She was born in an unusual way.',
+        'She was the daughter of King Drupada.',
+        'She was also known by the name Panchali.',
+        'She married the five Pandava brothers.',
+        'Her humiliation in the royal court became a major turning point.',
+        'Dushasana attempted to disrobe her in the Kaurava assembly.',
+        'She prayed to Krishna for protection.',
+        'She was the queen and wife of the five Pandavas.',
       ],
       loreQuote: 'From the purest fire arises the courage to demand justice.',
     },
     {
-      id: 5,
+      id: 6,
       name: 'Yudhishthira',
       title: 'Embodiment of Dharma',
-      image: '/game/bhishma_real.png',
-      cartoon: '/game/bhishma_real.png',
+      image: '/game/mahabharat/Mahabharat/6) yudhishthira.webp',
       answer: 'yudhishthira',
-      aliases: ['yudhishthira', 'yudhisthir', 'yudhishtir', 'dharmaraj'],
+      aliases: ['yudhishthira', 'yudhisthir', 'yudhishtir', 'dharmaraj', 'dharmaraja'],
       hints: [
-        'Eldest Pandava prince and spiritual son of Dharma (Yama).',
-        'Answered the profound philosophical riddles of the cosmic Yaksha to resurrect his brothers.',
-        'Refused to enter heaven without the humble stray dog that accompanied his final Himalayan trek.',
+        'A leader known for his commitment to truth.',
+        'He was one of five royal brothers.',
+        'He was known for his calm and thoughtful nature.',
+        'He was closely associated with the concept of Dharma.',
+        'His father was believed to be the god of righteousness.',
+        'He was the eldest of the Pandavas.',
+        'He was known for following rules and keeping his promises.',
+        'He lost his kingdom in a game of dice.',
+        'He became the ruler of Hastinapura after the war.',
+        'He was also known as Dharmaraja.',
       ],
       loreQuote: 'Truth is the highest sanctuary, and compassion is its foundation.',
     },
-    // Levels 6-20
-    { id: 6, name: 'Karna', title: 'Danaveera Sun Prince', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop', answer: 'karna', aliases: ['karna', 'karan', 'radheya', 'danaveera'], hints: ['Firstborn son of Kunti and Surya Bhagavan born with golden armor and earrings.', 'Legendary for never refusing any seeker’s request for charity.'], loreQuote: 'Generosity without calculation is the ornament of the noble.' },
-    { id: 7, name: 'Dronacharya', title: 'Royal Guru of Warfare', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'dronacharya', aliases: ['drona', 'dronacharya', 'guru drona'], hints: ['Master preceptor of military science to both the Pandavas and Kauravas.', 'Demanded the thumb of Eklavya to protect his pledge to Arjuna.'], loreQuote: 'Knowledge passed without impartiality creates heavy karmic knots.' },
-    { id: 8, name: 'Bhima', title: 'Might of Ten Thousand Elephants', image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=700&auto=format&fit=crop', answer: 'bhima', aliases: ['bhima', 'bhim', 'vrikodara'], hints: ['Second Pandava endowed with the strength of ten thousand elephants.', 'Supreme master of the mace (Gada) and the chef of King Virata’s kitchen.'], loreQuote: 'True strength protects the gentle and punishes arrogance.' },
-    { id: 9, name: 'Abhimanyu', title: 'Hero of the Chakravyuha', image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=700&auto=format&fit=crop', answer: 'abhimanyu', aliases: ['abhimanyu'], hints: ['Sixteen-year-old son of Arjuna and Subhadra who learned warfare in the womb.', 'Broke into the impenetrable circular Chakravyuha battle maze single-handedly.'], loreQuote: 'Immortal glory belongs to those who stand fearless against all odds.' },
-    { id: 10, name: 'Kunti', title: 'Mother of the Pandavas', image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?q=80&w=700&auto=format&fit=crop', answer: 'kunti', aliases: ['kunti', 'pritha'], hints: ['Blessed by Sage Durvasa with a sacred mantra to invoke any celestial deity.', 'Chose to accompany the aged Dhritarashtra and Gandhari into the forest after victory.'], loreQuote: 'Endurance through hardship shapes the destiny of nations.' },
-    { id: 11, name: 'Vidura', title: 'Voice of Pure Ethics', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'vidura', aliases: ['vidura', 'vidur'], hints: ['Incarnation of Dharma and chief royal counselor whose ethical maxims are Vidura Niti.', 'Welcomed Krishna to dine on simple banana peel spinach in his humble hut.'], loreQuote: 'Love and integrity are richer than royal feasts.' },
-    { id: 12, name: 'Nakula and Sahadeva', title: 'Twin Masters of Swords & Stars', image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=700&auto=format&fit=crop', answer: 'sahadeva', aliases: ['sahadeva', 'nakula', 'nakul', 'sahadev', 'twins'], hints: ['Sons of the divine Ashwini Kumars.', 'Sahadeva was a supreme astrologer who foresaw the entire Kurukshetra war.'], loreQuote: 'Knowledge of the future demands supreme restraint in the present.' },
-    { id: 13, name: 'Ashwatthama', title: 'The Gem of Immortality', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=700&auto=format&fit=crop', answer: 'ashwatthama', aliases: ['ashwatthama', 'ashwatthaman'], hints: ['Son of Dronacharya born with a divine mystical gem embedded on his forehead.', 'Wielded the dreadful Narayanastra and Brahmashira astra.'], loreQuote: 'Revenge extracts a heavier price from the seeker than from the foe.' },
-    { id: 14, name: 'Ghatotkacha', title: 'Giant of the Night Sky', image: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=700&auto=format&fit=crop', answer: 'ghatotkacha', aliases: ['ghatotkacha', 'ghatotkach'], hints: ['Son of Bhima and Hidimbi whose powers multiplied manifold under the cloak of night.', 'Forced Karna to expend the fatal Vasava Shakti dart intended for Arjuna.'], loreQuote: 'A glorious sacrifice protects the light of the future.' },
-    { id: 15, name: 'Eklavya', title: 'Devotion to the Clay Master', image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=700&auto=format&fit=crop', answer: 'eklavya', aliases: ['eklavya', 'ekalavya'], hints: ['Nishada prince who mastered archery before a clay statue of Guru Drona.', 'Cut off his right thumb without hesitation as guru dakshina.'], loreQuote: 'Self-taught discipline is the quietest mountain of mastery.' },
-    { id: 16, name: 'Gandhari', title: 'The Blindfolded Queen', image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?q=80&w=700&auto=format&fit=crop', answer: 'gandhari', aliases: ['gandhari'], hints: ['Princess of Gandhara who chose to blindfold herself throughout her marital life.', 'Told her son Duryodhana: Yato dharmas tato jayah—Victory follows righteousness alone.'], loreQuote: 'Justice bends not for the tears of a mother.' },
-    { id: 17, name: 'Duryodhana', title: 'Prince of Unyielding Pride', image: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=700&auto=format&fit=crop', answer: 'duryodhana', aliases: ['duryodhana', 'duryodhan', 'suyodhana'], hints: ['Eldest Kaurava prince who refused to surrender even a needlepoint of land.', 'Master of the mace whose pride caused the doom of his dynasty.'], loreQuote: 'Possessiveness burns the throne it seeks to preserve.' },
-    { id: 18, name: 'Sanjaya', title: 'The Divine Vision Eye', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'sanjaya', aliases: ['sanjaya', 'sanjay'], hints: ['Charioteer blessed by Vyasa with celestial vision (Divya Drishti).', 'Narrated every event of the war and the Gita live to blind king Dhritarashtra.'], loreQuote: 'An impartial witness is the voice of history.' },
-    { id: 19, name: 'Dhrishtadyumna', title: 'Fire-Born Commander', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop', answer: 'dhrishtadyumna', aliases: ['dhrishtadyumna'], hints: ['Brother of Draupadi born of fire destined to be the commander of Pandava forces.', 'Executed the prophesied fall of Dronacharya on the fifteenth day.'], loreQuote: 'Destiny marches through the fiery resolve of purpose.' },
-    { id: 20, name: 'Balarama', title: 'The Master of the Golden Plow', image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=700&auto=format&fit=crop', answer: 'balarama', aliases: ['balarama', 'balaram', 'balabhadra', 'haladhara'], hints: ['Elder brother of Sri Krishna, wielding the sacred plow (Hala) and mace.', 'Refused to take sides in the fratricidal Kurukshetra war, departing on pilgrimage.'], loreQuote: 'True neutrality sometimes protects universal brotherhood.' },
+    {
+      id: 7,
+      name: 'Bhima',
+      title: 'Might of Ten Thousand Elephants',
+      image: '/game/mahabharat/Mahabharat/7) Bhima.webp',
+      answer: 'bhima',
+      aliases: ['bhima', 'bhim', 'vrikodara'],
+      hints: [
+        'A warrior famous for his extraordinary strength.',
+        'He was one of the five Pandava brothers.',
+        'His appetite was as legendary as his strength.',
+        'His divine father was associated with the wind.',
+        'He was known for his powerful physical attacks.',
+        'He defeated many powerful enemies.',
+        'He was especially skilled with a heavy weapon.',
+        'He fought Duryodhana in a famous duel.',
+        'He used a gada as his signature weapon.',
+        'He was the mighty Pandava who defeated Duryodhana in their mace battle.',
+      ],
+      loreQuote: 'True strength protects the gentle and punishes arrogance.',
+    },
+    {
+      id: 8,
+      name: 'Nakula',
+      title: 'Master of Sword & Steeds',
+      image: '/game/mahabharat/Mahabharat/8) nakula.webp',
+      answer: 'nakula',
+      aliases: ['nakula', 'nakul'],
+      hints: [
+        'One of the younger members of a famous royal family.',
+        'He was known for his handsome appearance.',
+        'He was one of the five Pandava brothers.',
+        'His divine father was one of the Ashwini Kumaras.',
+        'He was the twin brother of another Pandava.',
+        'He was especially skilled in handling horses.',
+        'He was known for his swordsmanship.',
+        'His mother was Madri.',
+        'He was considered one of the most handsome princes in the epic.',
+        'He was the elder twin of Sahadeva.',
+      ],
+      loreQuote: 'Grace, discipline, and swiftness move together in a noble warrior.',
+    },
+    {
+      id: 9,
+      name: 'Sahadeva',
+      title: 'The Wise Youngest Pandava',
+      image: '/game/mahabharat/Mahabharat/9) sahadeva.webp',
+      answer: 'sahadeva',
+      aliases: ['sahadeva', 'sahadev'],
+      hints: [
+        'A young prince known for his intelligence.',
+        'He belonged to a famous family of five brothers.',
+        'He was known for wisdom and knowledge.',
+        'He was associated with the Ashwini Kumaras through his divine parentage.',
+        'He had a special interest in astrology and knowledge.',
+        'His mother was Madri.',
+        'He was the twin brother of Nakula.',
+        'He was considered the youngest of the five Pandavas.',
+        'He was known for his thoughtful and quiet nature.',
+        'He was the youngest Pandava, born as Madri\'s son.',
+      ],
+      loreQuote: 'Knowledge of the future demands supreme restraint in the present.',
+    },
+    {
+      id: 10,
+      name: 'Duryodhana',
+      title: 'Eldest Kaurava Prince',
+      image: '/game/mahabharat/Mahabharat/10) duryodhan.webp',
+      answer: 'duryodhana',
+      aliases: ['duryodhana', 'duryodhan', 'suyodhana'],
+      hints: [
+        'A powerful prince who became the rival of five brothers.',
+        'He was the eldest among a hundred brothers.',
+        'He was the son of a blind king.',
+        'He was known for his pride and ambition.',
+        'His uncle was Shakuni.',
+        'He refused to share the kingdom with the Pandavas.',
+        'He was trained in mace fighting.',
+        'He considered Karna his closest friend.',
+        'He fought Bhima in the final mace duel.',
+        'He was the eldest Kaurava prince and the main rival of the Pandavas.',
+      ],
+      loreQuote: 'Possessiveness burns the throne it seeks to preserve.',
+    },
+    {
+      id: 11,
+      name: 'Shakuni',
+      title: 'Mastermind of the Dice',
+      image: '/game/mahabharat/Mahabharat/11) shakuni.webp',
+      answer: 'shakuni',
+      aliases: ['shakuni', 'sakuni', 'mama shakuni', 'gandhara prince'],
+      hints: [
+        'A clever character famous for his cunning plans.',
+        'He played an important role in the rivalry between two families.',
+        'He was known for his intelligence and manipulation.',
+        'He was closely related to the Kaurava princes.',
+        'He was the maternal uncle of Duryodhana.',
+        'He came from the kingdom of Gandhara.',
+        'He encouraged the Kauravas to challenge the Pandavas.',
+        'He played a major role in the infamous gambling match.',
+        'His favourite objects were small cubes used in games of chance.',
+        'He was the uncle who used dice to help bring about the Pandavas\' downfall.',
+      ],
+      loreQuote: 'Cunning without conscience weaves webs that ensnare all.',
+    },
+    {
+      id: 12,
+      name: 'Abhimanyu',
+      title: 'Hero of the Chakravyuha',
+      image: '/game/mahabharat/Mahabharat/12)Abhimanyu.webp',
+      answer: 'abhimanyu',
+      aliases: ['abhimanyu'],
+      hints: [
+        'A young warrior remembered for his bravery.',
+        'He belonged to the next generation of the Pandava family.',
+        'He was born into a family of great archers.',
+        'His father was a famous Pandava warrior.',
+        'His mother was Subhadra.',
+        'He was the nephew of Lord Krishna.',
+        'He was famous for his knowledge of a complex military formation.',
+        'He entered the Chakravyuha during the Kurukshetra war.',
+        'He fought bravely despite being surrounded by many warriors.',
+        'He was Arjuna and Subhadra\'s son who entered the Chakravyuha.',
+      ],
+      loreQuote: 'Immortal glory belongs to those who stand fearless against all odds.',
+    },
+    {
+      id: 13,
+      name: 'Dronacharya',
+      title: 'Royal Guru of Warfare',
+      image: '/game/mahabharat/Mahabharat/13)Guru Drona.webp',
+      answer: 'dronacharya',
+      aliases: ['drona', 'dronacharya', 'guru drona'],
+      hints: [
+        'A respected teacher of ancient times.',
+        'He trained princes in warfare.',
+        'He was an expert in archery and military knowledge.',
+        'He taught both the Pandavas and Kauravas.',
+        'His son was a famous warrior.',
+        'He was the teacher of Arjuna.',
+        'He was also known as Guru Drona.',
+        'He became a commander of the Kaurava army.',
+        'His son was named Ashwatthama.',
+        'He was the royal weapons teacher who trained the princes of Hastinapura.',
+      ],
+      loreQuote: 'Knowledge passed without impartiality creates heavy karmic knots.',
+    },
+    {
+      id: 14,
+      name: 'Ashwatthama',
+      title: 'The Gem of Immortality',
+      image: '/game/mahabharat/Mahabharat/14)Ashwatthama.webp',
+      answer: 'ashwatthama',
+      aliases: ['ashwatthama', 'ashwatthaman', 'ashwathama'],
+      hints: [
+        'A warrior whose story continued beyond the great battle.',
+        'He was the son of a famous royal teacher.',
+        'He was known for his extraordinary fighting abilities.',
+        'He fought on the side of the Kauravas.',
+        'He was a close companion of Duryodhana.',
+        'He was associated with a precious jewel on his forehead.',
+        'His father was Dronacharya.',
+        'He attacked the Pandava camp at night after the war.',
+        'Krishna placed a curse on him.',
+        'He was the warrior son of Dronacharya, famous for the jewel on his forehead.',
+      ],
+      loreQuote: 'Revenge extracts a heavier price from the seeker than from the foe.',
+    },
+    {
+      id: 15,
+      name: 'Ghatotkacha',
+      title: 'Giant of the Night Sky',
+      image: '/game/mahabharat/Mahabharat/15)Ghatotkacha.webp',
+      answer: 'ghatotkacha',
+      aliases: ['ghatotkacha', 'ghatotkach'],
+      hints: [
+        'A mighty warrior with extraordinary powers.',
+        'He belonged to the Pandava family.',
+        'His appearance was different from ordinary human warriors.',
+        'He was especially powerful during nighttime battles.',
+        'His mother belonged to the Rakshasa community.',
+        'His father was Bhima.',
+        'He was known for his magical abilities.',
+        'He fought against the Kaurava army.',
+        'Karna used his powerful divine weapon against him.',
+        'He was Bhima and Hidimbi\'s giant warrior son.',
+      ],
+      loreQuote: 'A glorious sacrifice protects the light of the future.',
+    },
+    {
+      id: 16,
+      name: 'Balaram',
+      title: 'The Master of the Golden Plough',
+      image: '/game/mahabharat/Mahabharat/16)Lord Balarama.webp',
+      answer: 'balaram',
+      aliases: ['balaram', 'balarama', 'balabhadra', 'haladhara', 'lord balarama'],
+      hints: [
+        'A powerful divine personality connected with Krishna.',
+        'He was known for his immense physical strength.',
+        'He is often depicted wearing blue or white garments.',
+        'He was associated with farming and agriculture.',
+        'His weapon was different from the bows and arrows of other warriors.',
+        'He was the elder brother of Krishna.',
+        'He carried a plough as his distinctive weapon.',
+        'He was also known as Balabhadra.',
+        'He was an incarnation associated with Shesha.',
+        'He was Krishna\'s elder brother, famous for carrying a plough and mace.',
+      ],
+      loreQuote: 'True neutrality sometimes protects universal brotherhood.',
+    },
+    {
+      id: 17,
+      name: 'Gandhari',
+      title: 'The Blindfolded Queen',
+      image: '/game/mahabharat/Mahabharat/17)GANDHARI.webp',
+      answer: 'gandhari',
+      aliases: ['gandhari', 'queen gandhari'],
+      hints: [
+        'A queen known for her devotion and sacrifice.',
+        'She was the mother of a hundred sons.',
+        'Her life was closely connected with the Kaurava family.',
+        'She came from the kingdom of Gandhara.',
+        'She married a prince who could not see.',
+        'Her husband was Dhritarashtra.',
+        'She chose to cover her own eyes after marriage.',
+        'Her eldest son was Duryodhana.',
+        'She witnessed the devastating consequences of the Kurukshetra war.',
+        'She was the Kaurava mother famous for wearing a blindfold throughout her married life.',
+      ],
+      loreQuote: 'Justice bends not for the tears of a mother.',
+    },
+    {
+      id: 18,
+      name: 'Kunti',
+      title: 'Mother of the Pandavas',
+      image: '/game/mahabharat/Mahabharat/18)Mother Kunti.webp',
+      answer: 'kunti',
+      aliases: ['kunti', 'pritha', 'mother kunti', 'queen kunti'],
+      hints: [
+        'A mother whose decisions shaped the destiny of a great royal family.',
+        'She possessed a special boon connected with divine beings.',
+        'She was the mother of several famous warriors.',
+        'She gave birth to a child before her marriage.',
+        'She was the wife of King Pandu.',
+        'Her sons included Yudhishthira, Bhima and Arjuna.',
+        'She was also the biological mother of Karna.',
+        'She raised the Pandava brothers.',
+        'She played an important role in the lives of the five Pandavas.',
+        'She was the mother of the Pandavas and the firstborn Karna.',
+      ],
+      loreQuote: 'Endurance through hardship shapes the destiny of nations.',
+    },
+    {
+      id: 19,
+      name: 'Ekalavya',
+      title: 'Devotion to the Clay Master',
+      image: '/game/mahabharat/Mahabharat/19)Ekalavya.webp',
+      answer: 'ekalavya',
+      aliases: ['ekalavya', 'eklavya'],
+      hints: [
+        'A young man remembered for his dedication to learning.',
+        'He wanted to become an exceptional archer.',
+        'He admired a famous royal teacher.',
+        'He practised archery without formal training.',
+        'He created a statue of his teacher.',
+        'He trained himself with extraordinary discipline.',
+        'His skill impressed even the royal princes.',
+        'He offered an unusual gift as his teacher\'s fee.',
+        'He gave away his right thumb as Guru Dakshina.',
+        'He was the self-taught archer who sacrificed his thumb for Dronacharya.',
+      ],
+      loreQuote: 'Self-taught discipline is the quietest mountain of mastery.',
+    },
+    {
+      id: 20,
+      name: 'Gandiva',
+      title: 'The Legendary Celestial Bow',
+      image: '/game/mahabharat/Mahabharat/20)GANDIVA.webp',
+      answer: 'gandiva',
+      aliases: ['gandiva', 'gandiva bow', 'gandeev'],
+      hints: [
+        'A legendary object associated with a great warrior.',
+        'It was known for its extraordinary power.',
+        'It played an important role in a great ancient war.',
+        'It was not an ordinary weapon.',
+        'It was associated with divine origins.',
+        'It was connected with the fire god Agni.',
+        'It was given to a famous Pandava warrior.',
+        'It was used in countless battles.',
+        'Its wielder was one of the greatest archers in the Mahabharata.',
+        'It was the legendary bow carried by Arjuna.',
+      ],
+      loreQuote: 'Forged in divine radiance, its twang echoed like thunder across Kurukshetra.',
+    },
   ],
   ayurveda: [
     {
       id: 1,
-      name: 'Sage Sushruta',
-      title: 'Father of Surgery & Plastic Surgery',
-      image: '/game/sushruta_real.png',
-      cartoon: '/game/sushruta_real.png',
-      answer: 'sushruta',
-      aliases: ['sushruta', 'sushrut', 'father of surgery'],
+      name: 'Tulsi',
+      title: 'The Sacred Queen of Herbs',
+      image: '/game/ayurveda/ayurveda/1)tulsi.webp',
+      answer: 'tulsi',
+      aliases: ['tulsi', 'holy basil', 'vrinda', 'basil'],
       hints: [
-        'Celebrated as the ancient Father of Surgery and pioneer of reconstructive plastic surgery.',
-        'Authored the monumental surgical compendium Sushruta Samhita in Kashi.',
-        'Pioneered rhinoplasty (forehead flap nose reconstruction), cataract couching, and lithotomy.',
-        'Described over 120 precision surgical instruments (Yantras and Shastras) modeled after animal beaks.',
+        'A revered green plant cherished across Indian homes and courtyards.',
+        'Its leaves release a refreshing, peppery-sweet herbal aroma.',
+        'It is traditionally grown in a sacred clay planter near doorways.',
+        'Its warm leaf infusion is a classic home remedy for coughs and colds.',
+        'It helps balance Kapha and clears respiratory pathways naturally.',
+        'In Ayurveda, it is honored as an adaptogen that calms daily stress.',
+        'Devotees offer its sacred leaves during prayers to Lord Vishnu.',
+        'Its tea is often brewed with ginger, black pepper, and honey.',
+        'It is also known in English as Holy Basil.',
+        'This sacred courtyard herb is widely worshipped as Vrinda or Tulsi.',
       ],
-      loreQuote: 'A physician who knows only surgery or only medicine is like a bird with one wing.',
+      loreQuote: 'Where Tulsi flourishes, vitality and purity dwell in every breath.',
     },
     {
       id: 2,
-      name: 'Sage Charaka',
-      title: 'Father of Internal Medicine',
-      image: '/game/charaka_real.png',
-      cartoon: '/game/charaka_real.png',
-      answer: 'charaka',
-      aliases: ['charaka', 'charak', 'father of ayurveda'],
+      name: 'Turmeric',
+      title: 'The Golden Goddess of Herbs',
+      image: '/game/ayurveda/ayurveda/2)Turmeric.webp',
+      answer: 'turmeric',
+      aliases: ['turmeric', 'haldi', 'haridra'],
       hints: [
-        'The wandering physician and author of the foundational Charaka Samhita.',
-        'Established the doctrine of Tridosha—maintaining equilibrium among Vata, Pitta, and Kapha.',
-        'Proclaimed: It is far more important to prevent disease than to cure it once established.',
+        'An ancient underground rhizome prized in both kitchens and medicine chests.',
+        'It is famous for giving Indian curries their unmistakable warm golden hue.',
+        'Its active natural compound, curcumin, supports healthy inflammation balance.',
+        'A pinch is traditionally stirred into warm milk before bedtime.',
+        'It has been used for centuries as a gentle natural antiseptic on minor cuts.',
+        'It plays an auspicious role in traditional Indian wedding ceremonies.',
+        'In Ayurveda, it is revered for purifying blood and brightening skin.',
+        'Its bright yellow powder comes from dried, ground roots.',
+        'In Hindi, this golden spice is universally called Haldi.',
+        'Known in Sanskrit as Haridra, it is the golden root used in Golden Milk.',
       ],
-      loreQuote: 'Swasthyasya swasthya rakshanam — Preserve the health of the healthy first.',
+      loreQuote: 'Golden root of the sun, blessing both healing and auspicious beginnings.',
     },
     {
       id: 3,
-      name: 'Lord Dhanvantari',
-      title: 'Divine Source of Medicine & Amrita',
-      image: '/game/dhanvantari_real.png',
-      cartoon: '/game/dhanvantari_real.png',
-      answer: 'dhanvantari',
-      aliases: ['dhanvantari', 'dhanwantari', 'lord dhanvantari'],
+      name: 'Ginger',
+      title: 'The Universal Digestive Flame',
+      image: '/game/ayurveda/ayurveda/3)Ginger.webp',
+      answer: 'ginger',
+      aliases: ['ginger', 'adrak', 'shunthi', 'ardraka'],
       hints: [
-        'The celestial physician of the cosmos and avatar of Lord Vishnu.',
-        'Emerged from the cosmic ocean of milk carrying the golden pot of immortal Amrita.',
-        'Venerated during Dhanteras as the giver of radiant health and disease-free longevity.',
+        'A knobby aromatic underground stem used fresh or dried.',
+        'It brings a warm, zesty kick to teas, soups, and stir-fries.',
+        'In Ayurveda, it is praised as Vishwabheshaja—the universal medicine.',
+        'Chewing a small slice with rock salt before meals kindles digestive fire (Agni).',
+        'It is widely trusted to soothe nausea, motion sickness, and bloating.',
+        'Steeping crushed slices in boiling water creates a warming throat tonic.',
+        'Its dried powdered form is known in Ayurveda as Shunthi.',
+        'It pairs naturally with tulsi leaves and honey during winter.',
+        'In Hindi, this warming root is commonly called Adrak.',
+        'This spicy golden rhizome is added to classic Indian masala chai.',
       ],
-      loreQuote: 'Divine consciousness is the primordial root of all healing.',
+      loreQuote: 'A small spark of digestive fire keeps the whole body light and energized.',
     },
     {
       id: 4,
-      name: 'Ashwagandha',
-      title: 'The King of Adaptogens',
-      image: '/game/ashwagandha_real.png',
-      cartoon: '/game/ashwagandha_real.png',
-      answer: 'ashwagandha',
-      aliases: ['ashwagandha', 'asvagandha', 'withania'],
+      name: 'Neem',
+      title: 'The Universal Blood Purifier',
+      image: '/game/ayurveda/ayurveda/4)Neem.webp',
+      answer: 'neem',
+      aliases: ['neem', 'nimba', 'margosa'],
       hints: [
-        'Premier Rasayana adaptogen herb named for imparting the strength and vitality of a horse.',
-        'Soothes Vata dosha, lowers chronic stress, and rejuvenates muscular and nervous vigor.',
+        'A tall shade-giving evergreen tree native to the Indian subcontinent.',
+        'Every part of this tree—bark, twigs, seeds, and leaves—is medicinal.',
+        'Its serrated green leaves are famously intensely bitter in taste.',
+        'For generations, its slender twigs have been chewed as natural toothbrushes.',
+        'It is widely used in herbal soaps, skin pastes, and scalp care.',
+        'Its bitter compounds help cool excess Pitta heat and cleanse the skin.',
+        'Farmers also use its natural oil to protect crops from pests.',
+        'In Sanskrit, it is called Arishta—reliever of sickness—and Sarva Roga Nivarini.',
+        'Its leaf paste is traditionally applied to soothe rashes and blemishes.',
+        'Known as the Village Pharmacy tree, its bitter leaves belong to Neem.',
       ],
-      loreQuote: 'Calmness of mind and strength of body grow from rooted herbs.',
+      loreQuote: 'Bitter on the tongue, yet a gentle purifier for blood and skin.',
     },
     {
       id: 5,
-      name: 'Tulsi',
-      title: 'The Sacred Queen of Herbs',
-      image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop',
-      answer: 'tulsi',
-      aliases: ['tulsi', 'holy basil', 'vrinda'],
+      name: 'Aloe Vera',
+      title: 'Kumari, The Soothing Succulent',
+      image: '/game/ayurveda/ayurveda/5)Aloe Vera.webp',
+      answer: 'aloe vera',
+      aliases: ['aloe vera', 'aloe', 'ghritkumari', 'kumari'],
       hints: [
-        'The sacred holy basil plant cultivated in traditional Vedic courtyards.',
-        'Supreme purifier of the aura and lungs, balancing Kapha and clearing respiratory channels.',
+        'A hardy stemless succulent that thrives with very little water.',
+        'Its thick, fleshy green leaves have tiny serrated teeth along the edges.',
+        'Slicing a leaf open reveals a cool, crystal-clear soothing gel inside.',
+        'It is one of the fastest natural remedies for minor kitchen burns and sunburn.',
+        'Its cooling nature calms Pitta inflammation in both skin and digestion.',
+        'Many skincare creams and hair gels feature its hydrating extract.',
+        'In Ayurveda, it is lovingly named Ghritkumari or Kumari.',
+        'Diluted juice from its inner gel is drunk to support gut hydration.',
+        'Its spiky rosette shape makes it an easy-to-grow windowsill plant.',
+        'This gel-filled succulent is famous worldwide as Aloe Vera.',
       ],
-      loreQuote: 'Where Tulsi flourishes, negative currents cannot dwell.',
+      loreQuote: 'Beneath spiky armor rests cooling nectar that calms fire and restores skin.',
     },
-    // Levels 6-20
-    { id: 6, name: 'Triphala', title: 'The Three Sacred Fruits', image: 'https://images.unsplash.com/photo-1624494052342-990520bc973c?q=80&w=700&auto=format&fit=crop', answer: 'triphala', aliases: ['triphala', 'trifala'], hints: ['Confluence of Amalaki, Bibhitaki, and Haritaki.', 'Balances all three doshas and gently detoxifies the digestive fire (Agni).'], loreQuote: 'A mother cares for the body as Triphala cares for internal harmony.' },
-    { id: 7, name: 'Sage Vagbhata', title: 'Author of Ashtanga Hridaya', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'vagbhata', aliases: ['vagbhata', 'vagbhat'], hints: ['Third great luminary of the Brihat Trayi trio.', 'Condensed complex medical treaties into poetic verses easy for practitioners to chant.'], loreQuote: 'Simplicity is the jewel of medical mastery.' },
-    { id: 8, name: 'Neem', title: 'The Universal Healer & Blood Purifier', image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?q=80&w=700&auto=format&fit=crop', answer: 'neem', aliases: ['neem', 'nimba', 'margosa'], hints: ['Known in Sanskrit as Arishta—reliever of all sickness.', 'Bitter purifier that cools Pitta inflammation and cleanses the bloodstream.'], loreQuote: 'Bitter tastes yield sweet health.' },
-    { id: 9, name: 'Haridra (Turmeric)', title: 'The Golden Goddess of Herbs', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop', answer: 'turmeric', aliases: ['turmeric', 'haridra', 'haldi'], hints: ['Auspicious yellow rhizome venerated in both culinary medicine and sacred rites.', 'Potent anti-inflammatory agent that preserves cellular youth.'], loreQuote: 'Golden root of the sun, blessing health and purity.' },
-    { id: 10, name: 'Brahmi', title: 'Nootropic of Higher Consciousness', image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop', answer: 'brahmi', aliases: ['brahmi', 'bacopa'], hints: ['Named after Lord Brahma, the cosmic creator.', 'Supreme brain tonic (Medhya Rasayana) that enhances memory, clarity, and meditative stillness.'], loreQuote: 'A clear mind sees through the turbulent waves of thought.' },
-    { id: 11, name: 'Chyawanprash', title: 'The Elixir of Youth', image: 'https://images.unsplash.com/photo-1624494052342-990520bc973c?q=80&w=700&auto=format&fit=crop', answer: 'chyawanprash', aliases: ['chyawanprash', 'chyavanprash'], hints: ['Formulated by Ashwini Kumars to restore youthful vigor to aging Sage Chyavana.', 'Cooked with organic Amla, ghee, honey, and over 40 rejuvenating herbs.'], loreQuote: 'Youth is not mere years, but the vibrancy of inner Ojas.' },
-    { id: 12, name: 'Guggulu', title: 'The Resin that Defends Against Disease', image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?q=80&w=700&auto=format&fit=crop', answer: 'guggulu', aliases: ['guggulu', 'guggul'], hints: ['Aromatic gum resin harvested from the Mukul myrrh tree.', 'Scrapes away toxic Ama and deeply lubricates stiff joints.'], loreQuote: 'What is bound shall be melted, what is stiff shall soften.' },
-    { id: 13, name: 'Shatavari', title: 'She of a Hundred Roots', image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop', answer: 'shatavari', aliases: ['shatavari', 'satavari'], hints: ['Premier cooling tonic for feminine vitality and hormonal harmony.', 'Moistens dry tissues and nurtures universal maternal energy.'], loreQuote: 'Gentleness nurtures the deepest roots of life.' },
-    { id: 14, name: 'Amalaki (Amla)', title: 'The Sustainer & Nectar of Longevity', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop', answer: 'amla', aliases: ['amla', 'amalaki', 'indian gooseberry'], hints: ['The only fruit containing five of the six classical tastes (Rasa).', 'Richest natural source of bioavailable Vitamin C.'], loreQuote: 'Like a divine nurse, Amla never tires of caring for the body.' },
-    { id: 15, name: 'Panchakarma', title: 'The Fivefold Purification Odyssey', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'panchakarma', aliases: ['panchakarma', 'panch karma'], hints: ['Classical systematic fivefold detoxification therapies.', 'Includes Vamana, Virechana, Basti, Nasya, and Raktamokshana.'], loreQuote: 'Purify the vessel before pouring in the elixir.' },
-    { id: 16, name: 'Pippali', title: 'Long Pepper of Deep Bio-Enhancement', image: 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?q=80&w=700&auto=format&fit=crop', answer: 'pippali', aliases: ['pippali', 'long pepper'], hints: ['Potent rejuvenating spice that kindle Agni without aggravating Pitta.', 'Enhances the bioavailability of other botanical formulations.'], loreQuote: 'A small spark kindles the sacred inner digestive flame.' },
-    { id: 17, name: 'Kumkumadi', title: 'Miraculous Saffron Radiance', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop', answer: 'kumkumadi', aliases: ['kumkumadi', 'saffron oil'], hints: ['Royal beauty oil distilled with pure Kashmiri saffron (Keshara).', 'Restores the golden luminous glow of the facial aura.'], loreQuote: 'Inner health reflects in outward radiance.' },
-    { id: 18, name: 'Shankhpushpi', title: 'The Calming Conch Flower', image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop', answer: 'shankhpushpi', aliases: ['shankhpushpi'], hints: ['Blue and white blossoms shaped like the divine conch shell.', 'Induces peaceful restful sleep and quietens mental restlessness.'], loreQuote: 'Still waters reflect the sky.' },
-    { id: 19, name: 'Vacha', title: 'Root of Eloquent Speech', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'vacha', aliases: ['vacha', 'calamus', 'sweet flag'], hints: ['Aromatic rhizome known as the voice root.', 'Stimulates articulate speech and clears brain fog.'], loreQuote: 'Clear speech arises from an unobstructed mind.' },
-    { id: 20, name: 'Dinacharya', title: 'The Daily Rhythm of Harmony', image: 'https://images.unsplash.com/photo-1624494052342-990520bc973c?q=80&w=700&auto=format&fit=crop', answer: 'dinacharya', aliases: ['dinacharya', 'daily routine'], hints: ['The sacred science of aligning daily human habits with the cycles of the sun and seasons.', 'Includes waking at Brahma Muhurta, tongue scraping, and abhyanga self-massage.'], loreQuote: 'He who masters his morning masters his lifespan.' },
+    {
+      id: 6,
+      name: 'Honey',
+      title: 'Madhu, The Golden Yogavahi',
+      image: '/game/ayurveda/ayurveda/6)honey.webp',
+      answer: 'honey',
+      aliases: ['honey', 'madhu', 'shahad'],
+      hints: [
+        'A thick, naturally sweet golden liquid crafted from flower nectar.',
+        'Wild pollinators gather floral essence into hexagonal wax cells.',
+        'Unlike refined sugar, it carries trace enzymes, pollen, and antioxidants.',
+        'Ayurveda calls it a Yogavahi—a carrier that helps herbs absorb deeper.',
+        'Classical texts strictly advise never heating it above warm temperatures.',
+        'A spoonful soothes sore throats and supports Kapha balance.',
+        'It has been preserved in ancient tombs for millennia without spoiling.',
+        'It pairs with ginger juice or cinnamon in traditional wellness tonics.',
+        'In Sanskrit it is Madhu, and in Hindi it is called Shahad.',
+        'Produced by bees in hives, this golden nectar is Honey.',
+      ],
+      loreQuote: 'Gathered from a thousand blossoms, golden Madhu carries healing deep within.',
+    },
+    {
+      id: 7,
+      name: 'Hibiscus',
+      title: 'Japa Kusuma of Hair & Heart',
+      image: '/game/ayurveda/ayurveda/7)hibiscus.webp',
+      answer: 'hibiscus',
+      aliases: ['hibiscus', 'jaswand', 'japa', 'gudhal', 'shoe flower'],
+      hints: [
+        'A vibrant tropical flowering shrub famous for trumpet-shaped blooms.',
+        'Its bright crimson petals surround a long, prominent golden stamen.',
+        'Steeping its dried petals makes a tart, ruby-red herbal tea.',
+        'In Ayurveda, its cooling petals help soothe excess Pitta and calm the heart.',
+        'Crushed flowers and leaves are traditionally infused into coconut oil for hair.',
+        'Hair oil made from it nourishes roots and helps prevent premature graying.',
+        'These red blossoms are sacredly offered in prayers to Goddess Kali and Ganesha.',
+        'In Sanskrit it is Japa, and in Hindi it is known as Gudhal or Jaswand.',
+        'Its ruby tea is naturally caffeine-free and rich in antioxidants.',
+        'This iconic five-petal crimson flower is Hibiscus.',
+      ],
+      loreQuote: 'Radiant crimson petals cool inner heat and nourish crown and heart.',
+    },
+    {
+      id: 8,
+      name: 'Amla',
+      title: 'Amalaki, The Fruit of Longevity',
+      image: '/game/ayurveda/ayurveda/8)Amla.webp',
+      answer: 'amla',
+      aliases: ['amla', 'amalaki', 'indian gooseberry', 'gooseberry'],
+      hints: [
+        'A round, pale-green ribbed fruit growing on lush feathery-leafed trees.',
+        'Bittersweet and intensely sour, it leaves a cooling sweet aftertaste with water.',
+        'It is one of the richest natural food sources of Vitamin C.',
+        'Ayurveda honors it as a premier Rasayana for youthful vitality and immunity.',
+        'It is unique for containing five of the six classical Ayurvedic tastes.',
+        'It forms the primary base of the classic rejuvenating jam Chyawanprash.',
+        'It is one of the three sacred fruits in the digestive blend Triphala.',
+        'Its oil and powder are renowned for strengthening hair and eyesight.',
+        'In English, it is commonly called Indian Gooseberry.',
+        'Known in Sanskrit as Amalaki ("The Sustainer"), this sour superfruit is Amla.',
+      ],
+      loreQuote: 'Like a devoted mother, Amalaki nourishes every tissue with quiet strength.',
+    },
+    {
+      id: 9,
+      name: 'Methi (Fenugreek)',
+      title: 'Golden Seeds of Metabolic Balance',
+      image: '/game/ayurveda/ayurveda/9)methiORfenugreek.webp',
+      answer: 'methi',
+      aliases: ['methi', 'fenugreek', 'methi seeds', 'fenugreek seeds'],
+      hints: [
+        'An herb whose small amber-brown square seeds and tender leaves are both eaten.',
+        'Its dried leaves add an unmistakable savory aroma to North Indian dishes.',
+        'Soaking a teaspoon of its golden seeds overnight in water is a classic ritual.',
+        'Its seeds swell slightly in water and become rich in soothing soluble fiber.',
+        'Ayurveda recommends it to kindle digestion and balance Vata and Kapha.',
+        'It is widely used traditionally to support healthy blood sugar balance.',
+        'Its warm seed paste is also applied to hair to soften and reduce dandruff.',
+        'Its lightly toasted seeds smell faintly nutty and maple-like.',
+        'In English, this spice and leafy green is called Fenugreek.',
+        'Across Indian kitchens and Ayurveda, these golden seeds are known as Methi.',
+      ],
+      loreQuote: 'Tiny golden seeds carry steady metabolic warmth and digestive strength.',
+    },
+    {
+      id: 10,
+      name: 'Karela (Bitter Gourd)',
+      title: 'Karavellaka, The Metabolic Cleanser',
+      image: '/game/ayurveda/ayurveda/10)karelaORbittergourd.webp',
+      answer: 'karela',
+      aliases: ['karela', 'bitter gourd', 'bitter melon', 'karavellaka'],
+      hints: [
+        'A climbing vine bearing a distinctive bumpy, ridged green vegetable.',
+        'Its outer skin has unmistakable warty ridges tapering at both ends.',
+        'It is famous for having one of the sharpest bitter tastes in cooking.',
+        'Cooks often rub salt on its slices before cooking to mellow its bite.',
+        'Fresh morning juice made from it is a classic wellness tonic.',
+        'In Ayurveda, it is valued for clearing excess Kapha and Pitta toxins.',
+        'It is traditionally celebrated for supporting healthy glucose metabolism.',
+        'Its Sanskrit name is Karavellaka, praised in classical dietary texts.',
+        'In English, this ridged green vegetable is called Bitter Gourd.',
+        'Across India, this famously bitter green vegetable is known as Karela.',
+      ],
+      loreQuote: 'What challenges the palate with bitterness brings deep clarity to the blood.',
+    },
+    {
+      id: 11,
+      name: 'Cinnamon',
+      title: 'Twak, The Sweet Warming Bark',
+      image: '/game/ayurveda/ayurveda/11)cinnamon.webp',
+      answer: 'cinnamon',
+      aliases: ['cinnamon', 'dalchini', 'twak'],
+      hints: [
+        'An ancient spice harvested not from seeds or roots, but from inner tree bark.',
+        'As it dries, thin strips of bark naturally curl into fragrant brown quills.',
+        'Its aroma is warm, woody, and subtly sweet without containing any sugar.',
+        'It adds comforting warmth to spiced teas, desserts, and rice dishes.',
+        'In Ayurveda, it stimulates circulation and gently clears sluggish Kapha.',
+        'Combined with ginger and cardamom, it forms part of classic warming spice blends.',
+        'Its warming oil and bark help awaken sluggish digestion.',
+        'In Sanskrit it is known as Twak.',
+        'In Hindi and Indian spice boxes, these fragrant rolled sticks are called Dalchini.',
+        'These curled brown aromatic bark sticks are Cinnamon.',
+      ],
+      loreQuote: 'Fragrant bark that kindles gentle warmth and awakens circulation.',
+    },
+    {
+      id: 12,
+      name: 'Clove',
+      title: 'Lavanga, The Aromatic Flower Bud',
+      image: '/game/ayurveda/ayurveda/12)clove.webp',
+      answer: 'clove',
+      aliases: ['clove', 'cloves', 'laung', 'lavang', 'lavanga'],
+      hints: [
+        'A small dark-brown spice shaped like a tiny nail with a round tip.',
+        'It is actually the unopened dried flower bud of an aromatic evergreen tree.',
+        'Biting one releases a bold, warming, slightly numbing oil called eugenol.',
+        'Traditional households tuck a whole bud near an aching tooth for quick relief.',
+        'It is an essential whole spice in biryani, garam masala, and herbal kadha.',
+        'In Ayurveda, it freshens breath and clears excess Kapha from throat and lungs.',
+        'Chewing a roasted bud helps soothe sudden throat tickles and coughs.',
+        'Its Sanskrit name is Lavanga.',
+        'In Hindi, this nail-shaped aromatic bud is called Laung.',
+        'This tiny dark pungent spice bud is Clove.',
+      ],
+      loreQuote: 'A single aromatic bud holds fiery clarity for breath, tooth, and digestion.',
+    },
+    {
+      id: 13,
+      name: 'Cardamom (Elaichi)',
+      title: 'Ela, The Queen of Spices',
+      image: '/game/ayurveda/ayurveda/13)CardamomORelichi.webp',
+      answer: 'cardamom',
+      aliases: ['cardamom', 'elaichi', 'elichi', 'ela', 'green cardamom'],
+      hints: [
+        'A small pale-green triangular seed pod treasured across South Asia.',
+        'Crushing the papery green pod reveals tiny dark aromatic seeds inside.',
+        'It is famously honored as the "Queen of Spices" alongside black pepper.',
+        'A single crushed pod transforms chai, kheer, and festive sweets.',
+        'Chewing its seeds naturally refreshes breath after heavy meals.',
+        'In Ayurveda, it is tridoshic and helps ease bloating and acidity.',
+        'It balances the heaviness of dairy and sweets in traditional recipes.',
+        'Its Sanskrit name in classical formulations is Ela.',
+        'In Indian households, these fragrant green pods are called Elaichi.',
+        'This sweet, cooling, citrusy-floral spice pod is Cardamom.',
+      ],
+      loreQuote: 'Delicate green pods crown feasts with fragrance and gentle digestive ease.',
+    },
+    {
+      id: 14,
+      name: 'Kesar (Saffron)',
+      title: 'Kumkuma, The Crimson Gold Threads',
+      image: '/game/ayurveda/ayurveda/14)kesarORsaffron.webp',
+      answer: 'kesar',
+      aliases: ['kesar', 'saffron', 'kumkuma', 'zafran'],
+      hints: [
+        'Known as the world\'s most precious spice by weight, harvested entirely by hand.',
+        'It consists of delicate deep-crimson stigmas plucked from purple crocus blossoms.',
+        'Soaking just a few strands in warm milk turns the liquid radiant golden-orange.',
+        'In India, the finest variety grows in the cool valleys of Pampore, Kashmir.',
+        'It adds royal aroma and color to sweets, biryanis, and festive drinks.',
+        'In Ayurveda, it nourishes Ojas, uplifts mood, and balances all three doshas.',
+        'It is the star botanical in the classic facial oil Kumkumadi Tailam.',
+        'Its classical Sanskrit name is Kumkuma or Keshara.',
+        'In English, these prized red spice threads are called Saffron.',
+        'Across India, these golden-crimson strands are beloved as Kesar.',
+      ],
+      loreQuote: 'Three crimson threads per blossom carry sunlike radiance and royal grace.',
+    },
+    {
+      id: 15,
+      name: 'Brahmi',
+      title: 'Medhya Rasayana of Clear Mind',
+      image: '/game/ayurveda/ayurveda/15)Brahmi .webp',
+      answer: 'brahmi',
+      aliases: ['brahmi', 'bacopa', 'gotu kola', 'mandukaparni'],
+      hints: [
+        'A low-creeping lush green herb that loves moist soil and gentle shade.',
+        'Its small, rounded or fan-shaped leaves grow along spreading stems.',
+        'It is named after Lord Brahma, symbolizing cosmic wisdom and intellect.',
+        'In Ayurveda, it is classified as a supreme Medhya Rasayana—a brain tonic.',
+        'Scholars and students have used it for centuries to support memory and focus.',
+        'Infused in sesame or coconut oil, it is massaged into the scalp for calm sleep.',
+        'It gently cools mental restlessness and sharpens concentration without stimulation.',
+        'It appears in classical formulas like Brahmi Ghrita and Saraswatarishta.',
+        'Botanically linked to Bacopa monnieri and Gotu Kola traditions.',
+        'This revered herb of memory, calm, and clarity is Brahmi.',
+      ],
+      loreQuote: 'Stillness of mind blooms when wisdom and calm are nourished together.',
+    },
+    {
+      id: 16,
+      name: 'Triphala',
+      title: 'The Confluence of Three Fruits',
+      image: '/game/ayurveda/ayurveda/16)triphala.webp',
+      answer: 'triphala',
+      aliases: ['triphala', 'trifala', 'three fruits'],
+      hints: [
+        'One of the oldest and most famous polyherbal formulas in Ayurveda.',
+        'Rather than a single plant, it is a balanced blend of three dried fruits.',
+        'Its three ingredients are Amalaki, Bibhitaki, and Haritaki.',
+        'Together, the three fruits gently harmonize Vata, Pitta, and Kapha doshas.',
+        'A traditional saying compares its caring support to that of a gentle mother.',
+        'It is widely taken with warm water at night for gentle digestive cleansing.',
+        'It supports gut regularity without harsh dependence, while nourishing tissues.',
+        'Water steeped with its powder is also used as a soothing traditional eye wash.',
+        'Its Sanskrit name literally means "Three Fruits."',
+        'This classic three-fruit Ayurvedic churna is Triphala.',
+      ],
+      loreQuote: 'Three sacred fruits unite to cleanse, nourish, and balance all three doshas.',
+    },
+    {
+      id: 17,
+      name: 'Moringa',
+      title: 'Shigru, The Miracle Drumstick Tree',
+      image: '/game/ayurveda/ayurveda/17)moringa.webp',
+      answer: 'moringa',
+      aliases: ['moringa', 'drumstick', 'shigru', 'sahjan'],
+      hints: [
+        'A fast-growing drought-resistant tree celebrated as the "Miracle Tree."',
+        'It produces clusters of tiny rounded green leaves and long slender green pods.',
+        'Its long pods are simmered in South Indian sambar and lentil stews.',
+        'Its dried emerald leaf powder is packed with plant protein, iron, and calcium.',
+        'Ayurveda names this potent tree Shigru or Sobhanjana.',
+        'Traditional texts value it for easing joint stiffness and boosting daily energy.',
+        'Even its seeds have been used traditionally to help clarify water.',
+        'In Indian cooking, its long green pods are called Drumsticks or Sahjan.',
+        'Its vibrant green leaf powder is added to smoothies and soups worldwide.',
+        'This nutrient-dense "Miracle Tree" of Ayurveda is Moringa.',
+      ],
+      loreQuote: 'Every tiny leaf of Shigru holds concentrated nourishment from earth and sun.',
+    },
+    {
+      id: 18,
+      name: 'Ashwagandha',
+      title: 'The King of Adaptogens',
+      image: '/game/ayurveda/ayurveda/18)Ashwagandha.webp',
+      answer: 'ashwagandha',
+      aliases: ['ashwagandha', 'asvagandha', 'withania', 'indian ginseng'],
+      hints: [
+        'A small woody shrub bearing pale green leaves and small orange-red berries.',
+        'Its greatest medicinal power lies hidden in its stout, pale roots.',
+        'It is one of Ayurveda\'s most celebrated Rasayana tonics for strength and stamina.',
+        'Modern herbalism honors it as a premier adaptogen for stress resilience.',
+        'Its calming roots help ground excess Vata and promote deep, restful sleep.',
+        'Athletes and seekers take its root powder with warm milk and ghee.',
+        'It is sometimes nicknamed "Indian Ginseng" for its revitalizing properties.',
+        'Its botanical name is Withania somnifera.',
+        'Its Sanskrit name literally means "smell of a horse," symbolizing horse-like vigor.',
+        'This stress-relieving strength root of Ayurveda is Ashwagandha.',
+      ],
+      loreQuote: 'Deep-rooted strength brings calm endurance to both body and spirit.',
+    },
+    {
+      id: 19,
+      name: 'Giloy',
+      title: 'Amrita, The Root of Immortality',
+      image: '/game/ayurveda/ayurveda/19)giloy.webp',
+      answer: 'giloy',
+      aliases: ['giloy', 'guduchi', 'amrita', 'gilo'],
+      hints: [
+        'A hardy climbing vine with lush, distinctly heart-shaped green leaves.',
+        'Its knobby woody stems are sliced and boiled into immunity decoctions.',
+        'It often climbs up neem or mango trees, absorbing subtle botanical qualities.',
+        'Classical Ayurveda reveres it as Amrita—the nectar of immortality.',
+        'Its bitter, warming-yet-post-digestively-cooling stem helps clear stubborn fevers.',
+        'It is a cornerstone herb in kadhas taken for seasonal immunity.',
+        'Because it balances all three doshas, it is considered deeply restorative.',
+        'In Sanskrit texts, it is widely known as Guduchi.',
+        'Starch extracted from its fresh stems is called Giloy Satva.',
+        'This heart-leaved immunity vine of Ayurveda is Giloy.',
+      ],
+      loreQuote: 'Named Amrita by the sages, Guduchi guards vitality through changing seasons.',
+    },
+    {
+      id: 20,
+      name: 'Shatavari',
+      title: 'She Who Possesses a Hundred Roots',
+      image: '/game/ayurveda/ayurveda/20)shatavari.webp',
+      answer: 'shatavari',
+      aliases: ['shatavari', 'satavari', 'asparagus racemosus'],
+      hints: [
+        'A thorny climbing plant with delicate, feathery needle-like green foliage.',
+        'Beneath the soil, it grows dense clusters of creamy-white tuberous roots.',
+        'Its roots are sweet, cooling, and deeply moistening in Ayurvedic energetics.',
+        'It gently pacifies excess Pitta heat and dry Vata throughout the body.',
+        'Ayurveda celebrates it above all as a premier nourishing tonic for women.',
+        'Its powdered root is traditionally taken with warm milk or herbal ghee.',
+        'It supports healthy digestion, mucosal soothing, and lifelong reproductive balance.',
+        'Its botanical name is Asparagus racemosus.',
+        'Its Sanskrit name literally translates to "she who possesses a hundred roots."',
+        'This cooling, nurturing Rasayana root is Shatavari.',
+      ],
+      loreQuote: 'A hundred tender roots gather moisture and gentleness to nourish life.',
+    },
   ],
   temples: [
     {
       id: 1,
-      name: 'Kedarnath Temple',
+      name: 'Kedarnath',
       title: 'Himalayan Shrine of Mahadeva',
-      image: '/game/kedarnath_real.png',
-      cartoon: '/game/kedarnath_real.png',
+      image: '/game/temples/1)Kedarnath Temple.webp',
       answer: 'kedarnath',
       aliases: ['kedarnath', 'kedarnath temple', 'kedar'],
       hints: [
-        'Perched at an altitude of 3,583 meters amidst towering snowbound Garhwal peaks.',
-        'One of the twelve supreme Jyotirlingas and the crown of the Panch Kedar pilgrimage.',
-        'Constructed of massive interlocking grey stone slabs that miraculously survived the catastrophic 2013 floods.',
-        'Built by the Pandavas seeking forgiveness after Kurukshetra and revived by Adi Shankaracharya.',
+        'A sacred destination surrounded by the mighty Himalayas.',
+        'It attracts thousands of pilgrims seeking spiritual peace.',
+        'Its journey involves travelling through beautiful mountain landscapes.',
+        'It is especially associated with Lord Shiva.',
+        'It is one of the most important pilgrimage destinations in Uttarakhand.',
+        'Snow-covered mountains create a breathtaking backdrop around it.',
+        'It is one of the twelve Jyotirlingas of Lord Shiva.',
+        'It is located near the Mandakini River.',
+        'It is part of the famous Char Dham pilgrimage circuit of Uttarakhand.',
+        'This ancient Shiva shrine stands at an altitude of approximately 3,583 metres in the Garhwal Himalayas.',
       ],
       loreQuote: 'In the stillness of Himalayan snows, Shiva rests in eternal meditation.',
     },
     {
       id: 2,
-      name: 'Brihadisvara Temple',
-      title: 'Granite Wonder of Thanjavur',
-      image: '/game/brihadisvara_real.png',
-      cartoon: '/game/brihadisvara_real.png',
-      answer: 'brihadisvara',
-      aliases: ['brihadisvara', 'brihadeshwara', 'thanjavur temple', 'tanjore temple', 'peruvudaiyar'],
+      name: 'Dwarkadhish',
+      title: 'The Sacred Jagat Mandir',
+      image: '/game/temples/2)Dwarkadhish Temple.webp',
+      answer: 'dwarkadhish',
+      aliases: ['dwarkadhish', 'dwarkadhish temple', 'dwarka', 'jagat mandir', 'dwarka temple'],
       hints: [
-        'A thousand-year-old architectural marvel built entirely of granite by Emperor Raja Raja Chola I.',
-        'Crowned by a single monolithic 80-tonne granite dome lifted to a height of 66 meters via an inclined ramp.',
-        'Constructed without a single drop of mortar using interlocking puzzle stone joints.',
+        'A sacred place connected with one of India\'s most beloved divine personalities.',
+        'It is located near the western coast of India.',
+        'The Arabian Sea adds to its spiritual and scenic beauty.',
+        'It is closely connected with the stories of an ancient kingdom.',
+        'The city is traditionally associated with Lord Krishna.',
+        'It is one of the four Char Dham pilgrimage destinations.',
+        'Its main shrine is famous for its towering five-storey structure.',
+        'A large flag is ceremonially changed on its temple spire.',
+        'It is situated in the ancient holy city of Dwarka in Gujarat.',
+        'It is the famous Krishna temple also called Jagat Mandir.',
       ],
-      loreQuote: 'A grand granite testament where geometry and devotion reach the clouds.',
+      loreQuote: 'Above the western shores of Gomti and the sea waves, the sacred flag of Dwarka rises.',
     },
     {
       id: 3,
-      name: 'Konark Sun Temple',
-      title: 'The Cosmic Chariot of Surya',
-      image: '/game/konark_real.png',
-      cartoon: '/game/konark_real.png',
-      answer: 'konark',
-      aliases: ['konark', 'konark sun temple', 'sun temple'],
+      name: 'Ambaji Temple',
+      title: 'Sacred Shakti Peeth of Gujarat',
+      image: '/game/temples/3)Ambaji Temple.webp',
+      answer: 'ambaji temple',
+      aliases: ['ambaji', 'ambaji temple', 'maa amba', 'amba temple', 'gabbar'],
       hints: [
-        'Conceived as a colossal stone chariot of Surya Bhagavan with 24 carved stone wheels pulled by 7 rearing horses.',
-        'The spokes of its wheels function as precision sundials, accurate to within minutes.',
+        'A famous pilgrimage destination dedicated to the Divine Mother.',
+        'It is especially important to devotees of Shakti.',
+        'It is situated in the northern part of Gujarat.',
+        'Thousands of devotees visit this sacred place every year.',
+        'It is associated with the worship of Goddess Amba.',
+        'It is one of the important Shakti Peeth pilgrimage destinations.',
+        'The nearby Gabbar Hill is another important place of worship.',
+        'The temple is famous for its association with the sacred Shree Yantra.',
+        'It is located near the Gujarat–Rajasthan border.',
+        'This famous Goddess temple is situated in Banaskantha district of Gujarat.',
+      ],
+      loreQuote: 'Where the sacred Shree Yantra shines, the Mother’s grace guards every seeker.',
+    },
+    {
+      id: 4,
+      name: 'Amarnath',
+      title: 'Himalayan Cave of Ice Shivalinga',
+      image: '/game/temples/4)Amarnath Cave Shrine.webp',
+      answer: 'amarnath',
+      aliases: ['amarnath', 'amarnath cave', 'amarnath temple', 'amarnath shrine'],
+      hints: [
+        'A sacred destination hidden among high Himalayan mountains.',
+        'Pilgrims undertake a challenging journey to reach this holy place.',
+        'The surrounding landscape is known for its snow and glaciers.',
+        'It is dedicated to Lord Shiva.',
+        'Its shrine is naturally formed inside a cave.',
+        'A naturally occurring ice formation is worshipped here.',
+        'The ice formation is traditionally associated with a sacred symbol of Shiva.',
+        'The annual pilgrimage usually takes place during the summer months.',
+        'It is located in the Kashmir Himalayas.',
+        'This famous cave shrine is known for its naturally formed ice Shivalinga.',
+      ],
+      loreQuote: 'In the high silence of frozen peaks, devotion melts every trial along the path.',
+    },
+    {
+      id: 5,
+      name: 'Prem Mandir',
+      title: 'The Temple of Divine Love',
+      image: '/game/temples/5)Prem Mandir.webp',
+      answer: 'prem mandir',
+      aliases: ['prem mandir', 'prem mandir vrindavan'],
+      hints: [
+        'A beautiful temple associated with divine love.',
+        'It is located in a town famous for the childhood stories of Krishna.',
+        'Its architecture looks especially stunning when illuminated at night.',
+        'It is dedicated to Radha and Krishna.',
+        'It features beautifully carved white stone architecture.',
+        'Its walls depict scenes from Krishna\'s divine life.',
+        'Colourful lighting makes the temple especially attractive after sunset.',
+        'It is located in the holy town of Vrindavan.',
+        'The temple\'s name represents divine affection and devotion.',
+        'It is the magnificent white marble temple known as the Temple of Divine Love.',
+      ],
+      loreQuote: 'Carved in luminous white marble, every pillar sings of Vrindavan’s divine love.',
+    },
+    {
+      id: 6,
+      name: 'Ram Mandir',
+      title: 'Sacred Birthplace Shrine of Ayodhya',
+      image: '/game/temples/6)Ram Mandi.webp',
+      answer: 'ram mandir',
+      aliases: ['ram mandir', 'ram temple', 'ram janmabhoomi', 'ayodhya ram mandir'],
+      hints: [
+        'A sacred destination connected with one of India\'s greatest epics.',
+        'It is associated with the birthplace of a revered prince.',
+        'Millions of devotees consider it an important spiritual destination.',
+        'It is dedicated to Lord Rama.',
+        'It is situated in the ancient city of Ayodhya.',
+        'The temple celebrates the birthplace of Maryada Purushottam.',
+        'Its architecture follows the traditional Nagara style.',
+        'Its construction became a major milestone in modern Indian history.',
+        'It was consecrated in January 2024.',
+        'It is the grand temple built at the birthplace of Lord Rama in Ayodhya.',
+      ],
+      loreQuote: 'In timeless Nagara stone, Ayodhya welcomes Maryada Purushottam home.',
+    },
+    {
+      id: 7,
+      name: 'Konark',
+      title: 'The Cosmic Chariot of Surya',
+      image: '/game/temples/7)Konark Sun Temple.webp',
+      answer: 'konark',
+      aliases: ['konark', 'konark sun temple', 'sun temple', 'konark temple', 'black pagoda'],
+      hints: [
+        'A magnificent monument that celebrates the power of nature.',
+        'It is associated with a celestial source of light and energy.',
+        'Its architecture resembles an enormous stone vehicle.',
+        'It is dedicated to the Sun God.',
+        'It is famous for its twelve pairs of elaborately carved stone wheels.',
+        'The temple was built during the 13th century.',
+        'Its design represents the Sun God\'s magnificent chariot.',
+        'It is located in the coastal state of Odisha.',
+        'It is a UNESCO World Heritage Site.',
+        'It is the famous Odisha temple known as the Black Pagoda.',
       ],
       loreQuote: 'Time itself is carved in stone across the wheels of the sun.',
     },
     {
-      id: 4,
-      name: 'Kashi Vishwanath',
-      title: 'The Eternal City of Light',
-      image: '/game/kashi_real.svg',
-      cartoon: '/game/kashi_real.svg',
-      answer: 'kashi',
-      aliases: ['kashi', 'kashi vishwanath', 'varanasi', 'banaras'],
+      id: 8,
+      name: 'Badrinath',
+      title: 'Vishnu’s Himalayan Sanctuary',
+      image: '/game/temples/8)Badrinath Temple.webp',
+      answer: 'badrinath',
+      aliases: ['badrinath', 'badrinath temple', 'badri'],
       hints: [
-        'Standing on the western banks of the holy river Ganga in Varanasi, the oldest continually inhabited city.',
-        'Gold-plated spire temple dedicated to Lord Shiva as the lord of the universe.',
+        'A sacred destination surrounded by beautiful Himalayan scenery.',
+        'It is one of the most important pilgrimage places in northern India.',
+        'Devotees visit this place seeking blessings and spiritual peace.',
+        'It is dedicated to Lord Vishnu.',
+        'The temple is located beside the Alaknanda River.',
+        'A hot water spring called Tapt Kund is found nearby.',
+        'It is one of the four destinations of the Char Dham pilgrimage.',
+        'Its main deity is worshipped in a black stone form.',
+        'It is situated in the Chamoli district of Uttarakhand.',
+        'It is the famous Himalayan Vishnu shrine located between the Nar and Narayan mountain ranges.',
+      ],
+      loreQuote: 'Silence reigns where Alaknanda whispers ancient mantras.',
+    },
+    {
+      id: 9,
+      name: 'Mahakaleshwar',
+      title: 'Jyotirlinga of the Lord of Time',
+      image: '/game/temples/9)Mahakaleshwar Temple.webp',
+      answer: 'mahakaleshwar',
+      aliases: ['mahakaleshwar', 'mahakaleshwar temple', 'mahakal', 'ujjain'],
+      hints: [
+        'A sacred destination where devotees gather to worship Lord Shiva.',
+        'It is known for its powerful spiritual atmosphere.',
+        'A special early-morning ritual attracts thousands of devotees.',
+        'It is located in the holy city of Ujjain.',
+        'It is one of the twelve Jyotirlingas.',
+        'The temple is associated with the concept of time and eternity.',
+        'Its presiding deity is worshipped as the Lord of Time.',
+        'The famous Bhasma Aarti is performed here.',
+        'It is situated near the sacred Shipra River.',
+        'It is the Jyotirlinga shrine known as the Lord of Time.',
+      ],
+      loreQuote: 'Beyond the fleeting pulse of hours stands the eternal stillness of Mahakala.',
+    },
+    {
+      id: 10,
+      name: 'Somnath',
+      title: 'The First of Twelve Jyotirlingas',
+      image: '/game/temples/10)Somnath Temple.webp',
+      answer: 'somnath',
+      aliases: ['somnath', 'somnath temple', 'prabhas patan'],
+      hints: [
+        'A sacred destination standing close to the western coastline of India.',
+        'It has witnessed centuries of devotion and historical change.',
+        'Its location offers beautiful views of the Arabian Sea.',
+        'It is dedicated to Lord Shiva.',
+        'It is one of the twelve Jyotirlingas.',
+        'The temple is situated in the Saurashtra region of Gujarat.',
+        'It has been reconstructed several times throughout history.',
+        'Its architecture features beautiful Chalukya-style stone carvings.',
+        'It stands near Prabhas Patan in Gir Somnath district.',
+        'It is the famous Shiva shrine traditionally known as the first among the twelve Jyotirlingas.',
+      ],
+      loreQuote: 'The ocean waves wash the feet of the immortal lingam.',
+    },
+    {
+      id: 11,
+      name: 'Tirupati',
+      title: 'Hill Shrine of Lord Venkateswara',
+      image: '/game/temples/11)Tirupati Balaji Temple.webp',
+      answer: 'tirupati',
+      aliases: ['tirupati', 'tirupati balaji', 'tirupati temple', 'tirupati balaji temple', 'balaji', 'venkateswara', 'tirumala'],
+      hints: [
+        'A famous pilgrimage destination located among seven sacred hills.',
+        'Millions of devotees visit this place every year.',
+        'It is associated with a divine form of Lord Vishnu.',
+        'Devotees often offer their hair as an act of devotion.',
+        'The temple is located in the Tirumala hills of Andhra Pradesh.',
+        'Its deity is worshipped with great reverence as Srinivasa.',
+        'The famous offering here is the delicious Tirupati Laddu.',
+        'The temple is also known as the temple of Venkateswara.',
+        'Its deity is popularly called Balaji.',
+        'It is the world-famous hill shrine of Lord Venkateswara in Tirumala.',
+      ],
+      loreQuote: 'Surrender upon the seven hills brings quiet peace at his lotus feet.',
+    },
+    {
+      id: 12,
+      name: 'Akshardham',
+      title: 'Swaminarayan Cultural Complex',
+      image: '/game/temples/12)Akshardham Temple.webp',
+      answer: 'akshardham',
+      aliases: ['akshardham', 'akshardham temple', 'swaminarayan akshardham'],
+      hints: [
+        'A magnificent temple complex showcasing India\'s spiritual heritage.',
+        'It celebrates the values and teachings of Hindu traditions.',
+        'Its architecture features intricate stone carvings.',
+        'It is associated with Bhagwan Swaminarayan.',
+        'The temple showcases traditional Indian craftsmanship.',
+        'Its complex includes exhibitions and cultural attractions.',
+        'Beautiful gardens and musical fountain shows attract visitors.',
+        'Its main monument is made primarily of pink sandstone and white marble.',
+        'It is situated in the capital city of India.',
+        'It is the famous Swaminarayan cultural temple complex in New Delhi.',
+      ],
+      loreQuote: 'Ancient craft lives on through timeless devotion in stone.',
+    },
+    {
+      id: 13,
+      name: 'Jagannath',
+      title: 'The Sacred Shrine of Rath Yatra',
+      image: '/game/temples/13)Jagannath Temple.webp',
+      answer: 'jagannath',
+      aliases: ['jagannath', 'jagannath temple', 'jagannath puri', 'puri temple', 'puri'],
+      hints: [
+        'A sacred destination famous for an extraordinary annual celebration.',
+        'It is closely associated with three divine wooden figures.',
+        'Millions of devotees gather here during a grand chariot festival.',
+        'The festival is known as Rath Yatra.',
+        'The three principal deities are worshipped together.',
+        'The deities include Krishna, his brother and his sister.',
+        'Its temple is famous for its enormous kitchen and Mahaprasad.',
+        'It is located in the coastal town of Puri.',
+        'Its main deities are Jagannath, Balabhadra and Subhadra.',
+        'It is the famous Odisha shrine where the annual Rath Yatra takes place.',
+      ],
+      loreQuote: 'The Lord comes out into the streets to embrace every being.',
+    },
+    {
+      id: 14,
+      name: 'Kashi',
+      title: 'The Golden Temple of Varanasi',
+      image: '/game/temples/14)Kashi Vishwanath.webp',
+      answer: 'kashi',
+      aliases: ['kashi', 'kashi vishwanath', 'kashi vishwanath temple', 'vishwanath temple', 'varanasi', 'banaras'],
+      hints: [
+        'A city believed to be among the oldest continuously inhabited cities in the world.',
+        'It is situated beside a sacred river.',
+        'People travel here seeking spiritual liberation.',
+        'It is one of the holiest cities associated with Lord Shiva.',
+        'Its famous temple is dedicated to a form of Shiva.',
+        'The temple is located near the sacred Ganga River.',
+        'It is one of the twelve Jyotirlingas.',
+        'The temple is famous for its golden spire.',
+        'It is situated in Varanasi, Uttar Pradesh.',
+        'It is the famous Jyotirlinga shrine dedicated to Lord Shiva, also called the Golden Temple of Varanasi.',
       ],
       loreQuote: 'Kashi is not placed on the earth, but on the trident of Shiva.',
     },
     {
-      id: 5,
+      id: 15,
+      name: 'Siddhivinayak',
+      title: 'Shrine of the Remover of Obstacles',
+      image: '/game/temples/15)Siddhivinayak Temple.webp',
+      answer: 'siddhivinayak',
+      aliases: ['siddhivinayak', 'siddhivinayak temple', 'siddhivinayak mumbai'],
+      hints: [
+        'A popular destination where devotees seek blessings before beginning important tasks.',
+        'It is dedicated to the remover of obstacles.',
+        'It attracts devotees from across India.',
+        'Its main deity has an elephant-shaped head.',
+        'It is dedicated to Lord Ganesha.',
+        'The deity is famous for its distinctive trunk curving towards the right.',
+        'Many celebrities and public figures visit this shrine.',
+        'It is located in the Prabhadevi area.',
+        'It is one of the most famous temples in Mumbai.',
+        'It is the well-known Ganesha temple called Siddhivinayak.',
+      ],
+      loreQuote: 'Every auspicious beginning bows first before the grace of Ganapati.',
+    },
+    {
+      id: 16,
+      name: 'Vaishno Devi',
+      title: 'Sacred Cave of the Trikuta Hills',
+      image: '/game/temples/16)Vaishno Devi Temple.webp',
+      answer: 'vaishno devi',
+      aliases: ['vaishno devi', 'vaishno devi temple', 'mata vaishno devi', 'katra'],
+      hints: [
+        'A sacred pilgrimage destination located high in the mountains.',
+        'Devotees undertake a challenging uphill journey to reach it.',
+        'The pilgrimage is associated with the Divine Mother.',
+        'It is located in the Trikuta mountain range.',
+        'Pilgrims often chant a famous devotional slogan during the journey.',
+        'The shrine is dedicated to Mata Vaishno Devi.',
+        'Its holy cave is the central destination of the pilgrimage.',
+        'The shrine is located near Katra in Jammu and Kashmir.',
+        'Devotees traditionally worship three natural rock formations called Pindis.',
+        'It is the famous mountain shrine reached by the pilgrimage route from Katra.',
+      ],
+      loreQuote: 'With every uphill step, devotion calls out to the Mother of Trikuta.',
+    },
+    {
+      id: 17,
+      name: 'Shirdi',
+      title: 'Sanctuary of Shraddha and Saburi',
+      image: '/game/temples/17)Sai Baba Temple.webp',
+      answer: 'shirdi',
+      aliases: ['shirdi', 'shirdi sai baba', 'sai baba temple', 'shirdi temple', 'sai baba'],
+      hints: [
+        'A spiritual destination associated with a saint known for compassion.',
+        'People from different religions visit this place.',
+        'Its teachings emphasize faith and patience.',
+        'Devotees gather to seek blessings from a revered spiritual master.',
+        'The saint associated with this place lived a simple life.',
+        'His famous teachings include Shraddha and Saburi.',
+        'The sacred mosque associated with him is called Dwarkamai.',
+        'The saint\'s Samadhi shrine is the main pilgrimage attraction.',
+        'It is located in Maharashtra.',
+        'It is the famous pilgrimage destination dedicated to Sai Baba.',
+      ],
+      loreQuote: 'Faith and patience open every heart to boundless compassion.',
+    },
+    {
+      id: 18,
       name: 'Meenakshi Temple',
       title: 'Gopuram Towers of Madurai',
-      image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop',
-      answer: 'meenakshi',
-      aliases: ['meenakshi', 'meenakshi temple', 'madurai'],
+      image: '/game/temples/18)Meenakshi Temple.webp',
+      answer: 'meenakshi temple',
+      aliases: ['meenakshi', 'meenakshi temple', 'meenakshi amman', 'madurai'],
       hints: [
-        'Historic spiritual landmark of Madurai crowned with fourteen soaring painted gateway gopurams.',
-        'Features the Hall of a Thousand Pillars where carved stone produces distinct musical notes when tapped.',
+        'A magnificent temple famous for its colourful architecture.',
+        'It is dedicated to a divine royal couple.',
+        'Its architecture is a masterpiece of South Indian temple design.',
+        'The main goddess is associated with a fish-shaped eye symbol.',
+        'It is dedicated to Goddess Meenakshi and Lord Sundareswarar.',
+        'Its towering entrance structures are decorated with thousands of colourful sculptures.',
+        'It has several impressive gopurams.',
+        'The temple is famous for its Hall of a Thousand Pillars.',
+        'It is located in Madurai, Tamil Nadu.',
+        'It is the famous Tamil Nadu temple known for Goddess Meenakshi and its magnificent colourful towers.',
       ],
       loreQuote: 'Color and sacred architecture embrace millions of seekers.',
     },
-    // Levels 6-20
-    { id: 6, name: 'Somnath Temple', title: 'The First of Twelve Jyotirlingas', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop', answer: 'somnath', aliases: ['somnath', 'somnath temple'], hints: ['Reconstructed repeatedly as a symbol of resilient spiritual faith on Gujarat’s coastline.', 'First among the sacred twelve Jyotirlinga shrines.'], loreQuote: 'The ocean waves wash the feet of the immortal lingam.' },
-    { id: 7, name: 'Hampi Virupaksha', title: 'Jewel of Vijayanagara', image: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=700&auto=format&fit=crop', answer: 'virupaksha', aliases: ['virupaksha', 'hampi', 'hampi temple'], hints: ['Unbroken worship for centuries amidst the boulder-strewn valleys of Tungabhadra.', 'Includes a pinhole camera effect where the inverted shadow of the gopuram falls inside a dark chamber.'], loreQuote: 'Even fallen empires leave monuments of eternal spirit.' },
-    { id: 8, name: 'Jagannath Puri', title: 'The Sacred Kitchen & Ratha Yatra', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop', answer: 'jagannath', aliases: ['jagannath', 'puri', 'jagannath temple'], hints: ['Seat of Lord Jagannath, Balabhadra, and Subhadra along Odisha’s eastern shore.', 'Known for the world-famous chariot festival and the largest traditional clay pot kitchen.'], loreQuote: 'The Lord comes out into the streets to embrace every being.' },
-    { id: 9, name: 'Badrinath Temple', title: 'Vishnu’s Himalayan Sanctuary', image: 'https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?q=80&w=700&auto=format&fit=crop', answer: 'badrinath', aliases: ['badrinath', 'badri'], hints: ['Situated on the banks of Alaknanda in the shadow of Nilkantha peak.', 'Primary Char Dham shrine where Lord Vishnu meditated under the shelter of a berry tree.'], loreQuote: 'Silence reigns where Alaknanda whispers ancient mantras.' },
-    { id: 10, name: 'Ramanathaswamy (Rameswaram)', title: 'The Endless Pillared Corridors', image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=700&auto=format&fit=crop', answer: 'rameswaram', aliases: ['rameswaram', 'ramanathaswamy'], hints: ['Southern Jyotirlinga where Sri Rama consecrated a sand lingam made by Mother Sita.', 'Boasts the longest carved pillared temple corridor in the entire world.'], loreQuote: 'Where penance meets peace upon the southern horizon.' },
-    { id: 11, name: 'Kailasa Temple (Ellora)', title: 'The Monolithic Mountain Carved Top-Down', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'kailasa', aliases: ['kailasa', 'ellora', 'kailash temple'], hints: ['Cave 16 at Ellora carved out of a single volcanic basalt cliff from the top down.', 'Over 200,000 tonnes of rock were carved away without a single architectural miscalculation.'], loreQuote: 'Not built from stones, but freed from a mountain.' },
-    { id: 12, name: 'Akshardham', title: 'Modern Oasis of Vedic Art', image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop', answer: 'akshardham', aliases: ['akshardham'], hints: ['Magnificent sandstone and marble monument along the Yamuna in New Delhi.', 'Features thousands of hand-carved celestial dancers, sages, and elephants.'], loreQuote: 'Ancient craft lives on through modern devotion.' },
-    { id: 13, name: 'Golden Temple (Harmandir Sahib)', title: 'The Pool of Nectar', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop', answer: 'harmandir', aliases: ['golden temple', 'harmandir', 'amritsar'], hints: ['Gilded gurudwara encircled by the sacred Amrit Sarovar pool in Amritsar.', 'Feeds hundreds of thousands daily with unceasing community langar.'], loreQuote: 'Equality, humility, and selfless service shine brighter than gold.' },
-    { id: 14, name: 'Belur Chennakeshava', title: 'Hoysala Filigree in Soapstone', image: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=700&auto=format&fit=crop', answer: 'belur', aliases: ['belur', 'chennakeshava'], hints: ['Built by King Vishnuvardhana in Karnataka featuring soft chloritic schist soapstone.', 'Carved with lace-like precision: jewelry, folds of fabric, and fingernails are distinct.'], loreQuote: 'Stone responds like wax when touched by inspired chisels.' },
-    { id: 15, name: 'Tirupati Balaji (Venkateswara)', title: 'The Seven Sacred Hills', image: 'https://images.unsplash.com/photo-1566438480900-0609be27a4be?q=80&w=700&auto=format&fit=crop', answer: 'tirupati', aliases: ['tirupati', 'balaji', 'venkateswara'], hints: ['Nestled amidst the Seshachalam hills in Andhra Pradesh.', 'One of the most visited pilgrimage centers on earth dedicated to Lord Venkateswara.'], loreQuote: 'Surrender in the Kali Yuga brings peace at his lotus feet.' },
-    { id: 16, name: 'Mahabalipuram Shore Temple', title: 'Granite Sentinels of the Bay of Bengal', image: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?q=80&w=700&auto=format&fit=crop', answer: 'mahabalipuram', aliases: ['mahabalipuram', 'shore temple', 'mamallapuram'], hints: ['Pallava rock-cut structural temple enduring coastal salt spray for over 1,300 years.', 'Features open-air monolithic bas-reliefs like the Descent of the Ganga.'], loreQuote: 'The ocean bows before the enduring rock.' },
-    { id: 17, name: 'Lingaraja Temple', title: 'Crown of Kalinga Architecture', image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=700&auto=format&fit=crop', answer: 'lingaraja', aliases: ['lingaraja', 'bhubaneswar'], hints: ['Oldest and largest temple in Bhubaneswar, the Temple City of India.', 'Dedicated to Harihara—a combined form of Lord Shiva and Lord Vishnu.'], loreQuote: 'Harmonizing Shiva and Vishnu in a single sacred sanctum.' },
-    { id: 18, name: 'Dilwara Temples', title: 'Luminous Marble of Mount Abu', image: 'https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?q=80&w=700&auto=format&fit=crop', answer: 'dilwara', aliases: ['dilwara', 'mount abu'], hints: ['Perched upon Rajasthan’s Mount Abu, carved out of pure translucent white marble.', 'Ceilings feature suspended pendant lotus petals so thin they appear translucent.'], loreQuote: 'Purity of soul carved in translucent marble.' },
-    { id: 19, name: 'Khajuraho Kandariya Mahadeva', title: 'The Symphony of Medieval Sandstone', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'khajuraho', aliases: ['khajuraho', 'kandariya'], hints: ['Built by Chandela kings in Madhya Pradesh representing Mount Meru.', 'Celebrates every aspect of human life, arts, and divine communion.'], loreQuote: 'Life in all its forms is an expression of the cosmic dance.' },
-    { id: 20, name: 'Kamakhya Temple', title: 'The Primordial Shakti Peetha', image: 'https://images.unsplash.com/photo-1624494052342-990520bc973c?q=80&w=700&auto=format&fit=crop', answer: 'kamakhya', aliases: ['kamakhya', 'guwahati'], hints: ['Situated atop Nilachal hill in Assam, one of the oldest Shakti Peethas.', 'Celebrates the primordial power of divine feminine creation and mother earth.'], loreQuote: 'The source of all vitality is the supreme cosmic Mother.' },
+    {
+      id: 19,
+      name: 'Palitana',
+      title: 'Marble Temples of Shatrunjaya Hill',
+      image: '/game/temples/19)Palitana.webp',
+      answer: 'palitana',
+      aliases: ['palitana', 'palitana temples', 'shatrunjaya', 'palitana temple'],
+      hints: [
+        'A sacred destination especially important to followers of Jainism.',
+        'It is known for its extraordinary collection of religious monuments.',
+        'Pilgrims climb thousands of steps to reach its sacred summit.',
+        'It is located on a hill in Gujarat.',
+        'The temples are built mainly from beautifully carved white marble.',
+        'The hill is considered one of the holiest Jain pilgrimage sites.',
+        'It contains hundreds of Jain temples and shrines.',
+        'The main temple is associated with the first Jain Tirthankara.',
+        'It is located on Shatrunjaya Hill near the town of Palitana.',
+        'It is the famous Jain pilgrimage destination in Gujarat where devotees climb Shatrunjaya Hill.',
+      ],
+      loreQuote: 'Upon Shatrunjaya’s marble summit, silence and non-violence touch the sky.',
+    },
+    {
+      id: 20,
+      name: 'Dakor',
+      title: 'Abode of Lord Ranchhodraiji',
+      image: '/game/temples/20)Dakor.webp',
+      answer: 'dakor',
+      aliases: ['dakor', 'dakor temple', 'ranchhodraiji', 'ranchhodraiji temple'],
+      hints: [
+        'A famous pilgrimage destination in Gujarat.',
+        'It is associated with a beloved form of Lord Krishna.',
+        'Devotees visit this place to seek blessings and spiritual happiness.',
+        'It is particularly famous for its Krishna worship.',
+        'Its principal deity is worshipped as Ranchhodraiji.',
+        'The temple has beautiful traditional architecture.',
+        'It is especially crowded during festivals such as Janmashtami and Sharad Purnima.',
+        'It is situated in the Kheda district of Gujarat.',
+        'The temple is famous for its association with Lord Ranchhodraiji.',
+        'It is the famous Gujarat pilgrimage town known for the Ranchhodraiji Temple.',
+      ],
+      loreQuote: 'Hearts gathered in devotion find joy at the feet of Ranchhodraiji.',
+    },
   ],
-  wisdom: [
+  culture: [
     {
       id: 1,
-      name: 'Chanakya (Kautilya)',
-      title: 'Master of Statecraft & Arthashastra',
-      image: '/game/chanakya_real.png',
-      cartoon: '/game/chanakya.png',
-      answer: 'chanakya',
-      aliases: ['chanakya', 'kautilya', 'vishnugupta', 'acharya chanakya'],
+      name: 'Bharatanatyam',
+      title: 'Classical Dance of Grace & Mudras',
+      image: '/game/indian culture/INDIAN CULTURE/1.Bharatanatyam.webp',
+      answer: 'bharatanatyam',
+      aliases: ['bharatanatyam', 'bharatnatyam', 'bharata natyam'],
       hints: [
-        'Professor of political science and economics at the ancient Takshashila University.',
-        'Author of the Arthashastra, the world’s first systematic treatise on economics and governance.',
-        'Mentored young Chandragupta Maurya to forge the unified Mauryan Empire.',
-        'His sharp aphorisms on life, strategy, and human character are compiled in Chanakya Niti.',
+        'Stories without spoken words.',
+        'Every movement has meaning.',
+        'Rhythm, expressions and graceful movements.',
+        'Originated in South Indian temples.',
+        'Eyes and hands tell stories.',
+        'Depicts stories of Hindu deities.',
+        'One of India\'s oldest classical dances.',
+        'Famous in Tamil Nadu.',
+        'Silk costumes and ankle bells.',
+        'Classical dance with expressive hand gestures.',
       ],
-      loreQuote: 'A person should not be too honest; straight trees are cut first.',
+      loreQuote: 'Where the eye follows the hand, the mind follows the heart into stillness.',
     },
     {
       id: 2,
-      name: 'Adi Shankaracharya',
-      title: 'Beacon of Advaita Vedanta',
-      image: '/game/shankara_real.svg',
-      cartoon: '/game/shankara_real.svg',
-      answer: 'shankara',
-      aliases: ['shankara', 'adi shankara', 'shankaracharya', 'adi shankaracharya'],
+      name: 'Ghoomar',
+      title: 'Royal Spinning Folk Dance',
+      image: '/game/indian culture/INDIAN CULTURE/2.Ghoomar.webp',
+      answer: 'ghoomar',
+      aliases: ['ghoomar', 'ghumar'],
       hints: [
-        'Philosophical prodigy from Kaladi, Kerala who revived Sanatana Dharma across India.',
-        'Consolidated Advaita Vedanta: Brahma Satyam Jagan Mithya (Brahman is real, the world is transient).',
-        'Walked across the entire subcontinent, establishing four cardinal Mathas (Sringeri, Puri, Dwarka, Joshimath).',
+        'Happiness expressed through movement.',
+        'A dance of celebration.',
+        'Colourful skirts spin in circles.',
+        'Popular during festive occasions.',
+        'Traditionally performed by women.',
+        'Connected to Rajasthan\'s royal heritage.',
+        'Long, colourful traditional skirts.',
+        'Graceful circular movements.',
+        'Spinning skirts resemble colourful flowers.',
+        'Famous Rajasthani spinning folk dance.',
       ],
-      loreQuote: 'Brahma Satyam Jagan Mithya Jivo Brahmaiva Na Parah — The soul is none other than Brahman.',
+      loreQuote: 'Swirling like desert blossoms, every turn celebrates joy and heritage.',
     },
     {
       id: 3,
-      name: 'Sage Patanjali',
-      title: 'Codifier of Ashtanga Yoga',
-      image: '/game/patanjali_real.svg',
-      cartoon: '/game/patanjali_real.svg',
-      answer: 'patanjali',
-      aliases: ['patanjali', 'sage patanjali', 'maharishi patanjali'],
+      name: 'Garba',
+      title: 'Sacred Circle Dance of Navratri',
+      image: '/game/indian culture/INDIAN CULTURE/3.Garba.webp',
+      answer: 'garba',
+      aliases: ['garba', 'dandiya', 'garba dance'],
       hints: [
-        'Compiled the 196 Yoga Sutras defining the eightfold path from Yama to Samadhi.',
-        'Defined yoga: Yogas Citta-Vritti-Nirodhah (Yoga is the stilling of mental fluctuations).',
+        'Celebration through rhythmic movements.',
+        'Dancing brings everyone together.',
+        'Circles symbolise unity.',
+        'Popular during nine festive nights.',
+        'Groups dance after sunset.',
+        'Dedicated to Goddess Amba.',
+        'A famous Gujarati tradition.',
+        'Performed in circular formations.',
+        'Chaniya choli and kediyu outfits.',
+        'Popular Gujarati dance during Navratri.',
       ],
-      loreQuote: 'When you are inspired by some great purpose, all your thoughts break their bonds.',
+      loreQuote: 'Around the glowing earthen lamp, circles of devotion move as one.',
     },
     {
       id: 4,
-      name: 'Maharishi Valmiki',
-      title: 'The Adi Kavi (First Poet)',
-      image: '/game/valmiki_real.svg',
-      cartoon: '/game/valmiki_real.svg',
-      answer: 'valmiki',
-      aliases: ['valmiki', 'maharishi valmiki', 'adi kavi'],
+      name: 'Bhangra',
+      title: 'Harvest Dance of Punjab',
+      image: '/game/indian culture/INDIAN CULTURE/4. Bhangra.webp',
+      answer: 'bhangra',
+      aliases: ['bhangra', 'bhangra dance'],
       hints: [
-        'The first poet who spontaneously uttered the very first rhythmic Sanskrit shloka in Anushtup meter.',
-        'Authored the immortal 24,000 verses of the Valmiki Ramayana.',
+        'Full of energy and joy.',
+        'Celebrations come alive through dancing.',
+        'Known for energetic movements.',
+        'Connected with farming communities.',
+        'Celebrates the harvest season.',
+        'Originated in Punjab.',
+        'Famous for jumps and shoulder movements.',
+        'Accompanied by powerful drumbeats.',
+        'Colourful outfits and turbans.',
+        'Energetic Punjabi dance during Baisakhi.',
       ],
-      loreQuote: 'Poetry is born when deep sorrow transforms into divine compassion.',
+      loreQuote: 'When the golden wheat is harvested, joy leaps to the beat of the dhol.',
     },
     {
       id: 5,
-      name: 'Maharishi Ved Vyasa',
-      title: 'Compiler of the Four Vedas',
-      image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=700&auto=format&fit=crop',
-      cartoon: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=700&auto=format&fit=crop',
-      answer: 'vyasa',
-      aliases: ['vyasa', 'ved vyasa', 'veda vyasa', 'badarayana'],
+      name: 'Dhol',
+      title: 'Double-Sided Folk Drum',
+      image: '/game/indian culture/INDIAN CULTURE/5. Dhol.webp',
+      answer: 'dhol',
+      aliases: ['dhol', 'punjabi dhol', 'drum'],
       hints: [
-        'Divided the primordial single Veda into Rig, Sama, Yajur, and Atharva for future generations.',
-        'Author of the monumental Mahabharata, the eighteen Puranas, and the Brahma Sutras.',
+        'Celebrations have powerful beats.',
+        'Rhythm brings people together.',
+        'Music made through striking.',
+        'A traditional percussion instrument.',
+        'Played during weddings and festivals.',
+        'Popular in Punjabi folk music.',
+        'Has two playing surfaces.',
+        'Played using sticks.',
+        'Accompanies energetic Bhangra performances.',
+        'Famous double-sided Punjabi drum.',
       ],
-      loreQuote: 'What is found here may be found elsewhere; what is not here is nowhere.',
+      loreQuote: 'One resonant strike turns a quiet courtyard into a festival.',
     },
-    // Levels 6-20
-    { id: 6, name: 'Gargi Vachaknavi', title: 'The Fearless Philosopher', image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?q=80&w=700&auto=format&fit=crop', answer: 'gargi', aliases: ['gargi'], hints: ['Vedic woman philosopher who engaged Sage Yajnavalkya in intellectual debate at King Janaka’s court.', 'Inquired: Upon what is the fabric of space itself woven?'], loreQuote: 'Truth yields to courageous inquiry, not to titles.' },
-    { id: 7, name: 'Aryabhata', title: 'Pioneer of the Zero & Orbital Spheres', image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=700&auto=format&fit=crop', answer: 'aryabhata', aliases: ['aryabhata', 'aryabhatt'], hints: ['Ancient mathematician and astronomer from Kusumpura (Patna) who authored the Aryabhatiya.', 'Calculated Pi to 4 decimal places and proved the earth rotates on its axis.'], loreQuote: 'The stars turn not around us, but we spin within their grand embrace.' },
-    { id: 8, name: 'Panini', title: 'The Father of Formal Linguistics', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'panini', aliases: ['panini'], hints: ['Grammarian from Gandhara who authored the Ashtadhyayi with 3,959 algebraic sutras.', 'Created the first complete generative algorithmic language framework in human history.'], loreQuote: 'Grammar is the mathematical architecture of human thought.' },
-    { id: 9, name: 'Kanada', title: 'The Philosopher of the Atom (Anu)', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop', answer: 'kanada', aliases: ['kanada', 'sage kanada', 'kashyapa'], hints: ['Founder of the Vaisheshika school of natural philosophy.', 'Postulated that all matter consists of indivisible, indestructible particles called Parmanu (atoms).'], loreQuote: 'The cosmos is built of indivisible points of light and matter.' },
-    { id: 10, name: 'Varahamihira', title: 'Cosmic Astrologer & Hydrologist', image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=700&auto=format&fit=crop', answer: 'varahamihira', aliases: ['varahamihira'], hints: ['Royal scholar of Ujjain who authored the encyclopedic Brihat Samhita.', 'Documented planetary motions, earthquake predictions, and ground water detection.'], loreQuote: 'The skies reflect the unfolding rhythm of earthly destiny.' },
-    { id: 11, name: 'Kapila Muni', title: 'The Father of Samkhya Philosophy', image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=700&auto=format&fit=crop', answer: 'kapila', aliases: ['kapila', 'kapil muni'], hints: ['Expounded the dualistic philosophy of Purusha (Consciousness) and Prakriti (Matter).', 'His hermitage is commemorated at Ganga Sagar where the holy river enters the sea.'], loreQuote: 'Discern the seer from the seen, and freedom is won.' },
-    { id: 12, name: 'Maitreyi', title: 'Seeker of the Immortal Soul', image: 'https://images.unsplash.com/photo-1590050752117-238cb0fb12b1?q=80&w=700&auto=format&fit=crop', answer: 'maitreyi', aliases: ['maitreyi'], hints: ['Philosopher wife of Sage Yajnavalkya in the Brihadaranyaka Upanishad.', 'Asked: What shall I do with wealth if it cannot give me immortality?'], loreQuote: 'Wealth buys comfort, but wisdom grants the eternal.' },
-    { id: 13, name: 'Bhaskaracharya', title: 'Master of Lilavati & Gravity', image: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=700&auto=format&fit=crop', answer: 'bhaskara', aliases: ['bhaskara', 'bhaskaracharya'], hints: ['12th-century mathematician who wrote Siddhanta Shiromani and Lilavati for his daughter.', 'Described gravitational pull (Gurutvakarshan) centuries before western science.'], loreQuote: 'Objects fall towards the earth because it is in earth’s nature to attract.' },
-    { id: 14, name: 'Gautama Maharishi', title: 'Architect of Nyaya Logic', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'gautama', aliases: ['gautama', 'akshapada gautama'], hints: ['Formulated the Nyaya Sutras establishing 16 pramanas of rigorous logical inquiry.', 'Husband of Ahalya, whose hermitage stood along the sacred Godavari.'], loreQuote: 'Proper logic clears the mirrors of perception.' },
-    { id: 15, name: 'Jaimini', title: 'Master of Mimamsa & Dharma Karma', image: 'https://images.unsplash.com/photo-1566438480900-0609be27a4be?q=80&w=700&auto=format&fit=crop', answer: 'jaimini', aliases: ['jaimini'], hints: ['Disciple of Ved Vyasa who authored the Purva Mimamsa Sutras.', 'Focused on the power of Vedic mantras, sacred sound vibrations, and righteous action.'], loreQuote: 'Righteous action performed with pure devotion creates auspicious fruit.' },
-    { id: 16, name: 'Bhartrihari', title: 'The Poet of Detachment & Worldly Life', image: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?q=80&w=700&auto=format&fit=crop', answer: 'bhartrihari', aliases: ['bhartrihari'], hints: ['King of Ujjain who alternated between worldly royalty and ascetic contemplation.', 'Authored the Vairagya Shatakam (Hundred Verses on Renunciation) and Niti Shatakam.'], loreQuote: 'In renunciation alone lies freedom from fear.' },
-    { id: 17, name: 'Madhvacharya', title: 'Champion of Dvaita Realism', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'madhva', aliases: ['madhva', 'madhvacharya', 'anandatirtha'], hints: ['13th-century philosopher from Udupi who propounded Tattvavada (Dvaita).', 'Established the Krishna temple at Udupi and installed the idol found in sea clay.'], loreQuote: 'Every individual soul is distinct and eternally beloved of the Lord.' },
-    { id: 18, name: 'Ramanujacharya', title: 'The Apostle of Vishishtadvaita & Grace', image: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=700&auto=format&fit=crop', answer: 'ramanuja', aliases: ['ramanuja', 'ramanujacharya'], hints: ['Climbed the temple tower of Thirukoshtiyur to shout the secret liberating mantra to all beings.', 'Championed the philosophy of qualified non-dualism (Vishishtadvaita) and universal Bhakti.'], loreQuote: 'If sharing the secret mantra frees thousands, I willingly accept any consequence.' },
-    { id: 19, name: 'Thiruvalluvar', title: 'Weaver of the Immortal Tirukkural', image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=700&auto=format&fit=crop', answer: 'thiruvalluvar', aliases: ['thiruvalluvar', 'valluvar'], hints: ['Celebrated Tamil poet-philosopher who gave the world the 1,330 couplets of the Tirukkural.', 'Covers ethics (Aram), prosperity (Porul), and noble love (Inbam) across universal lines.'], loreQuote: 'Water will flow to the depth of the well; virtue flows to the depth of the mind.' },
-    { id: 20, name: 'Brahma Rishi Vasishtha', title: 'Guru of the Solar Dynasty', image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=700&auto=format&fit=crop', answer: 'vasishtha', aliases: ['vasishtha', 'vashistha', 'vashisht'], hints: ['Chief preceptor of the Ikshvaku royal dynasty and husband of devoted Arundhati.', 'Imparted the profound non-dual wisdom of Yoga Vasishtha to young Prince Rama.'], loreQuote: 'The world is as you perceive it; change your perception, and reality transforms.' },
+    {
+      id: 6,
+      name: 'Sitar',
+      title: 'Resonant String Instrument',
+      image: '/game/indian culture/INDIAN CULTURE/6. Sitar.webp',
+      answer: 'sitar',
+      aliases: ['sitar', 'sitar instrument'],
+      hints: [
+        'Creates beautiful musical melodies.',
+        'Strings produce enchanting sounds.',
+        'Played using fingers.',
+        'Used in classical Indian music.',
+        'Popular in Hindustani music.',
+        'Produces rich, resonant sounds.',
+        'Has a long neck and strings.',
+        'Contains resonating strings.',
+        'Associated with Ravi Shankar.',
+        'Traditional Indian long-necked string instrument.',
+      ],
+      loreQuote: 'Sympathetic strings echo the subtle moods of dawn and dusk.',
+    },
+    {
+      id: 7,
+      name: 'Shehnai',
+      title: 'Auspicious Reed Wind Instrument',
+      image: '/game/indian culture/INDIAN CULTURE/7. Shehnai.webp',
+      answer: 'shehnai',
+      aliases: ['shehnai', 'shahnai', 'shenai'],
+      hints: [
+        'Music welcomes special occasions.',
+        'Announces celebrations through melodies.',
+        'Played using breath.',
+        'Common at auspicious occasions.',
+        'Heard at traditional Indian weddings.',
+        'Belongs to wind instruments.',
+        'Produces sound through a reed.',
+        'Long body with flared end.',
+        'Associated with Bismillah Khan.',
+        'Traditional Indian wedding wind instrument.',
+      ],
+      loreQuote: 'Its clear golden notes bless beginnings with auspicious harmony.',
+    },
+    {
+      id: 8,
+      name: 'Bansuri',
+      title: 'Sacred Bamboo Flute',
+      image: '/game/indian culture/INDIAN CULTURE/8. Bansuri (Flute).webp',
+      answer: 'bansuri',
+      aliases: ['bansuri', 'flute', 'bansuri flute', 'murali'],
+      hints: [
+        'Nature inspires beautiful melodies.',
+        'Simple yet magical musical sounds.',
+        'Played using breath.',
+        'Used in classical Indian music.',
+        'Associated with Lord Krishna.',
+        'Traditionally made from bamboo.',
+        'Air produces its melody.',
+        'Has several finger holes.',
+        'Krishna is often shown holding it.',
+        'Traditional Indian bamboo flute.',
+      ],
+      loreQuote: 'Empty bamboo filled with breath becomes pure celestial song.',
+    },
+    {
+      id: 9,
+      name: 'Clay Pot',
+      title: 'Earthen Craft of the Potter’s Wheel',
+      image: '/game/indian culture/INDIAN CULTURE/9. Clay Pot.webp',
+      answer: 'clay pot',
+      aliases: ['clay pot', 'matka', 'ghada', 'earthen pot', 'mitti ka ghada', 'pot'],
+      hints: [
+        'Made from natural materials.',
+        'An ancient household object.',
+        'Shaped by skilled hands.',
+        'Made using earth.',
+        'Used in Indian households.',
+        'Created by traditional artisans.',
+        'Shaped using a spinning wheel.',
+        'Keeps drinking water cool.',
+        'Usually reddish-brown.',
+        'Traditional earthen water container.',
+      ],
+      loreQuote: 'Earth, water, and fire unite to keep summer water sweet and cool.',
+    },
+    {
+      id: 10,
+      name: 'Stone Carving',
+      title: 'Timeless Temple Sculpture Art',
+      image: '/game/indian culture/INDIAN CULTURE/10. Stone Carving.webp',
+      answer: 'stone carving',
+      aliases: ['stone carving', 'stone sculpture', 'stone art', 'carving'],
+      hints: [
+        'Beauty hidden in rough surfaces.',
+        'Patience creates masterpieces.',
+        'Art through removing material.',
+        'Decorates ancient structures.',
+        'Important in Indian architecture.',
+        'Seen in ancient temples.',
+        'Uses chisels and hammers.',
+        'Creates detailed sculptures.',
+        'Decorated temple pillars and walls.',
+        'Art of shaping and sculpting stone.',
+      ],
+      loreQuote: 'Guided by devotion and chisel, silent rock awakens into living art.',
+    },
+    {
+      id: 11,
+      name: 'Kathputli',
+      title: 'Rajasthani String-Puppet Tradition',
+      image: '/game/indian culture/INDIAN CULTURE/11. Kathputli (Rajasthani Puppets).webp',
+      answer: 'kathputli',
+      aliases: ['kathputli', 'putli', 'puppet', 'puppets', 'rajasthani puppet', 'string puppet'],
+      hints: [
+        'Stories brought to life.',
+        'Performers control the characters.',
+        'Movement through invisible connections.',
+        'Traditional Indian entertainment.',
+        'Famous in Rajasthan.',
+        'Narrates folk tales and legends.',
+        'Characters made from wood and fabric.',
+        'Controlled using strings.',
+        'Features kings and queens.',
+        'Traditional Rajasthani string-puppet art.',
+      ],
+      loreQuote: 'Carved wood and vibrant silk dance through stories passed across generations.',
+    },
+    {
+      id: 12,
+      name: 'Kathakali',
+      title: 'Classical Dance-Drama of Kerala',
+      image: '/game/indian culture/INDIAN CULTURE/12. Kathakali.webp',
+      answer: 'kathakali',
+      aliases: ['kathakali', 'kathakkali'],
+      hints: [
+        'Expressions tell powerful stories.',
+        'Appearance communicates emotions.',
+        'A performance like a painting.',
+        'Originated in Kerala.',
+        'Combines dance, drama and music.',
+        'Depicts stories from Indian epics.',
+        'Requires elaborate preparation.',
+        'Colourful costumes and facial makeup.',
+        'Green makeup represents noble characters.',
+        'Famous Kerala classical dance-drama.',
+      ],
+      loreQuote: 'Behind vivid crowns and green chutti, every glance speaks an epic.',
+    },
+    {
+      id: 13,
+      name: 'Lavani',
+      title: 'Vibrant Folk Dance of Maharashtra',
+      image: '/game/indian culture/INDIAN CULTURE/13.Lavani.webp',
+      answer: 'lavani',
+      aliases: ['lavani', 'lavni'],
+      hints: [
+        'Rhythm brings performances alive.',
+        'Stories through music and dance.',
+        'Expressive and energetic movements.',
+        'Popular in Maharashtra.',
+        'Combines dance, music and storytelling.',
+        'Songs explore love and society.',
+        'Performers wear traditional sarees.',
+        'Accompanied by a dholki.',
+        'Known for expressive footwork.',
+        'Famous Maharashtrian folk dance.',
+      ],
+      loreQuote: 'Swift footwork and lyrical poetry move in step with the dholki.',
+    },
+    {
+      id: 14,
+      name: 'Kutch Embroidery',
+      title: 'Mirror-Work Textile Craft of Gujarat',
+      image: '/game/indian culture/INDIAN CULTURE/14.Kutch Embroidery.webp',
+      answer: 'kutch embroidery',
+      aliases: ['kutch embroidery', 'kutchi embroidery', 'embroidery', 'mirror work', 'kutch work'],
+      hints: [
+        'Beauty in tiny details.',
+        'Creativity transforms ordinary fabric.',
+        'Colourful traditional patterns.',
+        'Originated in Gujarat.',
+        'Famous in the Kutch region.',
+        'Different communities have unique designs.',
+        'Uses colourful threads.',
+        'Decorative mirrors enhance designs.',
+        'Features flowers and geometric patterns.',
+        'Gujarati embroidery famous for mirror work.',
+      ],
+      loreQuote: 'Bright threads and tiny mirrors capture desert sunlight on woven cloth.',
+    },
+    {
+      id: 15,
+      name: 'Rangoli',
+      title: 'Auspicious Threshold Floor Art',
+      image: '/game/indian culture/INDIAN CULTURE/15.Rangoli.webp',
+      answer: 'rangoli',
+      aliases: ['rangoli', 'kolam', 'alpana'],
+      hints: [
+        'Beauty begins at home.',
+        'Floors become colourful canvases.',
+        'Colours create beautiful patterns.',
+        'Popular during Indian festivals.',
+        'Welcomes guests and good fortune.',
+        'Especially popular during Diwali.',
+        'Created near entrances.',
+        'Uses powders, flowers and rice.',
+        'Features geometric and floral designs.',
+        'Traditional colourful Indian floor decoration.',
+      ],
+      loreQuote: 'At the doorstep, vibrant petals and symmetry invite joy inside.',
+    },
+    {
+      id: 16,
+      name: 'Wooden Toys',
+      title: 'Lacquered Artisanal Playthings',
+      image: '/game/indian culture/INDIAN CULTURE/16.Wooden Toys.webp',
+      answer: 'wooden toys',
+      aliases: ['wooden toys', 'channapatna toys', 'channapatna', 'wooden toy'],
+      hints: [
+        'Handmade childhood memories.',
+        'Traditional creations bring joy.',
+        'Natural materials become playthings.',
+        'Made by skilled artisans.',
+        'Famous in Channapatna.',
+        'Uses wood as its material.',
+        'Shaped using turning techniques.',
+        'Bright colours and smooth finishes.',
+        'Karnataka\'s colourful lacquered creations.',
+        'Traditional handcrafted wooden playthings.',
+      ],
+      loreQuote: 'Warm ivory wood and natural lacquer turn craft into childhood wonder.',
+    },
+    {
+      id: 17,
+      name: 'Patan Patola',
+      title: 'Double-Ikat Silk Heritage of Gujarat',
+      image: '/game/indian culture/INDIAN CULTURE/17.Patan Patola.webp',
+      answer: 'patan patola',
+      aliases: ['patan patola', 'patola', 'patola saree', 'patola silk'],
+      hints: [
+        'Beauty requires patience.',
+        'Precision creates intricate patterns.',
+        'Designs begin before weaving.',
+        'Originated in Gujarat.',
+        'Famous in Patan.',
+        'Symbol of luxury and heritage.',
+        'Threads dyed before weaving.',
+        'Known for precise patterns.',
+        'Features flowers and geometric designs.',
+        'Famous Gujarati double-ikat silk textile.',
+      ],
+      loreQuote: 'Every dyed thread aligns before the loom weaves royal symmetry.',
+    },
+    {
+      id: 18,
+      name: 'Charkha',
+      title: 'The Spinning Wheel of Self-Reliance',
+      image: '/game/indian culture/INDIAN CULTURE/18.Charkha.webp',
+      answer: 'charkha',
+      aliases: ['charkha', 'spinning wheel', 'gandhi charkha'],
+      hints: [
+        'Small actions create big changes.',
+        'A symbol of independence.',
+        'A simple tool with great significance.',
+        'Connected with traditional fabric-making.',
+        'Important in India\'s freedom movement.',
+        'Promoted by Mahatma Gandhi.',
+        'Converts cotton into thread.',
+        'Works through a rotating wheel.',
+        'Symbolises Swadeshi and self-reliance.',
+        'Gandhi\'s famous traditional spinning wheel.',
+      ],
+      loreQuote: 'Each gentle turn spins dignity, patience, and self-reliance.',
+    },
+    {
+      id: 19,
+      name: 'Bamboo Craft',
+      title: 'Woven Natural Artistry',
+      image: '/game/indian culture/INDIAN CULTURE/19.Bamboo Craft.webp',
+      answer: 'bamboo craft',
+      aliases: ['bamboo craft', 'bamboo', 'bamboo weaving', 'bamboo art'],
+      hints: [
+        'Nature provides useful materials.',
+        'Plants become beautiful creations.',
+        'Strong yet flexible material.',
+        'Practised across India.',
+        'Popular in northeastern communities.',
+        'Creates everyday household products.',
+        'Uses thin natural strips.',
+        'Strips are woven together.',
+        'Makes baskets, mats and furniture.',
+        'Traditional handicraft made using bamboo.',
+      ],
+      loreQuote: 'Flexible forest reeds weave together into enduring utility and grace.',
+    },
+    {
+      id: 20,
+      name: 'Theyyam',
+      title: 'Sacred Ritual Performance of Kerala',
+      image: '/game/indian culture/INDIAN CULTURE/20.Theyyam.webp',
+      answer: 'theyyam',
+      aliases: ['theyyam', 'they yam', 'kaliyattam'],
+      hints: [
+        'Tradition connects people with beliefs.',
+        'A powerful cultural performance.',
+        'Colours, music and rituals.',
+        'Originated in northern Kerala.',
+        'Combines dance, music and devotion.',
+        'Honours local deities and spirits.',
+        'Requires elaborate preparation.',
+        'Features red face painting and headgear.',
+        'Performer embodies a deity.',
+        'Sacred ritual performance of Kerala.',
+      ],
+      loreQuote: 'Amid sacred drums and blazing crimson crowns, living myth steps into the courtyard.',
+    },
   ],
 };
 
@@ -611,7 +2172,7 @@ const SHOP_ITEMS: ShopItem[] = [
     name: 'Peacock Feather (मयूरपिच्छ)',
     category: 'Accessory',
     price: 50,
-    forCategory: ['mahabharata', 'wisdom'],
+    forCategory: ['mahabharata', 'culture'],
     icon: '🪶',
     rarity: 'Rare',
     description: 'Radiant feather mirroring Sri Krishna’s divine headpiece, symbol of equanimity and joy.',
@@ -633,7 +2194,7 @@ const SHOP_ITEMS: ShopItem[] = [
     name: 'Vanamala / Tulsi Japa Mala',
     category: 'Relic',
     price: 60,
-    forCategory: ['ramayana', 'mahabharata', 'ayurveda', 'temples', 'wisdom'],
+    forCategory: ['ramayana', 'mahabharata', 'ayurveda', 'temples', 'culture'],
     icon: '📿',
     rarity: 'Common',
     description: '108 pure holy basil and lotus seed beads consecrated for steadying meditative focus.',
@@ -644,7 +2205,7 @@ const SHOP_ITEMS: ShopItem[] = [
     name: 'Conch & Divine Bell (शङ्ख घण्टा)',
     category: 'Decoration',
     price: 80,
-    forCategory: ['temples', 'wisdom', 'ramayana'],
+    forCategory: ['temples', 'culture', 'ramayana'],
     icon: '🔔',
     rarity: 'Rare',
     description: 'Sacred brass temple bell that disperses negative thoughts and brings sattvic clarity.',
@@ -655,7 +2216,7 @@ const SHOP_ITEMS: ShopItem[] = [
     name: 'Amrita Rasayana Pot (कलश)',
     category: 'Relic',
     price: 70,
-    forCategory: ['ayurveda', 'wisdom'],
+    forCategory: ['ayurveda', 'culture'],
     icon: '🏺',
     rarity: 'Rare',
     description: 'Golden urn holding botanical nectar formulated by Sage Charaka and Lord Dhanvantari.',
@@ -677,7 +2238,7 @@ const SHOP_ITEMS: ShopItem[] = [
     name: 'Five-Mukhi Rudraksha of Patanjali',
     category: 'Relic',
     price: 120,
-    forCategory: ['wisdom', 'temples', 'ayurveda'],
+    forCategory: ['culture', 'temples', 'ayurveda'],
     icon: '🧘',
     rarity: 'Epic',
     description: 'Sacred seed infused with the vibrational silence of the Yoga Sutras.',
@@ -752,28 +2313,58 @@ function playSound(type: 'slide' | 'hint' | 'guess_correct' | 'level_win' | 'buy
   }
 }
 
-// Solvable 3x3 shuffle logic
-function generateSolvableBoard(): number[] {
-  // 3x3 = 9 slots: 0 to 7 are pieces, -1 is empty cell
-  const board = [0, 1, 2, 3, 4, 5, 6, 7, -1];
-  let emptyIdx = 8;
-  const numMoves = 60;
+// Difficulty & grid size helper by level (1–7: 3x3, 8–14: 4x4, 15–20: 5x5)
+function getDifficultyInfo(levelId: number): { gridSize: number; label: string } {
+  if (levelId <= 7) return { gridSize: 3, label: 'Easy' };
+  if (levelId <= 14) return { gridSize: 4, label: 'Medium' };
+  return { gridSize: 5, label: 'Hard' };
+}
+
+function getGridSizeForLevel(levelId: number): number {
+  return getDifficultyInfo(levelId).gridSize;
+}
+
+// Fixed slot-to-hint mapping (slot 0 -> Hint 1, slot 1 -> Hint 2, etc.)
+function getFixedHintIndexForSlot(slotIdx: number, totalHints: number): number | null {
+  if (totalHints <= 0 || slotIdx < 0) return null;
+  return slotIdx % totalHints;
+}
+
+// Solvable NxN shuffle logic
+function generateSolvableBoard(gridSize = 3): number[] {
+  const totalSlots = gridSize * gridSize;
+  const board = Array.from({ length: totalSlots }, (_, i) => (i === totalSlots - 1 ? -1 : i));
+  let emptyIdx = totalSlots - 1;
+  let prevEmptyIdx = -1;
+  const numMoves = gridSize === 3 ? 60 : gridSize === 4 ? 140 : gridSize === 5 ? 240 : 360;
 
   for (let i = 0; i < numMoves; i++) {
-    const row = Math.floor(emptyIdx / 3);
-    const col = emptyIdx % 3;
+    const row = Math.floor(emptyIdx / gridSize);
+    const col = emptyIdx % gridSize;
     const neighbors: number[] = [];
-    if (row > 0) neighbors.push(emptyIdx - 3);
-    if (row < 2) neighbors.push(emptyIdx + 3);
+    if (row > 0) neighbors.push(emptyIdx - gridSize);
+    if (row < gridSize - 1) neighbors.push(emptyIdx + gridSize);
     if (col > 0) neighbors.push(emptyIdx - 1);
-    if (col < 2) neighbors.push(emptyIdx + 1);
+    if (col < gridSize - 1) neighbors.push(emptyIdx + 1);
 
-    const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
-    // Swap empty with neighbor
+    const nonBacktracking = neighbors.filter((n) => n !== prevEmptyIdx);
+    const pool = nonBacktracking.length > 0 ? nonBacktracking : neighbors;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+
     board[emptyIdx] = board[pick];
     board[pick] = -1;
+    prevEmptyIdx = emptyIdx;
     emptyIdx = pick;
   }
+
+  // Guarantee the board does not start already solved
+  const isSolved = board.every((val, idx) => (idx === totalSlots - 1 ? val === -1 : val === idx));
+  if (isSolved && totalSlots >= 4) {
+    const swapTarget = emptyIdx === totalSlots - 1 ? totalSlots - 2 : totalSlots - 1;
+    board[emptyIdx] = board[swapTarget];
+    board[swapTarget] = -1;
+  }
+
   return board;
 }
 
@@ -850,11 +2441,11 @@ export default function GamificationPage() {
   // Persistent Game State (Per Authenticated User)
   const [coins, setCoins] = useState<number>(150);
   const [unlockedLevels, setUnlockedLevels] = useState<Record<GameCategory, number>>({
-    ramayana: 1,
-    mahabharata: 1,
-    ayurveda: 1,
-    temples: 1,
-    wisdom: 1,
+    ramayana: 20,
+    mahabharata: 20,
+    ayurveda: 20,
+    temples: 20,
+    culture: 20,
   });
   const [completedLevels, setCompletedLevels] = useState<string[]>([]);
   const [inventory, setInventory] = useState<{ id: string; equipped: boolean }[]>([
@@ -869,9 +2460,11 @@ export default function GamificationPage() {
   // Tutorial Modal
   const [showTutorial, setShowTutorial] = useState<boolean>(false);
 
-  // Jigsaw Puzzle State (3x3 grid)
+  // Jigsaw Puzzle State (Dynamic NxN grid by level difficulty)
   const [boardState, setBoardState] = useState<number[]>([0, 1, 2, 3, 4, 5, 6, 7, -1]);
-  const [revealedHints, setRevealedHints] = useState<string[]>([]);
+  const [revealedHints, setRevealedHints] = useState<{ index: number; text: string }[]>([]);
+  const unlockedHintIndicesRef = useRef<Set<number>>(new Set());
+  const hintModalTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [currentGuessPoints, setCurrentGuessPoints] = useState<number>(100);
   const [guessInput, setGuessInput] = useState<string>('');
   const [guessSuccess, setGuessSuccess] = useState<boolean>(false);
@@ -934,15 +2527,13 @@ export default function GamificationPage() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (typeof parsed.coins === 'number') setCoins(parsed.coins);
-        if (parsed.unlockedLevels) {
-          setUnlockedLevels({
-            ramayana: parsed.unlockedLevels.ramayana || 1,
-            mahabharata: parsed.unlockedLevels.mahabharata || 1,
-            ayurveda: parsed.unlockedLevels.ayurveda || 1,
-            temples: parsed.unlockedLevels.temples || 1,
-            wisdom: parsed.unlockedLevels.wisdom || 1,
-          });
-        }
+        setUnlockedLevels({
+          ramayana: 20,
+          mahabharata: 20,
+          ayurveda: 20,
+          temples: 20,
+          culture: 20,
+        });
         if (Array.isArray(parsed.completedLevels)) {
           setCompletedLevels(parsed.completedLevels);
         }
@@ -956,11 +2547,11 @@ export default function GamificationPage() {
           userName: user.displayName || user.email,
           coins: 150,
           unlockedLevels: {
-            ramayana: 1,
-            mahabharata: 1,
-            ayurveda: 1,
-            temples: 1,
-            wisdom: 1,
+            ramayana: 20,
+            mahabharata: 20,
+            ayurveda: 20,
+            temples: 20,
+            culture: 20,
           },
           completedLevels: [],
           inventory: [{ id: 'gold-crown', equipped: true }],
@@ -1016,11 +2607,21 @@ export default function GamificationPage() {
     setTimeout(() => setToastMessage(null), 3500);
   }
 
+  const activeDifficulty = getDifficultyInfo(selectedLevelId);
+  const activeGridSize = activeDifficulty.gridSize;
+
   // Launch a level
   function startLevel(lvlId: number) {
+    const nextGridSize = getGridSizeForLevel(lvlId);
     setSelectedLevelId(lvlId);
-    setBoardState(generateSolvableBoard());
+    setBoardState(generateSolvableBoard(nextGridSize));
+    unlockedHintIndicesRef.current = new Set();
     setRevealedHints([]);
+    if (hintModalTimeoutRef.current) {
+      clearTimeout(hintModalTimeoutRef.current);
+      hintModalTimeoutRef.current = null;
+    }
+    setActiveHintModal(null);
     setCurrentGuessPoints(100);
     setGuessInput('');
     setGuessSuccess(false);
@@ -1040,6 +2641,8 @@ export default function GamificationPage() {
   function handlePieceClick(index: number) {
     if (puzzleWon) return;
 
+    const gridSize = Math.round(Math.sqrt(boardState.length)) || activeGridSize;
+
     if (swapMode) {
       // Free swap mode (friendly for kids / elderly)
       if (selectedPieceIdx === null) {
@@ -1057,7 +2660,7 @@ export default function GamificationPage() {
         setBoardState(newBoard);
         triggerSound('slide');
 
-        // Check if either moved piece reached correct slot
+        // Check if either moved piece reached its fixed correct slot
         checkPiecePlacement(second, newBoard[second]);
         checkPiecePlacement(first, newBoard[first]);
         verifyBoardCompletion(newBoard);
@@ -1065,14 +2668,14 @@ export default function GamificationPage() {
       return;
     }
 
-    // Classic 3x3 Sliding Puzzle Mode
+    // Classic NxN Sliding Puzzle Mode
     const emptyIdx = boardState.indexOf(-1);
     if (emptyIdx === -1) return;
 
-    const row = Math.floor(index / 3);
-    const col = index % 3;
-    const emptyRow = Math.floor(emptyIdx / 3);
-    const emptyCol = emptyIdx % 3;
+    const row = Math.floor(index / gridSize);
+    const col = index % gridSize;
+    const emptyRow = Math.floor(emptyIdx / gridSize);
+    const emptyCol = emptyIdx % gridSize;
 
     const distance = Math.abs(row - emptyRow) + Math.abs(col - emptyCol);
     if (distance === 1) {
@@ -1091,33 +2694,45 @@ export default function GamificationPage() {
 
   function checkPiecePlacement(slotIdx: number, pieceId: number) {
     if (pieceId === slotIdx && pieceId !== -1) {
-      // Piece placed correctly! Reveal hint if available
+      // Fixed slot-to-hint mapping: pos 1 -> Hint 1, pos 2 -> Hint 2, etc.
       const hints = activeLevelData.hints;
-      const hintIndex = pieceId % hints.length;
+      const hintIndex = getFixedHintIndexForSlot(slotIdx, hints.length);
+      if (hintIndex === null) return;
       const hintText = hints[hintIndex];
 
-      if (!revealedHints.includes(hintText)) {
-        setRevealedHints((prev) => [...prev, hintText]);
-        setActiveHintModal(hintText);
-        triggerSound('hint');
+      // Never re-unlock or change the hint if this fixed hint index was already unlocked
+      if (unlockedHintIndicesRef.current.has(hintIndex)) {
+        return;
+      }
 
-        // Auto close divine hint card after 5 seconds
-        setTimeout(() => {
-          setActiveHintModal(null);
-        }, 5000);
+      unlockedHintIndicesRef.current.add(hintIndex);
+      setRevealedHints((prev) => {
+        if (prev.some((h) => h.index === hintIndex)) return prev;
+        return [...prev, { index: hintIndex, text: hintText }].sort((a, b) => a.index - b.index);
+      });
 
-        // Deduct slight reward decay for unlocking hints to reward quick solvers
-        if (!guessSuccess) {
-          setCurrentGuessPoints((prev) => Math.max(30, prev - 5));
-        }
+      setActiveHintModal(`Hint: ${hintText}`);
+      triggerSound('hint');
+
+      if (hintModalTimeoutRef.current) {
+        clearTimeout(hintModalTimeoutRef.current);
+      }
+      // Auto close divine hint card after 5 seconds
+      hintModalTimeoutRef.current = setTimeout(() => {
+        setActiveHintModal(null);
+      }, 5000);
+
+      // Deduct slight reward decay for unlocking hints to reward quick solvers
+      if (!guessSuccess) {
+        setCurrentGuessPoints((prev) => Math.max(30, prev - 5));
       }
     }
   }
 
   function verifyBoardCompletion(currentBoard: number[]) {
-    // 0..7 must match indices, index 8 is -1
+    const totalSlots = currentBoard.length;
     const isComplete = currentBoard.every((val, idx) => {
-      if (idx === 8) return val === -1 || val === 8;
+      if (idx === totalSlots - 1) return val === -1 || val === totalSlots - 1;
       return val === idx;
     });
 
@@ -1125,8 +2740,8 @@ export default function GamificationPage() {
       setPuzzleWon(true);
       triggerSound('level_win');
 
-      // Fill in the missing 9th slot
-      setBoardState([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      // Fill in the missing final slot
+      setBoardState(Array.from({ length: totalSlots }, (_, i) => i));
 
       const tag = `${selectedCategory}-${selectedLevelId}`;
       const rewardCoins = guessSuccess ? 40 : 60;
@@ -1258,20 +2873,22 @@ export default function GamificationPage() {
     avatarCardRef.current.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
   }
 
-  // Clue display (first and last letter)
+  // Clue display (first and last letter per word, preserving word breaks & ignoring parenthetical notes)
   const letterClue = useMemo(() => {
-    const word = activeLevelData.name.replace(/^(Lord|Sage|King|Goddess)\s+/i, '').trim();
-    if (word.length <= 2) return word;
-    return `${word[0].toUpperCase()} ${' _ '.repeat(Math.max(1, word.length - 2))} ${word[word.length - 1].toUpperCase()} (${word.length} letters)`;
+    const cleanName = activeLevelData.name
+      .replace(/^(Lord|Sage|King|Goddess)\s+/i, '')
+      .replace(/\s*\([^)]*\)/g, '')
+      .trim();
+    const words = cleanName.split(/\s+/).filter(Boolean);
+    const masked = words
+      .map((w) => {
+        if (w.length <= 2) return w.toUpperCase();
+        return `${w[0].toUpperCase()} ${Array(w.length - 2).fill('_').join(' ')} ${w[w.length - 1].toUpperCase()}`;
+      })
+      .join('  •  ');
+    const letterCount = cleanName.replace(/\s+/g, '').length;
+    return `${masked} (${letterCount} letters)`;
   }, [activeLevelData]);
-
-  // Multiple-choice options for quick tap (super friendly for all ages / mobile)
-  const quickChoices = useMemo(() => {
-    const current = activeLevelData.name;
-    const list = (CATEGORY_LEVELS[selectedCategory] || []).map((l) => l.name);
-    const others = list.filter((n) => n !== current).sort(() => Math.random() - 0.5).slice(0, 3);
-    return [current, ...others].sort(() => Math.random() - 0.5);
-  }, [activeLevelData, selectedCategory]);
 
   return (
     <div
@@ -2650,9 +4267,22 @@ export default function GamificationPage() {
               border: '1px solid rgba(212, 175, 55, 0.25)',
             }}
           >
-            <div>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
               <span style={{ fontSize: '0.8rem', color: '#9A9078', textTransform: 'uppercase' }}>Target Persona: </span>
               <span style={{ fontWeight: 700, color: '#F2D675' }}>{activeLevelData.title}</span>
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  color: '#F2D675',
+                  background: 'rgba(212, 175, 55, 0.14)',
+                  border: '1px solid rgba(212, 175, 55, 0.35)',
+                  borderRadius: '999px',
+                  padding: '0.15rem 0.55rem',
+                }}
+              >
+                {activeGridSize}×{activeGridSize} • {activeDifficulty.label}
+              </span>
             </div>
 
             <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
@@ -2675,7 +4305,10 @@ export default function GamificationPage() {
               </button>
 
               <button
-                onClick={() => setBoardState(generateSolvableBoard())}
+                onClick={() => {
+                  setBoardState(generateSolvableBoard(activeGridSize));
+                  setSelectedPieceIdx(null);
+                }}
                 style={{
                   background: 'rgba(255, 255, 255, 0.05)',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
@@ -2692,14 +4325,27 @@ export default function GamificationPage() {
             </div>
           </div>
 
-          {/* 3x3 Sliding Jigsaw Board */}
+          {/* Dynamic NxN Sliding Jigsaw Board */}
+          {(() => {
+            const renderGridSize = Math.round(Math.sqrt(boardState.length)) || activeGridSize;
+            const tileSizeExpr =
+              renderGridSize <= 3
+                ? 'min(105px, 27vw)'
+                : renderGridSize === 4
+                ? 'min(84px, 20.5vw)'
+                : renderGridSize === 5
+                ? 'min(70px, 16.5vw)'
+                : 'min(60px, 13.8vw)';
+            const encodedBgUrl = encodeURI(activeLevelData.image);
+
+            return (
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(3, min(100px, 28vw))',
-                gridTemplateRows: 'repeat(3, min(100px, 28vw))',
-                gap: '4px',
+                gridTemplateColumns: `repeat(${renderGridSize}, ${tileSizeExpr})`,
+                gridTemplateRows: `repeat(${renderGridSize}, ${tileSizeExpr})`,
+                gap: renderGridSize >= 5 ? '3px' : '4px',
                 background: '#1A160E',
                 padding: '6px',
                 borderRadius: '12px',
@@ -2730,11 +4376,12 @@ export default function GamificationPage() {
                   );
                 }
 
-                // Background slice math for 3x3 grid
-                const r = Math.floor(pieceId / 3);
-                const c = pieceId % 3;
-                const bgX = (c / 2) * 100 + '%';
-                const bgY = (r / 2) * 100 + '%';
+                // Background slice math for NxN grid
+                const r = Math.floor(pieceId / renderGridSize);
+                const c = pieceId % renderGridSize;
+                const denom = Math.max(1, renderGridSize - 1);
+                const bgX = (c / denom) * 100 + '%';
+                const bgY = (r / denom) * 100 + '%';
 
                 return (
                   <div
@@ -2745,11 +4392,11 @@ export default function GamificationPage() {
                       height: '100%',
                       aspectRatio: '1 / 1',
                       backgroundColor: '#1E1911',
-                      backgroundImage: `url('${activeLevelData.image}')`,
-                      backgroundSize: '300% 300%',
+                      backgroundImage: `url("${encodedBgUrl}")`,
+                      backgroundSize: `${renderGridSize * 100}% ${renderGridSize * 100}%`,
                       backgroundPosition: `${bgX} ${bgY}`,
                       backgroundRepeat: 'no-repeat',
-                      borderRadius: '6px',
+                      borderRadius: renderGridSize >= 5 ? '4px' : '6px',
                       cursor: 'pointer',
                       position: 'relative',
                       border: isSelected
@@ -2765,13 +4412,13 @@ export default function GamificationPage() {
                       <span
                         style={{
                           position: 'absolute',
-                          bottom: '3px',
-                          right: '4px',
+                          bottom: '2px',
+                          right: '3px',
                           background: 'rgba(16, 185, 129, 0.85)',
                           color: '#FFF',
-                          fontSize: '0.62rem',
+                          fontSize: renderGridSize >= 5 ? '0.54rem' : '0.62rem',
                           fontWeight: 700,
-                          padding: '1px 4px',
+                          padding: renderGridSize >= 5 ? '0px 3px' : '1px 4px',
                           borderRadius: '3px',
                         }}
                       >
@@ -2783,8 +4430,10 @@ export default function GamificationPage() {
               })}
             </div>
           </div>
+            );
+          })()}
 
-          {/* Divine Hints Container (Matches User Image 3) */}
+          {/* Divine Hints Container (Fixed per slot placement) */}
           <div
             style={{
               background: 'rgba(25, 22, 15, 0.95)',
@@ -2806,7 +4455,7 @@ export default function GamificationPage() {
                 marginBottom: '0.85rem',
               }}
             >
-              <span>✨ Divine Hints (Revealed on placement):</span>
+              <span>✨ Divine Hints (Fixed to correct piece positions):</span>
             </div>
 
             {revealedHints.length === 0 ? (
@@ -2815,9 +4464,9 @@ export default function GamificationPage() {
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                {revealedHints.map((hint, idx) => (
+                {revealedHints.map((hint) => (
                   <div
-                    key={idx}
+                    key={hint.index}
                     style={{
                       background: 'rgba(212, 175, 55, 0.08)',
                       borderLeft: '3px solid #D4AF37',
@@ -2828,7 +4477,10 @@ export default function GamificationPage() {
                       lineHeight: 1.45,
                     }}
                   >
-                    🪷 {hint}
+                    <strong style={{ color: '#F2D675', marginRight: '0.4rem' }}>
+                      🪷 Hint:
+                    </strong>
+                    {hint.text}
                   </div>
                 ))}
               </div>
@@ -2942,59 +4594,15 @@ export default function GamificationPage() {
                   <div style={{ marginTop: '1rem' }}>
                     <div
                       style={{
-                        padding: '0.6rem',
+                        padding: '0.6rem 0.9rem',
                         background: 'rgba(212, 175, 55, 0.1)',
                         borderRadius: '6px',
                         color: '#F2D675',
-                        fontSize: '0.85rem',
-                        letterSpacing: '0.1em',
-                        marginBottom: '0.75rem',
+                        fontSize: '0.88rem',
+                        letterSpacing: '0.08em',
                       }}
                     >
                       Letter Clue: <strong>{letterClue}</strong>
-                    </div>
-
-                    <div style={{ fontSize: '0.78rem', color: '#9A9078', marginBottom: '0.45rem' }}>
-                      Or tap a persona choice (Easy Mode):
-                    </div>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', justifyContent: 'center' }}>
-                      {quickChoices.map((choice, i) => (
-                        <button
-                          key={i}
-                          onClick={() => {
-                            setGuessInput(choice);
-                            const query = choice.trim().toLowerCase();
-                            const matched =
-                              query === activeLevelData.answer.toLowerCase() ||
-                              activeLevelData.aliases.some((alias) => alias.toLowerCase() === query);
-                            if (matched) {
-                              setGuessSuccess(true);
-                              setGuessFeedback(
-                                `🎉 Magnificent! You recognized ${activeLevelData.name}! +${currentGuessPoints} 🪙 Coins earned!`
-                              );
-                              setCoins((c) => c + currentGuessPoints);
-                              triggerSound('guess_correct');
-                              showToast(`✨ Brilliant! +${currentGuessPoints} Coins added to your vault!`);
-                            } else {
-                              triggerSound('slide');
-                              setGuessFeedback(`Not ${choice}! Try another clue or slide more tiles.`);
-                              setCurrentGuessPoints((prev) => Math.max(25, prev - 10));
-                            }
-                          }}
-                          style={{
-                            background: 'rgba(212, 175, 55, 0.15)',
-                            border: '1px solid rgba(212, 175, 55, 0.35)',
-                            color: '#F2D675',
-                            padding: '0.4rem 0.85rem',
-                            borderRadius: '20px',
-                            fontSize: '0.82rem',
-                            cursor: 'pointer',
-                            fontWeight: 600,
-                          }}
-                        >
-                          {choice}
-                        </button>
-                      ))}
                     </div>
                   </div>
                 )}
@@ -3103,11 +4711,11 @@ export default function GamificationPage() {
                   src={
                     activeLevelData.cartoon ||
                     activeLevelData.image ||
-                    '/game/rama_3d.png'
+                    '/game/ramayan/Ramayan/1) rama.webp'
                   }
                   alt={activeLevelData.name}
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src = '/game/rama_3d.png';
+                    (e.target as HTMLImageElement).src = '/game/ramayan/Ramayan/1) rama.webp';
                   }}
                   style={{
                     width: '100%',
