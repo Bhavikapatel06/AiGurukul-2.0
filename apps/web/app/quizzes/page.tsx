@@ -112,6 +112,18 @@ interface AttemptAnswerResult {
   sourceRef?: string;
 }
 
+interface UserQuizStats {
+  totalAttempts: number;
+  passedAttempts: number;
+  averageScore: number;
+  highestScore: number;
+  chocolateRewards: number;
+  rewardedQuizIds?: string[];
+  completedQuizIds: string[];
+  passedQuizIds: string[];
+  completedQuizTitles: string[];
+}
+
 interface QuizAttemptResult {
   id: string;
   quizId: string;
@@ -162,15 +174,28 @@ export default function QuizzesPage() {
   const [quizDeadlineMs, setQuizDeadlineMs] = useState<number | null>(null);
   const [autoSubmitted, setAutoSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showExitConfirmModal, setShowExitConfirmModal] = useState(false);
   const quizRunnerRef = useRef<HTMLDivElement | null>(null);
   const hasSubmittedRef = useRef<boolean>(false);
   const activeAnswerKeyRef = useRef<QuizAnswerKeyDTO[] | null>(null);
   const quizStartTimeMsRef = useRef<number>(Date.now());
   const submissionIdRef = useRef<string>('');
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressRestoreRef = useRef<boolean>(false);
+  const exitedQuizIdsRef = useRef<Set<string>>(new Set());
+  const hasPushedQuizHistoryRef = useRef<boolean>(false);
+  const activeQuizRef = useRef<ActiveQuiz | null>(null);
+  const selectedAnswersRef = useRef<Record<number, number>>({});
 
-  // Results State
+  // Results & User Stats State (strictly isolated per authenticated user)
   const [attemptResult, setAttemptResult] = useState<QuizAttemptResult | null>(null);
+  const attemptResultRef = useRef<QuizAttemptResult | null>(null);
   const [reviewExpanded, setReviewExpanded] = useState(false);
+  const [userQuizStats, setUserQuizStats] = useState<UserQuizStats | null>(null);
+
+  activeQuizRef.current = activeQuiz;
+  selectedAnswersRef.current = selectedAnswers;
+  attemptResultRef.current = attemptResult;
 
   // Dynamic Quiz Modal State
   const [showGenerateModal, setShowGenerateModal] = useState(false);
@@ -251,9 +276,17 @@ export default function QuizzesPage() {
     if (prevUid !== activeUserId) {
       authEpochRef.current += 1;
       activeUserIdRef.current = activeUserId;
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+      suppressRestoreRef.current = false;
+      exitedQuizIdsRef.current.clear();
+      hasPushedQuizHistoryRef.current = false;
       activeAnswerKeyRef.current = null;
       hasSubmittedRef.current = false;
       submissionIdRef.current = '';
+      setShowExitConfirmModal(false);
       setActiveQuiz(null);
       setAttemptResult(null);
       setReviewExpanded(false);
@@ -266,6 +299,7 @@ export default function QuizzesPage() {
       setErrorMsg('');
       setShowGenerateModal(false);
       setQuizzes([]);
+      setUserQuizStats(null);
     }
   }, [activeUserId]);
 
@@ -275,10 +309,18 @@ export default function QuizzesPage() {
       const detail = (e as CustomEvent<{ previousUserId?: string }>).detail;
       authEpochRef.current += 1;
       activeUserIdRef.current = null;
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
       clearClientQuizSessionsAndCache(detail?.previousUserId);
+      suppressRestoreRef.current = false;
+      exitedQuizIdsRef.current.clear();
+      hasPushedQuizHistoryRef.current = false;
       activeAnswerKeyRef.current = null;
       hasSubmittedRef.current = false;
       submissionIdRef.current = '';
+      setShowExitConfirmModal(false);
       setActiveQuiz(null);
       setAttemptResult(null);
       setReviewExpanded(false);
@@ -291,10 +333,141 @@ export default function QuizzesPage() {
       setErrorMsg('');
       setShowGenerateModal(false);
       setQuizzes([]);
+      setUserQuizStats(null);
     };
     window.addEventListener('aigurukul_user_logout', handleExplicitLogout);
     return () => window.removeEventListener('aigurukul_user_logout', handleExplicitLogout);
   }, []);
+
+  // Load strictly the current authenticated user's own progress & completion stats
+  const loadUserStats = useCallback(async () => {
+    const uid = activeUserIdRef.current;
+    const epoch = authEpochRef.current;
+    if (!uid) {
+      setUserQuizStats(null);
+      return;
+    }
+
+    const readLocalUserOfflineStats = (): {
+      completedIds: string[];
+      rewardedIds: string[];
+      completedTitles: string[];
+      chocolateCount: number;
+      attemptsCount: number;
+    } => {
+      if (typeof window === 'undefined') {
+        return {
+          completedIds: [],
+          rewardedIds: [],
+          completedTitles: [],
+          chocolateCount: 0,
+          attemptsCount: 0,
+        };
+      }
+      try {
+        const raw = localStorage.getItem(getOfflineProgressKey(uid));
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) {
+          return {
+            completedIds: [],
+            rewardedIds: [],
+            completedTitles: [],
+            chocolateCount: 0,
+            attemptsCount: 0,
+          };
+        }
+        const completedIds = Array.from(
+          new Set(parsed.map((p: any) => String(p?.quizId || '')).filter(Boolean))
+        );
+        const rewardedIds = Array.from(
+          new Set(
+            parsed
+              .filter((p: any) => Boolean(p?.rewardUnlocked))
+              .map((p: any) => String(p?.quizId || ''))
+              .filter(Boolean)
+          )
+        );
+        const completedTitles = Array.from(
+          new Set(parsed.map((p: any) => String(p?.quizTitle || '')).filter(Boolean))
+        );
+        const chocolateCount = rewardedIds.length;
+        return {
+          completedIds,
+          rewardedIds,
+          completedTitles,
+          chocolateCount,
+          attemptsCount: parsed.length,
+        };
+      } catch {
+        return {
+          completedIds: [],
+          rewardedIds: [],
+          completedTitles: [],
+          chocolateCount: 0,
+          attemptsCount: 0,
+        };
+      }
+    };
+
+    const offline = readLocalUserOfflineStats();
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      setUserQuizStats({
+        totalAttempts: offline.attemptsCount,
+        passedAttempts: offline.attemptsCount,
+        averageScore: 0,
+        highestScore: 0,
+        chocolateRewards: offline.chocolateCount,
+        rewardedQuizIds: offline.rewardedIds,
+        completedQuizIds: offline.completedIds,
+        passedQuizIds: offline.completedIds,
+        completedQuizTitles: offline.completedTitles,
+      });
+      return;
+    }
+
+    try {
+      const res = await apiClient<UserQuizStats>('/quizzes/stats/me');
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      if (res.success && res.data) {
+        const mergedRewardedIds = Array.from(
+          new Set([...(res.data.rewardedQuizIds || []), ...offline.rewardedIds])
+        );
+        setUserQuizStats({
+          ...res.data,
+          rewardedQuizIds: mergedRewardedIds,
+          completedQuizIds: Array.from(
+            new Set([...(res.data.completedQuizIds || []), ...offline.completedIds])
+          ),
+          passedQuizIds: Array.from(
+            new Set([...(res.data.passedQuizIds || []), ...offline.completedIds])
+          ),
+          completedQuizTitles: Array.from(
+            new Set([...(res.data.completedQuizTitles || []), ...offline.completedTitles])
+          ),
+          chocolateRewards: Math.max(res.data.chocolateRewards || 0, mergedRewardedIds.length),
+        });
+      }
+    } catch {
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      setUserQuizStats({
+        totalAttempts: offline.attemptsCount,
+        passedAttempts: offline.attemptsCount,
+        averageScore: 0,
+        highestScore: 0,
+        chocolateRewards: offline.chocolateCount,
+        rewardedQuizIds: offline.rewardedIds,
+        completedQuizIds: offline.completedIds,
+        passedQuizIds: offline.completedIds,
+        completedQuizTitles: offline.completedTitles,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadUserStats();
+  }, [loadUserStats, activeUserId]);
 
   // Fetch quizzes list (Online API with offline Mode A Prepared Quiz fallback)
   const loadQuizzes = useCallback(async () => {
@@ -364,7 +537,11 @@ export default function QuizzesPage() {
     );
 
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-    const syncTimer = setTimeout(() => {
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+    }
+    syncTimerRef.current = setTimeout(() => {
+      if (suppressRestoreRef.current || !activeQuizRef.current) return;
       const rem = Math.max(0, Math.ceil((quizDeadlineMs - Date.now()) / 1000));
       const serializableAnswers: Record<string, number> = {};
       for (const [k, v] of Object.entries(selectedAnswers)) {
@@ -384,7 +561,12 @@ export default function QuizzesPage() {
       }).catch(() => {});
     }, 350);
 
-    return () => clearTimeout(syncTimer);
+    return () => {
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+    };
   }, [
     activeQuiz,
     attemptResult,
@@ -405,6 +587,10 @@ export default function QuizzesPage() {
     ) => {
       if (hasSubmittedRef.current) return;
       hasSubmittedRef.current = true;
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
       setIsSubmitting(true);
       if (isAuto) setAutoSubmitted(true);
       setErrorMsg('');
@@ -478,6 +664,13 @@ export default function QuizzesPage() {
 
       const finishWithResult = (resultData: QuizAttemptResult, recordOffline = false) => {
         if (authEpochRef.current !== submitEpoch) return;
+        if (syncTimerRef.current) {
+          clearTimeout(syncTimerRef.current);
+          syncTimerRef.current = null;
+        }
+        hasPushedQuizHistoryRef.current = false;
+        setShowExitConfirmModal(false);
+        exitedQuizIdsRef.current.add(quiz.id);
         clearPersistedQuizSession(quiz.id, uid);
         setQuizDeadlineMs(null);
         setReviewExpanded(false);
@@ -504,6 +697,40 @@ export default function QuizzesPage() {
             // ignore storage errors
           }
         }
+
+        // Update current user's completion progress immediately & re-sync backend stats
+        setUserQuizStats((prev) => {
+          const base: UserQuizStats = prev || {
+            totalAttempts: 0,
+            passedAttempts: 0,
+            averageScore: 0,
+            highestScore: 0,
+            chocolateRewards: 0,
+            rewardedQuizIds: [],
+            completedQuizIds: [],
+            passedQuizIds: [],
+            completedQuizTitles: [],
+          };
+          const wonChocolate =
+            resultData.score === resultData.totalQuestions && resultData.totalQuestions > 0;
+          const prevRewarded = Array.isArray(base.rewardedQuizIds) ? base.rewardedQuizIds : [];
+          const nextRewarded = wonChocolate
+            ? Array.from(new Set([...prevRewarded, resultData.quizId || quiz.id]))
+            : prevRewarded;
+          return {
+            ...base,
+            totalAttempts: base.totalAttempts + 1,
+            passedAttempts: base.passedAttempts + (resultData.passed ? 1 : 0),
+            rewardedQuizIds: nextRewarded,
+            chocolateRewards: Math.max(base.chocolateRewards, nextRewarded.length),
+            completedQuizIds: Array.from(new Set([...base.completedQuizIds, quiz.id, resultData.quizId])),
+            passedQuizIds: resultData.passed
+              ? Array.from(new Set([...base.passedQuizIds, quiz.id, resultData.quizId]))
+              : base.passedQuizIds,
+            completedQuizTitles: Array.from(new Set([...base.completedQuizTitles, quiz.title])),
+          };
+        });
+        void loadUserStats();
 
         if (typeof navigator === 'undefined' || navigator.onLine !== false) {
           trackActivity({
@@ -578,8 +805,74 @@ export default function QuizzesPage() {
         }
       }
     },
-    [clearPersistedQuizSession]
+    [clearPersistedQuizSession, loadUserStats]
   );
+
+  // Safe Exit & Abandon Incomplete Assessment Handler (Never marks abandoned quiz as completed)
+  const requestExitAssessment = useCallback(() => {
+    setShowExitConfirmModal(true);
+  }, []);
+
+  const confirmExitAssessment = useCallback(async () => {
+    const currentQuiz = activeQuizRef.current;
+    const uid = activeUserIdRef.current;
+
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+
+    suppressRestoreRef.current = true;
+    if (currentQuiz?.id) {
+      exitedQuizIdsRef.current.add(currentQuiz.id);
+      clearPersistedQuizSession(currentQuiz.id, uid);
+    }
+
+    hasSubmittedRef.current = false;
+    activeAnswerKeyRef.current = null;
+    hasPushedQuizHistoryRef.current = false;
+    setShowExitConfirmModal(false);
+    setQuizDeadlineMs(null);
+    setSelectedAnswers({});
+    setCurrentQuestionIdx(0);
+    setAutoSubmitted(false);
+    setIsSubmitting(false);
+    setAttemptResult(null);
+    setActiveQuiz(null);
+    setErrorMsg('');
+
+    if (currentQuiz?.id && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+      await apiClient(`/quizzes/sessions/${encodeURIComponent(currentQuiz.id)}`, {
+        method: 'DELETE',
+      }).catch(() => {});
+    }
+  }, [clearPersistedQuizSession]);
+
+  // Browser Back Navigation Guard while a Quiz is Active (prevents accidental loss or loops)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!activeQuiz || attemptResult) {
+      hasPushedQuizHistoryRef.current = false;
+      return;
+    }
+
+    if (!hasPushedQuizHistoryRef.current) {
+      window.history.pushState({ aiGurukulQuizGuard: activeQuiz.id }, '');
+      hasPushedQuizHistoryRef.current = true;
+    }
+
+    const handlePopState = () => {
+      if (activeQuizRef.current && !attemptResultRef.current) {
+        window.history.pushState({ aiGurukulQuizGuard: activeQuizRef.current.id }, '');
+        setShowExitConfirmModal(true);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [activeQuiz, attemptResult]);
 
   const handleSubmitQuiz = useCallback(async () => {
     if (!activeQuiz || !quizDeadlineMs) return;
@@ -588,28 +881,39 @@ export default function QuizzesPage() {
     await submitQuizAttempt(activeQuiz, selectedAnswers, elapsed, false);
   }, [activeQuiz, quizDeadlineMs, selectedAnswers, submitQuizAttempt]);
 
-  // Countdown Timer Effect (1 independent interval for active quiz synced via deadlineMs)
+  // Countdown Timer Effect (1 independent interval synced via deadlineMs — never resets on Previous/Next/answer)
+  const activeQuizIdForTimer = activeQuiz?.id || null;
+  const hasAttemptResult = Boolean(attemptResult);
   useEffect(() => {
-    if (!activeQuiz || attemptResult || !quizDeadlineMs) {
+    if (!activeQuizIdForTimer || hasAttemptResult || !quizDeadlineMs) {
       return;
     }
 
     const tick = () => {
       const rem = Math.max(0, Math.ceil((quizDeadlineMs - Date.now()) / 1000));
       setRemainingSeconds(rem);
-      if (rem <= 0 && !hasSubmittedRef.current) {
-        void submitQuizAttempt(activeQuiz, selectedAnswers, QUIZ_TIME_LIMIT_SECONDS, true);
+      const q = activeQuizRef.current;
+      if (rem <= 0 && q && !hasSubmittedRef.current) {
+        void submitQuizAttempt(q, selectedAnswersRef.current, QUIZ_TIME_LIMIT_SECONDS, true);
       }
     };
 
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [activeQuiz, attemptResult, quizDeadlineMs, selectedAnswers, submitQuizAttempt]);
+  }, [activeQuizIdForTimer, hasAttemptResult, quizDeadlineMs, submitQuizAttempt]);
 
   // Restore active quiz session strictly for the current authenticated user (localStorage first, then backend DB session)
   useEffect(() => {
-    if (typeof window === 'undefined' || !activeUserId || activeQuiz || attemptResult) return;
+    if (
+      typeof window === 'undefined' ||
+      !activeUserId ||
+      activeQuiz ||
+      attemptResult ||
+      suppressRestoreRef.current
+    ) {
+      return;
+    }
 
     const uid = activeUserId;
     const epoch = authEpochRef.current;
@@ -686,6 +990,7 @@ export default function QuizzesPage() {
       if (!sessRes.success || !sessRes.data) return;
 
       const session = sessRes.data;
+      if (suppressRestoreRef.current || exitedQuizIdsRef.current.has(session.quizId)) return;
       const expiresAtMs = new Date(session.expiresAt).getTime();
       if (!expiresAtMs || expiresAtMs <= Date.now()) return;
 
@@ -762,7 +1067,10 @@ export default function QuizzesPage() {
 
     if (!loadedQuiz || authEpochRef.current !== epoch) return;
 
+    suppressRestoreRef.current = false;
+    exitedQuizIdsRef.current.delete(quizId);
     hasSubmittedRef.current = false;
+    setShowExitConfirmModal(false);
     setAutoSubmitted(false);
     setAttemptResult(null);
     setReviewExpanded(false);
@@ -815,7 +1123,7 @@ export default function QuizzesPage() {
           quizId,
           quizTopic: loadedQuiz.title,
           currentQuestionIdx: initialQuestionIdx,
-          selectedAnswers: {},
+          selectedAnswers: initialAnswers,
           startTimeMs,
           deadlineMs,
           remainingSeconds: initialRemaining,
@@ -876,11 +1184,14 @@ export default function QuizzesPage() {
       if (res.success && res.data) {
         const nowMs = Date.now();
         const freshDeadline = nowMs + QUIZ_TIME_LIMIT_SECONDS * 1000;
+        suppressRestoreRef.current = false;
+        exitedQuizIdsRef.current.delete(res.data.id);
         hasSubmittedRef.current = false;
         quizStartTimeMsRef.current = nowMs;
         submissionIdRef.current = `${uid || 'user'}-${res.data.id}-${nowMs}`;
         activeAnswerKeyRef.current = res.data.localAnswerKey || null;
 
+        setShowExitConfirmModal(false);
         setAutoSubmitted(false);
         setReviewExpanded(false);
         setShowGenerateModal(false);
@@ -967,11 +1278,14 @@ export default function QuizzesPage() {
       if (res.success && res.data) {
         const nowMs = Date.now();
         const freshDeadline = nowMs + QUIZ_TIME_LIMIT_SECONDS * 1000;
+        suppressRestoreRef.current = false;
+        exitedQuizIdsRef.current.delete(res.data.id);
         hasSubmittedRef.current = false;
         quizStartTimeMsRef.current = nowMs;
         submissionIdRef.current = `${uid || 'user'}-${res.data.id}-${nowMs}`;
         activeAnswerKeyRef.current = res.data.localAnswerKey || null;
 
+        setShowExitConfirmModal(false);
         setAutoSubmitted(false);
         setReviewExpanded(false);
         persistQuizSession(
@@ -1048,19 +1362,7 @@ export default function QuizzesPage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => {
-                if (confirm('Exit assessment and return to quiz catalog?')) {
-                  clearPersistedQuizSession(activeQuiz.id, activeUserId);
-                  if (typeof navigator === 'undefined' || navigator.onLine !== false) {
-                    void apiClient(`/quizzes/sessions/${encodeURIComponent(activeQuiz.id)}`, {
-                      method: 'DELETE',
-                    }).catch(() => {});
-                  }
-                  activeAnswerKeyRef.current = null;
-                  setQuizDeadlineMs(null);
-                  setActiveQuiz(null);
-                }
-              }}
+              onClick={requestExitAssessment}
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -1850,14 +2152,15 @@ export default function QuizzesPage() {
                   <button
                     type="button"
                     suppressHydrationWarning
-                    disabled={currentQuestionIdx === 0}
-                    onClick={() => setCurrentQuestionIdx((i) => i - 1)}
+                    disabled={currentQuestionIdx <= 0}
+                    onClick={() => setCurrentQuestionIdx((i) => Math.max(0, i - 1))}
                     className="quiz-nav-btn"
                     style={{
                       background: 'transparent',
                       border: '1px solid rgba(212, 175, 55, 0.25)',
-                      color: currentQuestionIdx === 0 ? 'var(--text-dust)' : 'var(--text-vellum)',
-                      cursor: currentQuestionIdx === 0 ? 'not-allowed' : 'pointer',
+                      color: currentQuestionIdx <= 0 ? 'var(--text-dust)' : 'var(--text-vellum)',
+                      cursor: currentQuestionIdx <= 0 ? 'not-allowed' : 'pointer',
+                      opacity: currentQuestionIdx <= 0 ? 0.55 : 1,
                     }}
                   >
                     ← Previous
@@ -1867,19 +2170,7 @@ export default function QuizzesPage() {
                     <button
                       type="button"
                       suppressHydrationWarning
-                      onClick={() => {
-                        if (confirm('Cancel assessment and return to catalog?')) {
-                          clearPersistedQuizSession(activeQuiz.id, activeUserId);
-                          if (typeof navigator === 'undefined' || navigator.onLine !== false) {
-                            void apiClient(`/quizzes/sessions/${encodeURIComponent(activeQuiz.id)}`, {
-                              method: 'DELETE',
-                            }).catch(() => {});
-                          }
-                          activeAnswerKeyRef.current = null;
-                          setQuizDeadlineMs(null);
-                          setActiveQuiz(null);
-                        }
-                      }}
+                      onClick={requestExitAssessment}
                       style={{
                         background: 'transparent',
                         border: 'none',
@@ -1896,7 +2187,11 @@ export default function QuizzesPage() {
                       <button
                         type="button"
                         suppressHydrationWarning
-                        onClick={() => setCurrentQuestionIdx((i) => i + 1)}
+                        onClick={() =>
+                          setCurrentQuestionIdx((i) =>
+                            Math.min(activeQuiz.totalQuestions - 1, i + 1)
+                          )
+                        }
                         className="gold-button quiz-nav-btn"
                         style={{
                           padding: '0.55rem 1.4rem',
@@ -2038,6 +2333,46 @@ export default function QuizzesPage() {
             </div>
 
             {/* Quiz Cards Grid */}
+            {!loading && activeUserId && quizzes.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                  marginBottom: '1rem',
+                  padding: '0.55rem 0.9rem',
+                  borderRadius: '10px',
+                  background: 'rgba(212, 175, 55, 0.06)',
+                  border: '1px solid rgba(212, 175, 55, 0.18)',
+                  fontSize: '0.82rem',
+                  color: 'var(--text-vellum)',
+                }}
+              >
+                <span>
+                  Completed Quizzes:{' '}
+                  <strong style={{ color: 'var(--gold-radiance)' }}>
+                    {
+                      quizzes.filter(
+                        (q) =>
+                          Boolean(userQuizStats) &&
+                          (userQuizStats!.completedQuizIds.includes(q.id) ||
+                            userQuizStats!.completedQuizTitles.includes(q.title))
+                      ).length
+                    }
+                    /{quizzes.length}
+                  </strong>
+                </span>
+                <span>
+                  🍫 Chocolate Rewards:{' '}
+                  <strong style={{ color: 'var(--gold-radiance)' }}>
+                    {userQuizStats?.chocolateRewards || 0}
+                  </strong>
+                </span>
+              </div>
+            )}
+
             {loading ? (
               <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-dust)' }}>
                 <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🕉️</div>
@@ -2089,6 +2424,11 @@ export default function QuizzesPage() {
               <div className="quiz-catalog-grid">
                 {quizzes.map((quiz) => {
                   const domainMeta = DOMAIN_LABELS[quiz.domain] || DOMAIN_LABELS.general;
+                  const isCompletedByUser = Boolean(
+                    userQuizStats &&
+                      (userQuizStats.completedQuizIds.includes(quiz.id) ||
+                        userQuizStats.completedQuizTitles.includes(quiz.title))
+                  );
                   const isUserCreated =
                     quiz.isDynamic ||
                     quiz.domain === 'custom' ||
@@ -2236,9 +2576,26 @@ export default function QuizzesPage() {
                           gap: '0.5rem',
                         }}
                       >
-                        <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>
-                          📝 {quiz.questionCount} Questions
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>
+                            📝 {quiz.questionCount} Questions
+                          </span>
+                          {isCompletedByUser && (
+                            <span
+                              style={{
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                color: '#68d391',
+                                background: 'rgba(72, 187, 120, 0.14)',
+                                border: '1px solid rgba(72, 187, 120, 0.35)',
+                                padding: '0.12rem 0.48rem',
+                                borderRadius: '9999px',
+                              }}
+                            >
+                              ✓ Completed
+                            </span>
+                          )}
+                        </div>
                         <button
                           type="button"
                           suppressHydrationWarning
@@ -2579,6 +2936,94 @@ export default function QuizzesPage() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            EXIT ASSESSMENT CONFIRMATION MODAL
+        ========================================================================== */}
+        {showExitConfirmModal && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm exit assessment"
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.82)',
+              backdropFilter: 'blur(6px)',
+              zIndex: 10000,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem',
+            }}
+            onClick={() => setShowExitConfirmModal(false)}
+          >
+            <div
+              className="temple-card"
+              style={{
+                maxWidth: '420px',
+                width: '100%',
+                background: '#16130B',
+                border: '1.5px solid #D4AF37',
+                borderRadius: '16px',
+                padding: '1.5rem',
+                boxShadow: '0 18px 50px rgba(0, 0, 0, 0.9)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  color: 'var(--gold-radiance)',
+                  fontSize: '1.15rem',
+                  marginTop: 0,
+                  marginBottom: '0.55rem',
+                }}
+              >
+                Leave Assessment?
+              </h3>
+              <p
+                style={{
+                  color: 'var(--text-dust)',
+                  fontSize: '0.9rem',
+                  lineHeight: 1.5,
+                  marginBottom: '1.25rem',
+                }}
+              >
+                Are you sure you want to leave and return to the Quiz Catalog? This incomplete attempt will not be marked as completed.
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowExitConfirmModal(false)}
+                  style={{
+                    background: 'transparent',
+                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    color: 'var(--text-vellum)',
+                    padding: '0.5rem 1rem',
+                    borderRadius: '20px',
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void confirmExitAssessment()}
+                  className="gold-button"
+                  style={{
+                    padding: '0.5rem 1.15rem',
+                    borderRadius: '20px',
+                    fontSize: '0.85rem',
+                  }}
+                >
+                  Confirm Exit
+                </button>
+              </div>
             </div>
           </div>
         )}

@@ -2452,6 +2452,7 @@ export default function GamificationPage() {
     { id: 'gold-crown', equipped: true },
   ]);
   const [userLoaded, setUserLoaded] = useState<boolean>(false);
+  const loadedGameUserIdRef = useRef<string | null>(null);
   const [showProfileModal, setShowProfileModal] = useState<boolean>(false);
 
   // Audio / Sound toggle
@@ -2517,6 +2518,7 @@ export default function GamificationPage() {
   // Load user-specific game state from localStorage whenever user ID changes
   useEffect(() => {
     if (!user?.id) {
+      loadedGameUserIdRef.current = null;
       setUserLoaded(false);
       setCoins(150);
       setUnlockedLevels({
@@ -2533,12 +2535,13 @@ export default function GamificationPage() {
       return;
     }
 
+    loadedGameUserIdRef.current = null;
     try {
       const userKey = `aigurukul_game_user_${user.id}`;
       const saved = localStorage.getItem(userKey);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (typeof parsed.coins === 'number') setCoins(parsed.coins);
+        setCoins(typeof parsed.coins === 'number' ? parsed.coins : 150);
         setUnlockedLevels({
           ramayana: 20,
           mahabharata: 20,
@@ -2546,12 +2549,12 @@ export default function GamificationPage() {
           temples: 20,
           culture: 20,
         });
-        if (Array.isArray(parsed.completedLevels)) {
-          setCompletedLevels(parsed.completedLevels);
-        }
-        if (Array.isArray(parsed.inventory)) {
-          setInventory(parsed.inventory);
-        }
+        setCompletedLevels(Array.isArray(parsed.completedLevels) ? parsed.completedLevels : []);
+        setInventory(
+          Array.isArray(parsed.inventory)
+            ? parsed.inventory
+            : [{ id: 'gold-crown', equipped: true }]
+        );
       } else {
         // First time this user plays: initialize clean starter state
         const initial = {
@@ -2575,6 +2578,7 @@ export default function GamificationPage() {
         setInventory(initial.inventory);
         localStorage.setItem(userKey, JSON.stringify(initial));
       }
+      loadedGameUserIdRef.current = user.id;
     } catch (err) {
       console.error('Error hydrating user game state:', err);
     } finally {
@@ -2584,7 +2588,7 @@ export default function GamificationPage() {
 
   // Persist game state specifically for the current authenticated user
   useEffect(() => {
-    if (!user?.id || !userLoaded) return;
+    if (!user?.id || !userLoaded || loadedGameUserIdRef.current !== user.id) return;
     try {
       const userKey = `aigurukul_game_user_${user.id}`;
       localStorage.setItem(

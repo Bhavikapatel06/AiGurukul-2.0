@@ -1353,27 +1353,44 @@ export class QuizService {
     const passed = percentage >= 60;
     const rewardUnlocked = score === totalQuestions && totalQuestions > 0;
 
-    const attemptDoc = await this.attemptRepo.recordAttempt({
-      userId: new Types.ObjectId(userId),
-      quizId: new Types.ObjectId(resolvedQuizId),
-      quizTitle: quiz.title,
-      quizTopic: quiz.domain,
-      domain: quiz.domain,
-      difficulty: quiz.difficulty,
-      score,
-      totalQuestions,
-      percentage,
-      passed,
-      rewardUnlocked,
-      submissionStatus: input.submissionStatus || 'submitted',
-      answers: evaluatedAnswers,
-      weakAreas,
-      timeSpentSeconds: Math.max(0, input.timeSpentSeconds || 0),
-      startTime: input.startTimeMs ? new Date(input.startTimeMs) : undefined,
-      remainingTimeSeconds: Math.max(0, input.remainingSeconds || 0),
-      clientSubmissionId: input.clientSubmissionId,
-      completedAt: new Date(),
-    });
+    let attemptDoc;
+    try {
+      attemptDoc = await this.attemptRepo.recordAttempt({
+        userId: new Types.ObjectId(userId),
+        quizId: new Types.ObjectId(resolvedQuizId),
+        quizTitle: quiz.title,
+        quizTopic: quiz.domain,
+        domain: quiz.domain,
+        difficulty: quiz.difficulty,
+        score,
+        totalQuestions,
+        percentage,
+        passed,
+        rewardUnlocked,
+        submissionStatus: input.submissionStatus || 'submitted',
+        answers: evaluatedAnswers,
+        weakAreas,
+        timeSpentSeconds: Math.max(0, input.timeSpentSeconds || 0),
+        startTime: input.startTimeMs ? new Date(input.startTimeMs) : undefined,
+        remainingTimeSeconds: Math.max(0, input.remainingSeconds || 0),
+        clientSubmissionId: input.clientSubmissionId,
+        completedAt: new Date(),
+      });
+    } catch (err: any) {
+      // Idempotency under simultaneous double-submission race with the same clientSubmissionId
+      if (err?.code === 11000 && input.clientSubmissionId) {
+        const existingAttempt = await this.attemptRepo.findByUserAndClientSubmissionId(
+          userId,
+          resolvedQuizId,
+          input.clientSubmissionId
+        );
+        if (existingAttempt) {
+          await this.sessionRepo.markSubmitted(userId, resolvedQuizId).catch(() => {});
+          return existingAttempt.toDTO();
+        }
+      }
+      throw err;
+    }
 
     // Mark active user quiz session submitted (non-blocking if session absent)
     await this.sessionRepo.markSubmitted(userId, resolvedQuizId).catch(() => {});
@@ -1423,7 +1440,10 @@ export class QuizService {
     averageScore: number;
     highestScore: number;
     chocolateRewards: number;
+    rewardedQuizIds: string[];
     completedQuizIds: string[];
+    passedQuizIds: string[];
+    completedQuizTitles: string[];
     topicProgress: Record<string, { attempts: number; passed: number; bestPercentage: number }>;
   }> {
     if (!Types.ObjectId.isValid(userId)) {

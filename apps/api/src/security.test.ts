@@ -122,6 +122,37 @@ describe('Phase 8: Security Hardening & Rate Limiting Test Suite', () => {
       expect(res4.body.error.code).toBe('TOO_MANY_REQUESTS');
       expect(res4.body.error.message).toBe('Rate limit exceeded for test.');
     });
+
+    it('should isolate rate limit buckets per keyGenerator across concurrent users behind one IP', async () => {
+      const rateLimitApp = express();
+      const limiter = createRateLimiter({
+        windowMs: 5000,
+        maxRequests: 2,
+        keyPrefix: 'test-multiuser-rl',
+        keyGenerator: (req) => String(req.headers['x-test-user'] || req.ip),
+      });
+
+      rateLimitApp.use(limiter);
+      rateLimitApp.get('/test-endpoint', (_req, res) => {
+        res.json({ success: true });
+      });
+
+      const userResults = await Promise.all([
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-a'),
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-b'),
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-c'),
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-d'),
+      ]);
+      userResults.forEach((res) => expect(res.status).toBe(200));
+
+      const secondWave = await Promise.all([
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-a'),
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-b'),
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-c'),
+        request(rateLimitApp).get('/test-endpoint').set('x-test-user', 'user-d'),
+      ]);
+      secondWave.forEach((res) => expect(res.status).toBe(200));
+    });
   });
 
   describe('Observability & Standardized Error Handling', () => {
