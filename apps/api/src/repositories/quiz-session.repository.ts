@@ -12,25 +12,74 @@ export class QuizSessionRepository extends BaseRepository<IQuizSessionDocument> 
     input: SaveQuizSessionInput
   ): Promise<IQuizSessionDocument> {
     const userObjId = new Types.ObjectId(userId);
-    return this.model
+    const filter = { userId: userObjId, quizId: input.quizId };
+    const incomingStartTime = new Date(input.startTimeMs);
+
+    const updateDoc = {
+      $set: {
+        userId: userObjId,
+        quizId: input.quizId,
+        quizTopic: input.quizTopic,
+        currentQuestionIdx: input.currentQuestionIdx,
+        selectedAnswers: input.selectedAnswers || {},
+        startTime: incomingStartTime,
+        expiresAt: new Date(input.deadlineMs),
+        remainingTimeSeconds: Math.max(0, Math.floor(input.remainingSeconds)),
+        submissionStatus: 'in_progress' as const,
+      },
+    };
+
+    // Atomic conditional update: never resurrect a submitted attempt from the same or newer startTime
+    const updated = await this.model
       .findOneAndUpdate(
-        { userId: userObjId, quizId: input.quizId },
         {
-          $set: {
-            userId: userObjId,
-            quizId: input.quizId,
-            quizTopic: input.quizTopic,
-            currentQuestionIdx: input.currentQuestionIdx,
-            selectedAnswers: input.selectedAnswers || {},
-            startTime: new Date(input.startTimeMs),
-            expiresAt: new Date(input.deadlineMs),
-            remainingTimeSeconds: Math.max(0, Math.floor(input.remainingSeconds)),
-            submissionStatus: 'in_progress',
-          },
+          ...filter,
+          $or: [
+            { submissionStatus: { $ne: 'submitted' } },
+            { startTime: { $lt: incomingStartTime } },
+          ],
         },
-        { upsert: true, new: true }
+        updateDoc,
+        { new: true }
       )
-      .exec() as Promise<IQuizSessionDocument>;
+      .exec();
+
+    if (updated) {
+      return updated;
+    }
+
+    const existing = await this.model.findOne(filter).exec();
+    if (existing) {
+      // Existing session is 'submitted' with startTime >= incomingStartTime; ignore stale PUT
+      return existing;
+    }
+
+    // No session document existed yet -> insert atomically (handle E11000 concurrent insert race)
+    try {
+      return (await this.model
+        .findOneAndUpdate(filter, updateDoc, { upsert: true, new: true })
+        .exec()) as IQuizSessionDocument;
+    } catch (err: any) {
+      if (err?.code === 11000) {
+        const retried = await this.model
+          .findOneAndUpdate(
+            {
+              ...filter,
+              $or: [
+                { submissionStatus: { $ne: 'submitted' } },
+                { startTime: { $lt: incomingStartTime } },
+              ],
+            },
+            updateDoc,
+            { new: true }
+          )
+          .exec();
+        if (retried) return retried;
+        const racedExisting = await this.model.findOne(filter).exec();
+        if (racedExisting) return racedExisting;
+      }
+      throw err;
+    }
   }
 
   public async findActiveSessionByUser(userId: string): Promise<IQuizSessionDocument | null> {

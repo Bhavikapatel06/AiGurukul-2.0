@@ -323,16 +323,62 @@ describe('Vedic Quizzes & Dynamic Assessment Integration Tests (Phase 5B)', () =
     expect(authRes.body.data[0].userId).toBe(seekerId);
   });
 
-  it('GET /api/v1/quizzes/stats/me returns user aggregate quiz performance stats', async () => {
-    const res = await request(app)
+  it('GET /api/v1/quizzes/stats/me returns strict user-isolated completion progress, and DELETE /sessions abandons without completing', async () => {
+    // 1. User A stats include completed quiz IDs/titles; User B (who hasn't completed any quiz) sees 0/10 etc.
+    const statsA = await request(app)
       .get('/api/v1/quizzes/stats/me')
       .set('Authorization', `Bearer ${seekerToken}`);
 
-    expect(res.status).toBe(200);
-    expect(res.body.success).toBe(true);
-    expect(res.body.data.totalAttempts).toBeGreaterThanOrEqual(1);
-    expect(typeof res.body.data.averageScore).toBe('number');
-    expect(typeof res.body.data.highestScore).toBe('number');
+    expect(statsA.status).toBe(200);
+    expect(statsA.body.success).toBe(true);
+    expect(statsA.body.data.totalAttempts).toBeGreaterThanOrEqual(1);
+    expect(statsA.body.data.completedQuizIds).toContain(seededQuizId);
+    expect(Array.isArray(statsA.body.data.completedQuizTitles)).toBe(true);
+    expect(statsA.body.data.completedQuizTitles.length).toBeGreaterThanOrEqual(1);
+
+    // Passing ?userId=seekerId as User B must still return ONLY User B's 0 stats (never User A's)
+    const statsB = await request(app)
+      .get(`/api/v1/quizzes/stats/me?userId=${seekerId}`)
+      .set('Authorization', `Bearer ${seekerBToken}`);
+
+    expect(statsB.status).toBe(200);
+    expect(statsB.body.data.totalAttempts).toBe(0);
+    expect(statsB.body.data.completedQuizIds).toEqual([]);
+    expect(statsB.body.data.completedQuizTitles).toEqual([]);
+    expect(statsB.body.data.chocolateRewards).toBe(0);
+
+    // 2. User B starts a session then exits/abandons it -> deleted without creating a completed attempt
+    const now = Date.now();
+    await request(app)
+      .put('/api/v1/quizzes/sessions')
+      .set('Authorization', `Bearer ${seekerBToken}`)
+      .send({
+        quizId: seededQuizId,
+        quizTopic: 'Quiz 1 – Gita Foundations',
+        currentQuestionIdx: 1,
+        selectedAnswers: { '0': 1 },
+        startTimeMs: now,
+        deadlineMs: now + 120000,
+        remainingSeconds: 118,
+      })
+      .expect(200);
+
+    await request(app)
+      .delete(`/api/v1/quizzes/sessions/${seededQuizId}`)
+      .set('Authorization', `Bearer ${seekerBToken}`)
+      .expect(200);
+
+    const activeBAfterExit = await request(app)
+      .get('/api/v1/quizzes/sessions/active')
+      .set('Authorization', `Bearer ${seekerBToken}`);
+    expect(activeBAfterExit.status).toBe(200);
+    expect(activeBAfterExit.body.data).toBeNull();
+
+    const statsBAfterExit = await request(app)
+      .get('/api/v1/quizzes/stats/me')
+      .set('Authorization', `Bearer ${seekerBToken}`);
+    expect(statsBAfterExit.body.data.totalAttempts).toBe(0);
+    expect(statsBAfterExit.body.data.completedQuizIds).toEqual([]);
   });
 
   it('Canonical question bank has strictly 30 INTERMEDIATE quizzes, 150 unique questions (3 Easy, 1 Medium, 1 Hard), and scores partial timeout attempts accurately', async () => {
@@ -397,4 +443,355 @@ describe('Vedic Quizzes & Dynamic Assessment Integration Tests (Phase 5B)', () =
     expect(partialAttempt.body.data.answers[1].selectedIndex).toBe(-1);
     expect(partialAttempt.body.data.answers[1].isCorrect).toBe(false);
   }, 20000);
+
+  it('Supports 4 concurrent users taking, navigating, exiting, submitting, refreshing, and logging out independently without races or duplicate rewards', async () => {
+    const concurrentEmails = [
+      'concurrent.a@vedictest.com',
+      'concurrent.b@vedictest.com',
+      'concurrent.c@vedictest.com',
+      'concurrent.d@vedictest.com',
+    ];
+    await UserModel.deleteMany({ email: { $in: concurrentEmails } });
+
+    try {
+      // 1. Authenticate 4 independent users simultaneously via quick-login
+      const loginResponses = await Promise.all([
+        request(app).post('/api/v1/auth/quick-login').send({
+          fullName: 'Concurrent Student A',
+          email: concurrentEmails[0],
+        }),
+        request(app).post('/api/v1/auth/quick-login').send({
+          fullName: 'Concurrent Student B',
+          email: concurrentEmails[1],
+        }),
+        request(app).post('/api/v1/auth/quick-login').send({
+          fullName: 'Concurrent Student C',
+          email: concurrentEmails[2],
+        }),
+        request(app).post('/api/v1/auth/quick-login').send({
+          fullName: 'Concurrent Student D',
+          email: concurrentEmails[3],
+        }),
+      ]);
+
+      loginResponses.forEach((res, idx) => {
+        expect(res.status).toBe(200);
+        expect(res.body.data.user.email).toBe(concurrentEmails[idx]);
+      });
+
+      const users = loginResponses.map((res) => ({
+        id: res.body.data.user.id as string,
+        email: res.body.data.user.email as string,
+        accessToken: res.body.data.tokens.accessToken as string,
+        refreshToken: res.body.data.tokens.refreshToken as string,
+      }));
+
+      // Verify /auth/me resolves to each caller's own profile concurrently
+      const meResponses = await Promise.all(
+        users.map((u) =>
+          request(app).get('/api/v1/auth/me').set('Authorization', `Bearer ${u.accessToken}`)
+        )
+      );
+      meResponses.forEach((res, idx) => {
+        expect(res.status).toBe(200);
+        expect(res.body.data.user.id).toBe(users[idx].id);
+        expect(res.body.data.user.email).toBe(users[idx].email);
+      });
+
+      // 2. Fetch 4 distinct canonical quizzes with answer keys from DB for scoring verification
+      const quizDocs = await QuizModel.find({ isShared: { $ne: false } })
+        .sort({ _id: 1 })
+        .limit(4)
+        .exec();
+      expect(quizDocs.length).toBe(4);
+      const quizIds = quizDocs.map((q) => q._id.toString());
+
+      // 3. All 4 users start different quizzes simultaneously with distinct timers & initial answers
+      const baseTime = Date.now();
+      const sessionPayloads = users.map((u, idx) => ({
+        user: u,
+        quizId: quizIds[idx],
+        quizTopic: quizDocs[idx].title,
+        currentQuestionIdx: idx + 1,
+        selectedAnswers: { '0': idx % 4 },
+        startTimeMs: baseTime - idx * 5000,
+        deadlineMs: baseTime + (120 - idx * 10) * 1000,
+        remainingSeconds: 120 - idx * 10,
+      }));
+
+      const startSessionResponses = await Promise.all(
+        sessionPayloads.map((p) =>
+          request(app)
+            .put('/api/v1/quizzes/sessions')
+            .set('Authorization', `Bearer ${p.user.accessToken}`)
+            .send({
+              quizId: p.quizId,
+              quizTopic: p.quizTopic,
+              currentQuestionIdx: p.currentQuestionIdx,
+              selectedAnswers: p.selectedAnswers,
+              startTimeMs: p.startTimeMs,
+              deadlineMs: p.deadlineMs,
+              remainingSeconds: p.remainingSeconds,
+            })
+        )
+      );
+      startSessionResponses.forEach((res) => expect(res.status).toBe(200));
+
+      // Verify independent active sessions concurrently
+      const activeReads = await Promise.all(
+        users.map((u) =>
+          request(app)
+            .get('/api/v1/quizzes/sessions/active')
+            .set('Authorization', `Bearer ${u.accessToken}`)
+        )
+      );
+      activeReads.forEach((res, idx) => {
+        expect(res.status).toBe(200);
+        expect(res.body.data.userId).toBe(users[idx].id);
+        expect(res.body.data.quizId).toBe(quizIds[idx]);
+        expect(res.body.data.currentQuestionIdx).toBe(idx + 1);
+        expect(res.body.data.selectedAnswers['0']).toBe(idx % 4);
+      });
+
+      // 4. Users A-C navigate (Previous/Next + answer updates) while User D exits simultaneously
+      const [navA, navB, navC, exitD] = await Promise.all([
+        request(app)
+          .put('/api/v1/quizzes/sessions')
+          .set('Authorization', `Bearer ${users[0].accessToken}`)
+          .send({
+            quizId: quizIds[0],
+            quizTopic: quizDocs[0].title,
+            currentQuestionIdx: 0, // Navigated back via Previous
+            selectedAnswers: { '0': 0, '1': 2 },
+            startTimeMs: sessionPayloads[0].startTimeMs,
+            deadlineMs: sessionPayloads[0].deadlineMs,
+            remainingSeconds: 112,
+          }),
+        request(app)
+          .put('/api/v1/quizzes/sessions')
+          .set('Authorization', `Bearer ${users[1].accessToken}`)
+          .send({
+            quizId: quizIds[1],
+            quizTopic: quizDocs[1].title,
+            currentQuestionIdx: 3, // Navigated forward via Next
+            selectedAnswers: { '0': 1, '2': 3 },
+            startTimeMs: sessionPayloads[1].startTimeMs,
+            deadlineMs: sessionPayloads[1].deadlineMs,
+            remainingSeconds: 102,
+          }),
+        request(app)
+          .put('/api/v1/quizzes/sessions')
+          .set('Authorization', `Bearer ${users[2].accessToken}`)
+          .send({
+            quizId: quizIds[2],
+            quizTopic: quizDocs[2].title,
+            currentQuestionIdx: 1,
+            selectedAnswers: { '0': 2, '1': 1 },
+            startTimeMs: sessionPayloads[2].startTimeMs,
+            deadlineMs: sessionPayloads[2].deadlineMs,
+            remainingSeconds: 92,
+          }),
+        request(app)
+          .delete(`/api/v1/quizzes/sessions/${quizIds[3]}`)
+          .set('Authorization', `Bearer ${users[3].accessToken}`),
+      ]);
+      expect(navA.status).toBe(200);
+      expect(navB.status).toBe(200);
+      expect(navC.status).toBe(200);
+      expect(exitD.status).toBe(200);
+
+      const postExitActive = await Promise.all(
+        users.map((u) =>
+          request(app)
+            .get('/api/v1/quizzes/sessions/active')
+            .set('Authorization', `Bearer ${u.accessToken}`)
+        )
+      );
+      expect(postExitActive[0].body.data.currentQuestionIdx).toBe(0);
+      expect(postExitActive[1].body.data.currentQuestionIdx).toBe(3);
+      expect(postExitActive[2].body.data.currentQuestionIdx).toBe(1);
+      expect(postExitActive[3].body.data).toBeNull(); // User D exited cleanly
+
+      // 5. Simultaneous quiz submissions + concurrent double-submit collision for User B + multi-quiz completion for User A
+      const perfectAnswers = (idx: number) =>
+        quizDocs[idx].questions.map((q, qIdx) => ({
+          questionIndex: qIdx,
+          selectedIndex: q.correctIndex,
+        }));
+      const partialAnswers = (idx: number) =>
+        quizDocs[idx].questions.map((q, qIdx) => ({
+          questionIndex: qIdx,
+          selectedIndex: qIdx === 0 ? q.correctIndex : (q.correctIndex + 1) % 4,
+        }));
+
+      const userBSubId = `${users[1].id}-${quizIds[1]}-${sessionPayloads[1].startTimeMs}`;
+      const [subA1, subA2, subB1, subB2Duplicate, subC] = await Promise.all([
+        request(app)
+          .post('/api/v1/quizzes/attempt')
+          .set('Authorization', `Bearer ${users[0].accessToken}`)
+          .send({
+            quizId: quizIds[0],
+            answers: perfectAnswers(0),
+            timeSpentSeconds: 30,
+            startTimeMs: sessionPayloads[0].startTimeMs,
+            remainingSeconds: 90,
+            clientSubmissionId: `${users[0].id}-${quizIds[0]}-1`,
+          }),
+        request(app)
+          .post('/api/v1/quizzes/attempt')
+          .set('Authorization', `Bearer ${users[0].accessToken}`)
+          .send({
+            quizId: quizIds[3],
+            answers: perfectAnswers(3),
+            timeSpentSeconds: 45,
+            startTimeMs: baseTime,
+            remainingSeconds: 75,
+            clientSubmissionId: `${users[0].id}-${quizIds[3]}-1`,
+          }),
+        request(app)
+          .post('/api/v1/quizzes/attempt')
+          .set('Authorization', `Bearer ${users[1].accessToken}`)
+          .send({
+            quizId: quizIds[1],
+            answers: perfectAnswers(1),
+            timeSpentSeconds: 40,
+            startTimeMs: sessionPayloads[1].startTimeMs,
+            remainingSeconds: 80,
+            clientSubmissionId: userBSubId,
+          }),
+        // Simultaneous duplicate submission with the exact same clientSubmissionId
+        request(app)
+          .post('/api/v1/quizzes/attempt')
+          .set('Authorization', `Bearer ${users[1].accessToken}`)
+          .send({
+            quizId: quizIds[1],
+            answers: perfectAnswers(1),
+            timeSpentSeconds: 40,
+            startTimeMs: sessionPayloads[1].startTimeMs,
+            remainingSeconds: 80,
+            clientSubmissionId: userBSubId,
+          }),
+        request(app)
+          .post('/api/v1/quizzes/attempt')
+          .set('Authorization', `Bearer ${users[2].accessToken}`)
+          .send({
+            quizId: quizIds[2],
+            answers: partialAnswers(2),
+            timeSpentSeconds: 50,
+            startTimeMs: sessionPayloads[2].startTimeMs,
+            remainingSeconds: 70,
+            clientSubmissionId: `${users[2].id}-${quizIds[2]}-1`,
+          }),
+      ]);
+
+      expect(subA1.status).toBe(200);
+      expect(subA2.status).toBe(200);
+      expect(subB1.status).toBe(200);
+      expect(subB2Duplicate.status).toBe(200);
+      expect(subC.status).toBe(200);
+
+      // Simultaneous duplicate submission for User B must resolve to the exact same single attempt ID
+      expect(subB2Duplicate.body.data.id).toBe(subB1.body.data.id);
+
+      // Stale delayed PUT /sessions from User B with old startTimeMs must NOT resurrect submitted session
+      const stalePutB = await request(app)
+        .put('/api/v1/quizzes/sessions')
+        .set('Authorization', `Bearer ${users[1].accessToken}`)
+        .send({
+          quizId: quizIds[1],
+          quizTopic: quizDocs[1].title,
+          currentQuestionIdx: 4,
+          selectedAnswers: { '0': 0 },
+          startTimeMs: sessionPayloads[1].startTimeMs,
+          deadlineMs: sessionPayloads[1].deadlineMs,
+          remainingSeconds: 78,
+        });
+      expect(stalePutB.status).toBe(200);
+      const activeBAfterStalePut = await request(app)
+        .get('/api/v1/quizzes/sessions/active')
+        .set('Authorization', `Bearer ${users[1].accessToken}`);
+      expect(activeBAfterStalePut.body.data).toBeNull();
+
+      // 6. Verify per-user stats & history after simultaneous refresh (User A=2, User B=1, User C=1 partial/0 rewards, User D=0)
+      const [statsAll, attemptsAll] = await Promise.all([
+        Promise.all(
+          users.map((u) =>
+            request(app)
+              .get('/api/v1/quizzes/stats/me')
+              .set('Authorization', `Bearer ${u.accessToken}`)
+          )
+        ),
+        Promise.all(
+          users.map((u) =>
+            request(app)
+              .get('/api/v1/quizzes/attempts/me')
+              .set('Authorization', `Bearer ${u.accessToken}`)
+          )
+        ),
+      ]);
+
+      // User A
+      expect(statsAll[0].body.data.completedQuizIds.length).toBe(2);
+      expect(statsAll[0].body.data.chocolateRewards).toBe(2);
+      expect(attemptsAll[0].body.data.length).toBe(2);
+      expect(attemptsAll[0].body.data.every((a: any) => a.userId === users[0].id)).toBe(true);
+
+      // User B (only 1 attempt, 1 reward despite simultaneous double submission)
+      expect(statsAll[1].body.data.totalAttempts).toBe(1);
+      expect(statsAll[1].body.data.completedQuizIds).toEqual([quizIds[1]]);
+      expect(statsAll[1].body.data.chocolateRewards).toBe(1);
+      expect(attemptsAll[1].body.data.length).toBe(1);
+      expect(attemptsAll[1].body.data[0].userId).toBe(users[1].id);
+
+      // User C (1 attempt, partial score, 0 rewards)
+      expect(statsAll[2].body.data.completedQuizIds).toEqual([quizIds[2]]);
+      expect(statsAll[2].body.data.chocolateRewards).toBe(0);
+      expect(attemptsAll[2].body.data.length).toBe(1);
+      expect(attemptsAll[2].body.data[0].userId).toBe(users[2].id);
+
+      // User D (abandoned exit -> 0 attempts, 0 completed, 0 rewards)
+      expect(statsAll[3].body.data.totalAttempts).toBe(0);
+      expect(statsAll[3].body.data.completedQuizIds).toEqual([]);
+      expect(statsAll[3].body.data.chocolateRewards).toBe(0);
+      expect(attemptsAll[3].body.data.length).toBe(0);
+
+      // 7. User A logs out while Users B, C, D refresh & fetch stats concurrently — zero session mix-up
+      const [logoutA, refreshB, refreshC, statsDAfterLogout] = await Promise.all([
+        request(app)
+          .post('/api/v1/auth/logout')
+          .send({ refreshToken: users[0].refreshToken }),
+        request(app)
+          .post('/api/v1/auth/refresh')
+          .send({ refreshToken: users[1].refreshToken }),
+        request(app)
+          .post('/api/v1/auth/refresh')
+          .send({ refreshToken: users[2].refreshToken }),
+        request(app)
+          .get('/api/v1/quizzes/stats/me')
+          .set('Authorization', `Bearer ${users[3].accessToken}`),
+      ]);
+
+      expect(logoutA.status).toBe(200);
+      expect(refreshB.status).toBe(200);
+      expect(refreshB.body.data.user.id).toBe(users[1].id);
+      expect(refreshC.status).toBe(200);
+      expect(refreshC.body.data.user.id).toBe(users[2].id);
+      expect(statsDAfterLogout.status).toBe(200);
+      expect(statsDAfterLogout.body.data.totalAttempts).toBe(0);
+
+      // User A's invalidated refresh token can no longer refresh
+      const refreshAAfterLogout = await request(app)
+        .post('/api/v1/auth/refresh')
+        .send({ refreshToken: users[0].refreshToken });
+      expect(refreshAAfterLogout.status).toBe(401);
+    } finally {
+      await QuizAttemptModel.deleteMany({
+        userId: { $in: (await UserModel.find({ email: { $in: concurrentEmails } }).select('_id')).map((u) => u._id) },
+      }).catch(() => {});
+      await QuizSessionModel.deleteMany({
+        userId: { $in: (await UserModel.find({ email: { $in: concurrentEmails } }).select('_id')).map((u) => u._id) },
+      }).catch(() => {});
+      await UserModel.deleteMany({ email: { $in: concurrentEmails } }).catch(() => {});
+    }
+  }, 30000);
 });

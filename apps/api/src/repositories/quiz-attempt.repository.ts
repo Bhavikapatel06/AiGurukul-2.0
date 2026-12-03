@@ -52,12 +52,15 @@ export class QuizAttemptRepository extends BaseRepository<IQuizAttemptDocument> 
     averageScore: number;
     highestScore: number;
     chocolateRewards: number;
+    rewardedQuizIds: string[];
     completedQuizIds: string[];
+    passedQuizIds: string[];
+    completedQuizTitles: string[];
     topicProgress: Record<string, { attempts: number; passed: number; bestPercentage: number }>;
   }> {
     const attempts = await this.model
       .find({ userId: new Types.ObjectId(userId) })
-      .select('quizId domain score totalQuestions percentage passed rewardUnlocked')
+      .select('quizId quizTitle domain score totalQuestions percentage passed rewardUnlocked')
       .exec();
 
     if (attempts.length === 0) {
@@ -67,7 +70,10 @@ export class QuizAttemptRepository extends BaseRepository<IQuizAttemptDocument> 
         averageScore: 0,
         highestScore: 0,
         chocolateRewards: 0,
+        rewardedQuizIds: [],
         completedQuizIds: [],
+        passedQuizIds: [],
+        completedQuizTitles: [],
         topicProgress: {},
       };
     }
@@ -77,10 +83,21 @@ export class QuizAttemptRepository extends BaseRepository<IQuizAttemptDocument> 
     const totalPercentage = attempts.reduce((acc, a) => acc + a.percentage, 0);
     const averageScore = Math.round((totalPercentage / totalAttempts) * 10) / 10;
     const highestScore = Math.max(...attempts.map((a) => a.percentage));
-    const chocolateRewards = attempts.filter(
-      (a) => a.rewardUnlocked || (a.totalQuestions > 0 && a.score === a.totalQuestions)
-    ).length;
+    const rewardedQuizIds = Array.from(
+      new Set(
+        attempts
+          .filter((a) => a.rewardUnlocked || (a.totalQuestions > 0 && a.score === a.totalQuestions))
+          .map((a) => a.quizId.toString())
+      )
+    );
+    const chocolateRewards = rewardedQuizIds.length;
     const completedQuizIds = Array.from(new Set(attempts.map((a) => a.quizId.toString())));
+    const passedQuizIds = Array.from(
+      new Set(attempts.filter((a) => a.passed).map((a) => a.quizId.toString()))
+    );
+    const completedQuizTitles = Array.from(
+      new Set(attempts.map((a) => a.quizTitle).filter(Boolean))
+    );
     const topicProgress: Record<
       string,
       { attempts: number; passed: number; bestPercentage: number }
@@ -104,7 +121,10 @@ export class QuizAttemptRepository extends BaseRepository<IQuizAttemptDocument> 
       averageScore,
       highestScore,
       chocolateRewards,
+      rewardedQuizIds,
       completedQuizIds,
+      passedQuizIds,
+      completedQuizTitles,
       topicProgress,
     };
   }

@@ -3617,6 +3617,8 @@ input[type="password"] {
 
 /* Navigation Controls in Active Quiz */
 .quiz-nav-bar {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -3629,10 +3631,13 @@ input[type="password"] {
 }
 
 .quiz-nav-btn {
+  position: relative;
+  z-index: 2;
   padding: 0.5rem 1.1rem;
   border-radius: 20px;
   font-size: clamp(0.8rem, 2vw, 0.85rem);
   white-space: nowrap;
+  pointer-events: auto;
 }
 
 /* Results View */
