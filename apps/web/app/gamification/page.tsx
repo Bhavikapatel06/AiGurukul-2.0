@@ -2324,6 +2324,46 @@ function getGridSizeForLevel(levelId: number): number {
   return getDifficultyInfo(levelId).gridSize;
 }
 
+// Browser image preloader + decoder cache for instant puzzle rendering
+const preloadedImageUrls = new Set<string>();
+const preloadPromises = new Map<string, Promise<void>>();
+
+function isGameImageReady(rawPath?: string): boolean {
+  if (!rawPath) return false;
+  return preloadedImageUrls.has(encodeURI(rawPath));
+}
+
+function preloadGameImage(rawPath?: string): Promise<void> {
+  if (typeof window === 'undefined' || !rawPath) return Promise.resolve();
+  const url = encodeURI(rawPath);
+  if (preloadedImageUrls.has(url)) return Promise.resolve();
+
+  const existing = preloadPromises.get(url);
+  if (existing) return existing;
+
+  const promise = new Promise<void>((resolve) => {
+    const img = new window.Image();
+    img.decoding = 'async';
+    const finish = () => {
+      preloadedImageUrls.add(url);
+      preloadPromises.delete(url);
+      resolve();
+    };
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {}).finally(finish);
+      } else {
+        finish();
+      }
+    };
+    img.onerror = finish;
+    img.src = url;
+  });
+
+  preloadPromises.set(url, promise);
+  return promise;
+}
+
 // Fixed slot-to-hint mapping (slot 0 -> Hint 1, slot 1 -> Hint 2, etc.)
 function getFixedHintIndexForSlot(slotIdx: number, totalHints: number): number | null {
   if (totalHints <= 0 || slotIdx < 0) return null;
@@ -2471,6 +2511,7 @@ export default function GamificationPage() {
   const [guessSuccess, setGuessSuccess] = useState<boolean>(false);
   const [guessFeedback, setGuessFeedback] = useState<string | null>(null);
   const [puzzleWon, setPuzzleWon] = useState<boolean>(false);
+  const [isPuzzleImageReady, setIsPuzzleImageReady] = useState<boolean>(true);
   const [showClue, setShowClue] = useState<boolean>(false);
   const [activeHintModal, setActiveHintModal] = useState<string | null>(null);
 
@@ -2626,8 +2667,68 @@ export default function GamificationPage() {
   const activeDifficulty = getDifficultyInfo(selectedLevelId);
   const activeGridSize = activeDifficulty.gridSize;
 
+  // Smart background preloading across screens for near-instant level transitions
+  useEffect(() => {
+    let cancelled = false;
+
+    if (screen === 'categories') {
+      CATEGORIES.forEach((cat) => {
+        const firstLevel = CATEGORY_LEVELS[cat.id]?.[0];
+        if (firstLevel?.image) void preloadGameImage(firstLevel.image);
+      });
+      return;
+    }
+
+    if (screen === 'saga-map') {
+      const levels = CATEGORY_LEVELS[selectedCategory] || [];
+      const currentUnlocked = unlockedLevels[selectedCategory] || 1;
+      const prioritized = [
+        ...levels.filter((l) => l.id === currentUnlocked),
+        ...levels.filter((l) => l.id !== currentUnlocked),
+      ];
+
+      (async () => {
+        for (let i = 0; i < prioritized.length; i += 4) {
+          if (cancelled) return;
+          const batch = prioritized.slice(i, i + 4);
+          await Promise.all(batch.map((lvl) => preloadGameImage(lvl.image)));
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (screen === 'puzzle-play') {
+      if (isGameImageReady(activeLevelData.image)) {
+        setIsPuzzleImageReady(true);
+      } else {
+        setIsPuzzleImageReady(false);
+        void preloadGameImage(activeLevelData.image).then(() => {
+          if (!cancelled) setIsPuzzleImageReady(true);
+        });
+      }
+
+      // Preload upcoming levels so Next Level opens immediately
+      const levels = CATEGORY_LEVELS[selectedCategory] || [];
+      [selectedLevelId + 1, selectedLevelId + 2].forEach((nextId) => {
+        const nextLevel = levels.find((l) => l.id === nextId);
+        if (nextLevel?.image) void preloadGameImage(nextLevel.image);
+      });
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [screen, selectedCategory, selectedLevelId, activeLevelData.image, unlockedLevels]);
+
   // Launch a level
   function startLevel(lvlId: number) {
+    const targetLevel = (CATEGORY_LEVELS[selectedCategory] || []).find((l) => l.id === lvlId);
+    if (targetLevel?.image) {
+      setIsPuzzleImageReady(isGameImageReady(targetLevel.image));
+      void preloadGameImage(targetLevel.image);
+    }
     const nextGridSize = getGridSizeForLevel(lvlId);
     setSelectedLevelId(lvlId);
     setBoardState(generateSolvableBoard(nextGridSize));
@@ -3847,6 +3948,10 @@ export default function GamificationPage() {
                             if (!isLocked) startLevel(lvlNum);
                             else showToast(`🔒 Complete L${lvlNum - 1} to unlock this quest!`);
                           }}
+                          onTouchStart={() => {
+                            const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
+                            if (!isLocked && lvl?.image) void preloadGameImage(lvl.image);
+                          }}
                           style={{
                             position: 'absolute',
                             left: `${(pt.x / 1100) * 100}%`,
@@ -3858,7 +3963,11 @@ export default function GamificationPage() {
                             zIndex: isCurrent ? 5 : 2,
                           }}
                           onMouseEnter={(e) => {
-                            if (!isLocked) e.currentTarget.style.transform = 'translate(-50%, -50%) scale(1.08)';
+                            if (!isLocked) {
+                              e.currentTarget.style.transform = 'translate(-50%, -50%) scale(1.08)';
+                              const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
+                              if (lvl?.image) void preloadGameImage(lvl.image);
+                            }
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.transform = 'translate(-50%, -50%)';
@@ -4048,6 +4157,10 @@ export default function GamificationPage() {
                             if (!isLocked) startLevel(lvlNum);
                             else showToast(`🔒 Complete L${lvlNum - 1} to unlock this quest!`);
                           }}
+                          onTouchStart={() => {
+                            const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
+                            if (!isLocked && lvl?.image) void preloadGameImage(lvl.image);
+                          }}
                           style={{
                             position: 'absolute',
                             left: `${(pt.x / 360) * 100}%`,
@@ -4191,6 +4304,14 @@ export default function GamificationPage() {
                     onClick={() => {
                       if (!isLocked) startLevel(lvlNum);
                       else showToast(`🔒 Complete L${lvlNum - 1} to unlock this quest!`);
+                    }}
+                    onMouseEnter={() => {
+                      const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
+                      if (!isLocked && lvl?.image) void preloadGameImage(lvl.image);
+                    }}
+                    onTouchStart={() => {
+                      const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
+                      if (!isLocked && lvl?.image) void preloadGameImage(lvl.image);
                     }}
                     style={{
                       background: isCurrent
@@ -4336,6 +4457,7 @@ export default function GamificationPage() {
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
             <div
               style={{
+                position: 'relative',
                 display: 'grid',
                 gridTemplateColumns: `repeat(${renderGridSize}, ${tileSizeExpr})`,
                 gridTemplateRows: `repeat(${renderGridSize}, ${tileSizeExpr})`,
@@ -4347,6 +4469,39 @@ export default function GamificationPage() {
                 boxShadow: '0 0 45px rgba(0,0,0,0.9), 0 0 20px rgba(212, 175, 55, 0.25)',
               }}
             >
+              {!isPuzzleImageReady && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: 10,
+                    background: 'rgba(13, 11, 8, 0.88)',
+                    borderRadius: '10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '0.6rem',
+                    color: '#F2D675',
+                    fontSize: '0.88rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.03em',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      border: '2.5px solid rgba(212, 175, 55, 0.25)',
+                      borderTopColor: '#F2D675',
+                      animation: 'spin 0.8s linear infinite',
+                    }}
+                  />
+                  <span>Loading Sacred Portrait...</span>
+                  <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+                </div>
+              )}
               {boardState.map((pieceId, slotIdx) => {
                 const isCorrect = pieceId === slotIdx && pieceId !== -1;
                 const isEmpty = pieceId === -1;
