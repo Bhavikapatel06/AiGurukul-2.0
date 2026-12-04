@@ -192,6 +192,12 @@ export interface GamificationStatsDTO {
   lastActiveDate: string;
 }
 
+export interface SagaProgressDTO {
+  completedLevels: string[];
+  guessedLevels: string[];
+  unlockedLevels: Record<string, number>;
+}
+
 export interface UserGamificationDTO {
   id: string;
   userId: string;
@@ -203,6 +209,7 @@ export interface UserGamificationDTO {
   badges: string[];
   inventory: InventoryItemDTO[];
   activeQuests: QuestDTO[];
+  sagaProgress?: SagaProgressDTO;
 }
 
 export type JigsawLoreCategory =

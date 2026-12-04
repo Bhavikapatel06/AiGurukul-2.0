@@ -33,5 +33,9 @@ export function createGamificationRouter(options: GamificationRoutesOptions): Ro
   router.get('/jigsaw/puzzles/:id', controller.getPuzzleById);
   router.post('/jigsaw/complete', authGuard, controller.submitJigsaw);
 
+  // Saga 20-Level Mastery (Strict per-user ownership & atomic duplicate reward protection)
+  router.post('/saga/complete', authGuard, controller.completeSagaLevel);
+  router.post('/saga/guess', authGuard, controller.recordSagaGuess);
+
   return router;
 }

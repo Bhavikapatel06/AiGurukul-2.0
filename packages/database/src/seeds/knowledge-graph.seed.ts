@@ -827,28 +827,36 @@ export async function seedCanonicalKnowledgeGraph(
   nodeModel: Model<any> = KnowledgeNodeModel,
   edgeModel: Model<any> = KnowledgeEdgeModel
 ): Promise<{ nodesSeeded: number; edgesSeeded: number }> {
-  let nodesSeeded = 0;
-  let edgesSeeded = 0;
+  const [existingNodes, existingEdges] = await Promise.all([
+    nodeModel.find({}, { slug: 1, _id: 0 }).lean().exec(),
+    edgeModel.find({}, { sourceSlug: 1, targetSlug: 1, relationship: 1, _id: 0 }).lean().exec(),
+  ]);
 
-  for (const node of CANONICAL_KNOWLEDGE_NODES) {
-    const existing = await nodeModel.findOne({ slug: node.slug }).exec();
-    if (!existing) {
-      await nodeModel.create(node);
-      nodesSeeded++;
+  const existingNodeSlugs = new Set<string>(existingNodes.map((n: any) => String(n.slug)));
+  const missingNodes = CANONICAL_KNOWLEDGE_NODES.filter((n) => !existingNodeSlugs.has(n.slug));
+  let nodesSeeded = 0;
+  if (missingNodes.length > 0) {
+    try {
+      const inserted = await nodeModel.insertMany(missingNodes, { ordered: false });
+      nodesSeeded = inserted.length;
+    } catch (err: any) {
+      nodesSeeded = err?.insertedDocs?.length ?? 0;
     }
   }
 
-  for (const edge of CANONICAL_KNOWLEDGE_EDGES) {
-    const existing = await edgeModel
-      .findOne({
-        sourceSlug: edge.sourceSlug,
-        targetSlug: edge.targetSlug,
-        relationship: edge.relationship,
-      })
-      .exec();
-    if (!existing) {
-      await edgeModel.create(edge);
-      edgesSeeded++;
+  const existingEdgeKeys = new Set<string>(
+    existingEdges.map((e: any) => `${e.sourceSlug}|${e.targetSlug}|${e.relationship}`)
+  );
+  const missingEdges = CANONICAL_KNOWLEDGE_EDGES.filter(
+    (e) => !existingEdgeKeys.has(`${e.sourceSlug}|${e.targetSlug}|${e.relationship}`)
+  );
+  let edgesSeeded = 0;
+  if (missingEdges.length > 0) {
+    try {
+      const inserted = await edgeModel.insertMany(missingEdges, { ordered: false });
+      edgesSeeded = inserted.length;
+    } catch (err: any) {
+      edgesSeeded = err?.insertedDocs?.length ?? 0;
     }
   }
 

@@ -27,3 +27,23 @@ export const AwardXpSchema = z.object({
   coins: z.number().int().min(0, 'Coins must be non-negative').default(0),
   reason: z.string().min(1, 'Reason for award is required'),
 });
+
+export const SagaCategorySchema = z.enum([
+  'ramayana',
+  'mahabharata',
+  'ayurveda',
+  'temples',
+  'culture',
+]);
+
+export const CompleteSagaLevelSchema = z.object({
+  category: SagaCategorySchema,
+  levelId: z.number().int().min(1).max(20),
+  coinsReward: z.number().int().min(0).max(60).optional(),
+});
+
+export const SubmitSagaGuessSchema = z.object({
+  category: SagaCategorySchema,
+  levelId: z.number().int().min(1).max(20),
+  coinsReward: z.number().int().min(0).max(100).optional(),
+});

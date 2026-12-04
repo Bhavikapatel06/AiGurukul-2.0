@@ -6,6 +6,8 @@ import {
   EquipItemSchema,
   SubmitJigsawSchema,
   AwardXpSchema,
+  CompleteSagaLevelSchema,
+  SubmitSagaGuessSchema,
 } from '@ai-gurukul/validation';
 import { BadRequestError, UnauthorizedError } from '@ai-gurukul/types';
 
@@ -132,6 +134,38 @@ export class GamificationController {
         parsed.xp,
         parsed.coins,
         parsed.reason
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  completeSagaLevel = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = this.getUserId(req);
+      const parsed = CompleteSagaLevelSchema.parse(req.body);
+      const result = await this.service.completeSagaLevel(
+        userId,
+        parsed.category,
+        parsed.levelId,
+        parsed.coinsReward
+      );
+      res.status(200).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  recordSagaGuess = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = this.getUserId(req);
+      const parsed = SubmitSagaGuessSchema.parse(req.body);
+      const result = await this.service.recordSagaGuess(
+        userId,
+        parsed.category,
+        parsed.levelId,
+        parsed.coinsReward
       );
       res.status(200).json({ success: true, data: result });
     } catch (err) {

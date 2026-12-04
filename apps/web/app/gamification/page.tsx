@@ -2479,7 +2479,7 @@ export default function GamificationPage() {
   const [sagaViewMode, setSagaViewMode] = useState<'map' | 'grid'>('map');
 
   // Persistent Game State (Per Authenticated User)
-  const [coins, setCoins] = useState<number>(150);
+  const [coins, setCoins] = useState<number>(100);
   const [unlockedLevels, setUnlockedLevels] = useState<Record<GameCategory, number>>({
     ramayana: 20,
     mahabharata: 20,
@@ -2487,12 +2487,17 @@ export default function GamificationPage() {
     temples: 20,
     culture: 20,
   });
+  const [selectedLevelByCategory, setSelectedLevelByCategory] = useState<
+    Partial<Record<GameCategory, number>>
+  >({});
   const [completedLevels, setCompletedLevels] = useState<string[]>([]);
+  const [guessedLevels, setGuessedLevels] = useState<string[]>([]);
   const [inventory, setInventory] = useState<{ id: string; equipped: boolean }[]>([
     { id: 'gold-crown', equipped: true },
   ]);
   const [userLoaded, setUserLoaded] = useState<boolean>(false);
   const loadedGameUserIdRef = useRef<string | null>(null);
+  const gameAuthEpochRef = useRef<number>(0);
   const [showProfileModal, setShowProfileModal] = useState<boolean>(false);
 
   // Audio / Sound toggle
@@ -2509,14 +2514,15 @@ export default function GamificationPage() {
   const [currentGuessPoints, setCurrentGuessPoints] = useState<number>(100);
   const [guessInput, setGuessInput] = useState<string>('');
   const [guessSuccess, setGuessSuccess] = useState<boolean>(false);
+  const [guessStatus, setGuessStatus] = useState<'idle' | 'correct' | 'incorrect' | 'empty'>('idle');
   const [guessFeedback, setGuessFeedback] = useState<string | null>(null);
   const [puzzleWon, setPuzzleWon] = useState<boolean>(false);
   const [isPuzzleImageReady, setIsPuzzleImageReady] = useState<boolean>(true);
   const [showClue, setShowClue] = useState<boolean>(false);
   const [activeHintModal, setActiveHintModal] = useState<string | null>(null);
 
-  // Free Swap vs Slide Mode (Age-friendly toggle)
-  const [swapMode, setSwapMode] = useState<boolean>(false);
+  // Free Swap vs Slide Mode (Default: Swap Mode; age-friendly toggle)
+  const [swapMode, setSwapMode] = useState<boolean>(true);
   const [selectedPieceIdx, setSelectedPieceIdx] = useState<number | null>(null);
 
   // Notification Toast
@@ -2556,76 +2562,178 @@ export default function GamificationPage() {
     showToast(`🧘 Welcomed ${target.displayName}! Loaded isolated saga track.`);
   };
 
-  // Load user-specific game state from localStorage whenever user ID changes
+  const computeUnlockedLevelsMap = (_completed: string[]): Record<GameCategory, number> => ({
+    ramayana: 20,
+    mahabharata: 20,
+    ayurveda: 20,
+    temples: 20,
+    culture: 20,
+  });
+
+  const getFirstUncompletedLevel = (cat: GameCategory, completed: string[]): number | null => {
+    for (let lvl = 1; lvl <= 20; lvl++) {
+      if (!completed.includes(`${cat}-${lvl}`)) {
+        return lvl;
+      }
+    }
+    return null;
+  };
+
+  const getHighestContiguousCompleted = (cat: GameCategory, completed: string[]): number => {
+    let highest = 0;
+    for (let lvl = 1; lvl <= 20; lvl++) {
+      if (completed.includes(`${cat}-${lvl}`)) {
+        highest = lvl;
+      } else {
+        break;
+      }
+    }
+    return highest;
+  };
+
+  const getActiveNodeLevel = (cat: GameCategory, completed: string[]): number | null => {
+    const selected = selectedLevelByCategory[cat];
+    if (selected && !completed.includes(`${cat}-${selected}`)) {
+      return selected;
+    }
+    return getFirstUncompletedLevel(cat, completed);
+  };
+
+  const normalizeGuessName = (raw: string): string =>
+    raw.trim().replace(/\s+/g, ' ').toLowerCase();
+
+  const scrollViewportToTop = () => {
+    if (typeof window === 'undefined') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  };
+
+  // Load strictly user-isolated game state (localStorage + MongoDB backend) whenever authenticated user changes
   useEffect(() => {
+    gameAuthEpochRef.current += 1;
+    const epoch = gameAuthEpochRef.current;
+
     if (!user?.id) {
       loadedGameUserIdRef.current = null;
       setUserLoaded(false);
-      setCoins(150);
-      setUnlockedLevels({
-        ramayana: 20,
-        mahabharata: 20,
-        ayurveda: 20,
-        temples: 20,
-        culture: 20,
-      });
+      setCoins(100);
+      setUnlockedLevels(computeUnlockedLevelsMap([]));
       setCompletedLevels([]);
+      setGuessedLevels([]);
       setInventory([{ id: 'gold-crown', equipped: true }]);
       setShowProfileModal(false);
+      setGuessInput('');
+      setGuessSuccess(false);
+      setGuessStatus('idle');
+      setGuessFeedback(null);
+      setPuzzleWon(false);
       setScreen('categories');
       return;
     }
 
     loadedGameUserIdRef.current = null;
+    const uid = user.id;
+    const userKey = `aigurukul_game_user_${uid}`;
+    let localCompleted: string[] = [];
+    let localGuessed: string[] = [];
+    let localCoins = 100;
+    let localInventory: { id: string; equipped: boolean }[] = [{ id: 'gold-crown', equipped: true }];
+
     try {
-      const userKey = `aigurukul_game_user_${user.id}`;
       const saved = localStorage.getItem(userKey);
       if (saved) {
         const parsed = JSON.parse(saved);
-        setCoins(typeof parsed.coins === 'number' ? parsed.coins : 150);
-        setUnlockedLevels({
-          ramayana: 20,
-          mahabharata: 20,
-          ayurveda: 20,
-          temples: 20,
-          culture: 20,
-        });
-        setCompletedLevels(Array.isArray(parsed.completedLevels) ? parsed.completedLevels : []);
-        setInventory(
-          Array.isArray(parsed.inventory)
-            ? parsed.inventory
-            : [{ id: 'gold-crown', equipped: true }]
-        );
+        localCoins = typeof parsed.coins === 'number' ? parsed.coins : 100;
+        localCompleted = Array.isArray(parsed.completedLevels)
+          ? Array.from(new Set(parsed.completedLevels.map(String)))
+          : [];
+        localGuessed = Array.isArray(parsed.guessedLevels)
+          ? Array.from(new Set(parsed.guessedLevels.map(String)))
+          : [];
+        localInventory = Array.isArray(parsed.inventory)
+          ? parsed.inventory
+          : [{ id: 'gold-crown', equipped: true }];
       } else {
-        // First time this user plays: initialize clean starter state
         const initial = {
-          userId: user.id,
+          userId: uid,
           userName: user.displayName || user.email,
-          coins: 150,
-          unlockedLevels: {
-            ramayana: 20,
-            mahabharata: 20,
-            ayurveda: 20,
-            temples: 20,
-            culture: 20,
-          },
+          coins: 100,
+          unlockedLevels: computeUnlockedLevelsMap([]),
           completedLevels: [],
-          inventory: [{ id: 'gold-crown', equipped: true }],
+          guessedLevels: [],
+          inventory: localInventory,
           createdAt: new Date().toISOString(),
         };
-        setCoins(initial.coins);
-        setUnlockedLevels(initial.unlockedLevels);
-        setCompletedLevels(initial.completedLevels);
-        setInventory(initial.inventory);
         localStorage.setItem(userKey, JSON.stringify(initial));
       }
-      loadedGameUserIdRef.current = user.id;
+
+      setCoins(localCoins);
+      setCompletedLevels(localCompleted);
+      setGuessedLevels(localGuessed);
+      setUnlockedLevels(computeUnlockedLevelsMap(localCompleted));
+      setInventory(localInventory);
+      loadedGameUserIdRef.current = uid;
     } catch (err) {
       console.error('Error hydrating user game state:', err);
     } finally {
       setUserLoaded(true);
     }
+
+    // Reconcile with backend MongoDB profile strictly for the verified authenticated user
+    const token = typeof window !== 'undefined' ? localStorage.getItem('aigurukul_access_token') : null;
+    if (token && !token.startsWith('demo_token_')) {
+      void apiClient<any>('/gamification/profile').then((res) => {
+        if (gameAuthEpochRef.current !== epoch || !res.success || !res.data) return;
+        const backendData = res.data;
+        if (backendData.userId && backendData.userId !== uid) return;
+
+        const backendCompleted: string[] = Array.isArray(backendData.sagaProgress?.completedLevels)
+          ? Array.from(new Set<string>(backendData.sagaProgress.completedLevels.map((v: unknown) => String(v))))
+          : [];
+        const backendGuessed: string[] = Array.isArray(backendData.sagaProgress?.guessedLevels)
+          ? Array.from(new Set<string>(backendData.sagaProgress.guessedLevels.map((v: unknown) => String(v))))
+          : [];
+        const resolvedCompleted = backendCompleted;
+        const resolvedGuessed = backendGuessed;
+        const resolvedUnlocked = computeUnlockedLevelsMap(resolvedCompleted);
+        const resolvedCoins = typeof backendData.coins === 'number' ? backendData.coins : localCoins;
+
+        setCompletedLevels(resolvedCompleted);
+        setGuessedLevels(resolvedGuessed);
+        setUnlockedLevels(resolvedUnlocked);
+        setCoins(resolvedCoins);
+        try {
+          localStorage.setItem(
+            userKey,
+            JSON.stringify({
+              userId: uid,
+              userName: user.displayName || user.email,
+              coins: resolvedCoins,
+              unlockedLevels: resolvedUnlocked,
+              completedLevels: resolvedCompleted,
+              guessedLevels: resolvedGuessed,
+              inventory: localInventory,
+              updatedAt: new Date().toISOString(),
+            })
+          );
+        } catch {
+          // Ignore storage error
+        }
+      }).catch(() => {});
+    }
   }, [user?.id, user?.displayName, user?.email]);
+
+  // Ensure mobile/tablet viewports always start at the TOP when opening a level or changing screen
+  useEffect(() => {
+    scrollViewportToTop();
+    const raf = window.requestAnimationFrame(() => scrollViewportToTop());
+    const timer = setTimeout(() => scrollViewportToTop(), 50);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      clearTimeout(timer);
+    };
+  }, [screen, selectedLevelId]);
 
   // Persist game state specifically for the current authenticated user
   useEffect(() => {
@@ -2640,6 +2748,7 @@ export default function GamificationPage() {
           coins,
           unlockedLevels,
           completedLevels,
+          guessedLevels,
           inventory,
           updatedAt: new Date().toISOString(),
         })
@@ -2647,7 +2756,7 @@ export default function GamificationPage() {
     } catch {
       // Ignore storage error
     }
-  }, [user?.id, user?.displayName, user?.email, userLoaded, coins, unlockedLevels, completedLevels, inventory]);
+  }, [user?.id, user?.displayName, user?.email, userLoaded, coins, unlockedLevels, completedLevels, guessedLevels, inventory]);
 
   const activeCategoryData = CATEGORIES.find((c) => c.id === selectedCategory) || CATEGORIES[0];
   const activeLevelData: LevelData = useMemo(() => {
@@ -2731,6 +2840,7 @@ export default function GamificationPage() {
     }
     const nextGridSize = getGridSizeForLevel(lvlId);
     setSelectedLevelId(lvlId);
+    setSelectedLevelByCategory((prev) => ({ ...prev, [selectedCategory]: lvlId }));
     setBoardState(generateSolvableBoard(nextGridSize));
     unlockedHintIndicesRef.current = new Set();
     setRevealedHints([]);
@@ -2742,11 +2852,14 @@ export default function GamificationPage() {
     setCurrentGuessPoints(100);
     setGuessInput('');
     setGuessSuccess(false);
+    setGuessStatus('idle');
     setGuessFeedback(null);
     setPuzzleWon(false);
     setShowClue(false);
     setSelectedPieceIdx(null);
+    setSwapMode(true);
     setScreen('puzzle-play');
+    scrollViewportToTop();
 
     // Show tutorial automatically for level 1 if not shown before
     if (lvlId === 1 && !completedLevels.includes(`${selectedCategory}-1`)) {
@@ -2853,33 +2966,69 @@ export default function GamificationPage() {
       return val === idx;
     });
 
+    // Arranging all puzzle pieces fills the board portrait, but does NOT complete the level;
+    // level completion and rewards occur ONLY upon submitting the correct name guess.
     if (isComplete && !puzzleWon) {
       setPuzzleWon(true);
       triggerSound('level_win');
-
-      // Fill in the missing final slot
       setBoardState(Array.from({ length: totalSlots }, (_, i) => i));
+    }
+  }
 
+  // Handle Character Name Guess (Independent of puzzle piece positions; completes level only on correct guess)
+  function handleSubmitGuess() {
+    const query = normalizeGuessName(guessInput);
+    if (!query) {
+      triggerSound('slide');
+      setGuessStatus('empty');
+      setGuessFeedback('❌ Incorrect Answer: Please enter a name before submitting your guess.');
+      return;
+    }
+
+    if (guessSuccess) {
+      setGuessStatus('correct');
+      setGuessFeedback(`✅ Correct Answer! You already recognized ${activeLevelData.name}.`);
+      return;
+    }
+
+    const normalizedAnswer = normalizeGuessName(activeLevelData.answer);
+    const matched =
+      query === normalizedAnswer ||
+      activeLevelData.aliases.some((alias) => normalizeGuessName(alias) === query);
+
+    if (matched) {
       const tag = `${selectedCategory}-${selectedLevelId}`;
-      const rewardCoins = guessSuccess ? 40 : 60;
-      const nextCoins = coins + rewardCoins;
-      setCoins(nextCoins);
+      const isFirstGuessReward = !guessedLevels.includes(tag);
+      const isFirstCompletion = !completedLevels.includes(tag);
+      const guessAward = isFirstGuessReward ? currentGuessPoints : 0;
+      const completionAward = isFirstCompletion ? 40 : 0;
+      const awarded = guessAward + completionAward;
+      const nextCoins = coins + awarded;
+      const nextGuessed = isFirstGuessReward
+        ? Array.from(new Set([...guessedLevels, tag]))
+        : guessedLevels;
+      const nextCompleted = isFirstCompletion
+        ? Array.from(new Set([...completedLevels, tag]))
+        : completedLevels;
+      const nextUnlocked = computeUnlockedLevelsMap(nextCompleted);
 
-      let nextCompleted = completedLevels;
-      let nextUnlocked = { ...unlockedLevels };
-
-      if (!completedLevels.includes(tag)) {
-        nextCompleted = [...completedLevels, tag];
-        setCompletedLevels(nextCompleted);
-
-        const currentUnlocked = unlockedLevels[selectedCategory] || 1;
-        if (selectedLevelId >= currentUnlocked && currentUnlocked < 20) {
-          nextUnlocked[selectedCategory] = selectedLevelId + 1;
-          setUnlockedLevels(nextUnlocked);
-        }
+      setGuessSuccess(true);
+      setGuessStatus('correct');
+      setGuessFeedback(
+        `✅ Correct Answer! You recognized ${activeLevelData.name}!${awarded > 0 ? ` (+${awarded} 🪙 Coins)` : ''}`
+      );
+      if (isFirstGuessReward) {
+        setGuessedLevels(nextGuessed);
       }
+      if (isFirstCompletion) {
+        setCompletedLevels(nextCompleted);
+        setUnlockedLevels(nextUnlocked);
+      }
+      if (awarded > 0) {
+        setCoins(nextCoins);
+      }
+      triggerSound('level_win');
 
-      // Save immediately to user record
       const userKey = `aigurukul_game_user_${activeUser.id}`;
       try {
         localStorage.setItem(
@@ -2890,63 +3039,61 @@ export default function GamificationPage() {
             coins: nextCoins,
             unlockedLevels: nextUnlocked,
             completedLevels: nextCompleted,
-            inventory,
-            updatedAt: new Date().toISOString(),
-          })
-        );
-      } catch {
-        // Ignore
-      }
-      showToast(`🏆 L${selectedLevelId} Conquered! Saved to ${activeUser.displayName || 'Seeker'} (+${rewardCoins} 🪙)`);
-    }
-  }
-
-  // Handle Character Name Guess
-  function handleSubmitGuess() {
-    if (guessSuccess || puzzleWon) return;
-
-    const query = guessInput.trim().toLowerCase();
-    if (!query) return;
-
-    const matched =
-      query === activeLevelData.answer.toLowerCase() ||
-      activeLevelData.aliases.some((alias) => alias.toLowerCase() === query);
-
-    if (matched) {
-      setGuessSuccess(true);
-      setGuessFeedback(`🎉 Magnificent! You recognized ${activeLevelData.name}! +${currentGuessPoints} 🪙 Coins earned!`);
-      const nextCoins = coins + currentGuessPoints;
-      setCoins(nextCoins);
-      triggerSound('guess_correct');
-      showToast(`✨ Brilliant! +${currentGuessPoints} Coins added to your vault!`);
-
-      const userKey = `aigurukul_game_user_${activeUser.id}`;
-      try {
-        localStorage.setItem(
-          userKey,
-          JSON.stringify({
-            userId: activeUser.id,
-            userName: activeUser.displayName || activeUser.email,
-            coins: nextCoins,
-            unlockedLevels,
-            completedLevels,
+            guessedLevels: nextGuessed,
             inventory,
             updatedAt: new Date().toISOString(),
           })
         );
       } catch {}
 
-        apiClient('/gamification/award-xp', {
-          method: 'POST',
-          body: JSON.stringify({
-            xp: 25,
-            coins: currentGuessPoints,
-            reason: `Recognized ${activeLevelData.name} in ${selectedCategory}`,
-          }),
-        }).catch(() => {});
+      const epoch = gameAuthEpochRef.current;
+      const token = typeof window !== 'undefined' ? localStorage.getItem('aigurukul_access_token') : null;
+      if (token && !token.startsWith('demo_token_')) {
+        void (async () => {
+          try {
+            const guessRes = await apiClient<any>('/gamification/saga/guess', {
+              method: 'POST',
+              body: JSON.stringify({
+                category: selectedCategory,
+                levelId: selectedLevelId,
+                coinsReward: currentGuessPoints,
+              }),
+            });
+            const completeRes = await apiClient<any>('/gamification/saga/complete', {
+              method: 'POST',
+              body: JSON.stringify({
+                category: selectedCategory,
+                levelId: selectedLevelId,
+                coinsReward: 40,
+              }),
+            });
+            if (gameAuthEpochRef.current !== epoch) return;
+            const finalProfile = completeRes.success && completeRes.data?.profile
+              ? completeRes.data.profile
+              : guessRes.success && guessRes.data?.profile
+              ? guessRes.data.profile
+              : null;
+            if (!finalProfile) return;
+            if (typeof finalProfile.coins === 'number') setCoins(finalProfile.coins);
+            if (Array.isArray(finalProfile.sagaProgress?.guessedLevels)) {
+              setGuessedLevels(
+                Array.from(new Set<string>(finalProfile.sagaProgress.guessedLevels.map((v: unknown) => String(v))))
+              );
+            }
+            if (Array.isArray(finalProfile.sagaProgress?.completedLevels)) {
+              const serverCompleted: string[] = Array.from(
+                new Set<string>(finalProfile.sagaProgress.completedLevels.map((v: unknown) => String(v)))
+              );
+              setCompletedLevels(serverCompleted);
+              setUnlockedLevels(computeUnlockedLevelsMap(serverCompleted));
+            }
+          } catch {}
+        })();
+      }
     } else {
       triggerSound('slide');
-      setGuessFeedback(`Not quite! Reflect upon the divine hints above and try again.`);
+      setGuessStatus('incorrect');
+      setGuessFeedback(`❌ Incorrect Answer. Reflect upon the divine hints above and try again.`);
       setCurrentGuessPoints((prev) => Math.max(25, prev - 10));
     }
   }
@@ -3009,6 +3156,7 @@ export default function GamificationPage() {
 
   return (
     <div
+      className="game-page-root"
       style={{
         minHeight: '100vh',
         background: '#0D0B08',
@@ -3590,7 +3738,7 @@ export default function GamificationPage() {
                           {cat.icon} {cat.name}
                         </span>
                         <span style={{ color: '#F2D675', whiteSpace: 'nowrap' }}>
-                          {count}/20 Solved (Lvl {unlocked} Active)
+                          {count}/20 Solved ({unlocked} Unlocked)
                         </span>
                       </div>
                       <div style={{ width: '100%', height: '6px', background: 'rgba(0,0,0,0.5)', borderRadius: '3px', overflow: 'hidden' }}>
@@ -3679,7 +3827,7 @@ export default function GamificationPage() {
             }}
           >
             {CATEGORIES.map((cat) => {
-              const unlocked = unlockedLevels[cat.id] || 1;
+              const activeLvl = getActiveNodeLevel(cat.id, completedLevels) || 20;
               const solvedCount = completedLevels.filter((k) => k.startsWith(`${cat.id}-`)).length;
               const pct = Math.round((solvedCount / 20) * 100);
               return (
@@ -3745,7 +3893,7 @@ export default function GamificationPage() {
                       color: '#EDE8D5',
                     }}
                   >
-                    <span>⚡ L{unlocked} / 20</span>
+                    <span>⚡ L{activeLvl} / 20</span>
                     <span style={{ color: '#D4AF37' }}>•</span>
                     <span style={{ color: '#A7F3D0' }}>{solvedCount} Solved</span>
                   </div>
@@ -3765,9 +3913,6 @@ export default function GamificationPage() {
           style={{
             position: 'relative',
             width: '100%',
-            minHeight: 'calc(100vh - 70px)',
-            overflowY: 'auto',
-            overflowX: 'hidden',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'flex-start',
@@ -3910,9 +4055,12 @@ export default function GamificationPage() {
                       strokeLinecap="round"
                     />
 
-                    {/* Solid illuminated path for unlocked progression */}
+                    {/* Solid illuminated path for completed progression */}
                     {(() => {
-                      const activeProgressIndex = Math.min(19, (unlockedLevels[selectedCategory] || 1) - 1);
+                      const activeProgressIndex = Math.max(
+                        0,
+                        getHighestContiguousCompleted(selectedCategory, completedLevels) - 1
+                      );
                       if (activeProgressIndex > 0) {
                         const activePoints = DESKTOP_MAP_POINTS.slice(0, activeProgressIndex + 1);
                         return (
@@ -3934,10 +4082,10 @@ export default function GamificationPage() {
                   <div style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
                     {Array.from({ length: 20 }).map((_, i) => {
                       const lvlNum = i + 1;
-                      const unlocked = unlockedLevels[selectedCategory] || 1;
-                      const isLocked = lvlNum > unlocked;
+                      const isLocked = false;
                       const isCompleted = completedLevels.includes(`${selectedCategory}-${lvlNum}`);
-                      const isCurrent = lvlNum === unlocked;
+                      const activeLevel = getActiveNodeLevel(selectedCategory, completedLevels);
+                      const isCurrent = !isCompleted && lvlNum === activeLevel;
 
                       const pt = DESKTOP_MAP_POINTS[i];
 
@@ -4121,7 +4269,10 @@ export default function GamificationPage() {
 
                     {/* Illuminated completed path */}
                     {(() => {
-                      const activeProgressIndex = Math.min(19, (unlockedLevels[selectedCategory] || 1) - 1);
+                      const activeProgressIndex = Math.max(
+                        0,
+                        getHighestContiguousCompleted(selectedCategory, completedLevels) - 1
+                      );
                       if (activeProgressIndex > 0) {
                         const activePoints = MOBILE_MAP_POINTS.slice(0, activeProgressIndex + 1);
                         return (
@@ -4143,10 +4294,10 @@ export default function GamificationPage() {
                   <div style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
                     {Array.from({ length: 20 }).map((_, i) => {
                       const lvlNum = i + 1;
-                      const unlocked = unlockedLevels[selectedCategory] || 1;
-                      const isLocked = lvlNum > unlocked;
+                      const isLocked = false;
                       const isCompleted = completedLevels.includes(`${selectedCategory}-${lvlNum}`);
-                      const isCurrent = lvlNum === unlocked;
+                      const activeLevel = getActiveNodeLevel(selectedCategory, completedLevels);
+                      const isCurrent = !isCompleted && lvlNum === activeLevel;
 
                       const pt = MOBILE_MAP_POINTS[i];
 
@@ -4293,10 +4444,10 @@ export default function GamificationPage() {
             >
               {Array.from({ length: 20 }).map((_, i) => {
                 const lvlNum = i + 1;
-                const unlocked = unlockedLevels[selectedCategory] || 1;
-                const isLocked = lvlNum > unlocked;
+                const isLocked = false;
                 const isCompleted = completedLevels.includes(`${selectedCategory}-${lvlNum}`);
-                const isCurrent = lvlNum === unlocked;
+                const activeLevel = getActiveNodeLevel(selectedCategory, completedLevels);
+                const isCurrent = !isCompleted && lvlNum === activeLevel;
 
                 return (
                   <div
@@ -4366,9 +4517,10 @@ export default function GamificationPage() {
       {/* SCREEN 3: PUZZLE PLAY & GUESSING SANCTUM (Matches User Image 3) */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'puzzle-play' && (
-        <main style={{ maxWidth: '820px', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
+        <main className="game-puzzle-main" style={{ maxWidth: '820px', margin: '0 auto', padding: '2rem 1.25rem 4rem' }}>
           {/* Controls Bar */}
           <div
+            className="game-puzzle-controls"
             style={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -4382,7 +4534,7 @@ export default function GamificationPage() {
               border: '1px solid rgba(212, 175, 55, 0.25)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', minWidth: 0 }}>
               <span style={{ fontSize: '0.8rem', color: '#9A9078', textTransform: 'uppercase' }}>Target Persona: </span>
               <span style={{ fontWeight: 700, color: '#F2D675' }}>{activeLevelData.title}</span>
               <span
@@ -4400,9 +4552,10 @@ export default function GamificationPage() {
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
               {/* Slide Mode vs Free Swap Toggle */}
               <button
+                type="button"
                 onClick={() => setSwapMode(!swapMode)}
                 title="Toggle sliding puzzle vs free swap mode"
                 style={{
@@ -4414,12 +4567,14 @@ export default function GamificationPage() {
                   fontSize: '0.78rem',
                   fontWeight: 600,
                   cursor: 'pointer',
+                  touchAction: 'manipulation',
                 }}
               >
                 {swapMode ? '🧩 Swap Mode (Easy)' : '⚡ Slide Mode (Original)'}
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   setBoardState(generateSolvableBoard(activeGridSize));
                   setSelectedPieceIdx(null);
@@ -4433,6 +4588,7 @@ export default function GamificationPage() {
                   fontSize: '0.78rem',
                   fontWeight: 600,
                   cursor: 'pointer',
+                  touchAction: 'manipulation',
                 }}
               >
                 🔄 Reshuffle
@@ -4445,17 +4601,18 @@ export default function GamificationPage() {
             const renderGridSize = Math.round(Math.sqrt(boardState.length)) || activeGridSize;
             const tileSizeExpr =
               renderGridSize <= 3
-                ? 'min(105px, 27vw)'
+                ? 'min(105px, 26vw)'
                 : renderGridSize === 4
-                ? 'min(84px, 20.5vw)'
+                ? 'min(84px, 19.5vw)'
                 : renderGridSize === 5
-                ? 'min(70px, 16.5vw)'
-                : 'min(60px, 13.8vw)';
+                ? 'min(70px, 15.6vw)'
+                : 'min(60px, 12.8vw)';
             const encodedBgUrl = encodeURI(activeLevelData.image);
 
             return (
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
+          <div className="game-puzzle-board-wrap" style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem', maxWidth: '100%' }}>
             <div
+              className="game-puzzle-board"
               style={{
                 position: 'relative',
                 display: 'grid',
@@ -4467,6 +4624,10 @@ export default function GamificationPage() {
                 borderRadius: '12px',
                 border: '3px solid #D4AF37',
                 boxShadow: '0 0 45px rgba(0,0,0,0.9), 0 0 20px rgba(212, 175, 55, 0.25)',
+                maxWidth: '100%',
+                boxSizing: 'border-box',
+                touchAction: 'manipulation',
+                userSelect: 'none',
               }}
             >
               {!isPuzzleImageReady && (
@@ -4511,6 +4672,7 @@ export default function GamificationPage() {
                   return (
                     <div
                       key={slotIdx}
+                      className="game-puzzle-tile"
                       onClick={() => handlePieceClick(slotIdx)}
                       style={{
                         width: '100%',
@@ -4520,6 +4682,7 @@ export default function GamificationPage() {
                         border: '2px dashed rgba(212, 175, 55, 0.3)',
                         borderRadius: '6px',
                         cursor: 'pointer',
+                        touchAction: 'manipulation',
                       }}
                     />
                   );
@@ -4535,6 +4698,7 @@ export default function GamificationPage() {
                 return (
                   <div
                     key={slotIdx}
+                    className="game-puzzle-tile"
                     onClick={() => handlePieceClick(slotIdx)}
                     style={{
                       width: '100%',
@@ -4555,6 +4719,8 @@ export default function GamificationPage() {
                         : '1px solid rgba(255, 255, 255, 0.2)',
                       boxShadow: isCorrect ? '0 0 12px rgba(16, 185, 129, 0.4)' : 'none',
                       transition: 'transform 0.15s ease',
+                      touchAction: 'manipulation',
+                      userSelect: 'none',
                     }}
                   >
                     {isCorrect && (
@@ -4584,6 +4750,7 @@ export default function GamificationPage() {
 
           {/* Divine Hints Container (Fixed per slot placement) */}
           <div
+            className="game-hints-card"
             style={{
               background: 'rgba(25, 22, 15, 0.95)',
               border: '1px solid rgba(212, 175, 55, 0.3)',
@@ -4638,6 +4805,7 @@ export default function GamificationPage() {
 
           {/* Guess The Name Box (Matches User Image 3) */}
           <div
+            className="game-guess-card"
             style={{
               background: 'rgba(25, 22, 15, 0.95)',
               border: '1px solid rgba(212, 175, 55, 0.35)',
@@ -4664,21 +4832,18 @@ export default function GamificationPage() {
 
             {guessSuccess ? (
               <div
+                role="status"
                 style={{
                   background: 'rgba(16, 185, 129, 0.15)',
                   border: '1px solid #10B981',
                   borderRadius: '10px',
-                  padding: '1.25rem',
+                  padding: '1rem 1.25rem',
                   color: '#34D399',
                 }}
               >
-                <div style={{ fontSize: '1.5rem', marginBottom: '0.3rem' }}>🎉</div>
-                <h4 style={{ fontSize: '1.2rem', margin: '0 0 0.4rem 0' }}>{guessFeedback}</h4>
-                <p style={{ fontSize: '0.85rem', color: '#EDE8D5', margin: 0 }}>
-                  {puzzleWon
-                    ? 'Cosmic puzzle fully restored! Your saga progresses onwards.'
-                    : 'Now slide the remaining puzzle pieces to complete the sacred portrait!'}
-                </p>
+                <h4 style={{ fontSize: '1.05rem', margin: 0 }}>
+                  {guessFeedback || `✅ Correct Answer!`}
+                </h4>
               </div>
             ) : (
               <div>
@@ -4686,16 +4851,27 @@ export default function GamificationPage() {
                   <input
                     type="text"
                     value={guessInput}
-                    onChange={(e) => setGuessInput(e.target.value)}
+                    onChange={(e) => {
+                      setGuessInput(e.target.value);
+                      if (guessStatus !== 'idle') {
+                        setGuessStatus('idle');
+                        setGuessFeedback(null);
+                      }
+                    }}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleSubmitGuess();
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleSubmitGuess();
+                      }
                     }}
                     placeholder="Type name here... (e.g. Rama, Sita, Krishna)"
+                    aria-label="Guess character name"
                     style={{
                       width: '100%',
+                      boxSizing: 'border-box',
                       padding: '0.8rem 1rem',
                       background: 'rgba(13, 11, 8, 0.9)',
-                      border: '1px solid rgba(212, 175, 55, 0.4)',
+                      border: `1px solid ${guessStatus === 'incorrect' || guessStatus === 'empty' ? '#F87171' : 'rgba(212, 175, 55, 0.4)'}`,
                       borderRadius: '8px',
                       color: '#EDE8D5',
                       fontSize: '1rem',
@@ -4705,8 +4881,9 @@ export default function GamificationPage() {
                   />
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem' }}>
+                <div className="game-guess-actions" style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <button
+                    type="button"
                     onClick={handleSubmitGuess}
                     style={{
                       background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
@@ -4717,12 +4894,14 @@ export default function GamificationPage() {
                       border: 'none',
                       cursor: 'pointer',
                       fontSize: '0.92rem',
+                      touchAction: 'manipulation',
                     }}
                   >
                     SUBMIT GUESS
                   </button>
 
                   <button
+                    type="button"
                     onClick={() => setShowClue(!showClue)}
                     style={{
                       background: 'rgba(212, 175, 55, 0.15)',
@@ -4733,6 +4912,7 @@ export default function GamificationPage() {
                       cursor: 'pointer',
                       fontSize: '0.85rem',
                       fontWeight: 600,
+                      touchAction: 'manipulation',
                     }}
                   >
                     💡 {showClue ? 'Hide Clue' : 'Need Clue?'}
@@ -4757,16 +4937,48 @@ export default function GamificationPage() {
                 )}
 
                 {guessFeedback && !guessSuccess && (
-                  <p style={{ color: '#F87171', fontSize: '0.85rem', marginTop: '0.75rem' }}>
+                  <div
+                    role="status"
+                    style={{
+                      color: '#FCA5A5',
+                      background: 'rgba(239, 68, 68, 0.12)',
+                      border: '1px solid rgba(239, 68, 68, 0.35)',
+                      borderRadius: '8px',
+                      padding: '0.55rem 0.85rem',
+                      fontSize: '0.88rem',
+                      fontWeight: 600,
+                      marginTop: '0.85rem',
+                    }}
+                  >
                     {guessFeedback}
-                  </p>
+                  </div>
                 )}
               </div>
             )}
+          </div>
 
-            {/* Victory Next Level banner */}
-            {puzzleWon && (
-              <div style={{ marginTop: '1.5rem', textAlign: 'center' }}>
+          {/* Level Completion Message & Next Level banner (shown ONLY below Guess the Name after correct guess) */}
+          {guessSuccess && (
+            <div
+              data-testid="level-completion-banner"
+              style={{ marginTop: '1.25rem', textAlign: 'center' }}
+            >
+                <div
+                  role="status"
+                  style={{
+                    background: 'rgba(16, 185, 129, 0.15)',
+                    border: '1px solid #10B981',
+                    borderRadius: '10px',
+                    padding: '1rem 1.25rem',
+                    color: '#34D399',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  <div style={{ fontSize: '1.5rem', marginBottom: '0.3rem' }}>🎉</div>
+                  <h4 style={{ fontSize: '1.2rem', margin: 0 }}>
+                    Congratulations! Level Completed!
+                  </h4>
+                </div>
                 <button
                   onClick={() => {
                     const nextId = selectedLevelId + 1;
@@ -4788,11 +5000,10 @@ export default function GamificationPage() {
                     boxShadow: '0 4px 15px rgba(16, 185, 129, 0.4)',
                   }}
                 >
-                  NEXT LEVEL ➔
-                </button>
-              </div>
-            )}
-          </div>
+                NEXT LEVEL ➔
+              </button>
+            </div>
+          )}
         </main>
       )}
 
@@ -4942,6 +5153,7 @@ export default function GamificationPage() {
                   return (
                     <div
                       key={item.id}
+                      className="game-boutique-item"
                       style={{
                         background: 'rgba(25, 22, 15, 0.9)',
                         border: owned ? '1px solid #10B981' : '1px solid rgba(212, 175, 55, 0.25)',
@@ -4951,6 +5163,7 @@ export default function GamificationPage() {
                         justifyContent: 'space-between',
                         alignItems: 'center',
                         gap: '1rem',
+                        flexWrap: 'wrap',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
