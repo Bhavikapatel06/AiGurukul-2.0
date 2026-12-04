@@ -19,6 +19,8 @@ import {
   DocumentUploadSchema,
   DocumentListQuerySchema,
   RAGQuerySchema,
+  CompleteSagaLevelSchema,
+  SubmitSagaGuessSchema,
 } from './index.js';
 
 describe('Validation Package Unit Tests (Phase 2 - Phase 5A)', () => {
@@ -247,5 +249,23 @@ describe('Validation Package Unit Tests (Phase 2 - Phase 5A)', () => {
 
     const tooShort = { query: 'no' };
     expect(RAGQuerySchema.safeParse(tooShort).success).toBe(false);
+  });
+
+  it('validates CompleteSagaLevelSchema and SubmitSagaGuessSchema bounds', () => {
+    expect(
+      CompleteSagaLevelSchema.safeParse({ category: 'ramayana', levelId: 1, coinsReward: 60 }).success
+    ).toBe(true);
+    expect(
+      CompleteSagaLevelSchema.safeParse({ category: 'invalid', levelId: 1 }).success
+    ).toBe(false);
+    expect(
+      CompleteSagaLevelSchema.safeParse({ category: 'ramayana', levelId: 21 }).success
+    ).toBe(false);
+    expect(
+      SubmitSagaGuessSchema.safeParse({ category: 'ayurveda', levelId: 20, coinsReward: 100 }).success
+    ).toBe(true);
+    expect(
+      SubmitSagaGuessSchema.safeParse({ category: 'ayurveda', levelId: 0 }).success
+    ).toBe(false);
   });
 });

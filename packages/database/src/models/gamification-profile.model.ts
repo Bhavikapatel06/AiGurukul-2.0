@@ -56,6 +56,8 @@ export interface IGamificationProfileDocument extends Document {
     score: number;
     completedAt: Date;
   }>;
+  sagaCompletedLevels?: string[];
+  sagaGuessedLevels?: string[];
   createdAt: Date;
   updatedAt: Date;
   toDTO(): UserGamificationDTO;
@@ -177,6 +179,14 @@ export const GamificationProfileSchema = new Schema<IGamificationProfileDocument
       type: [PuzzleHistorySchema],
       default: [],
     },
+    sagaCompletedLevels: {
+      type: [String],
+      default: [],
+    },
+    sagaGuessedLevels: {
+      type: [String],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -240,6 +250,25 @@ GamificationProfileSchema.methods.toDTO = function (): UserGamificationDTO {
         claimedAt: q.claimedAt ? new Date(q.claimedAt).toISOString() : undefined,
       })
     ),
+    sagaProgress: (() => {
+      const completed = Array.isArray(this.sagaCompletedLevels)
+        ? Array.from(new Set(this.sagaCompletedLevels.map(String)))
+        : [];
+      const guessed = Array.isArray(this.sagaGuessedLevels)
+        ? Array.from(new Set(this.sagaGuessedLevels.map(String)))
+        : [];
+      const categories = ['ramayana', 'mahabharata', 'ayurveda', 'temples', 'culture'];
+      const unlockedLevels: Record<string, number> = {};
+      for (const cat of categories) {
+        // All 20 levels are open and accessible in any order; completion stays strictly tracked via sagaCompletedLevels
+        unlockedLevels[cat] = 20;
+      }
+      return {
+        completedLevels: completed,
+        guessedLevels: guessed,
+        unlockedLevels,
+      };
+    })(),
   };
 };
 

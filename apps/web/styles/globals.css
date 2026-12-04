@@ -1451,6 +1451,33 @@ input[type="password"] {
   animation: goldPulseNode 2.2s infinite ease-in-out;
 }
 
+.game-page-root {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Tablet layout adjustments for Gamification Saga Map & Puzzle Sanctum (769px - 1024px) */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .saga-map-main-wrapper {
+    padding: 1.25rem 1.25rem 3rem !important;
+    min-height: auto !important;
+  }
+
+  .saga-map-desktop-container {
+    padding: 0 0.75rem;
+    box-sizing: border-box;
+  }
+
+  .game-puzzle-main {
+    padding: 1.5rem 1.25rem 3.5rem !important;
+    box-sizing: border-box;
+  }
+
+  .game-puzzle-controls {
+    padding: 0.75rem 1rem !important;
+  }
+}
+
 /* Screen width < 768px (Mobile & Tablets) */
 @media (max-width: 768px) {
 
@@ -1488,10 +1515,52 @@ input[type="password"] {
 
   .saga-map-main-wrapper {
     padding: 1rem 0.5rem 3rem !important;
+    min-height: auto !important;
+    overflow: visible !important;
   }
 
   .game-categories-main {
     padding: 1.5rem 1rem !important;
+  }
+
+  .game-puzzle-main {
+    padding: 0.9rem 0.75rem 2.75rem !important;
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+
+  .game-puzzle-controls {
+    padding: 0.75rem 0.85rem !important;
+    margin-bottom: 1rem !important;
+    gap: 0.6rem !important;
+  }
+
+  .game-puzzle-controls button {
+    min-height: 36px;
+    touch-action: manipulation;
+  }
+
+  .game-puzzle-board-wrap {
+    margin-bottom: 1.25rem !important;
+    width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .game-puzzle-board {
+    padding: 5px !important;
+    max-width: calc(100vw - 1.5rem) !important;
+  }
+
+  .game-hints-card,
+  .game-guess-card {
+    padding: 1rem 0.95rem !important;
+    margin-bottom: 1.25rem !important;
+    box-sizing: border-box !important;
+  }
+
+  .game-guess-actions button {
+    min-height: 40px;
+    touch-action: manipulation;
   }
 
   .game-header-title {

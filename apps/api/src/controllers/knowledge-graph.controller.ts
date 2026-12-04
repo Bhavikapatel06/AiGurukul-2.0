@@ -3,6 +3,8 @@ import { KnowledgeGraphService } from '../services/knowledge-graph.service.js';
 import { GraphOverviewQuery, GraphSearchQuery, GraphPathQuery } from '@ai-gurukul/validation';
 import { GraphEntityType } from '@ai-gurukul/types';
 
+const GRAPH_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=600';
+
 export class KnowledgeGraphController {
   constructor(private readonly graphService: KnowledgeGraphService) {}
 
@@ -13,6 +15,7 @@ export class KnowledgeGraphController {
       const limit = query.limit || 100;
 
       const overview = await this.graphService.getOverview(type, limit);
+      res.setHeader('Cache-Control', GRAPH_CACHE_CONTROL);
       res.status(200).json({
         success: true,
         data: overview,
@@ -30,6 +33,7 @@ export class KnowledgeGraphController {
     try {
       const { slug } = req.params;
       const details = await this.graphService.getNodeDetails(slug);
+      res.setHeader('Cache-Control', GRAPH_CACHE_CONTROL);
       res.status(200).json({
         success: true,
         data: details,
@@ -49,6 +53,7 @@ export class KnowledgeGraphController {
         query.limit
       );
 
+      res.setHeader('Cache-Control', GRAPH_CACHE_CONTROL);
       res.status(200).json({
         success: true,
         data: {
@@ -70,6 +75,7 @@ export class KnowledgeGraphController {
         query.maxDepth || 4
       );
 
+      res.setHeader('Cache-Control', GRAPH_CACHE_CONTROL);
       res.status(200).json({
         success: true,
         data: pathResult,
