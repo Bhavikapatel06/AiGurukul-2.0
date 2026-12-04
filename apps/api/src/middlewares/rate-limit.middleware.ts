@@ -6,6 +6,7 @@ export interface RateLimiterOptions {
   windowMs: number;
   maxRequests: number;
   keyPrefix?: string;
+  keyGenerator?: (req: Request) => string;
   redisClient?: Redis;
   logger?: Logger;
   message?: string;
@@ -20,6 +21,7 @@ export function createRateLimiter(options: RateLimiterOptions) {
     windowMs,
     maxRequests,
     keyPrefix = 'rl',
+    keyGenerator,
     redisClient,
     logger,
     message = 'Too many requests from this IP, please try again later.',
@@ -42,7 +44,8 @@ export function createRateLimiter(options: RateLimiterOptions) {
 
   return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const ip = req.ip || req.socket.remoteAddress || 'unknown-client';
-    const clientKey = `${keyPrefix}:${ip}`;
+    const customKey = keyGenerator ? keyGenerator(req) : ip;
+    const clientKey = `${keyPrefix}:${customKey || ip}`;
     const now = Date.now();
 
     // 1. Redis-backed Sliding Window

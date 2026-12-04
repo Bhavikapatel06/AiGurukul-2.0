@@ -1,14 +1,16 @@
-import { Schema, model, Document, Model } from 'mongoose';
+import { Schema, model, Document, Model, Types } from 'mongoose';
 import {
   QuizDTO,
   QuizClientDTO,
   QuizSummaryDTO,
   QuizDomain,
   QuizDifficulty,
-  QuizQuestionDTO,
+  QuizQuestionDifficulty,
 } from '@ai-gurukul/types';
 
 export interface IQuizQuestionSubdocument {
+  id?: string;
+  difficulty?: QuizQuestionDifficulty;
   questionText: string;
   options: string[];
   correctIndex: number;
@@ -25,6 +27,8 @@ export interface IQuizDocument extends Document {
   tags: string[];
   isActive: boolean;
   isDynamic: boolean;
+  ownerId?: Types.ObjectId;
+  isShared?: boolean;
   createdAt: Date;
   updatedAt: Date;
   toDTO(): QuizDTO;
@@ -34,6 +38,8 @@ export interface IQuizDocument extends Document {
 
 const QuizQuestionSchema = new Schema<IQuizQuestionSubdocument>(
   {
+    id: { type: String, trim: true },
+    difficulty: { type: String, enum: ['Easy', 'Medium', 'Hard'] },
     questionText: { type: String, required: true, trim: true },
     options: { type: [String], required: true },
     correctIndex: { type: Number, required: true },
@@ -67,6 +73,7 @@ export const QuizSchema = new Schema<IQuizDocument>(
         'panchatantra',
         'yoga',
         'general',
+        'custom',
       ],
       required: true,
       index: true,
@@ -97,6 +104,16 @@ export const QuizSchema = new Schema<IQuizDocument>(
       default: false,
       index: true,
     },
+    ownerId: {
+      type: Schema.Types.ObjectId,
+      ref: 'User',
+      index: true,
+    },
+    isShared: {
+      type: Boolean,
+      default: true,
+      index: true,
+    },
   },
   {
     timestamps: true,
@@ -106,6 +123,8 @@ export const QuizSchema = new Schema<IQuizDocument>(
 
 QuizSchema.index({ domain: 1, difficulty: 1 });
 QuizSchema.index({ isActive: 1, domain: 1 });
+QuizSchema.index({ ownerId: 1, isActive: 1, domain: 1 });
+QuizSchema.index({ isShared: 1, isDynamic: 1, isActive: 1, domain: 1 });
 
 QuizSchema.methods.toDTO = function (this: IQuizDocument): QuizDTO {
   return {
@@ -115,6 +134,8 @@ QuizSchema.methods.toDTO = function (this: IQuizDocument): QuizDTO {
     domain: this.domain,
     difficulty: this.difficulty,
     questions: this.questions.map((q, idx) => ({
+      id: q.id,
+      difficulty: q.difficulty,
       questionIndex: idx,
       questionText: q.questionText,
       options: [...q.options],
@@ -125,6 +146,8 @@ QuizSchema.methods.toDTO = function (this: IQuizDocument): QuizDTO {
     tags: [...this.tags],
     isActive: this.isActive,
     isDynamic: this.isDynamic,
+    ownerId: this.ownerId ? this.ownerId.toString() : undefined,
+    isShared: this.isShared,
     createdAt: this.createdAt?.toISOString(),
     updatedAt: this.updatedAt?.toISOString(),
   };
@@ -139,6 +162,7 @@ QuizSchema.methods.toClientDTO = function (this: IQuizDocument): QuizClientDTO {
     difficulty: this.difficulty,
     totalQuestions: this.questions.length,
     questions: this.questions.map((q, idx) => ({
+      id: q.id,
       questionIndex: idx,
       questionText: q.questionText,
       options: [...q.options],
@@ -146,6 +170,8 @@ QuizSchema.methods.toClientDTO = function (this: IQuizDocument): QuizClientDTO {
     })),
     tags: [...this.tags],
     isDynamic: this.isDynamic,
+    ownerId: this.ownerId ? this.ownerId.toString() : undefined,
+    isShared: this.isShared,
     createdAt: this.createdAt?.toISOString(),
   };
 };
@@ -161,6 +187,8 @@ QuizSchema.methods.toSummaryDTO = function (this: IQuizDocument): QuizSummaryDTO
     tags: [...this.tags],
     isActive: this.isActive,
     isDynamic: this.isDynamic,
+    ownerId: this.ownerId ? this.ownerId.toString() : undefined,
+    isShared: this.isShared,
     createdAt: this.createdAt?.toISOString(),
   };
 };

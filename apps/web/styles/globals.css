@@ -3241,11 +3241,15 @@ input[type="password"] {
 /* Page container & wrapper */
 .quiz-page-wrapper {
   min-height: calc(100vh - 4rem);
-  padding: 1.25rem 1rem 3rem;
+  padding: 0.5rem 1rem 3rem;
   width: 100%;
   max-width: 100vw;
   box-sizing: border-box;
   overflow-x: hidden;
+}
+
+.quiz-page-wrapper .temple-container {
+  padding-top: 0.35rem;
 }
 
 .quiz-page-wrapper.active-mode {
@@ -3254,10 +3258,39 @@ input[type="password"] {
 
 /* Banner section */
 .quiz-banner {
+  position: relative;
   text-align: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.35rem;
   width: 100%;
   box-sizing: border-box;
+  padding-top: 0.1rem;
+}
+
+.quiz-back-wrap {
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+  z-index: 2;
+}
+
+.quiz-banner-inner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 5.5rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .quiz-back-wrap {
+    position: static;
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 0.45rem;
+  }
+
+  .quiz-banner-inner {
+    padding: 0;
+  }
 }
 
 .quiz-banner-badge {
@@ -3349,6 +3382,15 @@ input[type="password"] {
 .quiz-tabs-container .card-nav-tab {
   flex-shrink: 0 !important;
   white-space: nowrap !important;
+}
+
+.quiz-tabs-container .card-nav-tab.active {
+  background: rgba(212, 175, 55, 0.14) !important;
+  color: var(--gold-radiance) !important;
+  border-color: rgba(212, 175, 55, 0.42) !important;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.14) !important;
+  font-weight: 600 !important;
+  transform: none !important;
 }
 
 .quiz-tabs-container .card-nav-tab span {
@@ -3575,6 +3617,8 @@ input[type="password"] {
 
 /* Navigation Controls in Active Quiz */
 .quiz-nav-bar {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -3587,10 +3631,13 @@ input[type="password"] {
 }
 
 .quiz-nav-btn {
+  position: relative;
+  z-index: 2;
   padding: 0.5rem 1.1rem;
   border-radius: 20px;
   font-size: clamp(0.8rem, 2vw, 0.85rem);
   white-space: nowrap;
+  pointer-events: auto;
 }
 
 /* Results View */

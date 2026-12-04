@@ -180,11 +180,21 @@ export function createApp(options: CreateAppOptions): Express {
   // 4. NoSQL injection & path traversal sanitization
   app.use(sanitizeMiddleware);
 
-  // 5. Distributed sliding-window rate limiters
+  // 5. Distributed sliding-window rate limiters (scoped cleanly so multiple concurrent students behind one IP never starve each other)
   const globalLimiter = createRateLimiter({
     windowMs: 60 * 1000,
-    maxRequests: config.NODE_ENV === 'test' ? 1000 : 120,
+    maxRequests: config.NODE_ENV === 'test' ? 1000 : 600,
     keyPrefix: 'rl:global',
+    keyGenerator: (req) => {
+      const ip = req.ip || req.socket.remoteAddress || 'unknown-client';
+      const authHeader = req.headers.authorization;
+      const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      const sessionFingerprint = bearer || req.cookies?.access_token || '';
+      if (sessionFingerprint) {
+        return `${ip}:${sessionFingerprint.slice(-16)}`;
+      }
+      return ip;
+    },
     redisClient,
     logger,
   });
@@ -192,8 +202,14 @@ export function createApp(options: CreateAppOptions): Express {
 
   const authLimiter = createRateLimiter({
     windowMs: 60 * 1000,
-    maxRequests: config.NODE_ENV === 'test' ? 1000 : 15,
+    maxRequests: config.NODE_ENV === 'test' ? 1000 : 60,
     keyPrefix: 'rl:auth',
+    keyGenerator: (req) => {
+      const ip = req.ip || req.socket.remoteAddress || 'unknown-client';
+      const email =
+        typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+      return email ? `${ip}:${email}` : ip;
+    },
     redisClient,
     logger,
     message: 'Too many authentication attempts. Please try again after 1 minute.',

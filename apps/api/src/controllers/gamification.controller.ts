@@ -7,15 +7,15 @@ import {
   SubmitJigsawSchema,
   AwardXpSchema,
 } from '@ai-gurukul/validation';
-import { BadRequestError } from '@ai-gurukul/types';
+import { BadRequestError, UnauthorizedError } from '@ai-gurukul/types';
 
 export class GamificationController {
   constructor(private service: GamificationService) {}
 
   private getUserId(req: Request): string {
-    const id = req.user?.sub || (req as any).user?.id || req.query.userId || req.body?.userId;
+    const id = req.user?.sub || (req as any).user?.id;
     if (!id) {
-      throw new BadRequestError('User ID is required');
+      throw new UnauthorizedError('Authenticated user is required');
     }
     return String(id);
   }

@@ -34,9 +34,7 @@ async function bootstrap(): Promise<void> {
     logger,
   });
 
-  try {
-    await dbService.connect();
-    // Run idempotent seeds asynchronously in background without blocking server port binding
+  const runBackgroundSeeds = () => {
     (async () => {
       try {
         await new AdminUserRepository().ensureSeededFromEnv(config.ADMIN_EMAILS).catch(() => {});
@@ -50,8 +48,17 @@ async function bootstrap(): Promise<void> {
         logger.warn({ err }, 'Background canonical seeds completed with warnings');
       }
     })();
+  };
+
+  try {
+    await dbService.connect();
+    runBackgroundSeeds();
   } catch (error) {
-    logger.warn({ error }, 'MongoDB initial connection failed; continuing in degraded mode');
+    logger.warn(
+      { error },
+      'MongoDB initial connection failed; scheduling background reconnect'
+    );
+    dbService.scheduleReconnect(3000, runBackgroundSeeds);
   }
 
   // Initialize Redis client only if explicitly configured via environment variable

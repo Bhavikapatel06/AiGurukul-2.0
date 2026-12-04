@@ -2,8 +2,17 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { QuizAnswerKeyDTO } from '@ai-gurukul/types';
 import { apiClient } from '../../lib/api';
 import { trackActivity } from '../../lib/activity';
+import { useAuth } from '../../hooks/useAuth';
+import { clearClientQuizSessionsAndCache } from '../../lib/session-cleanup';
+import {
+  getPreparedQuizSummaries,
+  findPreparedQuizEntry,
+  toClientQuizAndKey,
+  evaluateQuizLocally,
+} from '../../lib/prepared-quizzes';
 
 interface QuizSummary {
   id: string;
@@ -17,10 +26,67 @@ interface QuizSummary {
 }
 
 interface QuestionClient {
+  id?: string;
   questionIndex: number;
   questionText: string;
   options: string[];
   sourceRef?: string;
+}
+
+const QUIZ_TIME_LIMIT_SECONDS = 120;
+const getActiveQuizIdKey = (userId: string) => `aigurukul_active_quiz_id_v2_${userId}`;
+const getQuizSessionKey = (userId: string, quizId: string) =>
+  `aigurukul_quiz_session_v2_${userId}_${quizId}`;
+const getOfflineProgressKey = (userId: string) => `aigurukul_quiz_progress_v2_${userId}`;
+
+interface PersistedQuizSession {
+  userId: string;
+  quizId: string;
+  quizData?: ActiveQuiz;
+  answerKey?: QuizAnswerKeyDTO[];
+  startTimeMs: number;
+  deadlineMs: number;
+  selectedAnswers: Record<number, number>;
+  currentQuestionIdx: number;
+}
+
+interface BackendQuizSessionDTO {
+  id: string;
+  userId: string;
+  quizId: string;
+  quizTopic: string;
+  currentQuestionIdx: number;
+  selectedAnswers: Record<string, number>;
+  startTime: string;
+  expiresAt: string;
+  remainingTimeSeconds: number;
+  submissionStatus: 'in_progress' | 'submitted';
+}
+
+function formatApiErrorMessage(err?: {
+  code?: string;
+  message?: string;
+  details?: any;
+}): string {
+  if (!err) return 'Failed to process quiz request';
+  const details = err.details;
+  if (details && typeof details === 'object') {
+    const fieldMsgs: string[] = [];
+    if (details.fieldErrors && typeof details.fieldErrors === 'object') {
+      for (const [field, msgs] of Object.entries(details.fieldErrors)) {
+        if (Array.isArray(msgs) && msgs.length > 0) {
+          fieldMsgs.push(`${field}: ${msgs.join(', ')}`);
+        }
+      }
+    }
+    if (Array.isArray(details.formErrors) && details.formErrors.length > 0) {
+      fieldMsgs.push(...details.formErrors.map(String));
+    }
+    if (fieldMsgs.length > 0) {
+      return `${err.message || 'Validation error'} (${fieldMsgs.join('; ')})`;
+    }
+  }
+  return err.message || 'Failed to process quiz request';
 }
 
 interface ActiveQuiz {
@@ -32,6 +98,7 @@ interface ActiveQuiz {
   totalQuestions: number;
   questions: QuestionClient[];
   isDynamic?: boolean;
+  localAnswerKey?: QuizAnswerKeyDTO[];
 }
 
 interface AttemptAnswerResult {
@@ -43,6 +110,18 @@ interface AttemptAnswerResult {
   isCorrect: boolean;
   explanation: string;
   sourceRef?: string;
+}
+
+interface UserQuizStats {
+  totalAttempts: number;
+  passedAttempts: number;
+  averageScore: number;
+  highestScore: number;
+  chocolateRewards: number;
+  rewardedQuizIds?: string[];
+  completedQuizIds: string[];
+  passedQuizIds: string[];
+  completedQuizTitles: string[];
 }
 
 interface QuizAttemptResult {
@@ -76,6 +155,11 @@ const DOMAIN_LABELS: Record<string, { label: string; icon: string; color: string
 };
 
 export default function QuizzesPage() {
+  const { user } = useAuth();
+  const activeUserId = user?.id || null;
+  const activeUserIdRef = useRef<string | null>(activeUserId);
+  const authEpochRef = useRef<number>(0);
+
   const [quizzes, setQuizzes] = useState<QuizSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDomain, setSelectedDomain] = useState<string>('all');
@@ -86,12 +170,32 @@ export default function QuizzesPage() {
   const [activeQuiz, setActiveQuiz] = useState<ActiveQuiz | null>(null);
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [quizTimer, setQuizTimer] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState<number>(QUIZ_TIME_LIMIT_SECONDS);
+  const [quizDeadlineMs, setQuizDeadlineMs] = useState<number | null>(null);
+  const [autoSubmitted, setAutoSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showExitConfirmModal, setShowExitConfirmModal] = useState(false);
   const quizRunnerRef = useRef<HTMLDivElement | null>(null);
+  const hasSubmittedRef = useRef<boolean>(false);
+  const activeAnswerKeyRef = useRef<QuizAnswerKeyDTO[] | null>(null);
+  const quizStartTimeMsRef = useRef<number>(Date.now());
+  const submissionIdRef = useRef<string>('');
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const suppressRestoreRef = useRef<boolean>(false);
+  const exitedQuizIdsRef = useRef<Set<string>>(new Set());
+  const hasPushedQuizHistoryRef = useRef<boolean>(false);
+  const activeQuizRef = useRef<ActiveQuiz | null>(null);
+  const selectedAnswersRef = useRef<Record<number, number>>({});
 
-  // Results State
+  // Results & User Stats State (strictly isolated per authenticated user)
   const [attemptResult, setAttemptResult] = useState<QuizAttemptResult | null>(null);
+  const attemptResultRef = useRef<QuizAttemptResult | null>(null);
+  const [reviewExpanded, setReviewExpanded] = useState(false);
+  const [userQuizStats, setUserQuizStats] = useState<UserQuizStats | null>(null);
+
+  activeQuizRef.current = activeQuiz;
+  selectedAnswersRef.current = selectedAnswers;
+  attemptResultRef.current = attemptResult;
 
   // Dynamic Quiz Modal State
   const [showGenerateModal, setShowGenerateModal] = useState(false);
@@ -105,10 +209,287 @@ export default function QuizzesPage() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  // Fetch quizzes list
+  const clearPersistedQuizSession = useCallback(
+    (quizId?: string, targetUserId?: string | null) => {
+      if (typeof window === 'undefined') return;
+      const uid = targetUserId ?? activeUserIdRef.current;
+      try {
+        localStorage.removeItem('aigurukul_active_quiz_id');
+        if (uid) {
+          if (quizId) {
+            localStorage.removeItem(getQuizSessionKey(uid, quizId));
+          }
+          localStorage.removeItem(getActiveQuizIdKey(uid));
+        }
+      } catch {
+        // ignore storage errors
+      }
+    },
+    []
+  );
+
+  const persistQuizSession = useCallback(
+    (
+      quiz: ActiveQuiz,
+      deadlineMs: number,
+      answers: Record<number, number>,
+      qIdx: number,
+      startTimeMs: number,
+      answerKey?: QuizAnswerKeyDTO[] | null
+    ) => {
+      if (typeof window === 'undefined') return;
+      const uid = activeUserIdRef.current;
+      if (!uid) return;
+      try {
+        const sanitizedQuiz: ActiveQuiz = {
+          id: quiz.id,
+          title: quiz.title,
+          description: quiz.description,
+          domain: quiz.domain,
+          difficulty: quiz.difficulty,
+          totalQuestions: quiz.totalQuestions,
+          questions: quiz.questions,
+          isDynamic: quiz.isDynamic,
+        };
+        const payload: PersistedQuizSession = {
+          userId: uid,
+          quizId: quiz.id,
+          quizData: sanitizedQuiz,
+          answerKey: answerKey || undefined,
+          startTimeMs,
+          deadlineMs,
+          selectedAnswers: answers,
+          currentQuestionIdx: qIdx,
+        };
+        localStorage.setItem(getQuizSessionKey(uid, quiz.id), JSON.stringify(payload));
+        localStorage.setItem(getActiveQuizIdKey(uid), quiz.id);
+      } catch {
+        // ignore storage errors
+      }
+    },
+    []
+  );
+
+  // Strict User-Wise Isolation: reset all in-memory & active quiz state whenever user changes or logs out
+  useEffect(() => {
+    const prevUid = activeUserIdRef.current;
+    if (prevUid !== activeUserId) {
+      authEpochRef.current += 1;
+      activeUserIdRef.current = activeUserId;
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+      suppressRestoreRef.current = false;
+      exitedQuizIdsRef.current.clear();
+      hasPushedQuizHistoryRef.current = false;
+      activeAnswerKeyRef.current = null;
+      hasSubmittedRef.current = false;
+      submissionIdRef.current = '';
+      setShowExitConfirmModal(false);
+      setActiveQuiz(null);
+      setAttemptResult(null);
+      setReviewExpanded(false);
+      setSelectedAnswers({});
+      setCurrentQuestionIdx(0);
+      setQuizDeadlineMs(null);
+      setRemainingSeconds(QUIZ_TIME_LIMIT_SECONDS);
+      setAutoSubmitted(false);
+      setIsSubmitting(false);
+      setErrorMsg('');
+      setShowGenerateModal(false);
+      setQuizzes([]);
+      setUserQuizStats(null);
+    }
+  }, [activeUserId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleExplicitLogout = (e: Event) => {
+      const detail = (e as CustomEvent<{ previousUserId?: string }>).detail;
+      authEpochRef.current += 1;
+      activeUserIdRef.current = null;
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+      clearClientQuizSessionsAndCache(detail?.previousUserId);
+      suppressRestoreRef.current = false;
+      exitedQuizIdsRef.current.clear();
+      hasPushedQuizHistoryRef.current = false;
+      activeAnswerKeyRef.current = null;
+      hasSubmittedRef.current = false;
+      submissionIdRef.current = '';
+      setShowExitConfirmModal(false);
+      setActiveQuiz(null);
+      setAttemptResult(null);
+      setReviewExpanded(false);
+      setSelectedAnswers({});
+      setCurrentQuestionIdx(0);
+      setQuizDeadlineMs(null);
+      setRemainingSeconds(QUIZ_TIME_LIMIT_SECONDS);
+      setAutoSubmitted(false);
+      setIsSubmitting(false);
+      setErrorMsg('');
+      setShowGenerateModal(false);
+      setQuizzes([]);
+      setUserQuizStats(null);
+    };
+    window.addEventListener('aigurukul_user_logout', handleExplicitLogout);
+    return () => window.removeEventListener('aigurukul_user_logout', handleExplicitLogout);
+  }, []);
+
+  // Load strictly the current authenticated user's own progress & completion stats
+  const loadUserStats = useCallback(async () => {
+    const uid = activeUserIdRef.current;
+    const epoch = authEpochRef.current;
+    if (!uid) {
+      setUserQuizStats(null);
+      return;
+    }
+
+    const readLocalUserOfflineStats = (): {
+      completedIds: string[];
+      rewardedIds: string[];
+      completedTitles: string[];
+      chocolateCount: number;
+      attemptsCount: number;
+    } => {
+      if (typeof window === 'undefined') {
+        return {
+          completedIds: [],
+          rewardedIds: [],
+          completedTitles: [],
+          chocolateCount: 0,
+          attemptsCount: 0,
+        };
+      }
+      try {
+        const raw = localStorage.getItem(getOfflineProgressKey(uid));
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(parsed)) {
+          return {
+            completedIds: [],
+            rewardedIds: [],
+            completedTitles: [],
+            chocolateCount: 0,
+            attemptsCount: 0,
+          };
+        }
+        const completedIds = Array.from(
+          new Set(parsed.map((p: any) => String(p?.quizId || '')).filter(Boolean))
+        );
+        const rewardedIds = Array.from(
+          new Set(
+            parsed
+              .filter((p: any) => Boolean(p?.rewardUnlocked))
+              .map((p: any) => String(p?.quizId || ''))
+              .filter(Boolean)
+          )
+        );
+        const completedTitles = Array.from(
+          new Set(parsed.map((p: any) => String(p?.quizTitle || '')).filter(Boolean))
+        );
+        const chocolateCount = rewardedIds.length;
+        return {
+          completedIds,
+          rewardedIds,
+          completedTitles,
+          chocolateCount,
+          attemptsCount: parsed.length,
+        };
+      } catch {
+        return {
+          completedIds: [],
+          rewardedIds: [],
+          completedTitles: [],
+          chocolateCount: 0,
+          attemptsCount: 0,
+        };
+      }
+    };
+
+    const offline = readLocalUserOfflineStats();
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      setUserQuizStats({
+        totalAttempts: offline.attemptsCount,
+        passedAttempts: offline.attemptsCount,
+        averageScore: 0,
+        highestScore: 0,
+        chocolateRewards: offline.chocolateCount,
+        rewardedQuizIds: offline.rewardedIds,
+        completedQuizIds: offline.completedIds,
+        passedQuizIds: offline.completedIds,
+        completedQuizTitles: offline.completedTitles,
+      });
+      return;
+    }
+
+    try {
+      const res = await apiClient<UserQuizStats>('/quizzes/stats/me');
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      if (res.success && res.data) {
+        const mergedRewardedIds = Array.from(
+          new Set([...(res.data.rewardedQuizIds || []), ...offline.rewardedIds])
+        );
+        setUserQuizStats({
+          ...res.data,
+          rewardedQuizIds: mergedRewardedIds,
+          completedQuizIds: Array.from(
+            new Set([...(res.data.completedQuizIds || []), ...offline.completedIds])
+          ),
+          passedQuizIds: Array.from(
+            new Set([...(res.data.passedQuizIds || []), ...offline.completedIds])
+          ),
+          completedQuizTitles: Array.from(
+            new Set([...(res.data.completedQuizTitles || []), ...offline.completedTitles])
+          ),
+          chocolateRewards: Math.max(res.data.chocolateRewards || 0, mergedRewardedIds.length),
+        });
+      }
+    } catch {
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      setUserQuizStats({
+        totalAttempts: offline.attemptsCount,
+        passedAttempts: offline.attemptsCount,
+        averageScore: 0,
+        highestScore: 0,
+        chocolateRewards: offline.chocolateCount,
+        rewardedQuizIds: offline.rewardedIds,
+        completedQuizIds: offline.completedIds,
+        passedQuizIds: offline.completedIds,
+        completedQuizTitles: offline.completedTitles,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadUserStats();
+  }, [loadUserStats, activeUserId]);
+
+  // Fetch quizzes list (Online API with offline Mode A Prepared Quiz fallback)
   const loadQuizzes = useCallback(async () => {
+    const epoch = authEpochRef.current;
     setLoading(true);
     setErrorMsg('');
+
+    const fallbackPrepared = () =>
+      getPreparedQuizSummaries({
+        domain: selectedDomain,
+        difficulty: selectedDifficulty,
+        search: searchQuery,
+      });
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (authEpochRef.current === epoch) {
+        setQuizzes(fallbackPrepared());
+        setLoading(false);
+      }
+      return;
+    }
+
     try {
       let endpoint = '/quizzes?limit=100';
       if (selectedDomain === 'custom') {
@@ -120,116 +501,671 @@ export default function QuizzesPage() {
       if (searchQuery.trim()) endpoint += `&search=${encodeURIComponent(searchQuery.trim())}`;
 
       const res = await apiClient<QuizSummary[]>(endpoint);
+      if (authEpochRef.current !== epoch) return;
+
       if (res.success && res.data) {
         setQuizzes(res.data);
+      } else if (res.error?.code === 'NETWORK_ERROR') {
+        setQuizzes(fallbackPrepared());
       } else {
-        setErrorMsg(res.error?.message || 'Failed to load quizzes');
+        setErrorMsg(formatApiErrorMessage(res.error));
       }
     } catch {
-      setErrorMsg('Failed to fetch quizzes from server');
+      if (authEpochRef.current !== epoch) return;
+      setQuizzes(fallbackPrepared());
     } finally {
-      setLoading(false);
+      if (authEpochRef.current === epoch) {
+        setLoading(false);
+      }
     }
   }, [selectedDomain, selectedDifficulty, searchQuery]);
 
   useEffect(() => {
     loadQuizzes();
-  }, [loadQuizzes]);
+  }, [loadQuizzes, activeUserId]);
 
-  // Quiz timer effect
+  // Sync answer & question navigation edits to user-scoped persisted session (local + backend)
   useEffect(() => {
-    let interval: any = null;
-    if (activeQuiz && !attemptResult) {
-      interval = setInterval(() => {
-        setQuizTimer((t) => t + 1);
-      }, 1000);
-    } else {
-      clearInterval(interval);
-    }
-    return () => clearInterval(interval);
-  }, [activeQuiz, attemptResult]);
+    if (!activeQuiz || attemptResult || !quizDeadlineMs || !activeUserId) return;
+    persistQuizSession(
+      activeQuiz,
+      quizDeadlineMs,
+      selectedAnswers,
+      currentQuestionIdx,
+      quizStartTimeMsRef.current,
+      activeAnswerKeyRef.current
+    );
 
-  // Start a Quiz
-  const handleStartQuiz = async (quizId: string) => {
-    setErrorMsg('');
-    try {
-      const res = await apiClient<ActiveQuiz>(`/quizzes/${quizId}`);
-      if (res.success && res.data) {
-        setActiveQuiz(res.data);
-        trackActivity({
-          eventType: 'quiz_started',
-          feature: 'quiz',
-          entityId: quizId,
-          entityTitle: res.data.title,
-          metadata: { domain: res.data.domain, difficulty: res.data.difficulty },
-        });
-        setCurrentQuestionIdx(0);
-        setSelectedAnswers({});
-        setQuizTimer(0);
-        setAttemptResult(null);
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 50);
-      } else {
-        setErrorMsg(res.error?.message || 'Unable to load quiz details');
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+    }
+    syncTimerRef.current = setTimeout(() => {
+      if (suppressRestoreRef.current || !activeQuizRef.current) return;
+      const rem = Math.max(0, Math.ceil((quizDeadlineMs - Date.now()) / 1000));
+      const serializableAnswers: Record<string, number> = {};
+      for (const [k, v] of Object.entries(selectedAnswers)) {
+        serializableAnswers[String(k)] = v;
       }
-    } catch {
-      setErrorMsg('Failed to load quiz');
-    }
-  };
-
-  // Submit Answer & Attempt
-  const handleSubmitQuiz = async () => {
-    if (!activeQuiz) return;
-    setIsSubmitting(true);
-    setErrorMsg('');
-
-    const answersPayload = Object.entries(selectedAnswers).map(([qIdx, optIdx]) => ({
-      questionIndex: Number(qIdx),
-      selectedIndex: optIdx,
-    }));
-
-    try {
-      const res = await apiClient<QuizAttemptResult>('/quizzes/attempt', {
-        method: 'POST',
+      void apiClient('/quizzes/sessions', {
+        method: 'PUT',
         body: JSON.stringify({
           quizId: activeQuiz.id,
-          answers: answersPayload,
-          timeSpentSeconds: quizTimer,
+          quizTopic: activeQuiz.title,
+          currentQuestionIdx,
+          selectedAnswers: serializableAnswers,
+          startTimeMs: quizStartTimeMsRef.current,
+          deadlineMs: quizDeadlineMs,
+          remainingSeconds: rem,
         }),
+      }).catch(() => {});
+    }, 350);
+
+    return () => {
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+    };
+  }, [
+    activeQuiz,
+    attemptResult,
+    quizDeadlineMs,
+    selectedAnswers,
+    currentQuestionIdx,
+    activeUserId,
+    persistQuizSession,
+  ]);
+
+  // Submit Answer & Attempt (Mode A & Mode B local scoring + backend persistence when online)
+  const submitQuizAttempt = useCallback(
+    async (
+      quiz: ActiveQuiz,
+      answersSnapshot: Record<number, number>,
+      elapsedSeconds: number,
+      isAuto = false
+    ) => {
+      if (hasSubmittedRef.current) return;
+      hasSubmittedRef.current = true;
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+      setIsSubmitting(true);
+      if (isAuto) setAutoSubmitted(true);
+      setErrorMsg('');
+
+      const uid = activeUserIdRef.current;
+      const submitEpoch = authEpochRef.current;
+      const safeElapsed = Math.max(0, Math.round(elapsedSeconds));
+      const remainingAtSubmit = Math.max(0, QUIZ_TIME_LIMIT_SECONDS - safeElapsed);
+
+      if (!submissionIdRef.current) {
+        submissionIdRef.current = `${uid || 'user'}-${quiz.id}-${Date.now()}`;
+      }
+      const clientSubmissionId = submissionIdRef.current;
+
+      // Normalize full 0..N-1 payload (-1 for unanswered) & validate client-side before sending
+      const answersPayload = quiz.questions.map((q, idx) => {
+        const raw = Object.prototype.hasOwnProperty.call(answersSnapshot, idx)
+          ? answersSnapshot[idx]
+          : -1;
+        const selectedIndex =
+          typeof raw === 'number' && Number.isInteger(raw) && raw >= 0 && raw < q.options.length
+            ? raw
+            : -1;
+        return {
+          questionIndex: idx,
+          questionId: q.id,
+          selectedIndex,
+        };
       });
 
-      if (res.success && res.data) {
-        setAttemptResult(res.data);
-        trackActivity({
-          eventType: 'quiz_completed',
-          feature: 'quiz',
-          entityId: activeQuiz.id,
-          entityTitle: activeQuiz.title,
-          durationSeconds: quizTimer,
-          metadata: {
-            domain: activeQuiz.domain,
-            difficulty: activeQuiz.difficulty,
-            score: res.data.score,
-            percentage: res.data.percentage,
-            passed: res.data.passed,
-          },
-        });
-      } else {
-        setErrorMsg(res.error?.message || 'Failed to evaluate quiz submission');
+      const isPayloadValid =
+        typeof quiz.id === 'string' &&
+        quiz.id.trim().length > 0 &&
+        answersPayload.every(
+          (a) =>
+            Number.isInteger(a.questionIndex) &&
+            a.questionIndex >= 0 &&
+            Number.isInteger(a.selectedIndex) &&
+            a.selectedIndex >= -1
+        );
+
+      if (!isPayloadValid) {
+        hasSubmittedRef.current = false;
+        setIsSubmitting(false);
+        setErrorMsg('Quiz submission payload failed validation. Please verify your selections.');
+        return;
       }
-    } catch {
-      setErrorMsg('Network error submitting quiz attempt');
-    } finally {
-      setIsSubmitting(false);
+
+      // Resolve local answer key (Mode A prepared quiz OR Mode B session answer key)
+      let localKey = activeAnswerKeyRef.current;
+      if (!localKey || localKey.length !== quiz.questions.length) {
+        const prepMatch = findPreparedQuizEntry(quiz.id, quiz.title);
+        if (prepMatch) {
+          localKey = prepMatch.quiz.questions.map((q, idx) => ({
+            questionIndex: idx,
+            correctIndex: q.correctIndex,
+            explanation: q.explanation,
+            sourceRef: q.sourceRef,
+          }));
+        }
+      }
+
+      const localEvaluated = localKey
+        ? evaluateQuizLocally({
+            quiz,
+            answerKey: localKey,
+            selectedAnswers: answersSnapshot,
+            elapsedSeconds: safeElapsed,
+          })
+        : null;
+
+      const finishWithResult = (resultData: QuizAttemptResult, recordOffline = false) => {
+        if (authEpochRef.current !== submitEpoch) return;
+        if (syncTimerRef.current) {
+          clearTimeout(syncTimerRef.current);
+          syncTimerRef.current = null;
+        }
+        hasPushedQuizHistoryRef.current = false;
+        setShowExitConfirmModal(false);
+        exitedQuizIdsRef.current.add(quiz.id);
+        clearPersistedQuizSession(quiz.id, uid);
+        setQuizDeadlineMs(null);
+        setReviewExpanded(false);
+        setAttemptResult(resultData);
+
+        if (recordOffline && uid && typeof window !== 'undefined') {
+          try {
+            const raw = localStorage.getItem(getOfflineProgressKey(uid));
+            const existing = raw ? JSON.parse(raw) : [];
+            const next = Array.isArray(existing) ? existing.slice(-49) : [];
+            next.push({
+              quizId: quiz.id,
+              quizTitle: quiz.title,
+              domain: quiz.domain,
+              score: resultData.score,
+              totalQuestions: resultData.totalQuestions,
+              percentage: resultData.percentage,
+              rewardUnlocked:
+                resultData.score === resultData.totalQuestions && resultData.totalQuestions > 0,
+              completedAt: resultData.completedAt,
+            });
+            localStorage.setItem(getOfflineProgressKey(uid), JSON.stringify(next));
+          } catch {
+            // ignore storage errors
+          }
+        }
+
+        // Update current user's completion progress immediately & re-sync backend stats
+        setUserQuizStats((prev) => {
+          const base: UserQuizStats = prev || {
+            totalAttempts: 0,
+            passedAttempts: 0,
+            averageScore: 0,
+            highestScore: 0,
+            chocolateRewards: 0,
+            rewardedQuizIds: [],
+            completedQuizIds: [],
+            passedQuizIds: [],
+            completedQuizTitles: [],
+          };
+          const wonChocolate =
+            resultData.score === resultData.totalQuestions && resultData.totalQuestions > 0;
+          const prevRewarded = Array.isArray(base.rewardedQuizIds) ? base.rewardedQuizIds : [];
+          const nextRewarded = wonChocolate
+            ? Array.from(new Set([...prevRewarded, resultData.quizId || quiz.id]))
+            : prevRewarded;
+          return {
+            ...base,
+            totalAttempts: base.totalAttempts + 1,
+            passedAttempts: base.passedAttempts + (resultData.passed ? 1 : 0),
+            rewardedQuizIds: nextRewarded,
+            chocolateRewards: Math.max(base.chocolateRewards, nextRewarded.length),
+            completedQuizIds: Array.from(new Set([...base.completedQuizIds, quiz.id, resultData.quizId])),
+            passedQuizIds: resultData.passed
+              ? Array.from(new Set([...base.passedQuizIds, quiz.id, resultData.quizId]))
+              : base.passedQuizIds,
+            completedQuizTitles: Array.from(new Set([...base.completedQuizTitles, quiz.title])),
+          };
+        });
+        void loadUserStats();
+
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+          trackActivity({
+            eventType: 'quiz_completed',
+            feature: 'quiz',
+            entityId: quiz.id,
+            entityTitle: quiz.title,
+            durationSeconds: safeElapsed,
+            metadata: {
+              domain: quiz.domain,
+              difficulty: quiz.difficulty,
+              score: resultData.score,
+              percentage: resultData.percentage,
+              passed: resultData.passed,
+              autoSubmitted: isAuto,
+            },
+          });
+        }
+      };
+
+      // Mode A / Mode B complete offline support: evaluate locally with zero network errors
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (localEvaluated) {
+          finishWithResult(localEvaluated, true);
+        } else {
+          setErrorMsg(
+            'Unable to evaluate this quiz offline because no local answer key was saved for this session.'
+          );
+        }
+        setIsSubmitting(false);
+        return;
+      }
+
+      try {
+        const res = await apiClient<QuizAttemptResult>('/quizzes/attempt', {
+          method: 'POST',
+          body: JSON.stringify({
+            quizId: quiz.id,
+            answers: answersPayload,
+            timeSpentSeconds: safeElapsed,
+            submissionStatus: isAuto ? 'timed_out' : 'submitted',
+            startTimeMs: quizStartTimeMsRef.current,
+            remainingSeconds: remainingAtSubmit,
+            clientSubmissionId,
+          }),
+        });
+
+        if (authEpochRef.current !== submitEpoch) return;
+
+        if (res.success && res.data) {
+          finishWithResult(res.data, false);
+        } else if (res.error?.code === 'NETWORK_ERROR' && localEvaluated) {
+          finishWithResult(localEvaluated, true);
+        } else {
+          // Never loop on 4xx validation or timeout errors; allow manual retry only when not timed out
+          if (!isAuto && res.error?.code !== 'VALIDATION_ERROR') {
+            hasSubmittedRef.current = false;
+          }
+          setErrorMsg(formatApiErrorMessage(res.error));
+        }
+      } catch {
+        if (authEpochRef.current !== submitEpoch) return;
+        if (localEvaluated) {
+          finishWithResult(localEvaluated, true);
+        } else {
+          if (!isAuto) hasSubmittedRef.current = false;
+          setErrorMsg('Network error submitting quiz attempt');
+        }
+      } finally {
+        if (authEpochRef.current === submitEpoch) {
+          setIsSubmitting(false);
+        }
+      }
+    },
+    [clearPersistedQuizSession, loadUserStats]
+  );
+
+  // Safe Exit & Abandon Incomplete Assessment Handler (Never marks abandoned quiz as completed)
+  const requestExitAssessment = useCallback(() => {
+    setShowExitConfirmModal(true);
+  }, []);
+
+  const confirmExitAssessment = useCallback(async () => {
+    const currentQuiz = activeQuizRef.current;
+    const uid = activeUserIdRef.current;
+
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
     }
+
+    suppressRestoreRef.current = true;
+    if (currentQuiz?.id) {
+      exitedQuizIdsRef.current.add(currentQuiz.id);
+      clearPersistedQuizSession(currentQuiz.id, uid);
+    }
+
+    hasSubmittedRef.current = false;
+    activeAnswerKeyRef.current = null;
+    hasPushedQuizHistoryRef.current = false;
+    setShowExitConfirmModal(false);
+    setQuizDeadlineMs(null);
+    setSelectedAnswers({});
+    setCurrentQuestionIdx(0);
+    setAutoSubmitted(false);
+    setIsSubmitting(false);
+    setAttemptResult(null);
+    setActiveQuiz(null);
+    setErrorMsg('');
+
+    if (currentQuiz?.id && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+      await apiClient(`/quizzes/sessions/${encodeURIComponent(currentQuiz.id)}`, {
+        method: 'DELETE',
+      }).catch(() => {});
+    }
+  }, [clearPersistedQuizSession]);
+
+  // Browser Back Navigation Guard while a Quiz is Active (prevents accidental loss or loops)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!activeQuiz || attemptResult) {
+      hasPushedQuizHistoryRef.current = false;
+      return;
+    }
+
+    if (!hasPushedQuizHistoryRef.current) {
+      window.history.pushState({ aiGurukulQuizGuard: activeQuiz.id }, '');
+      hasPushedQuizHistoryRef.current = true;
+    }
+
+    const handlePopState = () => {
+      if (activeQuizRef.current && !attemptResultRef.current) {
+        window.history.pushState({ aiGurukulQuizGuard: activeQuizRef.current.id }, '');
+        setShowExitConfirmModal(true);
+      }
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [activeQuiz, attemptResult]);
+
+  const handleSubmitQuiz = useCallback(async () => {
+    if (!activeQuiz || !quizDeadlineMs) return;
+    const rem = Math.max(0, Math.ceil((quizDeadlineMs - Date.now()) / 1000));
+    const elapsed = Math.min(QUIZ_TIME_LIMIT_SECONDS, Math.max(0, QUIZ_TIME_LIMIT_SECONDS - rem));
+    await submitQuizAttempt(activeQuiz, selectedAnswers, elapsed, false);
+  }, [activeQuiz, quizDeadlineMs, selectedAnswers, submitQuizAttempt]);
+
+  // Countdown Timer Effect (1 independent interval synced via deadlineMs — never resets on Previous/Next/answer)
+  const activeQuizIdForTimer = activeQuiz?.id || null;
+  const hasAttemptResult = Boolean(attemptResult);
+  useEffect(() => {
+    if (!activeQuizIdForTimer || hasAttemptResult || !quizDeadlineMs) {
+      return;
+    }
+
+    const tick = () => {
+      const rem = Math.max(0, Math.ceil((quizDeadlineMs - Date.now()) / 1000));
+      setRemainingSeconds(rem);
+      const q = activeQuizRef.current;
+      if (rem <= 0 && q && !hasSubmittedRef.current) {
+        void submitQuizAttempt(q, selectedAnswersRef.current, QUIZ_TIME_LIMIT_SECONDS, true);
+      }
+    };
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [activeQuizIdForTimer, hasAttemptResult, quizDeadlineMs, submitQuizAttempt]);
+
+  // Restore active quiz session strictly for the current authenticated user (localStorage first, then backend DB session)
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !activeUserId ||
+      activeQuiz ||
+      attemptResult ||
+      suppressRestoreRef.current
+    ) {
+      return;
+    }
+
+    const uid = activeUserId;
+    const epoch = authEpochRef.current;
+
+    const restoreState = (params: {
+      quiz: ActiveQuiz;
+      deadlineMs: number;
+      startTimeMs: number;
+      selected: Record<number, number>;
+      qIdx: number;
+      answerKey?: QuizAnswerKeyDTO[] | null;
+    }) => {
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      const clampedDeadline = Math.min(
+        params.deadlineMs,
+        Date.now() + QUIZ_TIME_LIMIT_SECONDS * 1000
+      );
+      const rem = Math.max(0, Math.ceil((clampedDeadline - Date.now()) / 1000));
+      hasSubmittedRef.current = false;
+      submissionIdRef.current = `${uid}-${params.quiz.id}-${params.startTimeMs}`;
+      quizStartTimeMsRef.current = params.startTimeMs;
+      activeAnswerKeyRef.current = params.answerKey || null;
+      setReviewExpanded(false);
+      setActiveQuiz(params.quiz);
+      setSelectedAnswers(params.selected);
+      setCurrentQuestionIdx(
+        Math.min(Math.max(0, params.qIdx), Math.max(0, params.quiz.totalQuestions - 1))
+      );
+      setQuizDeadlineMs(clampedDeadline);
+      setRemainingSeconds(rem);
+      setAutoSubmitted(false);
+      setAttemptResult(null);
+    };
+
+    const savedQuizId = localStorage.getItem(getActiveQuizIdKey(uid));
+    if (savedQuizId) {
+      const rawSession = localStorage.getItem(getQuizSessionKey(uid, savedQuizId));
+      if (rawSession) {
+        try {
+          const parsed = JSON.parse(rawSession) as PersistedQuizSession;
+          if (parsed && parsed.userId === uid && parsed.deadlineMs) {
+            const prepMatch = findPreparedQuizEntry(savedQuizId, parsed.quizData?.title);
+            const fallbackQuiz =
+              parsed.quizData ||
+              (prepMatch ? toClientQuizAndKey(savedQuizId, prepMatch.quiz).activeQuiz : undefined);
+            const fallbackKey =
+              parsed.answerKey ||
+              (prepMatch ? toClientQuizAndKey(savedQuizId, prepMatch.quiz).answerKey : undefined);
+
+            if (fallbackQuiz) {
+              restoreState({
+                quiz: fallbackQuiz,
+                deadlineMs: parsed.deadlineMs,
+                startTimeMs: parsed.startTimeMs || Date.now(),
+                selected: parsed.selectedAnswers || {},
+                qIdx: parsed.currentQuestionIdx || 0,
+                answerKey: fallbackKey,
+              });
+              return;
+            }
+          }
+        } catch {
+          clearPersistedQuizSession(savedQuizId, uid);
+        }
+      }
+    }
+
+    // Also check backend MongoDB session if user logged back in after logout in this/another browser
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+    void (async () => {
+      const sessRes = await apiClient<BackendQuizSessionDTO | null>('/quizzes/sessions/active');
+      if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+      if (!sessRes.success || !sessRes.data) return;
+
+      const session = sessRes.data;
+      if (suppressRestoreRef.current || exitedQuizIdsRef.current.has(session.quizId)) return;
+      const expiresAtMs = new Date(session.expiresAt).getTime();
+      if (!expiresAtMs || expiresAtMs <= Date.now()) return;
+
+      const prepMatch = findPreparedQuizEntry(session.quizId, session.quizTopic);
+      let loadedQuiz: ActiveQuiz | undefined = prepMatch
+        ? toClientQuizAndKey(session.quizId, prepMatch.quiz).activeQuiz
+        : undefined;
+      const loadedKey: QuizAnswerKeyDTO[] | undefined = prepMatch
+        ? toClientQuizAndKey(session.quizId, prepMatch.quiz).answerKey
+        : undefined;
+
+      if (!loadedQuiz) {
+        const qRes = await apiClient<ActiveQuiz>(`/quizzes/${session.quizId}`);
+        if (authEpochRef.current !== epoch || activeUserIdRef.current !== uid) return;
+        if (qRes.success && qRes.data) {
+          loadedQuiz = qRes.data;
+        }
+      }
+
+      if (loadedQuiz) {
+        const numericSelected: Record<number, number> = {};
+        for (const [k, v] of Object.entries(session.selectedAnswers || {})) {
+          numericSelected[Number(k)] = v;
+        }
+        restoreState({
+          quiz: loadedQuiz,
+          deadlineMs: expiresAtMs,
+          startTimeMs: new Date(session.startTime).getTime() || Date.now(),
+          selected: numericSelected,
+          qIdx: session.currentQuestionIdx || 0,
+          answerKey: loadedKey,
+        });
+      }
+    })();
+  }, [activeUserId, activeQuiz, attemptResult, clearPersistedQuizSession]);
+
+  // Start a Quiz (Mode A Prepared offline-first OR Mode B AI quiz)
+  const handleStartQuiz = async (quizId: string, forceFresh = false, quizTitleHint?: string) => {
+    const epoch = authEpochRef.current;
+    const uid = activeUserIdRef.current;
+    setErrorMsg('');
+
+    const prepEntry = findPreparedQuizEntry(quizId, quizTitleHint);
+    let loadedQuiz: ActiveQuiz | null = null;
+    let loadedAnswerKey: QuizAnswerKeyDTO[] | null = null;
+
+    if (prepEntry) {
+      const preparedBundle = toClientQuizAndKey(quizId, prepEntry.quiz);
+      loadedQuiz = preparedBundle.activeQuiz;
+      loadedAnswerKey = preparedBundle.answerKey;
+    } else if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      try {
+        const res = await apiClient<ActiveQuiz>(`/quizzes/${quizId}`);
+        if (authEpochRef.current !== epoch) return;
+        if (res.success && res.data) {
+          loadedQuiz = res.data;
+          loadedAnswerKey = res.data.localAnswerKey || null;
+          const postPrep = findPreparedQuizEntry(quizId, res.data.title);
+          if (!loadedAnswerKey && postPrep) {
+            loadedAnswerKey = toClientQuizAndKey(quizId, postPrep.quiz).answerKey;
+          }
+        } else {
+          setErrorMsg(formatApiErrorMessage(res.error));
+          return;
+        }
+      } catch {
+        setErrorMsg('Failed to load quiz');
+        return;
+      }
+    } else {
+      setErrorMsg('This custom quiz requires an internet connection to load. Prepared quizzes are available offline.');
+      return;
+    }
+
+    if (!loadedQuiz || authEpochRef.current !== epoch) return;
+
+    suppressRestoreRef.current = false;
+    exitedQuizIdsRef.current.delete(quizId);
+    hasSubmittedRef.current = false;
+    setShowExitConfirmModal(false);
+    setAutoSubmitted(false);
+    setAttemptResult(null);
+    setReviewExpanded(false);
+
+    let existingSession: PersistedQuizSession | null = null;
+    if (!forceFresh && uid && typeof window !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(getQuizSessionKey(uid, quizId));
+        if (raw) {
+          const parsed = JSON.parse(raw) as PersistedQuizSession;
+          if (parsed && parsed.userId === uid && parsed.quizId === quizId && parsed.deadlineMs) {
+            existingSession = parsed;
+          }
+        }
+      } catch {
+        // ignore corrupted entry
+      }
+    }
+
+    const startTimeMs = existingSession?.startTimeMs || Date.now();
+    const deadlineMs = existingSession
+      ? Math.min(existingSession.deadlineMs, Date.now() + QUIZ_TIME_LIMIT_SECONDS * 1000)
+      : Date.now() + QUIZ_TIME_LIMIT_SECONDS * 1000;
+    const initialAnswers = existingSession ? existingSession.selectedAnswers || {} : {};
+    const initialQuestionIdx = existingSession
+      ? Math.min(
+          Math.max(0, existingSession.currentQuestionIdx || 0),
+          Math.max(0, loadedQuiz.totalQuestions - 1)
+        )
+      : 0;
+    const initialRemaining = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+
+    quizStartTimeMsRef.current = startTimeMs;
+    submissionIdRef.current = `${uid || 'user'}-${quizId}-${startTimeMs}`;
+    activeAnswerKeyRef.current = loadedAnswerKey || existingSession?.answerKey || null;
+
+    persistQuizSession(
+      loadedQuiz,
+      deadlineMs,
+      initialAnswers,
+      initialQuestionIdx,
+      startTimeMs,
+      activeAnswerKeyRef.current
+    );
+
+    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+      void apiClient('/quizzes/sessions', {
+        method: 'PUT',
+        body: JSON.stringify({
+          quizId,
+          quizTopic: loadedQuiz.title,
+          currentQuestionIdx: initialQuestionIdx,
+          selectedAnswers: initialAnswers,
+          startTimeMs,
+          deadlineMs,
+          remainingSeconds: initialRemaining,
+        }),
+      }).catch(() => {});
+
+      trackActivity({
+        eventType: 'quiz_started',
+        feature: 'quiz',
+        entityId: quizId,
+        entityTitle: loadedQuiz.title,
+        metadata: { domain: loadedQuiz.domain, difficulty: loadedQuiz.difficulty },
+      });
+    }
+
+    setActiveQuiz(loadedQuiz);
+    setCurrentQuestionIdx(initialQuestionIdx);
+    setSelectedAnswers(initialAnswers);
+    setQuizDeadlineMs(deadlineMs);
+    setRemainingSeconds(initialRemaining);
+
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 50);
   };
 
-  // Generate Dynamic AI Quiz grounded in RAG
+  // Generate Dynamic AI Quiz grounded in RAG (Mode B — Online generation, then local session evaluation)
   const handleGenerateAIQuiz = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    setIsGenerating(true);
     setErrorMsg('');
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setShowGenerateModal(false);
+      setErrorMsg(
+        'An internet connection is required to generate a new AI quiz. You can still take any existing prepared quiz offline.'
+      );
+      return;
+    }
+
+    const epoch = authEpochRef.current;
+    const uid = activeUserIdRef.current;
+    setIsGenerating(true);
 
     try {
       const res = await apiClient<ActiveQuiz>('/quizzes/generate', {
@@ -243,32 +1179,89 @@ export default function QuizzesPage() {
         }),
       });
 
+      if (authEpochRef.current !== epoch) return;
+
       if (res.success && res.data) {
+        const nowMs = Date.now();
+        const freshDeadline = nowMs + QUIZ_TIME_LIMIT_SECONDS * 1000;
+        suppressRestoreRef.current = false;
+        exitedQuizIdsRef.current.delete(res.data.id);
+        hasSubmittedRef.current = false;
+        quizStartTimeMsRef.current = nowMs;
+        submissionIdRef.current = `${uid || 'user'}-${res.data.id}-${nowMs}`;
+        activeAnswerKeyRef.current = res.data.localAnswerKey || null;
+
+        setShowExitConfirmModal(false);
+        setAutoSubmitted(false);
+        setReviewExpanded(false);
         setShowGenerateModal(false);
         loadQuizzes();
+        persistQuizSession(
+          res.data,
+          freshDeadline,
+          {},
+          0,
+          nowMs,
+          res.data.localAnswerKey || null
+        );
+        void apiClient('/quizzes/sessions', {
+          method: 'PUT',
+          body: JSON.stringify({
+            quizId: res.data.id,
+            quizTopic: res.data.title,
+            currentQuestionIdx: 0,
+            selectedAnswers: {},
+            startTimeMs: nowMs,
+            deadlineMs: freshDeadline,
+            remainingSeconds: QUIZ_TIME_LIMIT_SECONDS,
+          }),
+        }).catch(() => {});
+
         setActiveQuiz(res.data);
         setCurrentQuestionIdx(0);
         setSelectedAnswers({});
-        setQuizTimer(0);
+        setQuizDeadlineMs(freshDeadline);
+        setRemainingSeconds(QUIZ_TIME_LIMIT_SECONDS);
         setAttemptResult(null);
         setTimeout(() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 50);
+      } else if (res.error?.code === 'NETWORK_ERROR') {
+        setShowGenerateModal(false);
+        setErrorMsg(
+          'An internet connection is required to generate a new AI quiz. You can still take any existing prepared quiz offline.'
+        );
       } else {
-        setErrorMsg(res.error?.message || 'Failed to synthesize AI quiz grounded in RAG data');
+        setErrorMsg(formatApiErrorMessage(res.error));
       }
     } catch {
-      setErrorMsg('Error communicating with knowledge base to generate dynamic quiz');
+      if (authEpochRef.current !== epoch) return;
+      setShowGenerateModal(false);
+      setErrorMsg(
+        'An internet connection is required to generate a new AI quiz. You can still take any existing prepared quiz offline.'
+      );
     } finally {
-      setIsGenerating(false);
+      if (authEpochRef.current === epoch) {
+        setIsGenerating(false);
+      }
     }
   };
 
-  // Retry with New Dynamic Questions from RAG
+  // Retry with New Dynamic Questions from RAG (Mode B — Online generation)
   const handleRetryWithNewQuestions = async () => {
     if (!attemptResult) return;
-    setIsGenerating(true);
     setErrorMsg('');
+
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setErrorMsg(
+        'An internet connection is required to generate a new AI quiz. Use Retake Same Quiz or choose any prepared quiz offline.'
+      );
+      return;
+    }
+
+    const epoch = authEpochRef.current;
+    const uid = activeUserIdRef.current;
+    setIsGenerating(true);
 
     try {
       const res = await apiClient<ActiveQuiz>('/quizzes/generate', {
@@ -280,7 +1273,29 @@ export default function QuizzesPage() {
         }),
       });
 
+      if (authEpochRef.current !== epoch) return;
+
       if (res.success && res.data) {
+        const nowMs = Date.now();
+        const freshDeadline = nowMs + QUIZ_TIME_LIMIT_SECONDS * 1000;
+        suppressRestoreRef.current = false;
+        exitedQuizIdsRef.current.delete(res.data.id);
+        hasSubmittedRef.current = false;
+        quizStartTimeMsRef.current = nowMs;
+        submissionIdRef.current = `${uid || 'user'}-${res.data.id}-${nowMs}`;
+        activeAnswerKeyRef.current = res.data.localAnswerKey || null;
+
+        setShowExitConfirmModal(false);
+        setAutoSubmitted(false);
+        setReviewExpanded(false);
+        persistQuizSession(
+          res.data,
+          freshDeadline,
+          {},
+          0,
+          nowMs,
+          res.data.localAnswerKey || null
+        );
         setActiveQuiz(res.data);
         trackActivity({
           eventType: 'quiz_started',
@@ -291,26 +1306,37 @@ export default function QuizzesPage() {
         });
         setCurrentQuestionIdx(0);
         setSelectedAnswers({});
-        setQuizTimer(0);
+        setQuizDeadlineMs(freshDeadline);
+        setRemainingSeconds(QUIZ_TIME_LIMIT_SECONDS);
         setAttemptResult(null);
         setTimeout(() => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 50);
+      } else if (res.error?.code === 'NETWORK_ERROR') {
+        setErrorMsg(
+          'An internet connection is required to generate a new AI quiz. Use Retake Same Quiz or choose any prepared quiz offline.'
+        );
       } else {
-        setErrorMsg(res.error?.message || 'Failed to synthesize new quiz questions from knowledge base');
+        setErrorMsg(formatApiErrorMessage(res.error));
       }
     } catch {
-      setErrorMsg('Error generating new questions from the scriptural knowledge base');
+      if (authEpochRef.current !== epoch) return;
+      setErrorMsg(
+        'An internet connection is required to generate a new AI quiz. Use Retake Same Quiz or choose any prepared quiz offline.'
+      );
     } finally {
-      setIsGenerating(false);
+      if (authEpochRef.current === epoch) {
+        setIsGenerating(false);
+      }
     }
   };
 
-  // Format Timer
+  // Format Timer in strict MM:SS format (e.g. 02:00)
   const formatTime = (secs: number) => {
-    const mins = Math.floor(secs / 60);
-    const rem = secs % 60;
-    return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    const safeSecs = Math.max(0, Math.floor(secs));
+    const mins = Math.floor(safeSecs / 60);
+    const rem = safeSecs % 60;
+    return `${mins < 10 ? '0' : ''}${mins}:${rem < 10 ? '0' : ''}${rem}`;
   };
 
   return (
@@ -336,11 +1362,7 @@ export default function QuizzesPage() {
             <button
               type="button"
               suppressHydrationWarning
-              onClick={() => {
-                if (confirm('Exit assessment and return to quiz catalog?')) {
-                  setActiveQuiz(null);
-                }
-              }}
+              onClick={requestExitAssessment}
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -364,87 +1386,89 @@ export default function QuizzesPage() {
         {/* Navigation Breadcrumb & Banner - Only when NOT in active quiz mode */}
         {!activeQuiz && !attemptResult && (
           <>
-            {/* Small Single-Word Back Button */}
-            <div style={{ marginBottom: '0.75rem' }}>
-              <Link
-                href="/"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  color: 'var(--text-dust)',
-                  textDecoration: 'none',
-                  fontSize: '0.8rem',
-                  fontWeight: 500,
-                  padding: '0.25rem 0.65rem',
-                  borderRadius: '6px',
-                  background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(212, 175, 55, 0.18)',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                ← Back
-              </Link>
-            </div>
-
-            {/* Banner Section - Tightly aligned without unnecessary space */}
+            {/* Banner Section - Compact hero with left-aligned Back button */}
             <section className="quiz-banner">
-              <div className="quiz-banner-badge">
-                <span style={{ fontSize: '1rem' }}>🎯</span>
-                <span
+              {/* Small Single-Word Back Button */}
+              <div className="quiz-back-wrap">
+                <Link
+                  href="/"
                   style={{
-                    fontSize: '0.78rem',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.12em',
-                    color: 'var(--gold-sacred)',
-                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.35rem',
+                    color: 'var(--text-dust)',
+                    textDecoration: 'none',
+                    fontSize: '0.8rem',
+                    fontWeight: 500,
+                    padding: '0.25rem 0.65rem',
+                    borderRadius: '6px',
+                    background: 'rgba(255, 255, 255, 0.03)',
+                    border: '1px solid rgba(212, 175, 55, 0.18)',
+                    transition: 'all 0.2s ease',
                   }}
                 >
-                  वैदिक परीक्षा • Vedic Discernment Engine
-                </span>
+                  ← Back
+                </Link>
               </div>
-              <h1 className="quiz-banner-title gold-gradient-text">
-                Vedic Quizzes &amp; Dynamic Assessments
-              </h1>
-              <p className="quiz-banner-desc">
-                Deepen your experiential understanding of ancient wisdom. Challenge yourself with
-                curated scriptural tests or summon an AI Sage to synthesize interactive quizzes on any
-                spiritual or pragmatic topic.
-              </p>
 
-              {/* Quick Action Buttons (Compact 1-2 words) */}
-              <div className="quiz-quick-actions">
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setShowGenerateModal(true)}
-                  className="quiz-quick-action-btn"
-                  style={{
-                    background: 'linear-gradient(135deg, #D4AF37 0%, #8B6914 100%)',
-                    color: '#0D0B08',
-                    border: 'none',
-                    boxShadow: '0 4px 16px rgba(212, 175, 55, 0.3)',
-                  }}
-                >
-                  <span>✨</span> Create Quiz
-                </button>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setSelectedDomain('custom')}
-                  className="quiz-quick-action-btn"
-                  style={{
-                    background:
-                      selectedDomain === 'custom' ? 'rgba(236, 72, 153, 0.25)' : 'rgba(20, 17, 11, 0.85)',
-                    color: selectedDomain === 'custom' ? '#f472b6' : 'var(--text-vellum)',
-                    border:
-                      selectedDomain === 'custom'
-                        ? '1px solid rgba(236, 72, 153, 0.6)'
-                        : '1px solid rgba(212, 175, 55, 0.25)',
-                  }}
-                >
-                  <span>🪪</span> My Quizzes
-                </button>
+              <div className="quiz-banner-inner">
+                <div className="quiz-banner-badge">
+                  <span style={{ fontSize: '1rem' }}>🎯</span>
+                  <span
+                    style={{
+                      fontSize: '0.78rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.12em',
+                      color: 'var(--gold-sacred)',
+                      fontWeight: 600,
+                    }}
+                  >
+                    वैदिक परीक्षा • Vedic Discernment Engine
+                  </span>
+                </div>
+                <h1 className="quiz-banner-title gold-gradient-text">
+                  Vedic Quizzes &amp; Dynamic Assessments
+                </h1>
+                <p className="quiz-banner-desc">
+                  Deepen your experiential understanding of ancient wisdom. Challenge yourself with
+                  curated scriptural tests or summon an AI Sage to synthesize interactive quizzes on any
+                  spiritual or pragmatic topic.
+                </p>
+
+                {/* Quick Action Buttons (Compact 1-2 words) */}
+                <div className="quiz-quick-actions">
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setShowGenerateModal(true)}
+                    className="quiz-quick-action-btn"
+                    style={{
+                      background: 'linear-gradient(135deg, #D4AF37 0%, #8B6914 100%)',
+                      color: '#0D0B08',
+                      border: 'none',
+                      boxShadow: '0 4px 16px rgba(212, 175, 55, 0.3)',
+                    }}
+                  >
+                    <span>✨</span> Create Quiz
+                  </button>
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setSelectedDomain('custom')}
+                    className="quiz-quick-action-btn"
+                    style={{
+                      background:
+                        selectedDomain === 'custom' ? 'rgba(236, 72, 153, 0.25)' : 'rgba(20, 17, 11, 0.85)',
+                      color: selectedDomain === 'custom' ? '#f472b6' : 'var(--text-vellum)',
+                      border:
+                        selectedDomain === 'custom'
+                          ? '1px solid rgba(236, 72, 153, 0.6)'
+                          : '1px solid rgba(212, 175, 55, 0.25)',
+                    }}
+                  >
+                    <span>🪪</span> My Quizzes
+                  </button>
+                </div>
               </div>
             </section>
           </>
@@ -584,183 +1608,285 @@ export default function QuizzesPage() {
               </div>
             </div>
 
-            {/* Weak Areas if any */}
-            {attemptResult.weakAreas.length > 0 && (
+            {/* Perfect 5/5 Chocolate Reward vs Retry Message */}
+            {attemptResult.score === attemptResult.totalQuestions &&
+            attemptResult.totalQuestions > 0 ? (
               <div
-                className="quiz-weak-areas-card"
+                role="status"
                 style={{
-                  background: 'rgba(196, 107, 58, 0.1)',
-                  border: '1px solid rgba(196, 107, 58, 0.3)',
-                  padding: 'clamp(0.85rem, 2vw, 1.25rem)',
-                  borderRadius: '8px',
-                  marginBottom: 'clamp(1.25rem, 3vw, 2.25rem)',
+                  background: 'rgba(212, 175, 55, 0.14)',
+                  border: '1px solid rgba(212, 175, 55, 0.5)',
+                  color: 'var(--gold-radiance)',
+                  padding: '0.95rem 1.25rem',
+                  borderRadius: '10px',
+                  marginBottom: '1.5rem',
+                  textAlign: 'center',
+                  fontWeight: 600,
+                  fontSize: '0.96rem',
                 }}
               >
-                <div
-                  style={{
-                    fontSize: 'clamp(0.82rem, 1.9vw, 0.9rem)',
-                    fontWeight: 600,
-                    color: 'var(--accent-chanakya)',
-                    marginBottom: '0.5rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <span>🔍</span> Areas Recommended for Deeper Reflection:
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-                  {attemptResult.weakAreas.map((w, idx) => (
-                    <span
-                      key={idx}
-                      style={{
-                        background: 'rgba(13, 11, 8, 0.6)',
-                        border: '1px solid rgba(196, 107, 58, 0.4)',
-                        color: 'var(--text-vellum)',
-                        fontSize: 'clamp(0.76rem, 1.8vw, 0.85rem)',
-                        padding: '0.25rem 0.65rem',
-                        borderRadius: '20px',
-                      }}
-                    >
-                      {w}
-                    </span>
-                  ))}
-                </div>
+                🍫 Chocolate Reward Unlocked! Congratulations on scoring{' '}
+                {attemptResult.score}/{attemptResult.totalQuestions} — sweet mastery of Vedic wisdom!
+              </div>
+            ) : (
+              <div
+                role="status"
+                style={{
+                  background: 'rgba(196, 107, 58, 0.12)',
+                  border: '1px solid rgba(196, 107, 58, 0.35)',
+                  color: 'var(--text-vellum)',
+                  padding: '0.9rem 1.2rem',
+                  borderRadius: '10px',
+                  marginBottom: '1.5rem',
+                  textAlign: 'center',
+                  fontSize: '0.92rem',
+                }}
+              >
+                {autoSubmitted ? '⏰ Time expired at 00:00! ' : ''}
+                Try Again — score {attemptResult.totalQuestions}/{attemptResult.totalQuestions} to
+                earn your chocolate reward!
               </div>
             )}
 
-            {/* Detailed Question Review */}
-            <h3
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.05rem, 2.6vw, 1.35rem)',
-                color: 'var(--gold-sacred)',
-                marginBottom: 'clamp(0.85rem, 2vw, 1.25rem)',
-                borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
-                paddingBottom: '0.5rem',
-                wordBreak: 'break-word',
-              }}
-            >
-              Detailed Question Analysis & Scriptural Commentary
-            </h3>
+            {/* Collapsible Review Questions & Answers Dropdown (Collapsed by Default) */}
+            <div style={{ marginBottom: '1.5rem' }}>
+              <button
+                type="button"
+                aria-expanded={reviewExpanded}
+                onClick={() => setReviewExpanded((prev) => !prev)}
+                style={{
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.75rem',
+                  background: 'rgba(212, 175, 55, 0.08)',
+                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  borderRadius: '10px',
+                  padding: '0.9rem 1.15rem',
+                  color: 'var(--gold-sacred)',
+                  fontFamily: 'var(--font-serif)',
+                  fontSize: 'clamp(0.95rem, 2.3vw, 1.1rem)',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+              >
+                <span>Review Questions &amp; Answers</span>
+                <span style={{ fontSize: '0.9rem', flexShrink: 0 }}>
+                  {reviewExpanded ? '▲' : '▼'}
+                </span>
+              </button>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(0.85rem, 2vw, 1.25rem)' }}>
-              {attemptResult.answers.map((a, idx) => (
-                <div
-                  key={idx}
-                  className="quiz-review-item"
-                  style={{
-                    border: `1px solid ${a.isCorrect ? 'rgba(72, 187, 120, 0.3)' : 'rgba(229, 62, 62, 0.3)'}`,
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      marginBottom: '0.75rem',
-                      flexWrap: 'wrap',
-                      gap: '0.4rem',
-                    }}
-                  >
-                    <span
+              {reviewExpanded && (
+                <div style={{ marginTop: '1.15rem' }}>
+                  {attemptResult.weakAreas.length > 0 && (
+                    <div
+                      className="quiz-weak-areas-card"
                       style={{
-                        fontSize: '0.85rem',
-                        fontWeight: 700,
-                        color: a.isCorrect ? '#48bb78' : '#e53e3e',
+                        background: 'rgba(196, 107, 58, 0.1)',
+                        border: '1px solid rgba(196, 107, 58, 0.3)',
+                        padding: 'clamp(0.85rem, 2vw, 1.25rem)',
+                        borderRadius: '8px',
+                        marginBottom: '1.15rem',
                       }}
                     >
-                      {a.isCorrect ? '✓ CORRECT' : '✗ INCORRECT'} • Question {idx + 1}
-                    </span>
-                    {a.sourceRef && (
-                      <span
+                      <div
                         style={{
-                          fontSize: '0.8rem',
-                          background: 'rgba(212, 175, 55, 0.1)',
-                          color: 'var(--gold-sacred)',
-                          padding: '0.2rem 0.6rem',
-                          borderRadius: '12px',
+                          fontSize: 'clamp(0.82rem, 1.9vw, 0.9rem)',
+                          fontWeight: 600,
+                          color: 'var(--accent-chanakya)',
+                          marginBottom: '0.5rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.5rem',
+                          flexWrap: 'wrap',
                         }}
                       >
-                        📜 {a.sourceRef}
-                      </span>
-                    )}
-                  </div>
+                        <span>🔍</span> Areas Recommended for Deeper Reflection:
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                        {attemptResult.weakAreas.map((w, idx) => (
+                          <span
+                            key={idx}
+                            style={{
+                              background: 'rgba(13, 11, 8, 0.6)',
+                              border: '1px solid rgba(196, 107, 58, 0.4)',
+                              color: 'var(--text-vellum)',
+                              fontSize: 'clamp(0.76rem, 1.8vw, 0.85rem)',
+                              padding: '0.25rem 0.65rem',
+                              borderRadius: '20px',
+                            }}
+                          >
+                            {w}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                  <p style={{ fontWeight: 600, fontSize: 'clamp(0.92rem, 2vw, 1rem)', marginBottom: '1rem', lineHeight: 1.45, wordBreak: 'break-word' }}>
-                    {a.questionText}
-                  </p>
-
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.5rem',
-                      marginBottom: '1rem',
-                    }}
-                  >
-                    {a.options.map((opt, oIdx) => {
-                      const isChosen = a.selectedIndex === oIdx;
-                      const isAnswer = a.correctIndex === oIdx;
-                      let bg = 'rgba(255, 255, 255, 0.02)';
-                      let border = 'rgba(212, 175, 55, 0.1)';
-                      let color = 'var(--text-vellum)';
-
-                      if (isAnswer) {
-                        bg = 'rgba(72, 187, 120, 0.15)';
-                        border = '#48bb78';
-                        color = '#68d391';
-                      } else if (isChosen && !isAnswer) {
-                        bg = 'rgba(229, 62, 62, 0.15)';
-                        border = '#e53e3e';
-                        color = '#fc8181';
-                      }
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(0.85rem, 2vw, 1.25rem)' }}>
+                    {attemptResult.answers.map((a, idx) => {
+                      const hasChosen = a.selectedIndex >= 0 && a.selectedIndex < a.options.length;
+                      const selectedText = hasChosen
+                        ? `${['A', 'B', 'C', 'D'][a.selectedIndex] || `${a.selectedIndex + 1}`}. ${a.options[a.selectedIndex]}`
+                        : 'Not Answered';
+                      const correctText =
+                        a.correctIndex >= 0 && a.correctIndex < a.options.length
+                          ? `${['A', 'B', 'C', 'D'][a.correctIndex] || `${a.correctIndex + 1}`}. ${a.options[a.correctIndex]}`
+                          : '';
 
                       return (
                         <div
-                          key={oIdx}
-                          className="quiz-review-option-row"
+                          key={idx}
+                          className="quiz-review-item"
                           style={{
-                            background: bg,
-                            border: `1px solid ${border}`,
-                            color: color,
+                            border: `1px solid ${a.isCorrect ? 'rgba(72, 187, 120, 0.3)' : 'rgba(229, 62, 62, 0.3)'}`,
                           }}
                         >
-                          <span style={{ wordBreak: 'break-word', flex: 1, minWidth: 0 }}>{opt}</span>
-                          {isAnswer && (
-                            <span style={{ fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                              CORRECT ANSWER
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'space-between',
+                              marginBottom: '0.75rem',
+                              flexWrap: 'wrap',
+                              gap: '0.4rem',
+                            }}
+                          >
+                            <span
+                              style={{
+                                fontSize: '0.85rem',
+                                fontWeight: 700,
+                                color: a.isCorrect ? '#48bb78' : '#e53e3e',
+                              }}
+                            >
+                              {a.isCorrect ? '✓ CORRECT' : '✗ INCORRECT'} • Question {idx + 1}
                             </span>
-                          )}
-                          {isChosen && !isAnswer && (
-                            <span style={{ fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                              YOUR CHOICE
+                            {a.sourceRef && (
+                              <span
+                                style={{
+                                  fontSize: '0.8rem',
+                                  background: 'rgba(212, 175, 55, 0.1)',
+                                  color: 'var(--gold-sacred)',
+                                  padding: '0.2rem 0.6rem',
+                                  borderRadius: '12px',
+                                }}
+                              >
+                                📜 {a.sourceRef}
+                              </span>
+                            )}
+                          </div>
+
+                          <p style={{ fontWeight: 600, fontSize: 'clamp(0.92rem, 2vw, 1rem)', marginBottom: '0.75rem', lineHeight: 1.45, wordBreak: 'break-word' }}>
+                            {a.questionText}
+                          </p>
+
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '0.35rem',
+                              marginBottom: '0.85rem',
+                              padding: '0.6rem 0.85rem',
+                              borderRadius: '8px',
+                              background: 'rgba(13, 11, 8, 0.55)',
+                              border: '1px solid rgba(212, 175, 55, 0.15)',
+                              fontSize: '0.85rem',
+                            }}
+                          >
+                            <div>
+                              <strong style={{ color: a.isCorrect ? '#68d391' : '#fc8181' }}>
+                                Your Answer:{' '}
+                              </strong>
+                              <span style={{ color: hasChosen ? 'var(--text-vellum)' : '#fc8181' }}>
+                                {selectedText}
+                              </span>
+                            </div>
+                            <div>
+                              <strong style={{ color: '#68d391' }}>Correct Answer: </strong>
+                              <span style={{ color: '#68d391' }}>{correctText}</span>
+                            </div>
+                          </div>
+
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: '0.5rem',
+                              marginBottom: '1rem',
+                            }}
+                          >
+                            {a.options.map((opt, oIdx) => {
+                              const isChosen = a.selectedIndex === oIdx;
+                              const isAnswer = a.correctIndex === oIdx;
+                              let bg = 'rgba(255, 255, 255, 0.02)';
+                              let border = 'rgba(212, 175, 55, 0.1)';
+                              let color = 'var(--text-vellum)';
+
+                              if (isAnswer) {
+                                bg = 'rgba(72, 187, 120, 0.15)';
+                                border = '#48bb78';
+                                color = '#68d391';
+                              } else if (isChosen && !isAnswer) {
+                                bg = 'rgba(229, 62, 62, 0.15)';
+                                border = '#e53e3e';
+                                color = '#fc8181';
+                              }
+
+                              return (
+                                <div
+                                  key={oIdx}
+                                  className="quiz-review-option-row"
+                                  style={{
+                                    background: bg,
+                                    border: `1px solid ${border}`,
+                                    color: color,
+                                  }}
+                                >
+                                  <span style={{ wordBreak: 'break-word', flex: 1, minWidth: 0 }}>
+                                    <strong style={{ marginRight: '0.4rem' }}>
+                                      {['A', 'B', 'C', 'D'][oIdx] || `${oIdx + 1}`}.
+                                    </strong>
+                                    {opt}
+                                  </span>
+                                  {isAnswer && (
+                                    <span style={{ fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                                      CORRECT ANSWER
+                                    </span>
+                                  )}
+                                  {isChosen && !isAnswer && (
+                                    <span style={{ fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
+                                      YOUR CHOICE
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          <div
+                            style={{
+                              background: 'rgba(33, 29, 18, 0.7)',
+                              borderLeft: '3px solid var(--gold-sacred)',
+                              padding: '0.75rem 1rem',
+                              fontSize: 'clamp(0.82rem, 1.8vw, 0.88rem)',
+                              color: 'var(--text-vellum)',
+                              lineHeight: 1.5,
+                              wordBreak: 'break-word',
+                            }}
+                          >
+                            <span style={{ color: 'var(--gold-sacred)', fontWeight: 600 }}>
+                              Commentary:{' '}
                             </span>
-                          )}
+                            {a.explanation}
+                          </div>
                         </div>
                       );
                     })}
                   </div>
-
-                  <div
-                    style={{
-                      background: 'rgba(33, 29, 18, 0.7)',
-                      borderLeft: '3px solid var(--gold-sacred)',
-                      padding: '0.75rem 1rem',
-                      fontSize: 'clamp(0.82rem, 1.8vw, 0.88rem)',
-                      color: 'var(--text-vellum)',
-                      lineHeight: 1.5,
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    <span style={{ color: 'var(--gold-sacred)', fontWeight: 600 }}>
-                      Commentary:{' '}
-                    </span>
-                    {a.explanation}
-                  </div>
                 </div>
-              ))}
+              )}
             </div>
 
             {/* Result Action Buttons */}
@@ -779,7 +1905,7 @@ export default function QuizzesPage() {
                 type="button"
                 suppressHydrationWarning
                 onClick={() => {
-                  if (activeQuiz) handleStartQuiz(activeQuiz.id);
+                  if (activeQuiz) handleStartQuiz(activeQuiz.id, true, activeQuiz.title);
                 }}
                 className="quiz-result-btn"
                 style={{
@@ -851,10 +1977,47 @@ export default function QuizzesPage() {
                   {activeQuiz.title}
                 </h2>
               </div>
-              <div className="quiz-timer-pill">
-                ⏱️ {formatTime(quizTimer)}
+              <div
+                className="quiz-timer-pill"
+                role="timer"
+                aria-live="off"
+                style={{
+                  borderColor:
+                    remainingSeconds <= 35 && remainingSeconds > 0
+                      ? 'rgba(245, 158, 11, 0.75)'
+                      : undefined,
+                  color:
+                    remainingSeconds <= 35 && remainingSeconds > 0
+                      ? '#FCD34D'
+                      : undefined,
+                  background:
+                    remainingSeconds <= 35 && remainingSeconds > 0
+                      ? 'rgba(245, 158, 11, 0.14)'
+                      : undefined,
+                }}
+              >
+                ⏱️ {formatTime(remainingSeconds)}
               </div>
             </div>
+
+            {remainingSeconds > 0 && remainingSeconds <= 35 && (
+              <div
+                role="status"
+                style={{
+                  marginBottom: '0.75rem',
+                  padding: '0.5rem 0.85rem',
+                  borderRadius: '8px',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
+                  textAlign: 'center',
+                  background: 'rgba(245, 158, 11, 0.14)',
+                  border: '1px solid rgba(245, 158, 11, 0.45)',
+                  color: '#FCD34D',
+                }}
+              >
+                {`⚠️ Warning: ${formatTime(remainingSeconds)} remaining! Complete your quiz before time expires.`}
+              </div>
+            )}
 
             {/* Progress Bar - Compact */}
             <div style={{ marginBottom: '0.85rem' }}>
@@ -921,17 +2084,22 @@ export default function QuizzesPage() {
                 <div className="quiz-options-grid">
                   {activeQuiz.questions[currentQuestionIdx].options.map((opt, oIdx) => {
                     const isSelected = selectedAnswers[currentQuestionIdx] === oIdx;
+                    const isLocked = remainingSeconds <= 0 || isSubmitting;
                     return (
                       <div
                         key={oIdx}
                         onClick={() => {
+                          if (isLocked) return;
                           setSelectedAnswers({
                             ...selectedAnswers,
                             [currentQuestionIdx]: oIdx,
                           });
                         }}
+                        aria-disabled={isLocked}
                         className="quiz-option-item"
                         style={{
+                          cursor: isLocked ? 'not-allowed' : 'pointer',
+                          opacity: isLocked && !isSelected ? 0.65 : 1,
                           background: isSelected
                             ? 'rgba(212, 175, 55, 0.18)'
                             : 'rgba(13, 11, 8, 0.65)',
@@ -969,6 +2137,9 @@ export default function QuizzesPage() {
                             fontWeight: isSelected ? 600 : 400,
                           }}
                         >
+                          <strong style={{ marginRight: '0.45rem', color: 'var(--gold-sacred)' }}>
+                            {['A', 'B', 'C', 'D'][oIdx] || `${oIdx + 1}`}.
+                          </strong>
                           {opt}
                         </span>
                       </div>
@@ -981,14 +2152,15 @@ export default function QuizzesPage() {
                   <button
                     type="button"
                     suppressHydrationWarning
-                    disabled={currentQuestionIdx === 0}
-                    onClick={() => setCurrentQuestionIdx((i) => i - 1)}
+                    disabled={currentQuestionIdx <= 0}
+                    onClick={() => setCurrentQuestionIdx((i) => Math.max(0, i - 1))}
                     className="quiz-nav-btn"
                     style={{
                       background: 'transparent',
                       border: '1px solid rgba(212, 175, 55, 0.25)',
-                      color: currentQuestionIdx === 0 ? 'var(--text-dust)' : 'var(--text-vellum)',
-                      cursor: currentQuestionIdx === 0 ? 'not-allowed' : 'pointer',
+                      color: currentQuestionIdx <= 0 ? 'var(--text-dust)' : 'var(--text-vellum)',
+                      cursor: currentQuestionIdx <= 0 ? 'not-allowed' : 'pointer',
+                      opacity: currentQuestionIdx <= 0 ? 0.55 : 1,
                     }}
                   >
                     ← Previous
@@ -998,11 +2170,7 @@ export default function QuizzesPage() {
                     <button
                       type="button"
                       suppressHydrationWarning
-                      onClick={() => {
-                        if (confirm('Cancel assessment and return to catalog?')) {
-                          setActiveQuiz(null);
-                        }
-                      }}
+                      onClick={requestExitAssessment}
                       style={{
                         background: 'transparent',
                         border: 'none',
@@ -1019,7 +2187,11 @@ export default function QuizzesPage() {
                       <button
                         type="button"
                         suppressHydrationWarning
-                        onClick={() => setCurrentQuestionIdx((i) => i + 1)}
+                        onClick={() =>
+                          setCurrentQuestionIdx((i) =>
+                            Math.min(activeQuiz.totalQuestions - 1, i + 1)
+                          )
+                        }
                         className="gold-button quiz-nav-btn"
                         style={{
                           padding: '0.55rem 1.4rem',
@@ -1161,6 +2333,46 @@ export default function QuizzesPage() {
             </div>
 
             {/* Quiz Cards Grid */}
+            {!loading && activeUserId && quizzes.length > 0 && (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '0.5rem',
+                  marginBottom: '1rem',
+                  padding: '0.55rem 0.9rem',
+                  borderRadius: '10px',
+                  background: 'rgba(212, 175, 55, 0.06)',
+                  border: '1px solid rgba(212, 175, 55, 0.18)',
+                  fontSize: '0.82rem',
+                  color: 'var(--text-vellum)',
+                }}
+              >
+                <span>
+                  Completed Quizzes:{' '}
+                  <strong style={{ color: 'var(--gold-radiance)' }}>
+                    {
+                      quizzes.filter(
+                        (q) =>
+                          Boolean(userQuizStats) &&
+                          (userQuizStats!.completedQuizIds.includes(q.id) ||
+                            userQuizStats!.completedQuizTitles.includes(q.title))
+                      ).length
+                    }
+                    /{quizzes.length}
+                  </strong>
+                </span>
+                <span>
+                  🍫 Chocolate Rewards:{' '}
+                  <strong style={{ color: 'var(--gold-radiance)' }}>
+                    {userQuizStats?.chocolateRewards || 0}
+                  </strong>
+                </span>
+              </div>
+            )}
+
             {loading ? (
               <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-dust)' }}>
                 <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🕉️</div>
@@ -1212,6 +2424,11 @@ export default function QuizzesPage() {
               <div className="quiz-catalog-grid">
                 {quizzes.map((quiz) => {
                   const domainMeta = DOMAIN_LABELS[quiz.domain] || DOMAIN_LABELS.general;
+                  const isCompletedByUser = Boolean(
+                    userQuizStats &&
+                      (userQuizStats.completedQuizIds.includes(quiz.id) ||
+                        userQuizStats.completedQuizTitles.includes(quiz.title))
+                  );
                   const isUserCreated =
                     quiz.isDynamic ||
                     quiz.domain === 'custom' ||
@@ -1229,7 +2446,7 @@ export default function QuizzesPage() {
                           ? '0 10px 32px -4px rgba(0, 0, 0, 0.65), 0 0 20px rgba(236, 72, 153, 0.2)'
                           : `0 10px 32px -4px rgba(0, 0, 0, 0.65), 0 0 20px ${domainMeta.color}15`,
                       }}
-                      onClick={() => handleStartQuiz(quiz.id)}
+                      onClick={() => handleStartQuiz(quiz.id, false, quiz.title)}
                     >
                       <div>
                         {/* Domain Badge & Difficulty */}
@@ -1359,15 +2576,32 @@ export default function QuizzesPage() {
                           gap: '0.5rem',
                         }}
                       >
-                        <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>
-                          📝 {quiz.questionCount} Questions
-                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>
+                            📝 {quiz.questionCount} Questions
+                          </span>
+                          {isCompletedByUser && (
+                            <span
+                              style={{
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
+                                color: '#68d391',
+                                background: 'rgba(72, 187, 120, 0.14)',
+                                border: '1px solid rgba(72, 187, 120, 0.35)',
+                                padding: '0.12rem 0.48rem',
+                                borderRadius: '9999px',
+                              }}
+                            >
+                              ✓ Completed
+                            </span>
+                          )}
+                        </div>
                         <button
                           type="button"
                           suppressHydrationWarning
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleStartQuiz(quiz.id);
+                            handleStartQuiz(quiz.id, false, quiz.title);
                           }}
                           className="btn-outline-sacred card-action-link"
                           style={{
@@ -1702,6 +2936,94 @@ export default function QuizzesPage() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            EXIT ASSESSMENT CONFIRMATION MODAL
+        ========================================================================== */}
+        {showExitConfirmModal && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm exit assessment"
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.82)',
+              backdropFilter: 'blur(6px)',
+              zIndex: 10000,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '1rem',
+            }}
+            onClick={() => setShowExitConfirmModal(false)}
+          >
+            <div
+              className="temple-card"
+              style={{
+                maxWidth: '420px',
+                width: '100%',
+                background: '#16130B',
+                border: '1.5px solid #D4AF37',
+                borderRadius: '16px',
+                padding: '1.5rem',
+                boxShadow: '0 18px 50px rgba(0, 0, 0, 0.9)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <h3
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  color: 'var(--gold-radiance)',
+                  fontSize: '1.15rem',
+                  marginTop: 0,
+                  marginBottom: '0.55rem',
+                }}
+              >
+                Leave Assessment?
+              </h3>
+              <p
+                style={{
+                  color: 'var(--text-dust)',
+                  fontSize: '0.9rem',
+                  lineHeight: 1.5,
+                  marginBottom: '1.25rem',
+                }}
+              >
+                Are you sure you want to leave and return to the Quiz Catalog? This incomplete attempt will not be marked as completed.
+              </p>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  onClick={() => setShowExitConfirmModal(false)}
+                  style={{
+                    background: 'transparent',
+                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    color: 'var(--text-vellum)',
+                    padding: '0.5rem 1rem',
+                    borderRadius: '20px',
+                    fontSize: '0.85rem',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void confirmExitAssessment()}
+                  className="gold-button"
+                  style={{
+                    padding: '0.5rem 1.15rem',
+                    borderRadius: '20px',
+                    fontSize: '0.85rem',
+                  }}
+                >
+                  Confirm Exit
+                </button>
+              </div>
             </div>
           </div>
         )}

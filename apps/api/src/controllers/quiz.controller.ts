@@ -3,6 +3,7 @@ import { QuizService } from '../services/quiz.service.js';
 import {
   CreateQuizDTO,
   GenerateDynamicQuizInput,
+  SaveQuizSessionInput,
   SubmitQuizAttemptInput,
   QuizFilterParams,
 } from '@ai-gurukul/types';
@@ -25,7 +26,11 @@ export class QuizController {
         page: req.query.page ? Number(req.query.page) : undefined,
       };
 
-      const result = await this.quizService.getQuizzes(filterParams);
+      const result = await this.quizService.getQuizzes(
+        filterParams,
+        req.user?.sub,
+        req.user?.role
+      );
 
       res.status(200).json({
         success: true,
@@ -45,7 +50,7 @@ export class QuizController {
   public getQuiz = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { id } = req.params;
-      const quiz = await this.quizService.getQuizById(id);
+      const quiz = await this.quizService.getQuizById(id, req.user?.sub, req.user?.role);
 
       res.status(200).json({
         success: true,
@@ -59,7 +64,7 @@ export class QuizController {
   public createQuiz = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const body = req.body as CreateQuizDTO;
-      const created = await this.quizService.createQuiz(body);
+      const created = await this.quizService.createQuiz(body, req.user?.sub, req.user?.role);
 
       res.status(201).json({
         success: true,
@@ -78,7 +83,7 @@ export class QuizController {
   ): Promise<void> => {
     try {
       const body = req.body as GenerateDynamicQuizInput;
-      const generated = await this.quizService.generateDynamicQuiz(body);
+      const generated = await this.quizService.generateDynamicQuiz(body, req.user?.sub);
 
       res.status(201).json({
         success: true,
@@ -95,7 +100,7 @@ export class QuizController {
       const body = req.body as SubmitQuizAttemptInput;
       const userId = req.user?.sub;
 
-      const attemptResult = await this.quizService.submitAttempt(body, userId);
+      const attemptResult = await this.quizService.submitAttempt(body, userId, req.user?.role);
 
       res.status(200).json({
         success: true,
@@ -136,7 +141,7 @@ export class QuizController {
   public getAttempt = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { id } = req.params;
-      const attempt = await this.quizService.getAttemptById(id);
+      const attempt = await this.quizService.getAttemptById(id, req.user?.sub, req.user?.role);
 
       res.status(200).json({
         success: true,
@@ -161,6 +166,57 @@ export class QuizController {
         success: true,
         data: stats,
       });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public getActiveSession = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const userId = req.user?.sub;
+      if (!userId) {
+        res.status(401).json({ success: false, message: 'Authentication required' });
+        return;
+      }
+
+      const session = await this.quizService.getActiveQuizSession(userId);
+      res.status(200).json({ success: true, data: session });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public saveSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = req.user?.sub;
+      if (!userId) {
+        res.status(401).json({ success: false, message: 'Authentication required' });
+        return;
+      }
+
+      const body = req.body as SaveQuizSessionInput;
+      const session = await this.quizService.saveQuizSession(userId, body);
+      res.status(200).json({ success: true, data: session });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public deleteSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = req.user?.sub;
+      if (!userId) {
+        res.status(401).json({ success: false, message: 'Authentication required' });
+        return;
+      }
+
+      const { quizId } = req.params;
+      await this.quizService.deleteQuizSession(userId, quizId);
+      res.status(200).json({ success: true });
     } catch (err) {
       next(err);
     }

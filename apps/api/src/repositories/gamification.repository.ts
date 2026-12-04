@@ -33,23 +33,33 @@ export class GamificationRepository {
         status: 'available',
       }));
 
-      profile = await GamificationProfileModel.create({
-        userId: objectId,
-        xp: 0,
-        coins: 100, // Welcome coins
-        level: 'Seeker',
-        stats: {
-          questsCompleted: 0,
-          puzzlesSolved: 0,
-          itemsPurchased: 0,
-          streakDays: 1,
-          lastActiveDate: new Date().toISOString().split('T')[0],
-        },
-        badges: ['Sadhaka Initiation'],
-        inventory: [],
-        activeQuests: starterQuests,
-        puzzleHistory: [],
-      });
+      try {
+        profile = await GamificationProfileModel.create({
+          userId: objectId,
+          xp: 0,
+          coins: 100, // Welcome coins
+          level: 'Seeker',
+          stats: {
+            questsCompleted: 0,
+            puzzlesSolved: 0,
+            itemsPurchased: 0,
+            streakDays: 1,
+            lastActiveDate: new Date().toISOString().split('T')[0],
+          },
+          badges: ['Sadhaka Initiation'],
+          inventory: [],
+          activeQuests: starterQuests,
+          puzzleHistory: [],
+        });
+      } catch (err: any) {
+        // Handle concurrent profile initialization race for the same userId
+        if (err?.code === 11000) {
+          profile = await GamificationProfileModel.findOne({ userId: objectId });
+          if (!profile) throw err;
+        } else {
+          throw err;
+        }
+      }
     }
 
     return profile;
@@ -106,25 +116,50 @@ export class GamificationRepository {
     const rewardXp = quest.rewardXp;
     const rewardCoins = quest.rewardCoins;
     const rewardBadge = quest.rewardBadge;
+    const now = new Date();
 
-    quest.status = 'claimed';
-    quest.currentCount = quest.targetCount;
-    quest.completedAt = new Date();
-    quest.claimedAt = new Date();
-
-    profile.xp += rewardXp;
-    profile.coins += rewardCoins;
-    profile.stats.questsCompleted += 1;
-
-    const levelInfo = calculateGurukulLevel(profile.xp);
-    profile.level = levelInfo.level;
-
-    if (rewardBadge && !profile.badges.includes(rewardBadge)) {
-      profile.badges.push(rewardBadge);
+    const updateQuery: Record<string, any> = {
+      $set: {
+        'activeQuests.$.status': 'claimed',
+        'activeQuests.$.currentCount': quest.targetCount,
+        'activeQuests.$.completedAt': now,
+        'activeQuests.$.claimedAt': now,
+      },
+      $inc: {
+        xp: rewardXp,
+        coins: rewardCoins,
+        'stats.questsCompleted': 1,
+      },
+    };
+    if (rewardBadge) {
+      updateQuery.$addToSet = { badges: rewardBadge };
     }
 
-    await profile.save();
-    return { profile, rewardXp, rewardCoins, rewardBadge };
+    const claimedProfile = await GamificationProfileModel.findOneAndUpdate(
+      {
+        _id: profile._id,
+        activeQuests: {
+          $elemMatch: {
+            questId: quest.questId,
+            status: { $ne: 'claimed' },
+          },
+        },
+      },
+      updateQuery,
+      { new: true }
+    );
+
+    if (!claimedProfile) {
+      throw new Error(`Quest ${quest.title} has already been claimed.`);
+    }
+
+    const levelInfo = calculateGurukulLevel(claimedProfile.xp);
+    if (claimedProfile.level !== levelInfo.level) {
+      claimedProfile.level = levelInfo.level;
+      await claimedProfile.save();
+    }
+
+    return { profile: claimedProfile, rewardXp, rewardCoins, rewardBadge };
   }
 
   async buyBazaarItem(userId: string, item: BazaarItemDTO): Promise<IGamificationProfileDocument> {

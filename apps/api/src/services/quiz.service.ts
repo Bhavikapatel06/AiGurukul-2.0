@@ -6,14 +6,19 @@ import {
   QuizDTO,
   QuizFilterParams,
   QuizQuestionDTO,
+  QuizSessionDTO,
   QuizSummaryDTO,
+  SaveQuizSessionInput,
   SubmitQuizAttemptInput,
   BadRequestError,
+  ForbiddenError,
   NotFoundError,
+  UnauthorizedError,
   QuizDomain,
 } from '@ai-gurukul/types';
 import { QuizRepository } from '../repositories/quiz.repository.js';
 import { QuizAttemptRepository } from '../repositories/quiz-attempt.repository.js';
+import { QuizSessionRepository } from '../repositories/quiz-session.repository.js';
 import { AIProvider } from '@ai-gurukul/ai';
 import mongoose, { Types } from 'mongoose';
 import { RAGService } from './rag.service.js';
@@ -1160,6 +1165,7 @@ const DYNAMIC_QUESTION_BANKS: Record<QuizDomain, QuizQuestionDTO[]> = {
 export class QuizService {
   private quizRepo: QuizRepository;
   private attemptRepo: QuizAttemptRepository;
+  private sessionRepo: QuizSessionRepository;
   private aiProvider?: AIProvider;
   private ragService?: RAGService;
 
@@ -1167,10 +1173,12 @@ export class QuizService {
     quizRepo: QuizRepository,
     attemptRepo: QuizAttemptRepository,
     aiProvider?: AIProvider,
-    ragService?: RAGService
+    ragService?: RAGService,
+    sessionRepo?: QuizSessionRepository
   ) {
     this.quizRepo = quizRepo;
     this.attemptRepo = attemptRepo;
+    this.sessionRepo = sessionRepo || new QuizSessionRepository();
     this.aiProvider = aiProvider;
     this.ragService = ragService;
   }
@@ -1180,12 +1188,18 @@ export class QuizService {
   }
 
   public async getQuizzes(
-    params: QuizFilterParams
+    params: QuizFilterParams,
+    viewerUserId?: string,
+    viewerRole?: string
   ): Promise<{ quizzes: QuizSummaryDTO[]; total: number; page: number; limit: number }> {
     const page = Math.max(1, params.page || 1);
     const limit = Math.max(1, Math.min(100, params.limit || 20));
 
-    const { quizzes, total } = await this.quizRepo.findFiltered(params);
+    const { quizzes, total } = await this.quizRepo.findFiltered(
+      params,
+      viewerUserId,
+      viewerRole
+    );
     return {
       quizzes: quizzes.map((q) => q.toSummaryDTO()),
       total,
@@ -1194,14 +1208,27 @@ export class QuizService {
     };
   }
 
-  public async getQuizById(id: string): Promise<QuizClientDTO> {
-    if (!Types.ObjectId.isValid(id)) {
-      throw new BadRequestError('Invalid Quiz ID format');
-    }
+  public async getQuizById(
+    id: string,
+    viewerUserId?: string,
+    viewerRole?: string
+  ): Promise<QuizClientDTO> {
+    const quiz = Types.ObjectId.isValid(id)
+      ? await this.quizRepo.findById(id)
+      : await this.quizRepo.findByCanonicalRef(id);
 
-    const quiz = await this.quizRepo.findById(id);
     if (!quiz || !quiz.isActive) {
       throw new NotFoundError('Quiz not found or currently inactive');
+    }
+
+    const isPrivate = quiz.isDynamic || quiz.isShared === false;
+    if (isPrivate) {
+      if (!viewerUserId) {
+        throw new UnauthorizedError('Authentication required to access this private quiz');
+      }
+      if (viewerRole !== 'admin' && quiz.ownerId?.toString() !== viewerUserId) {
+        throw new ForbiddenError('You do not have permission to access this private quiz');
+      }
     }
 
     return quiz.toClientDTO();
@@ -1220,27 +1247,64 @@ export class QuizService {
     return quiz.toDTO();
   }
 
-  public async createQuiz(data: CreateQuizDTO): Promise<QuizDTO> {
-    const quiz = await this.quizRepo.createQuiz(data);
+  public async createQuiz(
+    data: CreateQuizDTO,
+    userId?: string,
+    userRole?: string
+  ): Promise<QuizDTO> {
+    const isShared = userRole === 'admin' ? (data.isShared ?? true) : false;
+    const quiz = await this.quizRepo.createQuiz({
+      ...data,
+      ownerId: userId,
+      isShared,
+    });
     return quiz.toDTO();
   }
 
   public async submitAttempt(
     input: SubmitQuizAttemptInput,
-    userId?: string
+    userId?: string,
+    userRole?: string
   ): Promise<QuizAttemptDTO> {
-    if (!Types.ObjectId.isValid(input.quizId)) {
-      throw new BadRequestError('Invalid Quiz ID format');
+    if (!userId || !Types.ObjectId.isValid(userId)) {
+      throw new UnauthorizedError('Authenticated user is required to submit a quiz attempt');
     }
 
-    const quiz = await this.quizRepo.findById(input.quizId);
+    const quiz = Types.ObjectId.isValid(input.quizId)
+      ? await this.quizRepo.findById(input.quizId)
+      : await this.quizRepo.findByCanonicalRef(input.quizId);
+
     if (!quiz) {
       throw new NotFoundError('Quiz not found');
     }
 
+    const isPrivate = quiz.isDynamic || quiz.isShared === false;
+    if (isPrivate && userRole !== 'admin' && quiz.ownerId?.toString() !== userId) {
+      throw new ForbiddenError('You do not have permission to submit an attempt for this quiz');
+    }
+
+    const resolvedQuizId = quiz._id.toString();
+    if (input.clientSubmissionId) {
+      const existingAttempt = await this.attemptRepo.findByUserAndClientSubmissionId(
+        userId,
+        resolvedQuizId,
+        input.clientSubmissionId
+      );
+      if (existingAttempt) {
+        return existingAttempt.toDTO();
+      }
+    }
+
     const answerMap = new Map<number, number>();
-    for (const ans of input.answers) {
-      answerMap.set(ans.questionIndex, ans.selectedIndex);
+    for (const ans of input.answers || []) {
+      if (
+        typeof ans.questionIndex === 'number' &&
+        Number.isInteger(ans.questionIndex) &&
+        ans.questionIndex >= 0 &&
+        ans.questionIndex < quiz.questions.length
+      ) {
+        answerMap.set(ans.questionIndex, ans.selectedIndex);
+      }
     }
 
     let score = 0;
@@ -1258,7 +1322,9 @@ export class QuizService {
     const weakAreas: string[] = [];
 
     quiz.questions.forEach((q, idx) => {
-      const selectedIndex = answerMap.has(idx) ? answerMap.get(idx)! : -1;
+      const rawSelected = answerMap.has(idx) ? answerMap.get(idx)! : -1;
+      const selectedIndex =
+        rawSelected >= 0 && rawSelected < q.options.length ? rawSelected : -1;
       const isCorrect = selectedIndex === q.correctIndex;
 
       if (isCorrect) {
@@ -1285,22 +1351,52 @@ export class QuizService {
     const totalQuestions = quiz.questions.length;
     const percentage = Math.round((score / totalQuestions) * 100);
     const passed = percentage >= 60;
+    const rewardUnlocked = score === totalQuestions && totalQuestions > 0;
 
-    const attemptDoc = await this.attemptRepo.recordAttempt({
-      userId: userId && Types.ObjectId.isValid(userId) ? new Types.ObjectId(userId) : undefined,
-      quizId: new Types.ObjectId(quiz._id.toString()),
-      quizTitle: quiz.title,
-      domain: quiz.domain,
-      difficulty: quiz.difficulty,
-      score,
-      totalQuestions,
-      percentage,
-      passed,
-      answers: evaluatedAnswers,
-      weakAreas,
-      timeSpentSeconds: input.timeSpentSeconds || 0,
-      completedAt: new Date(),
-    });
+    let attemptDoc;
+    try {
+      attemptDoc = await this.attemptRepo.recordAttempt({
+        userId: new Types.ObjectId(userId),
+        quizId: new Types.ObjectId(resolvedQuizId),
+        quizTitle: quiz.title,
+        quizTopic: quiz.domain,
+        domain: quiz.domain,
+        difficulty: quiz.difficulty,
+        score,
+        totalQuestions,
+        percentage,
+        passed,
+        rewardUnlocked,
+        submissionStatus: input.submissionStatus || 'submitted',
+        answers: evaluatedAnswers,
+        weakAreas,
+        timeSpentSeconds: Math.max(0, input.timeSpentSeconds || 0),
+        startTime: input.startTimeMs ? new Date(input.startTimeMs) : undefined,
+        remainingTimeSeconds: Math.max(0, input.remainingSeconds || 0),
+        clientSubmissionId: input.clientSubmissionId,
+        completedAt: new Date(),
+      });
+    } catch (err: any) {
+      // Idempotency under simultaneous double-submission race with the same clientSubmissionId
+      if (err?.code === 11000 && input.clientSubmissionId) {
+        const existingAttempt = await this.attemptRepo.findByUserAndClientSubmissionId(
+          userId,
+          resolvedQuizId,
+          input.clientSubmissionId
+        );
+        if (existingAttempt) {
+          await this.sessionRepo.markSubmitted(userId, resolvedQuizId).catch(() => {});
+          return existingAttempt.toDTO();
+        }
+      }
+      throw err;
+    }
+
+    // Mark active user quiz session submitted (non-blocking if session absent)
+    await this.sessionRepo.markSubmitted(userId, resolvedQuizId).catch(() => {});
+    if (input.quizId !== resolvedQuizId) {
+      await this.sessionRepo.markSubmitted(userId, input.quizId).catch(() => {});
+    }
 
     return attemptDoc.toDTO();
   }
@@ -1314,7 +1410,14 @@ export class QuizService {
     return attempts.map((a) => a.toDTO());
   }
 
-  public async getAttemptById(attemptId: string): Promise<QuizAttemptDTO> {
+  public async getAttemptById(
+    attemptId: string,
+    viewerUserId?: string,
+    viewerRole?: string
+  ): Promise<QuizAttemptDTO> {
+    if (!viewerUserId) {
+      throw new UnauthorizedError('Authentication required to view quiz attempts');
+    }
     if (!Types.ObjectId.isValid(attemptId)) {
       throw new BadRequestError('Invalid Attempt ID format');
     }
@@ -1322,6 +1425,10 @@ export class QuizService {
     const attempt = await this.attemptRepo.findById(attemptId);
     if (!attempt) {
       throw new NotFoundError('Quiz attempt not found');
+    }
+
+    if (viewerRole !== 'admin' && attempt.userId?.toString() !== viewerUserId) {
+      throw new ForbiddenError('You do not have permission to access another user\'s quiz attempt');
     }
 
     return attempt.toDTO();
@@ -1332,6 +1439,12 @@ export class QuizService {
     passedAttempts: number;
     averageScore: number;
     highestScore: number;
+    chocolateRewards: number;
+    rewardedQuizIds: string[];
+    completedQuizIds: string[];
+    passedQuizIds: string[];
+    completedQuizTitles: string[];
+    topicProgress: Record<string, { attempts: number; passed: number; bestPercentage: number }>;
   }> {
     if (!Types.ObjectId.isValid(userId)) {
       throw new BadRequestError('Invalid User ID format');
@@ -1340,7 +1453,39 @@ export class QuizService {
     return this.attemptRepo.getUserStats(userId);
   }
 
-  public async generateDynamicQuiz(input: GenerateDynamicQuizInput): Promise<QuizClientDTO> {
+  public async saveQuizSession(
+    userId: string,
+    input: SaveQuizSessionInput
+  ): Promise<QuizSessionDTO> {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestError('Invalid User ID format');
+    }
+    const doc = await this.sessionRepo.upsertSession(userId, input);
+    return doc.toDTO();
+  }
+
+  public async getActiveQuizSession(userId: string): Promise<QuizSessionDTO | null> {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestError('Invalid User ID format');
+    }
+    const doc = await this.sessionRepo.findActiveSessionByUser(userId);
+    return doc ? doc.toDTO() : null;
+  }
+
+  public async deleteQuizSession(userId: string, quizId: string): Promise<void> {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestError('Invalid User ID format');
+    }
+    await this.sessionRepo.deleteUserQuizSession(userId, quizId);
+  }
+
+  public async generateDynamicQuiz(
+    input: GenerateDynamicQuizInput,
+    userId?: string
+  ): Promise<QuizClientDTO> {
+    if (!userId || !Types.ObjectId.isValid(userId)) {
+      throw new UnauthorizedError('Authentication required to generate a personal quiz');
+    }
     let domain: QuizDomain = input.domain || 'gita';
     if (input.guru) {
       const g = input.guru.toLowerCase();
@@ -1594,8 +1739,18 @@ Format the response strictly as valid JSON array of objects without markdown bac
       ],
       isActive: true,
       isDynamic: true,
+      ownerId: userId,
+      isShared: false,
     });
 
-    return savedQuiz.toClientDTO();
+    const clientQuiz = savedQuiz.toClientDTO();
+    clientQuiz.localAnswerKey = generatedQuestions.map((q, idx) => ({
+      questionIndex: idx,
+      correctIndex: q.correctIndex,
+      explanation: q.explanation,
+      sourceRef: q.sourceRef,
+    }));
+
+    return clientQuiz;
   }
 }

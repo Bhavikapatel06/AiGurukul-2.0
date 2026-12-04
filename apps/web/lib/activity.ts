@@ -52,11 +52,13 @@ export function trackActivity(payload: TrackActivityPayload): void {
   };
   try {
     const token = localStorage.getItem('aigurukul_access_token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    const storedUser = localStorage.getItem('aigurukul_user');
+    if (!token || !storedUser) {
+      return;
     }
+    headers['Authorization'] = `Bearer ${token}`;
   } catch {
-    // Ignore storage access errors
+    return;
   }
 
   const body = JSON.stringify({
