@@ -161,4 +161,50 @@ export class GamificationService {
       profile: profileDTO,
     };
   }
+
+  async completeSagaLevel(
+    userId: string,
+    category: string,
+    levelId: number,
+    requestedCoinsReward?: number
+  ): Promise<{
+    alreadyCompleted: boolean;
+    rewardCoins: number;
+    rewardXp: number;
+    profile: UserGamificationDTO;
+  }> {
+    const safeCoins = Math.max(0, Math.min(60, Math.round(requestedCoinsReward ?? 60)));
+    const safeXp = 50;
+    const { profile, alreadyCompleted, rewardCoins, rewardXp } =
+      await this.repo.recordSagaLevelCompletion(userId, category, levelId, safeCoins, safeXp);
+    return {
+      alreadyCompleted,
+      rewardCoins,
+      rewardXp,
+      profile: profile.toDTO(),
+    };
+  }
+
+  async recordSagaGuess(
+    userId: string,
+    category: string,
+    levelId: number,
+    requestedCoinsReward?: number
+  ): Promise<{
+    alreadyRewarded: boolean;
+    rewardCoins: number;
+    rewardXp: number;
+    profile: UserGamificationDTO;
+  }> {
+    const safeCoins = Math.max(0, Math.min(100, Math.round(requestedCoinsReward ?? 100)));
+    const safeXp = 25;
+    const { profile, alreadyRewarded, rewardCoins, rewardXp } =
+      await this.repo.recordSagaNameGuess(userId, category, levelId, safeCoins, safeXp);
+    return {
+      alreadyRewarded,
+      rewardCoins,
+      rewardXp,
+      profile: profile.toDTO(),
+    };
+  }
 }

@@ -9,6 +9,7 @@ import {
   QuizModel,
   QuizAttemptModel,
   QuizSessionModel,
+  GamificationProfileModel,
   seedCanonicalQuizzes,
   CANONICAL_SEED_QUIZZES,
 } from '@ai-gurukul/database';
@@ -794,4 +795,86 @@ describe('Vedic Quizzes & Dynamic Assessment Integration Tests (Phase 5B)', () =
       await UserModel.deleteMany({ email: { $in: concurrentEmails } }).catch(() => {});
     }
   }, 30000);
+
+  it('Enforces strict per-user Saga progress isolation and prevents duplicate completion or guess rewards under concurrent requests', async () => {
+    await GamificationProfileModel.deleteMany({
+      userId: { $in: [new mongoose.Types.ObjectId(seekerId), new mongoose.Types.ObjectId(seekerBId)] },
+    }).catch(() => {});
+
+    try {
+      // Unauthenticated requests must be rejected
+      const unauthComplete = await request(app)
+        .post('/api/v1/gamification/saga/complete')
+        .send({ category: 'ramayana', levelId: 1, coinsReward: 60 });
+      expect(unauthComplete.status).toBe(401);
+
+      const unauthGuess = await request(app)
+        .post('/api/v1/gamification/saga/guess')
+        .send({ category: 'ramayana', levelId: 1, coinsReward: 100 });
+      expect(unauthGuess.status).toBe(401);
+
+      // Simultaneous duplicate guess rewards for the same level on User A must award only once
+      const [guess1, guess2] = await Promise.all([
+        request(app)
+          .post('/api/v1/gamification/saga/guess')
+          .set('Authorization', `Bearer ${seekerToken}`)
+          .send({ category: 'ramayana', levelId: 1, coinsReward: 100 }),
+        request(app)
+          .post('/api/v1/gamification/saga/guess')
+          .set('Authorization', `Bearer ${seekerToken}`)
+          .send({ category: 'ramayana', levelId: 1, coinsReward: 100 }),
+      ]);
+      expect(guess1.status).toBe(200);
+      expect(guess2.status).toBe(200);
+      expect([guess1.body.data.alreadyRewarded, guess2.body.data.alreadyRewarded].sort()).toEqual([
+        false,
+        true,
+      ]);
+      expect(guess1.body.data.rewardCoins + guess2.body.data.rewardCoins).toBe(100);
+
+      // Simultaneous duplicate level completions for ramayana-1 on User A must award only once
+      const [comp1, comp2] = await Promise.all([
+        request(app)
+          .post('/api/v1/gamification/saga/complete')
+          .set('Authorization', `Bearer ${seekerToken}`)
+          .send({ category: 'ramayana', levelId: 1, coinsReward: 40 }),
+        request(app)
+          .post('/api/v1/gamification/saga/complete')
+          .set('Authorization', `Bearer ${seekerToken}`)
+          .send({ category: 'ramayana', levelId: 1, coinsReward: 40 }),
+      ]);
+      expect(comp1.status).toBe(200);
+      expect(comp2.status).toBe(200);
+      expect([comp1.body.data.alreadyCompleted, comp2.body.data.alreadyCompleted].sort()).toEqual([
+        false,
+        true,
+      ]);
+      expect(comp1.body.data.rewardCoins + comp2.body.data.rewardCoins).toBe(40);
+
+      // User A sees 100 (welcome) + 100 (guess) + 40 (completion) = 240 coins, unlocked ramayana=2, completed=['ramayana-1']
+      const profileA = await request(app)
+        .get('/api/v1/gamification/profile')
+        .set('Authorization', `Bearer ${seekerToken}`);
+      expect(profileA.status).toBe(200);
+      expect(profileA.body.data.coins).toBe(240);
+      expect(profileA.body.data.sagaProgress.completedLevels).toEqual(['ramayana-1']);
+      expect(profileA.body.data.sagaProgress.guessedLevels).toEqual(['ramayana-1']);
+      expect(profileA.body.data.sagaProgress.unlockedLevels.ramayana).toBe(20);
+
+      // User B sees strictly isolated clean state (even with spoofed ?userId=seekerId query param)
+      const profileB = await request(app)
+        .get(`/api/v1/gamification/profile?userId=${seekerId}`)
+        .set('Authorization', `Bearer ${seekerBToken}`);
+      expect(profileB.status).toBe(200);
+      expect(profileB.body.data.userId).toBe(seekerBId);
+      expect(profileB.body.data.coins).toBe(100);
+      expect(profileB.body.data.sagaProgress.completedLevels).toEqual([]);
+      expect(profileB.body.data.sagaProgress.guessedLevels).toEqual([]);
+      expect(profileB.body.data.sagaProgress.unlockedLevels.ramayana).toBe(20);
+    } finally {
+      await GamificationProfileModel.deleteMany({
+        userId: { $in: [new mongoose.Types.ObjectId(seekerId), new mongoose.Types.ObjectId(seekerBId)] },
+      }).catch(() => {});
+    }
+  }, 20000);
 });

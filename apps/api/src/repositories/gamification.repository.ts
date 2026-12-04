@@ -275,4 +275,115 @@ export class GamificationRepository {
     await profile.save();
     return { profile, leveledUp, newLevel: levelInfo.level };
   }
+
+  async recordSagaLevelCompletion(
+    userId: string,
+    category: string,
+    levelId: number,
+    rewardCoins: number,
+    rewardXp: number
+  ): Promise<{
+    profile: IGamificationProfileDocument;
+    alreadyCompleted: boolean;
+    rewardCoins: number;
+    rewardXp: number;
+  }> {
+    const profile = await this.getOrCreateProfile(userId);
+    const levelTag = `${category}-${levelId}`;
+    const objectId = new Types.ObjectId(userId);
+
+    const updated = await GamificationProfileModel.findOneAndUpdate(
+      {
+        userId: objectId,
+        sagaCompletedLevels: { $ne: levelTag },
+      },
+      {
+        $addToSet: { sagaCompletedLevels: levelTag },
+        $inc: {
+          xp: rewardXp,
+          coins: rewardCoins,
+          'stats.puzzlesSolved': 1,
+        },
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      const current = (await GamificationProfileModel.findOne({ userId: objectId })) || profile;
+      return {
+        profile: current,
+        alreadyCompleted: true,
+        rewardCoins: 0,
+        rewardXp: 0,
+      };
+    }
+
+    const levelInfo = calculateGurukulLevel(updated.xp);
+    if (updated.level !== levelInfo.level) {
+      updated.level = levelInfo.level;
+      await updated.save().catch(() => {});
+    }
+
+    return {
+      profile: updated,
+      alreadyCompleted: false,
+      rewardCoins,
+      rewardXp,
+    };
+  }
+
+  async recordSagaNameGuess(
+    userId: string,
+    category: string,
+    levelId: number,
+    rewardCoins: number,
+    rewardXp: number
+  ): Promise<{
+    profile: IGamificationProfileDocument;
+    alreadyRewarded: boolean;
+    rewardCoins: number;
+    rewardXp: number;
+  }> {
+    const profile = await this.getOrCreateProfile(userId);
+    const levelTag = `${category}-${levelId}`;
+    const objectId = new Types.ObjectId(userId);
+
+    const updated = await GamificationProfileModel.findOneAndUpdate(
+      {
+        userId: objectId,
+        sagaGuessedLevels: { $ne: levelTag },
+      },
+      {
+        $addToSet: { sagaGuessedLevels: levelTag },
+        $inc: {
+          xp: rewardXp,
+          coins: rewardCoins,
+        },
+      },
+      { new: true }
+    );
+
+    if (!updated) {
+      const current = (await GamificationProfileModel.findOne({ userId: objectId })) || profile;
+      return {
+        profile: current,
+        alreadyRewarded: true,
+        rewardCoins: 0,
+        rewardXp: 0,
+      };
+    }
+
+    const levelInfo = calculateGurukulLevel(updated.xp);
+    if (updated.level !== levelInfo.level) {
+      updated.level = levelInfo.level;
+      await updated.save().catch(() => {});
+    }
+
+    return {
+      profile: updated,
+      alreadyRewarded: false,
+      rewardCoins,
+      rewardXp,
+    };
+  }
 }

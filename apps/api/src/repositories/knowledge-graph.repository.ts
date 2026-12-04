@@ -12,6 +12,8 @@ import { FilterQuery, Model } from 'mongoose';
 export class KnowledgeGraphRepository extends BaseRepository<IKnowledgeNodeDocument> {
   private readonly nodeModel: Model<IKnowledgeNodeDocument>;
   private readonly edgeModel: Model<IKnowledgeEdgeDocument>;
+  private seededConfirmed = false;
+  private seedPromise: Promise<{ nodesSeeded: number; edgesSeeded: number }> | null = null;
 
   constructor(
     nodeModel: Model<IKnowledgeNodeDocument> = KnowledgeNodeModel,
@@ -23,43 +25,67 @@ export class KnowledgeGraphRepository extends BaseRepository<IKnowledgeNodeDocum
   }
 
   public async ensureSeeded(): Promise<{ nodesSeeded: number; edgesSeeded: number }> {
-    return seedCanonicalKnowledgeGraph(this.nodeModel, this.edgeModel);
+    if (this.seededConfirmed) {
+      return { nodesSeeded: 0, edgesSeeded: 0 };
+    }
+    if (this.seedPromise) {
+      return this.seedPromise;
+    }
+    this.seedPromise = (async () => {
+      const result = await seedCanonicalKnowledgeGraph(this.nodeModel, this.edgeModel);
+      this.seededConfirmed = true;
+      return result;
+    })();
+    try {
+      return await this.seedPromise;
+    } finally {
+      this.seedPromise = null;
+    }
   }
 
-  public async findNodeBySlug(slug: string): Promise<IKnowledgeNodeDocument | null> {
-    return this.nodeModel.findOne({ slug: slug.trim().toLowerCase() }).exec();
+  public async findNodeBySlug(slug: string): Promise<any | null> {
+    return this.nodeModel.findOne({ slug: slug.trim().toLowerCase() }).select('-__v').lean().exec();
+  }
+
+  public async findNodesBySlugs(slugs: string[]): Promise<any[]> {
+    if (slugs.length === 0) return [];
+    const cleanSlugs = Array.from(new Set(slugs.map((s) => s.trim().toLowerCase())));
+    return this.nodeModel.find({ slug: { $in: cleanSlugs } }).select('-__v').lean().exec();
   }
 
   public async getAllNodes(
     typeFilter?: GraphEntityType,
     limit: number = 100
-  ): Promise<IKnowledgeNodeDocument[]> {
+  ): Promise<any[]> {
     const filter: FilterQuery<IKnowledgeNodeDocument> = {};
     if (typeFilter) {
       filter.entityType = typeFilter;
     }
-    return this.nodeModel.find(filter).limit(limit).sort({ name: 1 }).exec();
+    return this.nodeModel.find(filter).select('-__v').limit(limit).sort({ name: 1 }).lean().exec();
   }
 
-  public async getAllEdges(limit: number = 500): Promise<IKnowledgeEdgeDocument[]> {
-    return this.edgeModel.find().limit(limit).exec();
+  public async getAllEdges(limit: number = 500): Promise<any[]> {
+    return this.edgeModel.find().select('-__v').limit(limit).lean().exec();
   }
 
   public async getEdgesForNode(slug: string): Promise<{
-    outgoing: IKnowledgeEdgeDocument[];
-    incoming: IKnowledgeEdgeDocument[];
+    outgoing: any[];
+    incoming: any[];
   }> {
     const cleanSlug = slug.trim().toLowerCase();
     const [outgoing, incoming] = await Promise.all([
-      this.edgeModel.find({ sourceSlug: cleanSlug }).exec(),
-      this.edgeModel.find({ targetSlug: cleanSlug }).exec(),
+      this.edgeModel.find({ sourceSlug: cleanSlug }).select('-__v').lean().exec(),
+      this.edgeModel.find({ targetSlug: cleanSlug }).select('-__v').lean().exec(),
     ]);
 
     return { outgoing, incoming };
   }
 
-  public async findNeighbors(slug: string): Promise<IKnowledgeNodeDocument[]> {
-    const { outgoing, incoming } = await this.getEdgesForNode(slug);
+  public async findNeighbors(
+    slug: string,
+    precomputedEdges?: { outgoing: any[]; incoming: any[] }
+  ): Promise<any[]> {
+    const { outgoing, incoming } = precomputedEdges ?? (await this.getEdgesForNode(slug));
     const neighborSlugs = new Set<string>();
 
     for (const e of outgoing) {
@@ -75,7 +101,9 @@ export class KnowledgeGraphRepository extends BaseRepository<IKnowledgeNodeDocum
 
     return this.nodeModel
       .find({ slug: { $in: Array.from(neighborSlugs) } })
+      .select('-__v')
       .sort({ name: 1 })
+      .lean()
       .exec();
   }
 
@@ -84,7 +112,7 @@ export class KnowledgeGraphRepository extends BaseRepository<IKnowledgeNodeDocum
     type?: GraphEntityType,
     tag?: string,
     limit: number = 20
-  ): Promise<IKnowledgeNodeDocument[]> {
+  ): Promise<any[]> {
     const filter: FilterQuery<IKnowledgeNodeDocument> = {};
 
     if (type) {
@@ -107,7 +135,7 @@ export class KnowledgeGraphRepository extends BaseRepository<IKnowledgeNodeDocum
       ];
     }
 
-    return this.nodeModel.find(filter).limit(limit).sort({ name: 1 }).exec();
+    return this.nodeModel.find(filter).select('-__v').limit(limit).sort({ name: 1 }).lean().exec();
   }
 
   public async getStatistics(): Promise<{
