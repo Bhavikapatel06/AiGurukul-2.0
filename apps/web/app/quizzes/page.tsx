@@ -13,6 +13,17 @@ import {
   toClientQuizAndKey,
   evaluateQuizLocally,
 } from '../../lib/prepared-quizzes';
+import {
+  QuizLanguage,
+  QUIZ_LANGUAGE_STORAGE_KEY,
+  DOMAIN_LABELS_I18N,
+  DIFFICULTY_LABELS_I18N,
+  QUIZ_UI_STRINGS,
+} from '../../lib/quiz-i18n';
+import {
+  localizeQuizSummaryText,
+  localizeQuestionForView,
+} from '../../lib/prepared-quizzes-hi';
 
 interface QuizSummary {
   id: string;
@@ -140,20 +151,6 @@ interface QuizAttemptResult {
   completedAt: string;
 }
 
-const DOMAIN_LABELS: Record<string, { label: string; icon: string; color: string }> = {
-  all: { label: 'All Traditions', icon: '🕉️', color: '#D4AF37' },
-  custom: { label: 'My Quizzes', icon: '✨', color: '#ec4899' },
-  gita: { label: 'Bhagavad Gita', icon: '🏹', color: '#7B68EE' },
-  chanakya: { label: 'Chanakya Neeti', icon: '🏛️', color: '#C46B3A' },
-  upanishads: { label: 'Upanishads', icon: '✨', color: '#4fd1c5' },
-  ayurveda: { label: 'Ayurveda', icon: '🌿', color: '#3A9B8C' },
-  mahabharata: { label: 'Mahabharata', icon: '⚔️', color: '#e53e3e' },
-  ramayana: { label: 'Ramayana', icon: '🔆', color: '#f6ad55' },
-  panchatantra: { label: 'Panchatantra', icon: '📖', color: '#3182ce' },
-  yoga: { label: 'Patanjali Yoga', icon: '🧘', color: '#38bdf8' },
-  general: { label: 'Universal Vedic', icon: '🕉️', color: '#d69e2e' },
-};
-
 export default function QuizzesPage() {
   const { user } = useAuth();
   const activeUserId = user?.id || null;
@@ -197,17 +194,47 @@ export default function QuizzesPage() {
   selectedAnswersRef.current = selectedAnswers;
   attemptResultRef.current = attemptResult;
 
+  // Quiz Language State (English / Hindi toggle persisted client-side)
+  const [quizLang, setQuizLang] = useState<QuizLanguage>('en');
+  const t = QUIZ_UI_STRINGS[quizLang];
+  const domainLabels = DOMAIN_LABELS_I18N[quizLang];
+  const difficultyLabels = DIFFICULTY_LABELS_I18N[quizLang];
+
   // Dynamic Quiz Modal State
   const [showGenerateModal, setShowGenerateModal] = useState(false);
   const [genDomain, setGenDomain] = useState('gita');
   const [genGuru, setGenGuru] = useState('');
   const [genTopic, setGenTopic] = useState('');
-  const [genDifficulty, setGenDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>(
-    'intermediate'
-  );
+  const [genDifficulty, setGenDifficulty] = useState<'beginner' | 'intermediate'>('beginner');
+  const [genLanguage, setGenLanguage] = useState<QuizLanguage>('en');
   const [genCount, setGenCount] = useState(5);
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = localStorage.getItem(QUIZ_LANGUAGE_STORAGE_KEY);
+      if (saved === 'hi' || saved === 'en') {
+        setQuizLang(saved);
+        setGenLanguage(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const handleLanguageChange = useCallback((nextLang: QuizLanguage) => {
+    setQuizLang(nextLang);
+    setGenLanguage(nextLang);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(QUIZ_LANGUAGE_STORAGE_KEY, nextLang);
+      } catch {
+        // ignore
+      }
+    }
+  }, []);
 
   const clearPersistedQuizSession = useCallback(
     (quizId?: string, targetUserId?: string | null) => {
@@ -1168,6 +1195,13 @@ export default function QuizzesPage() {
     setIsGenerating(true);
 
     try {
+      const excludeTexts: string[] = [];
+      if (activeQuizRef.current?.questions) {
+        for (const q of activeQuizRef.current.questions) {
+          if (q.questionText) excludeTexts.push(q.questionText);
+        }
+      }
+
       const res = await apiClient<ActiveQuiz>('/quizzes/generate', {
         method: 'POST',
         body: JSON.stringify({
@@ -1176,12 +1210,17 @@ export default function QuizzesPage() {
           topic: genTopic.trim() || undefined,
           difficulty: genDifficulty,
           questionCount: Number(genCount),
+          language: genLanguage,
+          excludeQuestionTexts: excludeTexts.length > 0 ? excludeTexts : undefined,
         }),
       });
 
       if (authEpochRef.current !== epoch) return;
 
       if (res.success && res.data) {
+        if (genLanguage !== quizLang) {
+          handleLanguageChange(genLanguage);
+        }
         const nowMs = Date.now();
         const freshDeadline = nowMs + QUIZ_TIME_LIMIT_SECONDS * 1000;
         suppressRestoreRef.current = false;
@@ -1264,12 +1303,20 @@ export default function QuizzesPage() {
     setIsGenerating(true);
 
     try {
+      const excludeTexts = (attemptResult.answers || [])
+        .map((a) => a.questionText)
+        .filter(Boolean);
+      const safeDiff: 'beginner' | 'intermediate' =
+        attemptResult.difficulty === 'beginner' ? 'beginner' : 'intermediate';
+
       const res = await apiClient<ActiveQuiz>('/quizzes/generate', {
         method: 'POST',
         body: JSON.stringify({
           domain: attemptResult.domain || 'gita',
-          difficulty: attemptResult.difficulty,
+          difficulty: safeDiff,
           questionCount: attemptResult.totalQuestions || 5,
+          language: quizLang,
+          excludeQuestionTexts: excludeTexts.length > 0 ? excludeTexts : undefined,
         }),
       });
 
@@ -1377,9 +1424,42 @@ export default function QuizzesPage() {
             >
               ← Exit Assessment to Catalog
             </button>
-            <span style={{ color: 'var(--text-dust)', fontSize: '0.78rem' }}>
-              Active Vedic Assessment
-            </span>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+              <div
+                role="group"
+                aria-label="Quiz language switcher"
+                style={{
+                  display: 'inline-flex',
+                  borderRadius: '16px',
+                  border: '1px solid rgba(212, 175, 55, 0.35)',
+                  background: 'rgba(13, 11, 8, 0.75)',
+                  overflow: 'hidden',
+                }}
+              >
+                {(['en', 'hi'] as const).map((langOpt) => {
+                  const active = quizLang === langOpt;
+                  return (
+                    <button
+                      key={langOpt}
+                      type="button"
+                      suppressHydrationWarning
+                      onClick={() => handleLanguageChange(langOpt)}
+                      style={{
+                        border: 'none',
+                        padding: '0.22rem 0.65rem',
+                        fontSize: '0.75rem',
+                        fontWeight: active ? 700 : 500,
+                        cursor: 'pointer',
+                        background: active ? 'var(--gold-sacred)' : 'transparent',
+                        color: active ? '#0D0B08' : 'var(--text-dust)',
+                      }}
+                    >
+                      {langOpt === 'en' ? 'English' : 'हिन्दी'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
 
@@ -1407,7 +1487,7 @@ export default function QuizzesPage() {
                     transition: 'all 0.2s ease',
                   }}
                 >
-                  ← Back
+                  {t.back}
                 </Link>
               </div>
 
@@ -1423,24 +1503,25 @@ export default function QuizzesPage() {
                       fontWeight: 600,
                     }}
                   >
-                    वैदिक परीक्षा • Vedic Discernment Engine
+                    {t.badgeTitle}
                   </span>
                 </div>
                 <h1 className="quiz-banner-title gold-gradient-text">
-                  Vedic Quizzes &amp; Dynamic Assessments
+                  {t.pageTitle}
                 </h1>
                 <p className="quiz-banner-desc">
-                  Deepen your experiential understanding of ancient wisdom. Challenge yourself with
-                  curated scriptural tests or summon an AI Sage to synthesize interactive quizzes on any
-                  spiritual or pragmatic topic.
+                  {t.pageDesc}
                 </p>
 
-                {/* Quick Action Buttons (Compact 1-2 words) */}
-                <div className="quiz-quick-actions">
+                {/* Quick Action Buttons + Language Toggle */}
+                <div className="quiz-quick-actions" style={{ alignItems: 'center' }}>
                   <button
                     type="button"
                     suppressHydrationWarning
-                    onClick={() => setShowGenerateModal(true)}
+                    onClick={() => {
+                      setGenLanguage(quizLang);
+                      setShowGenerateModal(true);
+                    }}
                     className="quiz-quick-action-btn"
                     style={{
                       background: 'linear-gradient(135deg, #D4AF37 0%, #8B6914 100%)',
@@ -1449,7 +1530,7 @@ export default function QuizzesPage() {
                       boxShadow: '0 4px 16px rgba(212, 175, 55, 0.3)',
                     }}
                   >
-                    <span>✨</span> Create Quiz
+                    <span>✨</span> {t.createQuiz}
                   </button>
                   <button
                     type="button"
@@ -1466,8 +1547,48 @@ export default function QuizzesPage() {
                           : '1px solid rgba(212, 175, 55, 0.25)',
                     }}
                   >
-                    <span>🪪</span> My Quizzes
+                    <span>🪪</span> {t.myQuizzes}
                   </button>
+                  <div
+                    role="group"
+                    aria-label="Select quiz language"
+                    data-testid="quiz-language-toggle"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      borderRadius: '20px',
+                      border: '1px solid rgba(212, 175, 55, 0.45)',
+                      background: 'rgba(13, 11, 8, 0.85)',
+                      padding: '2px',
+                    }}
+                  >
+                    {(['en', 'hi'] as const).map((langOpt) => {
+                      const active = quizLang === langOpt;
+                      return (
+                        <button
+                          key={langOpt}
+                          type="button"
+                          suppressHydrationWarning
+                          onClick={() => handleLanguageChange(langOpt)}
+                          data-testid={`lang-btn-${langOpt}`}
+                          style={{
+                            border: 'none',
+                            borderRadius: '18px',
+                            padding: '0.35rem 0.85rem',
+                            fontSize: '0.82rem',
+                            fontWeight: active ? 700 : 500,
+                            cursor: 'pointer',
+                            background: active
+                              ? 'linear-gradient(135deg, #D4AF37 0%, #8B6914 100%)'
+                              : 'transparent',
+                            color: active ? '#0D0B08' : 'var(--text-vellum)',
+                          }}
+                        >
+                          {langOpt === 'en' ? '🌐 English' : '🇮🇳 हिन्दी'}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </section>
@@ -1532,7 +1653,13 @@ export default function QuizzesPage() {
         {/* =========================================================================
             STATE 1: RESULTS VIEW
         ========================================================================== */}
-        {attemptResult && (
+        {attemptResult && (() => {
+          const localizedAttemptMeta = localizeQuizSummaryText(
+            attemptResult.quizTitle,
+            undefined,
+            quizLang
+          );
+          return (
           <div
             className="temple-card quiz-results-card"
             style={{
@@ -1541,6 +1668,44 @@ export default function QuizzesPage() {
                 : 'rgba(212, 175, 55, 0.3)',
             }}
           >
+            {/* Top Language Switcher on Result Screen */}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
+              <div
+                role="group"
+                aria-label="Select result language"
+                style={{
+                  display: 'inline-flex',
+                  borderRadius: '16px',
+                  border: '1px solid rgba(212, 175, 55, 0.35)',
+                  background: 'rgba(13, 11, 8, 0.75)',
+                  overflow: 'hidden',
+                }}
+              >
+                {(['en', 'hi'] as const).map((langOpt) => {
+                  const active = quizLang === langOpt;
+                  return (
+                    <button
+                      key={langOpt}
+                      type="button"
+                      suppressHydrationWarning
+                      onClick={() => handleLanguageChange(langOpt)}
+                      style={{
+                        border: 'none',
+                        padding: '0.25rem 0.7rem',
+                        fontSize: '0.76rem',
+                        fontWeight: active ? 700 : 500,
+                        cursor: 'pointer',
+                        background: active ? 'var(--gold-sacred)' : 'transparent',
+                        color: active ? '#0D0B08' : 'var(--text-dust)',
+                      }}
+                    >
+                      {langOpt === 'en' ? 'English' : 'हिन्दी'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Header Result */}
             <div className="quiz-results-header">
               <div className="quiz-results-icon">
@@ -1558,13 +1723,12 @@ export default function QuizzesPage() {
               >
                 {attemptResult.passed
                   ? attemptResult.percentage >= 90
-                    ? 'Param Pandita (Supreme Master)'
-                    : 'Acharya of Vedic Discernment'
-                  : 'Sadhaka in Contemplation'}
+                    ? t.resultSupreme
+                    : t.resultAcharya
+                  : t.resultSadhaka}
               </h2>
               <p style={{ color: 'var(--text-dust)', fontSize: 'clamp(0.8rem, 1.9vw, 0.92rem)', wordBreak: 'break-word', margin: 0 }}>
-                Completed {attemptResult.quizTitle} in{' '}
-                {formatTime(attemptResult.timeSpentSeconds || 0)}
+                {t.completedIn(localizedAttemptMeta.title, formatTime(attemptResult.timeSpentSeconds || 0))}
               </p>
             </div>
 
@@ -1572,7 +1736,7 @@ export default function QuizzesPage() {
             <div className="quiz-results-stats-grid">
               <div className="quiz-stat-card">
                 <div className="quiz-stat-label">
-                  Score Percentage
+                  {t.scorePct}
                 </div>
                 <div
                   className="quiz-stat-value"
@@ -1586,7 +1750,7 @@ export default function QuizzesPage() {
 
               <div className="quiz-stat-card">
                 <div className="quiz-stat-label">
-                  Correct Responses
+                  {t.correctResp}
                 </div>
                 <div className="quiz-stat-value" style={{ color: 'var(--gold-sacred)' }}>
                   {attemptResult.score} / {attemptResult.totalQuestions}
@@ -1595,7 +1759,7 @@ export default function QuizzesPage() {
 
               <div className="quiz-stat-card quiz-stat-card-status">
                 <div className="quiz-stat-label">
-                  Result Status
+                  {t.resultStatus}
                 </div>
                 <div
                   className="quiz-stat-value quiz-stat-status-text"
@@ -1603,7 +1767,7 @@ export default function QuizzesPage() {
                     color: attemptResult.passed ? '#48bb78' : '#e53e3e',
                   }}
                 >
-                  {attemptResult.passed ? 'PASSED (उत्तीर्ण)' : 'REVIEW NEEDED'}
+                  {attemptResult.passed ? t.passedStatus : t.reviewNeededStatus}
                 </div>
               </div>
             </div>
@@ -1625,8 +1789,7 @@ export default function QuizzesPage() {
                   fontSize: '0.96rem',
                 }}
               >
-                🍫 Chocolate Reward Unlocked! Congratulations on scoring{' '}
-                {attemptResult.score}/{attemptResult.totalQuestions} — sweet mastery of Vedic wisdom!
+                {t.chocolateUnlocked(attemptResult.score, attemptResult.totalQuestions)}
               </div>
             ) : (
               <div
@@ -1642,9 +1805,8 @@ export default function QuizzesPage() {
                   fontSize: '0.92rem',
                 }}
               >
-                {autoSubmitted ? '⏰ Time expired at 00:00! ' : ''}
-                Try Again — score {attemptResult.totalQuestions}/{attemptResult.totalQuestions} to
-                earn your chocolate reward!
+                {autoSubmitted ? t.timeExpiredPrefix : ''}
+                {t.tryAgainReward(attemptResult.totalQuestions)}
               </div>
             )}
 
@@ -1672,7 +1834,7 @@ export default function QuizzesPage() {
                   textAlign: 'left',
                 }}
               >
-                <span>Review Questions &amp; Answers</span>
+                <span>{t.reviewDropdownTitle}</span>
                 <span style={{ fontSize: '0.9rem', flexShrink: 0 }}>
                   {reviewExpanded ? '▲' : '▼'}
                 </span>
@@ -1703,7 +1865,7 @@ export default function QuizzesPage() {
                           flexWrap: 'wrap',
                         }}
                       >
-                        <span>🔍</span> Areas Recommended for Deeper Reflection:
+                        <span>🔍</span> {t.weakAreasHeading}
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                         {attemptResult.weakAreas.map((w, idx) => (
@@ -1726,11 +1888,12 @@ export default function QuizzesPage() {
                   )}
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(0.85rem, 2vw, 1.25rem)' }}>
-                    {attemptResult.answers.map((a, idx) => {
+                    {attemptResult.answers.map((rawAns, idx) => {
+                      const a = localizeQuestionForView(rawAns, quizLang);
                       const hasChosen = a.selectedIndex >= 0 && a.selectedIndex < a.options.length;
                       const selectedText = hasChosen
                         ? `${['A', 'B', 'C', 'D'][a.selectedIndex] || `${a.selectedIndex + 1}`}. ${a.options[a.selectedIndex]}`
-                        : 'Not Answered';
+                        : t.notAnswered;
                       const correctText =
                         a.correctIndex >= 0 && a.correctIndex < a.options.length
                           ? `${['A', 'B', 'C', 'D'][a.correctIndex] || `${a.correctIndex + 1}`}. ${a.options[a.correctIndex]}`
@@ -1761,7 +1924,7 @@ export default function QuizzesPage() {
                                 color: a.isCorrect ? '#48bb78' : '#e53e3e',
                               }}
                             >
-                              {a.isCorrect ? '✓ CORRECT' : '✗ INCORRECT'} • Question {idx + 1}
+                              {a.isCorrect ? t.correctLabel : t.incorrectLabel} • {t.questionLabel} {idx + 1}
                             </span>
                             {a.sourceRef && (
                               <span
@@ -1797,14 +1960,14 @@ export default function QuizzesPage() {
                           >
                             <div>
                               <strong style={{ color: a.isCorrect ? '#68d391' : '#fc8181' }}>
-                                Your Answer:{' '}
+                                {t.yourAnswerLabel}{' '}
                               </strong>
                               <span style={{ color: hasChosen ? 'var(--text-vellum)' : '#fc8181' }}>
                                 {selectedText}
                               </span>
                             </div>
                             <div>
-                              <strong style={{ color: '#68d391' }}>Correct Answer: </strong>
+                              <strong style={{ color: '#68d391' }}>{t.correctAnswerLabel} </strong>
                               <span style={{ color: '#68d391' }}>{correctText}</span>
                             </div>
                           </div>
@@ -1852,12 +2015,12 @@ export default function QuizzesPage() {
                                   </span>
                                   {isAnswer && (
                                     <span style={{ fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                                      CORRECT ANSWER
+                                      {t.correctBadge}
                                     </span>
                                   )}
                                   {isChosen && !isAnswer && (
                                     <span style={{ fontSize: '0.72rem', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>
-                                      YOUR CHOICE
+                                      {t.yourChoiceBadge}
                                     </span>
                                   )}
                                 </div>
@@ -1877,7 +2040,7 @@ export default function QuizzesPage() {
                             }}
                           >
                             <span style={{ color: 'var(--gold-sacred)', fontWeight: 600 }}>
-                              Commentary:{' '}
+                              {t.commentaryLabel}{' '}
                             </span>
                             {a.explanation}
                           </div>
@@ -1899,7 +2062,7 @@ export default function QuizzesPage() {
                 className="gold-button quiz-result-btn"
                 style={{ padding: '0.75rem 1.75rem', borderRadius: '24px' }}
               >
-                {isGenerating ? 'Synthesizing...' : '🎲 Retry with New Questions'}
+                {isGenerating ? t.synthesizing : t.retryNewBtn}
               </button>
               <button
                 type="button"
@@ -1918,7 +2081,7 @@ export default function QuizzesPage() {
                   fontWeight: 600,
                 }}
               >
-                🔄 Retake Same Quiz
+                {t.retakeSameBtn}
               </button>
               <button
                 type="button"
@@ -1939,16 +2102,22 @@ export default function QuizzesPage() {
                   fontWeight: 600,
                 }}
               >
-                ← Back to Quiz Catalog
+                {t.backCatalogBtn}
               </button>
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {/* =========================================================================
             STATE 2: ACTIVE QUIZ IN PROGRESS (Compact & Fit on Screen)
         ========================================================================== */}
-        {activeQuiz && !attemptResult && (
+        {activeQuiz && !attemptResult && (() => {
+          const activeMetaLoc = localizeQuizSummaryText(activeQuiz.title, activeQuiz.description, quizLang);
+          const rawQ = activeQuiz.questions[currentQuestionIdx];
+          const activeQ = rawQ ? localizeQuestionForView(rawQ, quizLang) : null;
+          const activeDomainMeta = domainLabels[activeQuiz.domain] || domainLabels.general;
+          return (
           <div
             ref={quizRunnerRef}
             className="temple-card quiz-active-card"
@@ -1970,11 +2139,11 @@ export default function QuizzesPage() {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {DOMAIN_LABELS[activeQuiz.domain]?.label || activeQuiz.domain.toUpperCase()} •{' '}
-                  {activeQuiz.difficulty.toUpperCase()}
+                  {activeDomainMeta?.label || activeQuiz.domain.toUpperCase()} •{' '}
+                  {(difficultyLabels[activeQuiz.difficulty] || activeQuiz.difficulty).toUpperCase()}
                 </span>
                 <h2 className="quiz-active-title">
-                  {activeQuiz.title}
+                  {activeMetaLoc.title}
                 </h2>
               </div>
               <div
@@ -2015,7 +2184,7 @@ export default function QuizzesPage() {
                   color: '#FCD34D',
                 }}
               >
-                {`⚠️ Warning: ${formatTime(remainingSeconds)} remaining! Complete your quiz before time expires.`}
+                {t.timerWarning(formatTime(remainingSeconds))}
               </div>
             )}
 
@@ -2033,10 +2202,10 @@ export default function QuizzesPage() {
                 }}
               >
                 <span>
-                  Question <strong style={{ color: 'var(--gold-radiance)' }}>{currentQuestionIdx + 1}</strong> of {activeQuiz.totalQuestions}
+                  {t.questionOf(currentQuestionIdx + 1, activeQuiz.totalQuestions)}
                 </span>
                 <span>
-                  {Math.round(((currentQuestionIdx + 1) / activeQuiz.totalQuestions) * 100)}% Complete
+                  {t.percentComplete(Math.round(((currentQuestionIdx + 1) / activeQuiz.totalQuestions) * 100))}
                 </span>
               </div>
               <div
@@ -2059,9 +2228,9 @@ export default function QuizzesPage() {
             </div>
 
             {/* Current Question & Options */}
-            {activeQuiz.questions[currentQuestionIdx] && (
+            {activeQ && (
               <div>
-                {activeQuiz.questions[currentQuestionIdx].sourceRef && (
+                {activeQ.sourceRef && (
                   <span
                     style={{
                       display: 'inline-block',
@@ -2073,16 +2242,16 @@ export default function QuizzesPage() {
                       marginBottom: '0.5rem',
                     }}
                   >
-                    📜 {activeQuiz.questions[currentQuestionIdx].sourceRef}
+                    📜 {activeQ.sourceRef}
                   </span>
                 )}
                 <h3 className="quiz-question-heading">
-                  {activeQuiz.questions[currentQuestionIdx].questionText}
+                  {activeQ.questionText}
                 </h3>
 
                 {/* Option Choices */}
                 <div className="quiz-options-grid">
-                  {activeQuiz.questions[currentQuestionIdx].options.map((opt, oIdx) => {
+                  {activeQ.options.map((opt, oIdx) => {
                     const isSelected = selectedAnswers[currentQuestionIdx] === oIdx;
                     const isLocked = remainingSeconds <= 0 || isSubmitting;
                     return (
@@ -2163,7 +2332,7 @@ export default function QuizzesPage() {
                       opacity: currentQuestionIdx <= 0 ? 0.55 : 1,
                     }}
                   >
-                    ← Previous
+                    {t.previous}
                   </button>
 
                   <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -2180,7 +2349,7 @@ export default function QuizzesPage() {
                         fontSize: 'clamp(0.78rem, 2vw, 0.85rem)',
                       }}
                     >
-                      Exit
+                      {t.exit}
                     </button>
 
                     {currentQuestionIdx < activeQuiz.totalQuestions - 1 ? (
@@ -2197,7 +2366,7 @@ export default function QuizzesPage() {
                           padding: '0.55rem 1.4rem',
                         }}
                       >
-                        Next Question →
+                        {t.next}
                       </button>
                     ) : (
                       <button
@@ -2216,7 +2385,7 @@ export default function QuizzesPage() {
                           boxShadow: '0 4px 15px rgba(72, 187, 120, 0.3)',
                         }}
                       >
-                        {isSubmitting ? 'Evaluating...' : 'Submit Assessment ✓'}
+                        {isSubmitting ? t.submitting : t.submit}
                       </button>
                     )}
                   </div>
@@ -2224,7 +2393,8 @@ export default function QuizzesPage() {
               </div>
             )}
           </div>
-        )}
+          );
+        })()}
 
         {/* =========================================================================
             STATE 3: CATALOG BROWSER & FILTERING
@@ -2243,7 +2413,7 @@ export default function QuizzesPage() {
                   }
                 }}
               >
-                {Object.entries(DOMAIN_LABELS).map(([domainKey, meta]) => {
+                {Object.entries(domainLabels).map(([domainKey, meta]) => {
                   const isActive = selectedDomain === domainKey;
                   return (
                     <button
@@ -2279,7 +2449,7 @@ export default function QuizzesPage() {
               {/* Difficulty selector */}
               <div className="quiz-difficulty-wrapper">
                 <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                  Difficulty:
+                  {t.difficultyLabel}
                 </span>
                 <div className="quiz-difficulty-pills">
                   {['all', 'beginner', 'intermediate', 'advanced'].map((diff) => {
@@ -2299,7 +2469,7 @@ export default function QuizzesPage() {
                           fontWeight: isDiffActive ? 700 : 500,
                         }}
                       >
-                        {diff}
+                        {difficultyLabels[diff] || diff}
                       </button>
                     );
                   })}
@@ -2316,7 +2486,7 @@ export default function QuizzesPage() {
               >
                 <input
                   type="text"
-                  placeholder="Search topics, verses..."
+                  placeholder={t.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="quiz-search-input"
@@ -2327,7 +2497,7 @@ export default function QuizzesPage() {
                   suppressHydrationWarning
                   className="quiz-search-btn"
                 >
-                  Search
+                  {t.searchBtn}
                 </button>
               </form>
             </div>
@@ -2351,7 +2521,7 @@ export default function QuizzesPage() {
                 }}
               >
                 <span>
-                  Completed Quizzes:{' '}
+                  {t.completedQuizzes}{' '}
                   <strong style={{ color: 'var(--gold-radiance)' }}>
                     {
                       quizzes.filter(
@@ -2365,7 +2535,7 @@ export default function QuizzesPage() {
                   </strong>
                 </span>
                 <span>
-                  🍫 Chocolate Rewards:{' '}
+                  🍫 {t.chocolateRewards}{' '}
                   <strong style={{ color: 'var(--gold-radiance)' }}>
                     {userQuizStats?.chocolateRewards || 0}
                   </strong>
@@ -2376,7 +2546,7 @@ export default function QuizzesPage() {
             {loading ? (
               <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-dust)' }}>
                 <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🕉️</div>
-                Loading classical Vedic assessments...
+                {t.loadingQuizzes}
               </div>
             ) : quizzes.length === 0 ? (
               <div
@@ -2399,31 +2569,31 @@ export default function QuizzesPage() {
                     color: selectedDomain === 'custom' ? '#f472b6' : 'var(--text-vellum)',
                   }}
                 >
-                  {selectedDomain === 'custom'
-                    ? 'No Custom Quizzes Created Yet'
-                    : 'No Quizzes Found for Current Filter'}
+                  {selectedDomain === 'custom' ? t.noCustomTitle : t.noFilterTitle}
                 </h3>
                 <p
                   style={{ color: 'var(--text-dust)', fontSize: '0.92rem', marginBottom: '1.5rem', maxWidth: '520px', margin: '0 auto 1.5rem' }}
                 >
-                  {selectedDomain === 'custom'
-                    ? 'Create an interactive quiz on any ancient wisdom topic with up to 15 questions generated instantly by the AI Sage!'
-                    : 'Try adjusting the domain or generate an on-the-fly AI assessment.'}
+                  {selectedDomain === 'custom' ? t.noCustomDesc : t.noFilterDesc}
                 </p>
                 <button
                   type="button"
                   suppressHydrationWarning
-                  onClick={() => setShowGenerateModal(true)}
+                  onClick={() => {
+                    setGenLanguage(quizLang);
+                    setShowGenerateModal(true);
+                  }}
                   className="gold-button"
                   style={{ padding: '0.7rem 1.8rem', borderRadius: '25px', fontWeight: 700 }}
                 >
-                  ✨ Create Quiz from Topic Now
+                  {t.createNowBtn}
                 </button>
               </div>
             ) : (
               <div className="quiz-catalog-grid">
                 {quizzes.map((quiz) => {
-                  const domainMeta = DOMAIN_LABELS[quiz.domain] || DOMAIN_LABELS.general;
+                  const domainMeta = domainLabels[quiz.domain] || domainLabels.general;
+                  const localizedSummary = localizeQuizSummaryText(quiz.title, quiz.description, quizLang);
                   const isCompletedByUser = Boolean(
                     userQuizStats &&
                       (userQuizStats.completedQuizIds.includes(quiz.id) ||
@@ -2474,7 +2644,7 @@ export default function QuizzesPage() {
                                 }}
                               >
                                 <span>✨</span>
-                                <span>Your Quiz</span>
+                                <span>{t.yourQuizBadge}</span>
                               </span>
                             )}
                             <span
@@ -2498,7 +2668,7 @@ export default function QuizzesPage() {
                               textTransform: 'uppercase',
                               color:
                                 quiz.difficulty === 'advanced'
-                                   ? '#fc8181'
+                                  ? '#fc8181'
                                   : quiz.difficulty === 'intermediate'
                                     ? 'var(--gold-radiance)'
                                     : '#68d391',
@@ -2510,17 +2680,17 @@ export default function QuizzesPage() {
                               border: '1px solid rgba(255, 255, 255, 0.1)',
                             }}
                           >
-                            {quiz.difficulty}
+                            {difficultyLabels[quiz.difficulty] || quiz.difficulty}
                           </span>
                         </div>
 
                         {/* Title */}
                         <h3 className="quiz-card-title">
-                          {quiz.title}
+                          {localizedSummary.title}
                         </h3>
 
                         {/* Description */}
-                        {quiz.description && (
+                        {localizedSummary.description && (
                           <p
                             className="quiz-card-desc"
                             style={{
@@ -2530,7 +2700,7 @@ export default function QuizzesPage() {
                               overflow: 'hidden',
                             }}
                           >
-                            {quiz.description}
+                            {localizedSummary.description}
                           </p>
                         )}
 
@@ -2578,7 +2748,7 @@ export default function QuizzesPage() {
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                           <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>
-                            📝 {quiz.questionCount} Questions
+                            📝 {quiz.questionCount} {t.questionsSuffix}
                           </span>
                           {isCompletedByUser && (
                             <span
@@ -2592,7 +2762,7 @@ export default function QuizzesPage() {
                                 borderRadius: '9999px',
                               }}
                             >
-                              ✓ Completed
+                              ✓ {t.completedTag}
                             </span>
                           )}
                         </div>
@@ -2613,8 +2783,7 @@ export default function QuizzesPage() {
                             background: `${domainMeta.color}10`,
                           }}
                         >
-                          <span>Begin Test</span>
-                          <span className="action-arrow">→</span>
+                          <span>{isCompletedByUser ? t.retakeBtn : t.startBtn}</span>
                         </button>
                       </div>
                     </div>
@@ -2667,10 +2836,10 @@ export default function QuizzesPage() {
                         margin: 0,
                       }}
                     >
-                      Create Quiz from Topic
+                      {t.modalTitle}
                     </h3>
                     <span style={{ fontSize: '0.72rem', color: '#f472b6', fontWeight: 600 }}>
-                      Saves to &quot;My Quizzes&quot; • Up to 15 Questions
+                      {t.modalSubtitle}
                     </span>
                   </div>
                 </div>
@@ -2692,8 +2861,7 @@ export default function QuizzesPage() {
               </div>
 
               <p style={{ color: 'var(--text-dust)', fontSize: '0.8rem', marginBottom: '0.75rem', lineHeight: 1.4 }}>
-                Enter any spiritual, philosophical, or practical topic. The AI Sage will synthesize an authentic
-                assessment grounded in Vedic principles that you can take immediately.
+                {t.modalDesc}
               </p>
 
               <form onSubmit={handleGenerateAIQuiz}>
@@ -2708,12 +2876,12 @@ export default function QuizzesPage() {
                       fontWeight: 600,
                     }}
                   >
-                    Enter Topic or Concept <span style={{ color: '#fc8181' }}>*</span>
+                    {t.topicLabel} <span style={{ color: '#fc8181' }}>*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Sthitaprajna, Tridoshas in Winter, Chanakya's Four Expedients..."
+                    placeholder={t.topicPlaceholder}
                     value={genTopic}
                     onChange={(e) => setGenTopic(e.target.value)}
                     suppressHydrationWarning
@@ -2743,7 +2911,7 @@ export default function QuizzesPage() {
                         color: 'var(--text-vellum)',
                       }}
                     >
-                      Category / Tradition
+                      {t.categoryLabel}
                     </label>
                     <select
                       value={genDomain}
@@ -2760,15 +2928,15 @@ export default function QuizzesPage() {
                         boxSizing: 'border-box',
                       }}
                     >
-                      <option value="gita">🏹 Bhagavad Gita</option>
-                      <option value="chanakya">🏛️ Chanakya Neeti</option>
-                      <option value="upanishads">✨ Upanishads</option>
-                      <option value="ayurveda">🌿 Ayurveda</option>
-                      <option value="mahabharata">⚔️ Mahabharata</option>
-                      <option value="ramayana">🔆 Ramayana</option>
-                      <option value="panchatantra">📖 Panchatantra</option>
-                      <option value="yoga">🧘 Yoga Sutras</option>
-                      <option value="general">🕉️ Universal Vedic</option>
+                      <option value="gita">🏹 {domainLabels.gita.label}</option>
+                      <option value="chanakya">🏛️ {domainLabels.chanakya.label}</option>
+                      <option value="upanishads">✨ {domainLabels.upanishads.label}</option>
+                      <option value="ayurveda">🌿 {domainLabels.ayurveda.label}</option>
+                      <option value="mahabharata">⚔️ {domainLabels.mahabharata.label}</option>
+                      <option value="ramayana">🔆 {domainLabels.ramayana.label}</option>
+                      <option value="panchatantra">📖 {domainLabels.panchatantra.label}</option>
+                      <option value="yoga">🧘 {domainLabels.yoga.label}</option>
+                      <option value="general">🕉️ {domainLabels.general.label}</option>
                     </select>
                   </div>
 
@@ -2781,42 +2949,42 @@ export default function QuizzesPage() {
                         color: 'var(--text-vellum)',
                       }}
                     >
-                      Sage Voice (Optional)
+                      {t.modalLanguageLabel}
                     </label>
-                    <select
-                      value={genGuru}
-                      onChange={(e) => {
-                        const guru = e.target.value;
-                        setGenGuru(guru);
-                        if (guru === 'krishna') setGenDomain('gita');
-                        else if (guru === 'chanakya') setGenDomain('chanakya');
-                        else if (guru === 'charaka') setGenDomain('ayurveda');
-                        else if (guru === 'vyasa') setGenDomain('mahabharata');
-                        else if (guru === 'patanjali') setGenDomain('yoga');
-                      }}
+                    <div
                       style={{
-                        width: '100%',
-                        background: 'rgba(13, 11, 8, 0.8)',
-                        border: '1px solid rgba(212, 175, 55, 0.3)',
-                        color: 'var(--text-vellum)',
-                        padding: '0.5rem 0.65rem',
-                        borderRadius: '6px',
-                        fontSize: '0.82rem',
-                        outline: 'none',
-                        boxSizing: 'border-box',
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: '0.35rem',
                       }}
                     >
-                      <option value="">All Gurus</option>
-                      <option value="krishna">Lord Krishna</option>
-                      <option value="chanakya">Chanakya</option>
-                      <option value="charaka">Vaidya Charaka</option>
-                      <option value="vyasa">Sage Vyasa</option>
-                      <option value="patanjali">Sage Patanjali</option>
-                    </select>
+                      {(['en', 'hi'] as const).map((langOpt) => {
+                        const isSel = genLanguage === langOpt;
+                        return (
+                          <button
+                            key={langOpt}
+                            type="button"
+                            onClick={() => setGenLanguage(langOpt)}
+                            style={{
+                              padding: '0.48rem 0.5rem',
+                              borderRadius: '6px',
+                              border: `1px solid ${isSel ? 'var(--gold-sacred)' : 'rgba(212, 175, 55, 0.25)'}`,
+                              background: isSel ? 'rgba(212, 175, 55, 0.22)' : 'rgba(13, 11, 8, 0.8)',
+                              color: isSel ? 'var(--gold-radiance)' : 'var(--text-vellum)',
+                              fontWeight: isSel ? 700 : 500,
+                              fontSize: '0.82rem',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            {langOpt === 'en' ? '🌐 English' : '🇮🇳 हिन्दी'}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
-                {/* Difficulty & Count */}
+                {/* Difficulty (Easy / Medium Only) & Count */}
                 <div className="quiz-modal-grid-2col" style={{ marginBottom: '1rem' }}>
                   <div>
                     <label
@@ -2827,11 +2995,11 @@ export default function QuizzesPage() {
                         color: 'var(--text-vellum)',
                       }}
                     >
-                      Difficulty Level
+                      {t.modalDifficultyLabel}
                     </label>
                     <select
                       value={genDifficulty}
-                      onChange={(e) => setGenDifficulty(e.target.value as any)}
+                      onChange={(e) => setGenDifficulty(e.target.value as 'beginner' | 'intermediate')}
                       style={{
                         width: '100%',
                         background: 'rgba(13, 11, 8, 0.8)',
@@ -2844,9 +3012,8 @@ export default function QuizzesPage() {
                         boxSizing: 'border-box',
                       }}
                     >
-                      <option value="beginner">Beginner (Sadhaka)</option>
-                      <option value="intermediate">Intermediate (Pandita)</option>
-                      <option value="advanced">Advanced (Acharya)</option>
+                      <option value="beginner">{t.diffEasy}</option>
+                      <option value="intermediate">{t.diffMedium}</option>
                     </select>
                   </div>
 
@@ -2859,7 +3026,7 @@ export default function QuizzesPage() {
                         color: 'var(--text-vellum)',
                       }}
                     >
-                      Question Count: <strong style={{ color: 'var(--gold-radiance)' }}>{genCount}</strong>
+                      {t.questionCountLabel} <strong style={{ color: 'var(--gold-radiance)' }}>{genCount}</strong>
                     </label>
                     <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
                       {[3, 5, 8, 10, 15].map((num) => (
@@ -2882,7 +3049,7 @@ export default function QuizzesPage() {
                             transition: 'all 0.15s ease',
                           }}
                         >
-                          {num} Qs
+                          {num} {t.qsSuffix}
                         </button>
                       ))}
                     </div>
@@ -2916,7 +3083,7 @@ export default function QuizzesPage() {
                       cursor: 'pointer',
                     }}
                   >
-                    Cancel
+                    {t.cancel}
                   </button>
 
                   <button
@@ -2932,7 +3099,7 @@ export default function QuizzesPage() {
                       cursor: !genTopic.trim() ? 'not-allowed' : 'pointer',
                     }}
                   >
-                    {isGenerating ? `Synthesizing ${genCount} Qs...` : `✨ Generate & Start Quiz (${genCount} Qs)`}
+                    {isGenerating ? t.synthesizingCount(genCount) : t.generateStart(genCount)}
                   </button>
                 </div>
               </form>
@@ -2983,7 +3150,7 @@ export default function QuizzesPage() {
                   marginBottom: '0.55rem',
                 }}
               >
-                Leave Assessment?
+                {t.exitConfirmTitle}
               </h3>
               <p
                 style={{
@@ -2993,7 +3160,7 @@ export default function QuizzesPage() {
                   marginBottom: '1.25rem',
                 }}
               >
-                Are you sure you want to leave and return to the Quiz Catalog? This incomplete attempt will not be marked as completed.
+                {t.exitConfirmBody}
               </p>
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.65rem', flexWrap: 'wrap' }}>
                 <button
@@ -3009,7 +3176,7 @@ export default function QuizzesPage() {
                     cursor: 'pointer',
                   }}
                 >
-                  Cancel
+                  {t.continueQuiz}
                 </button>
                 <button
                   type="button"
@@ -3021,7 +3188,7 @@ export default function QuizzesPage() {
                     fontSize: '0.85rem',
                   }}
                 >
-                  Confirm Exit
+                  {t.yesExit}
                 </button>
               </div>
             </div>
