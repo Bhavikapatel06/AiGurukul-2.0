@@ -1,947 +1,700 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export function GlobalFooter() {
-  const [mounted, setMounted] = useState(false);
-  const [emailInput, setEmailInput] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
   const [activeModal, setActiveModal] = useState<string | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (emailInput.trim() && emailInput.includes('@')) {
-      setSubscribed(true);
-      setEmailInput('');
-      setTimeout(() => setSubscribed(false), 5000);
-    }
-  };
-
   const closeModal = () => setActiveModal(null);
 
   return (
-    <footer
-      style={{
-        borderTop: '1px solid rgba(212, 175, 55, 0.22)',
-        background: 'linear-gradient(180deg, #13100B 0%, #0A0806 100%)',
-        padding: '3.5rem 1.5rem 2rem',
-        marginTop: 'auto',
-        color: '#EDE8D5',
-        fontFamily: 'var(--font-sans, system-ui, -apple-system, sans-serif)',
-        position: 'relative',
-      }}
-    >
-      <div style={{ maxWidth: '1240px', margin: '0 auto' }}>
-        {/* Top Newsletter & Community Banner */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.08) 0%, rgba(20, 16, 11, 0.95) 100%)',
-            border: '1px solid rgba(212, 175, 55, 0.25)',
-            borderRadius: '14px',
-            padding: '1.75rem 2rem',
-            marginBottom: '3.5rem',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '1.5rem',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.35)',
-          }}
-        >
-          <div style={{ maxWidth: '520px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
-              <span style={{ fontSize: '1.3rem' }}>✨</span>
-              <h3
-                style={{
-                  fontFamily: 'var(--font-serif, serif)',
-                  fontSize: '1.25rem',
-                  color: '#F2D675',
-                  margin: 0,
-                  fontWeight: 600,
-                  letterSpacing: '0.03em',
-                }}
-              >
-                Join the AI Gurukul Community
-              </h3>
-            </div>
-            <p style={{ margin: 0, fontSize: '0.88rem', color: '#B5AC94', lineHeight: 1.5 }}>
-              Get a weekly verse, practical meditation tips, and simple Ayurvedic wellness guidance delivered directly to your inbox.
-            </p>
-          </div>
+    <footer className="ag-footer-shell">
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+        footer.ag-footer-shell {
+          margin-top: auto;
+          width: 100%;
+          padding: 0 !important;
+          background:
+            radial-gradient(circle at 12% 38%, rgba(198, 164, 92, 0.045) 0%, transparent 28%),
+            radial-gradient(circle at 88% 48%, rgba(198, 164, 92, 0.055) 0%, transparent 32%),
+            #0B0906;
+          border-top: 1px solid #2D2315;
+          font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+          box-sizing: border-box;
+          overflow: hidden;
+          color: #F3EBDD;
+        }
 
-          {mounted ? (
-            <form
-              onSubmit={handleSubscribe}
-              suppressHydrationWarning
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                width: '100%',
-                maxWidth: '460px',
-              }}
-            >
-              {subscribed ? (
-                <div
-                  style={{
-                    background: 'rgba(34, 197, 94, 0.15)',
-                    border: '1px solid rgba(34, 197, 94, 0.4)',
-                    color: '#86EFAC',
-                    padding: '0.65rem 1.25rem',
-                    borderRadius: '8px',
-                    fontSize: '0.88rem',
-                    fontWeight: 500,
-                    width: '100%',
-                    textAlign: 'center',
-                  }}
-                >
-                  🙏 Welcome! You are now subscribed to weekly wisdom.
-                </div>
-              ) : (
-                <>
-                  <input
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    suppressHydrationWarning
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="Enter your email address..."
-                    required
-                    style={{
-                      flex: '1 1 220px',
-                      padding: '0.75rem 1rem',
-                      background: 'rgba(10, 8, 6, 0.8)',
-                      border: '1px solid rgba(212, 175, 55, 0.35)',
-                      borderRadius: '8px',
-                      color: '#EDE8D5',
-                      fontSize: '0.88rem',
-                      outline: 'none',
-                      transition: 'border-color 0.2s',
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = '#F2D675')}
-                    onBlur={(e) => (e.target.style.borderColor = 'rgba(212, 175, 55, 0.35)')}
-                  />
-                  <button
-                    type="submit"
-                    suppressHydrationWarning
-                    style={{
-                      background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
-                      color: '#0D0B08',
-                      border: 'none',
-                      borderRadius: '8px',
-                      padding: '0.75rem 1.25rem',
-                      fontSize: '0.88rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                      boxShadow: '0 2px 10px rgba(212, 175, 55, 0.25)',
-                      transition: 'all 0.2s ease',
-                    }}
-                    onMouseEnter={(e) => (e.currentTarget.style.transform = 'translateY(-1px)')}
-                    onMouseLeave={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
-                  >
-                    Subscribe Free
-                  </button>
-                </>
-              )}
-            </form>
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                gap: '0.5rem',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                width: '100%',
-                maxWidth: '460px',
-                minHeight: '44px',
-              }}
-            />
-          )}
-        </div>
+        .ag-footer-card {
+          position: relative;
+          width: 100%;
+          background: transparent;
+          border: none;
+          border-radius: 0;
+          color: #F3EBDD;
+        }
 
-        {/* Quick Platform Numbers Strip */}
-        <div
-          className="footer-stats-strip"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-            gap: '1rem',
-            marginBottom: '3rem',
-            padding: '1rem 0',
-            borderTop: '1px solid rgba(212, 175, 55, 0.12)',
-            borderBottom: '1px solid rgba(212, 175, 55, 0.12)',
-          }}
-        >
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#F2D675' }}>4 Classical Texts</div>
-            <div style={{ fontSize: '0.8rem', color: '#8F856F' }}>Gita, Yoga Sutras, Charaka, Chanakya</div>
-          </div>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#F2D675' }}>3 Body Types (Doshas)</div>
-            <div style={{ fontSize: '0.8rem', color: '#8F856F' }}>Personalized Vata, Pitta, Kapha Care</div>
-          </div>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#F2D675' }}>20 Interactive Levels</div>
-            <div style={{ fontSize: '0.8rem', color: '#8F856F' }}>Ramayana, Mahabharata &amp; Wisdom Sagas</div>
-          </div>
-          <div style={{ textAlign: 'center' }}>
-            <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#F2D675' }}>100% Free &amp; Open</div>
-            <div style={{ fontSize: '0.8rem', color: '#8F856F' }}>Preserving ancient heritage for all</div>
-          </div>
-        </div>
+        .ag-footer-top {
+          position: relative;
+          max-width: 1460px;
+          margin: 0 auto;
+          padding: 1.75rem clamp(250px, 21.5vw, 315px) 1.65rem clamp(24px, 2.5vw, 40px);
+        }
 
-        {/* Main 5-Column Navigation Grid */}
-        <div
-          className="footer-nav-grid"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-            gap: '2.5rem',
-            marginBottom: '3.5rem',
-          }}
-        >
-          {/* Column 1: Brand & About */}
-          <div className="footer-col footer-col-brand" style={{ minWidth: '220px' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.65rem',
-                marginBottom: '1rem',
-              }}
-            >
-              <span style={{ fontSize: '1.75rem' }}>🕉️</span>
-              <span
-                style={{
-                  fontFamily: 'var(--font-serif, serif)',
-                  fontSize: '1.35rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  color: '#F2D675',
-                }}
-              >
-                AI GURUKUL
-              </span>
-            </div>
+        .ag-footer-grid {
+          position: relative;
+          z-index: 2;
+          display: grid;
+          grid-template-columns: minmax(195px, 1.15fr) 1px minmax(104px, 0.72fr) minmax(145px, 0.96fr) minmax(104px, 0.72fr) 1px minmax(185px, 0.92fr);
+          align-items: start;
+          gap: clamp(1rem, 1.5vw, 1.5rem);
+        }
 
-            <p
-              style={{
-                color: '#9E947D',
-                fontSize: '0.88rem',
-                lineHeight: 1.6,
-                marginBottom: '1.25rem',
-              }}
-            >
-              An open digital platform connecting 5,000 years of classical Indian philosophy, holistic Ayurvedic wellness, and epic stories with everyday modern life.
-            </p>
+        .ag-footer-grid > * {
+          min-width: 0;
+        }
 
-            <div
-              style={{
-                background: 'rgba(212, 175, 55, 0.05)',
-                borderLeft: '3px solid #D4AF37',
-                padding: '0.5rem 0.75rem',
-                borderRadius: '0 6px 6px 0',
-                marginBottom: '1.25rem',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'var(--font-serif, serif)',
-                  fontSize: '0.85rem',
-                  color: '#F2D675',
-                  fontStyle: 'italic',
-                }}
-              >
-                &ldquo;सत्यं वद • धर्मं चर&rdquo;
-              </div>
-              <div style={{ fontSize: '0.75rem', color: '#8F856F', marginTop: '0.2rem' }}>
-                Speak the truth • Walk in virtue
-              </div>
-            </div>
+        .ag-footer-vdivider {
+          width: 1px;
+          height: 146px;
+          align-self: center;
+          background: linear-gradient(
+            180deg,
+            rgba(58, 48, 32, 0) 0%,
+            #3A3020 20%,
+            #3A3020 80%,
+            rgba(58, 48, 32, 0) 100%
+          );
+        }
 
-            {/* Live Operational Status */}
-            <div style={{ marginBottom: '1.25rem' }}>
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  padding: '0.35rem 0.65rem',
-                  background: 'rgba(34, 197, 94, 0.1)',
-                  border: '1px solid rgba(34, 197, 94, 0.3)',
-                  borderRadius: '999px',
-                  fontSize: '0.74rem',
-                  color: '#86EFAC',
-                  fontWeight: 500,
-                }}
-              >
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '50%',
-                    background: '#22C55E',
-                    boxShadow: '0 0 6px #22C55E',
-                  }}
-                />
-                All Services Operational
-              </div>
-            </div>
+        .ag-footer-brand {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          padding: 0 0.5rem;
+        }
 
-            {/* Social Links */}
-            <div style={{ display: 'flex', gap: '0.65rem', alignItems: 'center' }}>
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noreferrer"
-                title="GitHub"
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '6px',
-                  background: 'rgba(212, 175, 55, 0.08)',
-                  border: '1px solid rgba(212, 175, 55, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#D4AF37',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#D4AF37';
-                  e.currentTarget.style.color = '#0D0B08';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-                  e.currentTarget.style.color = '#D4AF37';
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                </svg>
-              </a>
+        .ag-footer-brand-name {
+          font-family: var(--font-serif, Georgia, serif);
+          font-size: 1.72rem;
+          font-weight: 600;
+          letter-spacing: 0.015em;
+          color: #D2B167;
+          line-height: 1.15;
+          margin-top: 0.25rem;
+        }
 
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                title="YouTube"
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '6px',
-                  background: 'rgba(212, 175, 55, 0.08)',
-                  border: '1px solid rgba(212, 175, 55, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#D4AF37',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#D4AF37';
-                  e.currentTarget.style.color = '#0D0B08';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-                  e.currentTarget.style.color = '#D4AF37';
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-                </svg>
-              </a>
+        .ag-footer-brand-tagline {
+          font-family: var(--font-serif, Georgia, serif);
+          font-style: italic;
+          font-size: 0.84rem;
+          color: #CFAF68;
+          margin-top: 0.22rem;
+        }
 
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noreferrer"
-                title="X / Twitter"
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '6px',
-                  background: 'rgba(212, 175, 55, 0.08)',
-                  border: '1px solid rgba(212, 175, 55, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#D4AF37',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#D4AF37';
-                  e.currentTarget.style.color = '#0D0B08';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-                  e.currentTarget.style.color = '#D4AF37';
-                }}
-              >
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
+        .ag-footer-brand-desc {
+          font-size: 0.81rem;
+          color: #A9A092;
+          line-height: 1.42;
+          margin-top: 0.78rem;
+          max-width: 230px;
+        }
 
-              <a
-                href="https://discord.com"
-                target="_blank"
-                rel="noreferrer"
-                title="Discord Community"
-                style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '6px',
-                  background: 'rgba(212, 175, 55, 0.08)',
-                  border: '1px solid rgba(212, 175, 55, 0.25)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#D4AF37',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#D4AF37';
-                  e.currentTarget.style.color = '#0D0B08';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(212, 175, 55, 0.08)';
-                  e.currentTarget.style.color = '#D4AF37';
-                }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.893.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
-                </svg>
-              </a>
-            </div>
-          </div>
+        .ag-footer-col-title {
+          font-family: var(--font-serif, Georgia, serif);
+          font-size: 0.96rem;
+          font-weight: 600;
+          color: #D2B167;
+          margin: 0 0 0.82rem 0;
+          letter-spacing: 0.015em;
+        }
 
-          {/* Column 2: Explore Features */}
-          <div className="footer-col footer-col-features">
-            <h4
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: '1rem',
-                color: '#F2D675',
-                letterSpacing: '0.04em',
-                marginBottom: '1rem',
-                borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
-                paddingBottom: '0.5rem',
-              }}
-            >
-              Explore Features
-            </h4>
-            <ul
-              style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.65rem',
-              }}
-            >
-              <li>
-                <Link
-                  href="/wisdom"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>💬</span> AI Wisdom Guide
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/concepts"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>📖</span> Scripture Library
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/ayurveda"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>🌿</span> Ayurveda &amp; Body Types
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/graph"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>🕸️</span> Interactive Knowledge Map
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/gamification"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>🏆</span> Story Puzzles (20 Levels)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/quizzes"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>🎯</span> Daily Wisdom Quizzes
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/languages"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>🪶</span> Sanskrit Translator
-                </Link>
-              </li>
-            </ul>
-          </div>
+        .ag-footer-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 0.52rem;
+        }
 
-          {/* Column 3: Sacred Scriptures */}
-          <div className="footer-col footer-col-scriptures">
-            <h4
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: '1rem',
-                color: '#F2D675',
-                letterSpacing: '0.04em',
-                marginBottom: '1rem',
-                borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
-                paddingBottom: '0.5rem',
-              }}
-            >
-              Sacred Scriptures
-            </h4>
-            <ul
-              style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.65rem',
-              }}
-            >
-              <li>
-                <Link
-                  href="/concepts"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span style={{ fontWeight: 600, color: '#EDE8D5' }}>⚔️ Bhagavad Gita</span>
-                  <span style={{ fontSize: '0.74rem', color: '#8F856F' }}>Duty, mind focus &amp; inner peace</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/concepts"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span style={{ fontWeight: 600, color: '#EDE8D5' }}>🧘 Patanjali Yoga Sutras</span>
-                  <span style={{ fontSize: '0.74rem', color: '#8F856F' }}>Meditation &amp; calming thoughts</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/ayurveda"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span style={{ fontWeight: 600, color: '#EDE8D5' }}>🌿 Charaka Samhita</span>
-                  <span style={{ fontSize: '0.74rem', color: '#8F856F' }}>Natural health, herbs &amp; nutrition</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/concepts"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span style={{ fontWeight: 600, color: '#EDE8D5' }}>📜 Chanakya Neeti</span>
-                  <span style={{ fontSize: '0.74rem', color: '#8F856F' }}>Practical ethics &amp; leadership</span>
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/gamification"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    transition: 'color 0.2s',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span style={{ fontWeight: 600, color: '#EDE8D5' }}>🏹 Ramayana &amp; Epics</span>
-                  <span style={{ fontSize: '0.74rem', color: '#8F856F' }}>Right action &amp; virtuous character</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
+        .ag-footer-link {
+          background: none;
+          border: none;
+          padding: 0;
+          color: #DED7CA;
+          opacity: 0.9;
+          font-size: 0.85rem;
+          font-family: inherit;
+          text-decoration: none;
+          cursor: pointer;
+          text-align: left;
+          transition: color 0.2s ease, opacity 0.2s ease;
+          display: inline-block;
+        }
 
-          {/* Column 4: About & Help */}
-          <div className="footer-col footer-col-help">
-            <h4
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: '1rem',
-                color: '#F2D675',
-                letterSpacing: '0.04em',
-                marginBottom: '1rem',
-                borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
-                paddingBottom: '0.5rem',
-              }}
-            >
-              About &amp; Help
-            </h4>
-            <ul
-              style={{
-                listStyle: 'none',
-                padding: 0,
-                margin: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.65rem',
-              }}
-            >
-              <li>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveModal('about')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>📜</span> About AI Gurukul
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveModal('howItWorks')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>💡</span> How It Works
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveModal('faq')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>❓</span> Frequently Asked Questions
-                </button>
-              </li>
-              <li>
-                <Link
-                  href="/documents"
-                  style={{
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    textDecoration: 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>📚</span> Verified Source Texts
-                </Link>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  suppressHydrationWarning
-                  onClick={() => setActiveModal('contact')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    fontSize: '0.86rem',
-                    color: '#B5AC94',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.45rem',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.color = '#F2D675')}
-                  onMouseLeave={(e) => (e.currentTarget.style.color = '#B5AC94')}
-                >
-                  <span>📬</span> Contact &amp; Feedback
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
+        .ag-footer-link:hover {
+          color: #D8BC7A;
+          opacity: 1;
+        }
 
-        {/* Bottom Shanti Bar & Legal Links */}
-        <div
-          style={{
-            borderTop: '1px solid rgba(212, 175, 55, 0.15)',
-            paddingTop: '1.75rem',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '0.85rem',
-            textAlign: 'center',
-          }}
-        >
-          {/* Universal Peace Prayer */}
-          <div
-            style={{
-              fontFamily: 'var(--font-serif, serif)',
-              fontSize: '0.98rem',
-              color: '#F2D675',
-              letterSpacing: '0.04em',
-            }}
-          >
-            ॐ असतो मा सद्गमय । तमसो मा ज्योतिर्गमय । मृत्योर्माऽमृतं गमय ॥ ॐ शान्तिः शान्तिः शान्तिः ॥
-          </div>
-          <div style={{ fontSize: '0.82rem', color: '#9E947D', maxWidth: '640px', fontStyle: 'italic' }}>
-            &ldquo;Lead us from the unreal to the real, from darkness to light, from mortality to immortality.&rdquo;
-          </div>
+        .ag-footer-follow {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
 
-          {/* Real Website Copyright and Actionable Legal Links */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '1.25rem',
-              flexWrap: 'wrap',
-              fontSize: '0.78rem',
-              color: '#8F856F',
-              marginTop: '0.5rem',
-            }}
-          >
-            <span>© {new Date().getFullYear()} AI Gurukul Technologies. All rights reserved.</span>
-            <span>•</span>
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() => setActiveModal('privacy')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#B5AC94',
-                cursor: 'pointer',
-                fontSize: '0.78rem',
-                padding: 0,
-                textDecoration: 'underline',
-              }}
-            >
-              Privacy Policy
-            </button>
-            <span>•</span>
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() => setActiveModal('terms')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#B5AC94',
-                cursor: 'pointer',
-                fontSize: '0.78rem',
-                padding: 0,
-                textDecoration: 'underline',
-              }}
-            >
-              Terms of Service
-            </button>
-            <span>•</span>
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={() => setActiveModal('contact')}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#B5AC94',
-                cursor: 'pointer',
-                fontSize: '0.78rem',
-                padding: 0,
-                textDecoration: 'underline',
-              }}
-            >
-              Support
-            </button>
-            <span>•</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-              <span>Made with reverence in India</span>
-              <svg width="18" height="12" viewBox="0 0 900 600" style={{ borderRadius: '2px', display: 'inline-block', verticalAlign: 'middle', border: '1px solid rgba(255,255,255,0.2)' }}>
-                <rect width="900" height="600" fill="#138808" />
-                <rect width="900" height="400" fill="#FFFFFF" />
-                <rect width="900" height="200" fill="#FF9933" />
-                <circle cx="450" cy="300" r="80" fill="none" stroke="#000080" strokeWidth="16" />
-                <circle cx="450" cy="300" r="16" fill="#000080" />
+        .ag-footer-social-row {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+          margin-bottom: 0.92rem;
+        }
+
+        .ag-footer-social-btn {
+          width: 38px;
+          height: 38px;
+          border-radius: 50%;
+          border: 1px solid rgba(198, 164, 92, 0.36);
+          background: rgba(18, 14, 8, 0.7);
+          color: #D8BC7A;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          text-decoration: none;
+          transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+          flex-shrink: 0;
+        }
+
+        .ag-footer-social-btn:hover {
+          border-color: #C6A45C;
+          background: rgba(198, 164, 92, 0.14);
+          color: #F3EBDD;
+          transform: translateY(-1px);
+        }
+
+        .ag-footer-made-pill {
+          width: 185px;
+          height: 36px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.38rem;
+          padding: 0 0.85rem;
+          border-radius: 999px;
+          border: 1px solid rgba(198, 164, 92, 0.36);
+          background: rgba(18, 14, 8, 0.55);
+          color: #DFD8CB;
+          font-size: 0.79rem;
+          white-space: nowrap;
+        }
+
+        .ag-footer-temple-wrap {
+          position: absolute;
+          right: 0;
+          bottom: 0;
+          width: clamp(250px, 21.8vw, 315px);
+          height: auto;
+          aspect-ratio: 680 / 455;
+          pointer-events: none;
+          z-index: 1;
+          display: flex;
+          align-items: flex-end;
+          justify-content: flex-end;
+          overflow: hidden;
+        }
+
+        .ag-footer-temple-img {
+          width: 100%;
+          height: auto;
+          object-fit: contain;
+          object-position: right bottom;
+          display: block;
+          mix-blend-mode: lighten;
+          opacity: 0.92;
+          -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 32%);
+          mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 32%);
+          user-select: none;
+        }
+
+        .ag-footer-bottom {
+          position: relative;
+          z-index: 2;
+          border-top: 1px solid #2D2315;
+          padding: 0.82rem 24px 0.88rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 0.55rem 1.05rem;
+          font-size: 0.78rem;
+          color: #A9A092;
+          text-align: center;
+          background: #0B0906;
+        }
+
+        .ag-footer-bottom-sep {
+          color: #A98743;
+          opacity: 0.6;
+          user-select: none;
+        }
+
+        .ag-footer-legal-btn {
+          background: none;
+          border: none;
+          padding: 0;
+          color: #A9A092;
+          font-size: 0.78rem;
+          font-family: inherit;
+          cursor: pointer;
+          transition: color 0.2s ease;
+        }
+
+        .ag-footer-legal-btn:hover {
+          color: #D8BC7A;
+        }
+
+        @media (max-width: 1259px) {
+          .ag-footer-top {
+            padding: 1.6rem clamp(185px, 18vw, 245px) 1.5rem 24px;
+          }
+
+          .ag-footer-grid {
+            gap: clamp(0.85rem, 1.35vw, 1.25rem);
+            grid-template-columns: minmax(175px, 1.05fr) 1px minmax(92px, 0.72fr) minmax(130px, 0.96fr) minmax(92px, 0.72fr) 1px minmax(170px, 0.9fr);
+          }
+
+          .ag-footer-social-row {
+            gap: 9px;
+          }
+
+          .ag-footer-social-btn {
+            width: 35px;
+            height: 35px;
+          }
+
+          .ag-footer-made-pill {
+            width: 168px;
+            height: 34px;
+            font-size: 0.76rem;
+          }
+
+          .ag-footer-temple-wrap {
+            width: clamp(195px, 18.5vw, 248px);
+          }
+        }
+
+        @media (max-width: 1059px) {
+          .ag-footer-top {
+            padding: 1.75rem 28px 1.6rem;
+          }
+
+          .ag-footer-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.5rem 1.5rem;
+          }
+
+          .ag-footer-vdivider {
+            display: none;
+          }
+
+          .ag-footer-brand {
+            grid-column: 1 / -1;
+            padding-bottom: 0.9rem;
+            border-bottom: 1px solid rgba(58, 48, 32, 0.45);
+          }
+
+          .ag-footer-follow {
+            grid-column: 1 / -1;
+            align-items: flex-start;
+            text-align: left;
+            padding-top: 0.35rem;
+            padding-right: clamp(160px, 24vw, 240px);
+          }
+
+          .ag-footer-social-row {
+            gap: 10px;
+            justify-content: flex-start;
+          }
+
+          .ag-footer-social-btn {
+            width: 37px;
+            height: 37px;
+          }
+
+          .ag-footer-made-pill {
+            width: 178px;
+            height: 36px;
+            font-size: 0.78rem;
+          }
+
+          .ag-footer-temple-wrap {
+            width: clamp(175px, 24vw, 240px);
+            opacity: 0.78;
+          }
+        }
+
+        @media (max-width: 679px) {
+          footer.ag-footer-shell {
+            padding: 0 !important;
+          }
+
+          .ag-footer-top {
+            padding: 1.5rem 18px 1.35rem;
+          }
+
+          .ag-footer-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.35rem 1.15rem;
+          }
+
+          .ag-footer-brand {
+            padding-bottom: 0.85rem;
+          }
+
+          .ag-footer-brand-name {
+            font-size: 1.55rem;
+          }
+
+          .ag-footer-col-about {
+            grid-column: 1 / -1;
+          }
+
+          .ag-footer-col-about .ag-footer-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.52rem 1.15rem;
+          }
+
+          .ag-footer-follow {
+            padding-top: 0.3rem;
+            padding-bottom: 0.2rem;
+            padding-right: 125px;
+          }
+
+          .ag-footer-temple-wrap {
+            width: clamp(135px, 36vw, 175px);
+            opacity: 0.58;
+          }
+
+          .ag-footer-bottom {
+            padding: 0.85rem 16px;
+            gap: 0.45rem 0.7rem;
+            font-size: 0.74rem;
+          }
+
+          .ag-footer-copyright {
+            flex-basis: 100%;
+          }
+
+          .ag-footer-bottom-sep-first {
+            display: none;
+          }
+        }
+
+        @media (max-width: 420px) {
+          .ag-footer-top {
+            padding: 1.35rem 16px 1.25rem;
+          }
+
+          .ag-footer-follow {
+            padding-right: 105px;
+          }
+
+          .ag-footer-social-row {
+            gap: 8px;
+          }
+
+          .ag-footer-social-btn {
+            width: 34px;
+            height: 34px;
+          }
+
+          .ag-footer-made-pill {
+            width: 164px;
+            height: 34px;
+            font-size: 0.75rem;
+          }
+
+          .ag-footer-temple-wrap {
+            width: 132px;
+            opacity: 0.48;
+          }
+        }
+
+        @media (max-width: 359px) {
+          .ag-footer-follow {
+            align-items: center;
+            text-align: center;
+            padding-right: 0;
+          }
+
+          .ag-footer-social-row {
+            justify-content: center;
+          }
+
+          .ag-footer-temple-wrap {
+            width: 118px;
+            opacity: 0.26;
+          }
+        }
+      `
+        }}
+      />
+
+      <div className="ag-footer-card">
+        <div className="ag-footer-top">
+          <div className="ag-footer-grid">
+            {/* Section 1: Brand */}
+            <div className="ag-footer-brand">
+              <svg width="80" height="44" viewBox="0 0 120 62" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="lotusGoldMain" x1="20%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stopColor="#E4C682" />
+                    <stop offset="55%" stopColor="#C6A45C" />
+                    <stop offset="100%" stopColor="#8E6C2D" />
+                  </linearGradient>
+                </defs>
+                <path d="M60 4 C50 18 50 35 60 48 C70 35 70 18 60 4 Z" fill="url(#lotusGoldMain)" />
+                <path d="M39 12 C36 27 43 40 57 49 C54 34 48 21 39 12 Z" fill="url(#lotusGoldMain)" fillOpacity="0.93" />
+                <path d="M81 12 C84 27 77 40 63 49 C66 34 72 21 81 12 Z" fill="url(#lotusGoldMain)" fillOpacity="0.93" />
+                <path d="M21 24 C25 38 37 47 54 51 C44 39 33 29 21 24 Z" fill="url(#lotusGoldMain)" fillOpacity="0.86" />
+                <path d="M99 24 C95 38 83 47 66 51 C76 39 87 29 99 24 Z" fill="url(#lotusGoldMain)" fillOpacity="0.86" />
+                <path d="M10 39 C22 50 39 55 56 54 C42 48 25 42 10 39 Z" fill="url(#lotusGoldMain)" fillOpacity="0.76" />
+                <path d="M110 39 C98 50 81 55 64 54 C78 48 95 42 110 39 Z" fill="url(#lotusGoldMain)" fillOpacity="0.76" />
               </svg>
-            </span>
+
+              <div className="ag-footer-brand-name">AiGurukul</div>
+              <div className="ag-footer-brand-tagline">Ancient Wisdom. Modern Learning.</div>
+              <div className="ag-footer-brand-desc">
+                Discover, Learn and Grow with India&apos;s timeless knowledge.
+              </div>
+            </div>
+
+            <div className="ag-footer-vdivider" aria-hidden="true" />
+
+            {/* Section 2: Explore */}
+            <div>
+              <h4 className="ag-footer-col-title">Explore</h4>
+              <ul className="ag-footer-list">
+                <li>
+                  <Link href="/gamification" className="ag-footer-link">
+                    Games
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/quizzes" className="ag-footer-link">
+                    Quiz Generator
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/graph" className="ag-footer-link">
+                    Knowledge Graph
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/wisdom" className="ag-footer-link">
+                    AI Assistant
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Section 3: Resources */}
+            <div>
+              <h4 className="ag-footer-col-title">Resources</h4>
+              <ul className="ag-footer-list">
+                <li>
+                  <Link href="/gamification" className="ag-footer-link">
+                    Ramayan &amp; Mahabharat
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/ayurveda" className="ag-footer-link">
+                    Ayurveda
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/gamification" className="ag-footer-link">
+                    Temples
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/gamification" className="ag-footer-link">
+                    Indian Culture
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Section 4: About */}
+            <div className="ag-footer-col-about">
+              <h4 className="ag-footer-col-title">About</h4>
+              <ul className="ag-footer-list">
+                <li>
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setActiveModal('about')}
+                    className="ag-footer-link"
+                  >
+                    About AiGurukul
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setActiveModal('howItWorks')}
+                    className="ag-footer-link"
+                  >
+                    How It Works
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setActiveModal('faq')}
+                    className="ag-footer-link"
+                  >
+                    FAQs
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => setActiveModal('contact')}
+                    className="ag-footer-link"
+                  >
+                    Contact Us
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div className="ag-footer-vdivider" aria-hidden="true" />
+
+            {/* Section 5: Follow Us */}
+            <div className="ag-footer-follow">
+              <h4 className="ag-footer-col-title">Follow Us</h4>
+              <div className="ag-footer-social-row">
+                <a
+                  href="https://youtube.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  title="YouTube"
+                  aria-label="YouTube"
+                  className="ag-footer-social-btn"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65">
+                    <rect x="2.5" y="5" width="19" height="14" rx="4" />
+                    <polygon points="10,9 15.5,12 10,15" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Instagram"
+                  aria-label="Instagram"
+                  className="ag-footer-social-btn"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+
+                <a
+                  href="https://linkedin.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  title="LinkedIn"
+                  aria-label="LinkedIn"
+                  className="ag-footer-social-btn"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z" />
+                  </svg>
+                </a>
+
+                <a
+                  href="https://x.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  title="X"
+                  aria-label="X"
+                  className="ag-footer-social-btn"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M4 4l11.733 16h4.267l-11.733 -16z" />
+                    <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
+                  </svg>
+                </a>
+              </div>
+
+              <div className="ag-footer-made-pill">
+                <span>Made with</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#D9483B" aria-label="love">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                </svg>
+                <span>in India</span>
+              </div>
+            </div>
           </div>
+
+          {/* Decorative Antique Gold Temple Illustration on Bottom-Right */}
+          <div className="ag-footer-temple-wrap" aria-hidden="true">
+            <Image
+              src="/images/footer-temple.webp"
+              alt=""
+              width={680}
+              height={455}
+              className="ag-footer-temple-img"
+              priority
+              unoptimized
+            />
+          </div>
+        </div>
+
+        {/* Bottom Copyright & Legal Bar */}
+        <div className="ag-footer-bottom">
+          <span className="ag-footer-copyright">© 2026 AiGurukul Technologies. All rights reserved.</span>
+          <span className="ag-footer-bottom-sep ag-footer-bottom-sep-first" aria-hidden="true">|</span>
+          <button
+            type="button"
+            suppressHydrationWarning
+            onClick={() => setActiveModal('privacy')}
+            className="ag-footer-legal-btn"
+          >
+            Privacy Policy
+          </button>
+          <span className="ag-footer-bottom-sep" aria-hidden="true">|</span>
+          <button
+            type="button"
+            suppressHydrationWarning
+            onClick={() => setActiveModal('terms')}
+            className="ag-footer-legal-btn"
+          >
+            Terms of Service
+          </button>
+          <span className="ag-footer-bottom-sep" aria-hidden="true">|</span>
+          <button
+            type="button"
+            suppressHydrationWarning
+            onClick={() => setActiveModal('contact')}
+            className="ag-footer-legal-btn"
+          >
+            Support
+          </button>
         </div>
       </div>
 
@@ -964,66 +717,59 @@ export function GlobalFooter() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#14100B',
-              border: '1px solid rgba(212, 175, 55, 0.4)',
+              background: '#100D08',
+              border: '1px solid #3A3020',
               borderRadius: '16px',
               maxWidth: '560px',
               width: '100%',
               padding: '2rem',
               boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
-              color: '#EDE8D5',
+              color: '#F3EBDD',
               maxHeight: '85vh',
               overflowY: 'auto',
             }}
           >
             {activeModal === 'about' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#F2D675', margin: '0 0 1rem 0' }}>
-                  About AI Gurukul
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                  About AiGurukul
                 </h3>
-                <p style={{ fontSize: '0.9rem', color: '#B5AC94', lineHeight: 1.6 }}>
-                  AI Gurukul is a non-profit educational and wellness platform created to bring the profound wisdom of classical Indian scriptures into today’s fast-paced world.
+                <p style={{ fontSize: '0.9rem', color: '#A9A092', lineHeight: 1.6 }}>
+                  AiGurukul is an educational and cultural learning platform created to bring India&apos;s timeless knowledge and classical scriptures into everyday modern learning.
                 </p>
-                <p style={{ fontSize: '0.9rem', color: '#B5AC94', lineHeight: 1.6 }}>
-                  We combine verified Sanskrit scriptures—such as the Bhagavad Gita, Patanjali Yoga Sutras, and Charaka Samhita—with modern interactive tools like AI guides, personalized Ayurveda body evaluations, and story-driven saga puzzles.
+                <p style={{ fontSize: '0.9rem', color: '#A9A092', lineHeight: 1.6 }}>
+                  We combine authentic traditions—such as the Ramayan, Mahabharat, Ayurveda, sacred temples, and Indian culture—with interactive games, quizzes, a knowledge graph, and an AI assistant.
                 </p>
-                <div style={{ marginTop: '1.25rem', padding: '0.75rem', background: 'rgba(212, 175, 55, 0.08)', borderRadius: '8px', fontSize: '0.84rem', color: '#D4AF37' }}>
-                  🎯 <strong>Our Mission:</strong> To make authentic ancient wisdom simple, practical, and accessible to learners everywhere for free.
-                </div>
               </div>
             )}
 
             {activeModal === 'howItWorks' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#F2D675', margin: '0 0 1rem 0' }}>
-                  How AI Gurukul Works
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                  How It Works
                 </h3>
-                <ul style={{ paddingLeft: '1.2rem', fontSize: '0.88rem', color: '#B5AC94', lineHeight: 1.7 }}>
-                  <li><strong>💬 Wisdom Guide:</strong> Ask life or philosophical questions. The system references authentic verses to provide meaningful guidance.</li>
-                  <li><strong>🌿 Ayurveda Wellness:</strong> Answer simple questions about your lifestyle to discover your primary Dosha (Vata, Pitta, or Kapha) and tailored dietary tips.</li>
-                  <li><strong>🏆 Saga Puzzles:</strong> Solve authentic jigsaw scenes from the Ramayana, Mahabharata, and Vedic lore with isolated tracking per logged-in account.</li>
-                  <li><strong>🕸️ Knowledge Map:</strong> Visually navigate connections between philosophy, teachers, and ancient teachings.</li>
+                <ul style={{ paddingLeft: '1.2rem', fontSize: '0.88rem', color: '#A9A092', lineHeight: 1.7 }}>
+                  <li><strong>Games:</strong> Solve progressive sliding puzzles across Ramayan, Mahabharat, Ayurveda, Temples, and Indian Culture.</li>
+                  <li><strong>Quiz Generator:</strong> Test and strengthen your knowledge with topic-based interactive quizzes.</li>
+                  <li><strong>Knowledge Graph:</strong> Explore visual connections across ancient texts, concepts, sages, and traditions.</li>
+                  <li><strong>AI Assistant:</strong> Ask questions and learn with guided scriptural wisdom.</li>
                 </ul>
               </div>
             )}
 
             {activeModal === 'faq' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#F2D675', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
                   Frequently Asked Questions
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.88rem' }}>
                   <div>
-                    <strong style={{ color: '#F2D675' }}>Q: Is AI Gurukul completely free to use?</strong>
-                    <p style={{ margin: '0.25rem 0 0', color: '#B5AC94' }}>Yes! All features, games, and scripture libraries are 100% free with no hidden charges or subscriptions.</p>
+                    <strong style={{ color: '#D8BC7A' }}>Q: Is AiGurukul free to use?</strong>
+                    <p style={{ margin: '0.25rem 0 0', color: '#A9A092' }}>Yes! All learning tools, games, quizzes, and knowledge explorers are free for learners.</p>
                   </div>
                   <div>
-                    <strong style={{ color: '#F2D675' }}>Q: Are the scriptures authentic?</strong>
-                    <p style={{ margin: '0.25rem 0 0', color: '#B5AC94' }}>Yes. All verses and translations in our library are sourced directly from canonical Sanskrit works and verified classical commentaries.</p>
-                  </div>
-                  <div>
-                    <strong style={{ color: '#F2D675' }}>Q: Do I need an account to play?</strong>
-                    <p style={{ margin: '0.25rem 0 0', color: '#B5AC94' }}>You can explore features as a guest, but creating a quick account saves your solved game levels, quiz high scores, and personalized Ayurveda profile.</p>
+                    <strong style={{ color: '#D8BC7A' }}>Q: How are puzzle levels structured?</strong>
+                    <p style={{ margin: '0.25rem 0 0', color: '#A9A092' }}>Each realm has 20 progressive levels that scale from 3×3 to 4×4 and 5×5 grids with position-locked hints.</p>
                   </div>
                 </div>
               </div>
@@ -1031,20 +777,20 @@ export function GlobalFooter() {
 
             {activeModal === 'contact' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#F2D675', margin: '0 0 1rem 0' }}>
-                  Contact &amp; Feedback
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                  Contact Us &amp; Support
                 </h3>
-                <p style={{ fontSize: '0.9rem', color: '#B5AC94', lineHeight: 1.6 }}>
-                  We welcome suggestions, scripture corrections, and feedback from students, educators, and scholars.
+                <p style={{ fontSize: '0.9rem', color: '#A9A092', lineHeight: 1.6 }}>
+                  We welcome suggestions, feedback, and support inquiries from students, educators, and learners.
                 </p>
                 <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.88rem' }}>
-                  <div style={{ padding: '0.75rem', background: 'rgba(212, 175, 55, 0.08)', borderRadius: '8px' }}>
-                    <strong style={{ color: '#F2D675' }}>📧 Email:</strong>{' '}
-                    <span style={{ color: '#EDE8D5' }}>contact@aigurukul.org</span>
+                  <div style={{ padding: '0.75rem', background: 'rgba(198, 164, 92, 0.08)', borderRadius: '8px' }}>
+                    <strong style={{ color: '#D8BC7A' }}>Email:</strong>{' '}
+                    <span style={{ color: '#F3EBDD' }}>contact@aigurukul.org</span>
                   </div>
-                  <div style={{ padding: '0.75rem', background: 'rgba(212, 175, 55, 0.08)', borderRadius: '8px' }}>
-                    <strong style={{ color: '#F2D675' }}>📍 Location:</strong>{' '}
-                    <span style={{ color: '#EDE8D5' }}>Vedic Research &amp; Heritage Initiative, India</span>
+                  <div style={{ padding: '0.75rem', background: 'rgba(198, 164, 92, 0.08)', borderRadius: '8px' }}>
+                    <strong style={{ color: '#D8BC7A' }}>Location:</strong>{' '}
+                    <span style={{ color: '#F3EBDD' }}>India</span>
                   </div>
                 </div>
               </div>
@@ -1052,28 +798,22 @@ export function GlobalFooter() {
 
             {activeModal === 'privacy' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#F2D675', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
                   Privacy Policy
                 </h3>
-                <p style={{ fontSize: '0.88rem', color: '#B5AC94', lineHeight: 1.6 }}>
-                  AI Gurukul respects your personal privacy. We do not sell, rent, or share personal learner data with any third parties.
-                </p>
-                <p style={{ fontSize: '0.88rem', color: '#B5AC94', lineHeight: 1.6 }}>
-                  Account details (name and email) are solely used to save your puzzle level progression, quiz scores, and dosha evaluations securely.
+                <p style={{ fontSize: '0.88rem', color: '#A9A092', lineHeight: 1.6 }}>
+                  AiGurukul Technologies respects your privacy. We do not sell or share personal learner information with third parties.
                 </p>
               </div>
             )}
 
             {activeModal === 'terms' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#F2D675', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
                   Terms of Service
                 </h3>
-                <p style={{ fontSize: '0.88rem', color: '#B5AC94', lineHeight: 1.6 }}>
-                  All scripture content and educational material provided on AI Gurukul is for personal spiritual, cultural, and educational enrichment.
-                </p>
-                <p style={{ fontSize: '0.88rem', color: '#B5AC94', lineHeight: 1.6 }}>
-                  Ayurvedic recommendations and lifestyle advice are for general wellness only and are not a substitute for professional medical diagnosis or clinical healthcare.
+                <p style={{ fontSize: '0.88rem', color: '#A9A092', lineHeight: 1.6 }}>
+                  All educational content, games, and Ayurvedic guidance on AiGurukul are provided for cultural and educational enrichment only and do not substitute for professional medical advice.
                 </p>
               </div>
             )}
@@ -1085,8 +825,8 @@ export function GlobalFooter() {
               style={{
                 marginTop: '1.5rem',
                 width: '100%',
-                background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
-                color: '#0D0B08',
+                background: 'linear-gradient(135deg, #D8BC7A 0%, #C6A45C 100%)',
+                color: '#100D08',
                 border: 'none',
                 borderRadius: '8px',
                 padding: '0.65rem',
