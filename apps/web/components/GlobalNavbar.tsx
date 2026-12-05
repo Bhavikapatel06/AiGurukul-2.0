@@ -68,7 +68,6 @@ export function GlobalNavbar() {
     { href: '/quizzes', label: 'Quizzes' },
     { href: '/gamification', label: 'Games' },
     { href: '/languages', label: 'Translate' },
-    { href: '/documents', label: 'RAG' },
   ];
 
   const isGraphPage = pathname === '/graph';

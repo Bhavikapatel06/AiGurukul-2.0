@@ -1026,7 +1026,7 @@ export const CANONICAL_SEED_QUIZZES: CreateQuizDTO[] = [
       {
         id: 'upanishads-5-q1',
         difficulty: 'Easy',
-        questionText: 'What does "Moksha" mean?',
+        questionText: 'In Upanishadic teachings, what does "Moksha" mean?',
         options: [
           'Material success',
           'Liberation from the cycle of birth and death',
