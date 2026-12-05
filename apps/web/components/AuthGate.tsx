@@ -49,7 +49,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
             width: '44px',
             height: '44px',
             borderRadius: '50%',
-            border: '2px solid rgba(212, 175, 55, 0.25)',
+            border: '2px solid rgba(198, 164, 92, 0.25)',
             borderTopColor: 'var(--gold-radiance)',
             animation: 'spin 0.9s linear infinite',
             marginBottom: '1rem',

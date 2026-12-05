@@ -362,10 +362,10 @@ function generateSampleManuscriptDataUrl(text: string, title: string): string {
     ctx.fillRect(0, 0, 900, 420);
 
     // Gold ornamental double border
-    ctx.strokeStyle = '#D4AF37';
+    ctx.strokeStyle = '#C6A45C';
     ctx.lineWidth = 3;
     ctx.strokeRect(18, 18, 864, 384);
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)';
+    ctx.strokeStyle = 'rgba(198, 164, 92, 0.45)';
     ctx.lineWidth = 1;
     ctx.strokeRect(26, 26, 848, 368);
 
@@ -376,7 +376,7 @@ function generateSampleManuscriptDataUrl(text: string, title: string): string {
     ctx.fillText('SACRED MANUSCRIPT INSCRIPTION • ' + title.toUpperCase(), 450, 72);
 
     // Decorative divider line
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)';
+    ctx.strokeStyle = 'rgba(198, 164, 92, 0.4)';
     ctx.beginPath();
     ctx.moveTo(250, 95);
     ctx.lineTo(650, 95);
@@ -952,7 +952,7 @@ export default function LanguagesPage() {
   });
 
   return (
-    <div className="translation-page-container" style={{ minHeight: '100vh', background: '#0D0B08', color: '#EDE8D5' }}>
+    <div className="translation-page-container" style={{ minHeight: '100vh', background: '#12100C', color: '#F3EBDD' }}>
       <div className="temple-container" style={{ maxWidth: '1240px', margin: '0 auto' }}>
 
         {/* Quick Navigation Breadcrumb */}
@@ -969,7 +969,7 @@ export default function LanguagesPage() {
               padding: '0.25rem 0.65rem',
               borderRadius: '6px',
               background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(212, 175, 55, 0.18)',
+              border: '1px solid rgba(198, 164, 92, 0.18)',
               transition: 'all 0.2s ease',
             }}
           >
@@ -985,7 +985,7 @@ export default function LanguagesPage() {
               fontFamily: 'var(--font-serif)',
               fontSize: 'clamp(1.6rem, 3.2vw, 2.25rem)',
               fontWeight: 700,
-              color: '#D4AF37',
+              color: '#C6A45C',
               letterSpacing: '0.03em',
               marginBottom: '0.45rem',
               lineHeight: 1.25,
@@ -996,7 +996,7 @@ export default function LanguagesPage() {
           <p
             className="translation-subtitle"
             style={{
-              color: '#9A9078',
+              color: '#A9A092',
               maxWidth: '780px',
               margin: '0 auto',
               lineHeight: 1.6,
@@ -1007,13 +1007,13 @@ export default function LanguagesPage() {
         </div>
 
         {/* Tab Controls: Single-word small heading names */}
-        <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem', borderBottom: '1px solid rgba(212,175,55,0.2)', paddingBottom: '0.5rem', overflowX: 'auto' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem', borderBottom: '1px solid rgba(198, 164, 92,0.2)', paddingBottom: '0.5rem', overflowX: 'auto' }}>
           <button
             onClick={() => setActiveTab('keyboard')}
             style={{
-              background: activeTab === 'keyboard' ? 'rgba(212, 175, 55, 0.2)' : 'transparent',
-              border: activeTab === 'keyboard' ? '1px solid #D4AF37' : '1px solid transparent',
-              color: activeTab === 'keyboard' ? '#F2D675' : '#9A9078',
+              background: activeTab === 'keyboard' ? 'rgba(198, 164, 92, 0.2)' : 'transparent',
+              border: activeTab === 'keyboard' ? '1px solid #C6A45C' : '1px solid transparent',
+              color: activeTab === 'keyboard' ? '#D8BC7A' : '#A9A092',
               padding: '0.55rem 1.35rem',
               borderRadius: '8px',
               fontSize: '0.95rem',
@@ -1029,9 +1029,9 @@ export default function LanguagesPage() {
           <button
             onClick={() => setActiveTab('translator')}
             style={{
-              background: activeTab === 'translator' ? 'rgba(212, 175, 55, 0.2)' : 'transparent',
-              border: activeTab === 'translator' ? '1px solid #D4AF37' : '1px solid transparent',
-              color: activeTab === 'translator' ? '#F2D675' : '#9A9078',
+              background: activeTab === 'translator' ? 'rgba(198, 164, 92, 0.2)' : 'transparent',
+              border: activeTab === 'translator' ? '1px solid #C6A45C' : '1px solid transparent',
+              color: activeTab === 'translator' ? '#D8BC7A' : '#A9A092',
               padding: '0.55rem 1.35rem',
               borderRadius: '8px',
               fontSize: '0.95rem',
@@ -1051,13 +1051,13 @@ export default function LanguagesPage() {
             {/* Script Toggle & Controls */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <span style={{ color: '#9A9078', fontSize: '0.85rem' }}>Script Layout:</span>
+                <span style={{ color: '#A9A092', fontSize: '0.85rem' }}>Script Layout:</span>
                 <button
                   onClick={() => setKeyboardScript('sa')}
                   style={{
-                    background: keyboardScript === 'sa' ? 'rgba(212, 175, 55, 0.25)' : 'rgba(255,255,255,0.05)',
-                    border: keyboardScript === 'sa' ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.1)',
-                    color: keyboardScript === 'sa' ? '#F2D675' : '#EDE8D5',
+                    background: keyboardScript === 'sa' ? 'rgba(198, 164, 92, 0.25)' : 'rgba(255,255,255,0.05)',
+                    border: keyboardScript === 'sa' ? '1px solid #C6A45C' : '1px solid rgba(255,255,255,0.1)',
+                    color: keyboardScript === 'sa' ? '#D8BC7A' : '#F3EBDD',
                     padding: '0.35rem 0.85rem',
                     borderRadius: '6px',
                     fontWeight: 600,
@@ -1070,9 +1070,9 @@ export default function LanguagesPage() {
                 <button
                   onClick={() => setKeyboardScript('gu')}
                   style={{
-                    background: keyboardScript === 'gu' ? 'rgba(212, 175, 55, 0.25)' : 'rgba(255,255,255,0.05)',
-                    border: keyboardScript === 'gu' ? '1px solid #D4AF37' : '1px solid rgba(255,255,255,0.1)',
-                    color: keyboardScript === 'gu' ? '#F2D675' : '#EDE8D5',
+                    background: keyboardScript === 'gu' ? 'rgba(198, 164, 92, 0.25)' : 'rgba(255,255,255,0.05)',
+                    border: keyboardScript === 'gu' ? '1px solid #C6A45C' : '1px solid rgba(255,255,255,0.1)',
+                    color: keyboardScript === 'gu' ? '#D8BC7A' : '#F3EBDD',
                     padding: '0.35rem 0.85rem',
                     borderRadius: '6px',
                     fontWeight: 600,
@@ -1088,9 +1088,9 @@ export default function LanguagesPage() {
               <button
                 onClick={() => setIsShifted((s) => !s)}
                 style={{
-                  background: isShifted ? '#D4AF37' : 'rgba(212, 175, 55, 0.15)',
-                  color: isShifted ? '#0D0B08' : '#F2D675',
-                  border: '1px solid #D4AF37',
+                  background: isShifted ? '#C6A45C' : 'rgba(198, 164, 92, 0.15)',
+                  color: isShifted ? '#12100C' : '#D8BC7A',
+                  border: '1px solid #C6A45C',
                   padding: '0.4rem 1rem',
                   borderRadius: '6px',
                   fontWeight: 700,
@@ -1111,15 +1111,15 @@ export default function LanguagesPage() {
               className="temple-card translation-preview-card"
               style={{
                 background: 'rgba(20, 17, 12, 0.95)',
-                border: '1px solid rgba(212, 175, 55, 0.4)',
+                border: '1px solid rgba(198, 164, 92, 0.4)',
                 borderRadius: '10px',
                 marginBottom: '1.25rem',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', color: '#9A9078', fontSize: '0.82rem', flexWrap: 'wrap', gap: '0.4rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', color: '#A9A092', fontSize: '0.82rem', flexWrap: 'wrap', gap: '0.4rem' }}>
                 <span>Inscribed Text Preview ({typedText.length} characters)</span>
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
-                  <button onClick={handleCopy} style={{ background: 'transparent', border: 'none', color: '#F2D675', cursor: 'pointer', fontSize: '0.8rem' }}>
+                  <button onClick={handleCopy} style={{ background: 'transparent', border: 'none', color: '#D8BC7A', cursor: 'pointer', fontSize: '0.8rem' }}>
                     📋 Copy
                   </button>
                   <button onClick={handleClear} style={{ background: 'transparent', border: 'none', color: '#f87171', cursor: 'pointer', fontSize: '0.8rem' }}>
@@ -1142,11 +1142,11 @@ export default function LanguagesPage() {
                 style={{
                   width: '100%',
                   lineHeight: 1.6,
-                  color: '#F2D675',
-                  caretColor: '#F2D675',
+                  color: '#D8BC7A',
+                  caretColor: '#D8BC7A',
                   background: 'rgba(0,0,0,0.4)',
                   borderRadius: '6px',
-                  border: '1px solid rgba(212,175,55,0.3)',
+                  border: '1px solid rgba(198, 164, 92,0.3)',
                   wordBreak: 'break-word',
                   fontFamily: keyboardScript === 'gu' ? 'sans-serif' : 'var(--font-serif)',
                   outline: 'none',
@@ -1157,11 +1157,11 @@ export default function LanguagesPage() {
                   boxSizing: 'border-box',
                 }}
                 onFocus={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(242, 214, 117, 0.8)';
-                  e.currentTarget.style.boxShadow = '0 0 0 2px rgba(212, 175, 55, 0.25)';
+                  e.currentTarget.style.borderColor = 'rgba(216, 188, 122, 0.8)';
+                  e.currentTarget.style.boxShadow = '0 0 0 2px rgba(198, 164, 92, 0.25)';
                 }}
                 onBlur={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(212,175,55,0.3)';
+                  e.currentTarget.style.borderColor = 'rgba(198, 164, 92,0.3)';
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               />
@@ -1169,14 +1169,14 @@ export default function LanguagesPage() {
               {/* In-Place Keyboard Translation Controls */}
               <div className="kb-action-row" style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <label style={{ fontSize: '0.82rem', color: '#9A9078', fontWeight: 600 }}>Translate to:</label>
+                  <label style={{ fontSize: '0.82rem', color: '#A9A092', fontWeight: 600 }}>Translate to:</label>
                   <select
                     value={keyboardTargetLang}
                     onChange={(e) => setKeyboardTargetLang(e.target.value as SupportedLanguage)}
                     style={{
                       background: 'rgba(0,0,0,0.6)',
-                      border: '1px solid rgba(212,175,55,0.3)',
-                      color: '#F2D675',
+                      border: '1px solid rgba(198, 164, 92,0.3)',
+                      color: '#D8BC7A',
                       padding: '0.35rem 0.65rem',
                       borderRadius: '6px',
                       fontSize: '0.82rem',
@@ -1199,7 +1199,7 @@ export default function LanguagesPage() {
                       padding: '0.4rem 0.75rem',
                       background: 'transparent',
                       border: '1px solid rgba(255, 255, 255, 0.15)',
-                      color: '#9A9078',
+                      color: '#A9A092',
                       borderRadius: '6px',
                       fontSize: '0.82rem',
                       cursor: 'pointer',
@@ -1214,9 +1214,9 @@ export default function LanguagesPage() {
                       padding: '0.42rem 1.15rem',
                       background:
                         keyboardTransLoading || !typedText.trim()
-                          ? 'rgba(212, 175, 55, 0.3)'
-                          : 'linear-gradient(135deg, #D4AF37 0%, #B8860B 100%)',
-                      color: '#0D0B08',
+                          ? 'rgba(198, 164, 92, 0.3)'
+                          : '#C6A45C',
+                      color: '#12100C',
                       border: 'none',
                       borderRadius: '6px',
                       fontWeight: 700,
@@ -1225,7 +1225,7 @@ export default function LanguagesPage() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '0.4rem',
-                      boxShadow: '0 2px 10px rgba(212, 175, 55, 0.25)',
+                      boxShadow: '0 2px 10px rgba(198, 164, 92, 0.25)',
                     }}
                   >
                     <span className="desktop-inline">{keyboardTransLoading ? 'Translating...' : 'Translate Inscribed Text ➔'}</span>
@@ -1256,27 +1256,27 @@ export default function LanguagesPage() {
                 <div
                   style={{
                     marginTop: '1.25rem',
-                    background: 'rgba(212, 175, 55, 0.08)',
-                    border: '1px solid rgba(212, 175, 55, 0.35)',
+                    background: 'rgba(198, 164, 92, 0.08)',
+                    border: '1px solid rgba(198, 164, 92, 0.35)',
                     borderRadius: '8px',
                     padding: '1.25rem',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.8rem' }}>
-                      <span style={{ color: '#F2D675', fontWeight: 700 }}>
+                      <span style={{ color: '#D8BC7A', fontWeight: 700 }}>
                         Translation ({keyboardTargetLang.toUpperCase()}):
                       </span>
-                      <span style={{ background: 'rgba(255,255,255,0.05)', color: '#9A9078', padding: '1px 6px', borderRadius: '10px' }}>
+                      <span style={{ background: 'rgba(255,255,255,0.05)', color: '#A9A092', padding: '1px 6px', borderRadius: '10px' }}>
                         {keyboardTransResult.method.toUpperCase()}
                       </span>
                     </div>
                     <button
                       onClick={() => copyToClipboard(keyboardTransResult.translatedText, 'kb-trans')}
                       style={{
-                        background: copiedKey === 'kb-trans' ? 'rgba(72, 187, 120, 0.2)' : 'rgba(212, 175, 55, 0.15)',
-                        border: `1px solid ${copiedKey === 'kb-trans' ? '#48bb78' : 'rgba(212, 175, 55, 0.3)'}`,
-                        color: copiedKey === 'kb-trans' ? '#68d391' : '#F2D675',
+                        background: copiedKey === 'kb-trans' ? 'rgba(72, 187, 120, 0.2)' : 'rgba(198, 164, 92, 0.15)',
+                        border: `1px solid ${copiedKey === 'kb-trans' ? '#48bb78' : 'rgba(198, 164, 92, 0.3)'}`,
+                        color: copiedKey === 'kb-trans' ? '#68d391' : '#D8BC7A',
                         padding: '0.25rem 0.75rem',
                         borderRadius: '4px',
                         fontSize: '0.78rem',
@@ -1288,13 +1288,13 @@ export default function LanguagesPage() {
                     </button>
                   </div>
 
-                  <div style={{ fontSize: '1.15rem', color: '#EDE8D5', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+                  <div style={{ fontSize: '1.15rem', color: '#F3EBDD', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
                     {keyboardTransResult.translatedText}
                   </div>
 
                   {keyboardTransResult.transliteration && (
                     <div style={{ marginTop: '0.65rem', color: '#c4b5fd', fontStyle: 'italic', fontSize: '0.9rem' }}>
-                      <span style={{ color: '#9A9078', fontStyle: 'normal', fontWeight: 600 }}>IAST: </span>
+                      <span style={{ color: '#A9A092', fontStyle: 'normal', fontWeight: 600 }}>IAST: </span>
                       {keyboardTransResult.transliteration}
                     </div>
                   )}
@@ -1312,8 +1312,8 @@ export default function LanguagesPage() {
             <div
               className="temple-card vk-keyboard-card"
               style={{
-                background: 'rgba(13, 11, 8, 0.98)',
-                border: '1px solid rgba(212, 175, 55, 0.35)',
+                background: 'rgba(18, 16, 12, 0.98)',
+                border: '1px solid rgba(198, 164, 92, 0.35)',
                 borderRadius: '12px',
                 padding: '1.25rem',
                 boxShadow: '0 8px 32px rgba(0,0,0,0.8)',
@@ -1340,10 +1340,10 @@ export default function LanguagesPage() {
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => handleKeyPress(displayChar)}
                         style={{
-                          background: isShifted ? 'rgba(212, 175, 55, 0.18)' : 'rgba(33, 29, 18, 0.9)',
-                          border: isShifted ? '1px solid #F2D675' : '1px solid rgba(212, 175, 55, 0.25)',
+                          background: isShifted ? 'rgba(198, 164, 92, 0.18)' : 'rgba(33, 29, 18, 0.9)',
+                          border: isShifted ? '1px solid #D8BC7A' : '1px solid rgba(198, 164, 92, 0.25)',
                           borderRadius: '6px',
-                          color: isShifted ? '#F2D675' : '#EDE8D5',
+                          color: isShifted ? '#D8BC7A' : '#F3EBDD',
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
@@ -1372,9 +1372,9 @@ export default function LanguagesPage() {
                     flex: 1,
                     maxWidth: '120px',
                     height: '42px',
-                    background: isShifted ? '#D4AF37' : 'rgba(255,255,255,0.06)',
-                    color: isShifted ? '#0D0B08' : '#EDE8D5',
-                    border: '1px solid rgba(212,175,55,0.3)',
+                    background: isShifted ? '#C6A45C' : 'rgba(255,255,255,0.06)',
+                    color: isShifted ? '#12100C' : '#F3EBDD',
+                    border: '1px solid rgba(198, 164, 92,0.3)',
                     borderRadius: '6px',
                     fontWeight: 700,
                     cursor: 'pointer',
@@ -1396,8 +1396,8 @@ export default function LanguagesPage() {
                     maxWidth: '360px',
                     height: '42px',
                     background: 'rgba(255,255,255,0.05)',
-                    color: '#9A9078',
-                    border: '1px solid rgba(212,175,55,0.25)',
+                    color: '#A9A092',
+                    border: '1px solid rgba(198, 164, 92,0.25)',
                     borderRadius: '6px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -1443,7 +1443,7 @@ export default function LanguagesPage() {
               className="temple-card translation-main-card"
               style={{
                 background: 'rgba(25, 22, 15, 0.95)',
-                border: '1px solid rgba(212, 175, 55, 0.3)',
+                border: '1px solid rgba(198, 164, 92, 0.3)',
                 borderRadius: '12px',
                 padding: '1.75rem',
                 marginBottom: '2rem',
@@ -1461,10 +1461,10 @@ export default function LanguagesPage() {
                 }}
               >
                 <div>
-                  <h3 className="trans-section-title" style={{ fontFamily: 'var(--font-serif)', color: '#D4AF37', margin: 0 }}>
+                  <h3 className="trans-section-title" style={{ fontFamily: 'var(--font-serif)', color: '#C6A45C', margin: 0 }}>
                     Shastric Translation &amp; Verse Breakdown
                   </h3>
-                  <p className="trans-section-subtitle" style={{ color: '#9A9078', margin: '0.25rem 0 0 0' }}>
+                  <p className="trans-section-subtitle" style={{ color: '#A9A092', margin: '0.25rem 0 0 0' }}>
                     Paste sacred shlokas, custom verses, or select canonical manuscripts for deep translation and grammatical breakdown.
                   </p>
                 </div>
@@ -1474,10 +1474,10 @@ export default function LanguagesPage() {
                   className="trans-mode-selector"
                   style={{
                     display: 'flex',
-                    background: 'rgba(13, 11, 8, 0.8)',
+                    background: 'rgba(18, 16, 12, 0.8)',
                     padding: '4px',
                     borderRadius: '24px',
-                    border: '1px solid rgba(212, 175, 55, 0.25)',
+                    border: '1px solid rgba(198, 164, 92, 0.25)',
                   }}
                 >
                   <button
@@ -1487,9 +1487,9 @@ export default function LanguagesPage() {
                       padding: '0.45rem 1.25rem',
                       background:
                         translateMode === 'text'
-                          ? 'linear-gradient(135deg, #D4AF37 0%, #B8860B 100%)'
+                          ? '#C6A45C'
                           : 'transparent',
-                      color: translateMode === 'text' ? '#0D0B08' : '#EDE8D5',
+                      color: translateMode === 'text' ? '#12100C' : '#F3EBDD',
                       border: 'none',
                       borderRadius: '20px',
                       fontSize: '0.85rem',
@@ -1510,9 +1510,9 @@ export default function LanguagesPage() {
                       padding: '0.45rem 1.25rem',
                       background:
                         translateMode === 'image'
-                          ? 'linear-gradient(135deg, #D4AF37 0%, #B8860B 100%)'
+                          ? '#C6A45C'
                           : 'transparent',
-                      color: translateMode === 'image' ? '#0D0B08' : '#EDE8D5',
+                      color: translateMode === 'image' ? '#12100C' : '#F3EBDD',
                       border: 'none',
                       borderRadius: '20px',
                       fontSize: '0.85rem',
@@ -1536,7 +1536,7 @@ export default function LanguagesPage() {
                 <div>
                   {/* Sample Sacred Verses Quick-Picker */}
                   <div className="trans-samples-bar" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem', alignItems: 'center' }}>
-                    <span className="trans-samples-label" style={{ color: '#D4AF37', fontSize: '0.82rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    <span className="trans-samples-label" style={{ color: '#C6A45C', fontSize: '0.82rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                       Sample Sacred Verses:
                     </span>
                     {CANONICAL_MANUSCRIPTS.map((m) => {
@@ -1566,9 +1566,9 @@ export default function LanguagesPage() {
                             setTransError('');
                           }}
                           style={{
-                            background: isSelected ? 'rgba(212, 175, 55, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                            border: isSelected ? '1px solid #D4AF37' : '1px solid rgba(255, 255, 255, 0.1)',
-                            color: isSelected ? '#F2D675' : '#EDE8D5',
+                            background: isSelected ? 'rgba(198, 164, 92, 0.25)' : 'rgba(255, 255, 255, 0.04)',
+                            border: isSelected ? '1px solid #C6A45C' : '1px solid rgba(255, 255, 255, 0.1)',
+                            color: isSelected ? '#D8BC7A' : '#F3EBDD',
                             padding: '0.3rem 0.75rem',
                             borderRadius: '16px',
                             fontSize: '0.78rem',
@@ -1596,15 +1596,15 @@ export default function LanguagesPage() {
                     <div className="trans-lang-select-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
                       {/* Source Language Picker */}
                       <div className="trans-select-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'nowrap' }}>
-                        <label style={{ fontSize: '0.85rem', color: '#9A9078', fontWeight: 600 }}>Source:</label>
+                        <label style={{ fontSize: '0.85rem', color: '#A9A092', fontWeight: 600 }}>Source:</label>
                         <select
                           value={transSourceLang}
                           onChange={(e) => setTransSourceLang(e.target.value as TranslateSourceLanguage)}
                           className="trans-lang-dropdown"
                           style={{
                             background: 'rgba(0,0,0,0.6)',
-                            border: '1px solid rgba(212,175,55,0.3)',
-                            color: '#F2D675',
+                            border: '1px solid rgba(198, 164, 92,0.3)',
+                            color: '#D8BC7A',
                             padding: '0.4rem 0.75rem',
                             borderRadius: '6px',
                             fontSize: '0.85rem',
@@ -1628,9 +1628,9 @@ export default function LanguagesPage() {
                         title={transSourceLang === 'auto' ? 'Cannot swap with Auto Detect' : 'Swap languages'}
                         className="trans-swap-btn"
                         style={{
-                          background: 'rgba(212, 175, 55, 0.1)',
-                          border: '1px solid rgba(212, 175, 55, 0.3)',
-                          color: transSourceLang === 'auto' ? '#555' : '#F2D675',
+                          background: 'rgba(198, 164, 92, 0.1)',
+                          border: '1px solid rgba(198, 164, 92, 0.3)',
+                          color: transSourceLang === 'auto' ? '#555' : '#D8BC7A',
                           borderRadius: '50%',
                           width: '32px',
                           height: '32px',
@@ -1648,15 +1648,15 @@ export default function LanguagesPage() {
 
                       {/* Target Language Picker */}
                       <div className="trans-select-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'nowrap' }}>
-                        <label style={{ fontSize: '0.85rem', color: '#9A9078', fontWeight: 600 }}>Target:</label>
+                        <label style={{ fontSize: '0.85rem', color: '#A9A092', fontWeight: 600 }}>Target:</label>
                         <select
                           value={transTargetLang}
                           onChange={(e) => setTransTargetLang(e.target.value as SupportedLanguage)}
                           className="trans-lang-dropdown"
                           style={{
                             background: 'rgba(0,0,0,0.6)',
-                            border: '1px solid rgba(212,175,55,0.3)',
-                            color: '#F2D675',
+                            border: '1px solid rgba(198, 164, 92,0.3)',
+                            color: '#D8BC7A',
                             padding: '0.4rem 0.75rem',
                             borderRadius: '6px',
                             fontSize: '0.85rem',
@@ -1686,7 +1686,7 @@ export default function LanguagesPage() {
                           padding: '0.42rem 0.9rem',
                           background: 'transparent',
                           border: '1px solid rgba(255, 255, 255, 0.2)',
-                          color: '#9A9078',
+                          color: '#A9A092',
                           borderRadius: '6px',
                           fontSize: '0.85rem',
                           cursor: 'pointer',
@@ -1702,9 +1702,9 @@ export default function LanguagesPage() {
                           padding: '0.45rem 1.35rem',
                           background:
                             transLoading || !transInputText.trim()
-                              ? 'rgba(212, 175, 55, 0.3)'
-                              : 'linear-gradient(135deg, #D4AF37 0%, #B8860B 100%)',
-                          color: '#0D0B08',
+                              ? 'rgba(198, 164, 92, 0.3)'
+                              : '#C6A45C',
+                          color: '#12100C',
                           border: 'none',
                           borderRadius: '6px',
                           fontWeight: 700,
@@ -1712,7 +1712,7 @@ export default function LanguagesPage() {
                           display: 'flex',
                           alignItems: 'center',
                           gap: '0.4rem',
-                          boxShadow: '0 4px 15px rgba(212, 175, 55, 0.25)',
+                          boxShadow: '0 4px 15px rgba(198, 164, 92, 0.25)',
                           fontSize: '0.85rem',
                         }}
                       >
@@ -1735,10 +1735,10 @@ export default function LanguagesPage() {
                       style={{
                         width: '100%',
                         background: 'rgba(0,0,0,0.5)',
-                        border: '1px solid rgba(212, 175, 55, 0.3)',
+                        border: '1px solid rgba(198, 164, 92, 0.3)',
                         borderRadius: '8px',
-                        color: '#EDE8D5',
-                        caretColor: '#F2D675',
+                        color: '#F3EBDD',
+                        caretColor: '#D8BC7A',
                         lineHeight: 1.6,
                         resize: 'vertical',
                         outline: 'none',
@@ -1749,11 +1749,11 @@ export default function LanguagesPage() {
                         transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                       }}
                       onFocus={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(242, 214, 117, 0.8)';
-                        e.currentTarget.style.boxShadow = '0 0 0 2px rgba(212, 175, 55, 0.25)';
+                        e.currentTarget.style.borderColor = 'rgba(216, 188, 122, 0.8)';
+                        e.currentTarget.style.boxShadow = '0 0 0 2px rgba(198, 164, 92, 0.25)';
                       }}
                       onBlur={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
+                        e.currentTarget.style.borderColor = 'rgba(198, 164, 92, 0.3)';
                         e.currentTarget.style.boxShadow = 'none';
                       }}
                     />
@@ -1811,8 +1811,8 @@ export default function LanguagesPage() {
                     <div
                       className="trans-output-card"
                       style={{
-                        background: 'rgba(212, 175, 55, 0.08)',
-                        border: '1px solid rgba(212, 175, 55, 0.35)',
+                        background: 'rgba(198, 164, 92, 0.08)',
+                        border: '1px solid rgba(198, 164, 92, 0.35)',
                         borderRadius: '10px',
                         padding: '1.5rem',
                       }}
@@ -1831,9 +1831,9 @@ export default function LanguagesPage() {
                           <span
                             className="trans-badge"
                             style={{
-                              background: 'rgba(212, 175, 55, 0.15)',
-                              border: '1px solid rgba(212, 175, 55, 0.3)',
-                              color: '#F2D675',
+                              background: 'rgba(198, 164, 92, 0.15)',
+                              border: '1px solid rgba(198, 164, 92, 0.3)',
+                              color: '#D8BC7A',
                               padding: '0.2rem 0.6rem',
                               borderRadius: '12px',
                               fontSize: '0.78rem',
@@ -1842,7 +1842,7 @@ export default function LanguagesPage() {
                           >
                             Source: {transResult.sourceLanguage.toUpperCase()}
                           </span>
-                          <span style={{ color: '#D4AF37' }}>➔</span>
+                          <span style={{ color: '#C6A45C' }}>➔</span>
                           <span
                             className="trans-badge"
                             style={{
@@ -1861,7 +1861,7 @@ export default function LanguagesPage() {
                             className="trans-badge"
                             style={{
                               background: 'rgba(255, 255, 255, 0.05)',
-                              color: '#9A9078',
+                              color: '#A9A092',
                               padding: '0.2rem 0.6rem',
                               borderRadius: '12px',
                               fontSize: '0.78rem',
@@ -1873,7 +1873,7 @@ export default function LanguagesPage() {
                             className="trans-badge"
                             style={{
                               background: 'rgba(255, 255, 255, 0.05)',
-                              color: '#9A9078',
+                              color: '#A9A092',
                               padding: '0.2rem 0.6rem',
                               borderRadius: '12px',
                               fontSize: '0.78rem',
@@ -1891,11 +1891,11 @@ export default function LanguagesPage() {
                             background:
                               copiedKey === 'text-translation'
                                 ? 'rgba(72, 187, 120, 0.2)'
-                                : 'rgba(212, 175, 55, 0.15)',
+                                : 'rgba(198, 164, 92, 0.15)',
                             border: `1px solid ${
-                              copiedKey === 'text-translation' ? '#48bb78' : 'rgba(212, 175, 55, 0.3)'
+                              copiedKey === 'text-translation' ? '#48bb78' : 'rgba(198, 164, 92, 0.3)'
                             }`,
-                            color: copiedKey === 'text-translation' ? '#68d391' : '#F2D675',
+                            color: copiedKey === 'text-translation' ? '#68d391' : '#D8BC7A',
                             padding: '0.3rem 0.8rem',
                             borderRadius: '6px',
                             fontSize: '0.8rem',
@@ -1916,7 +1916,7 @@ export default function LanguagesPage() {
                         className="trans-output-text"
                         style={{
                           fontSize: '1.25rem',
-                          color: '#EDE8D5',
+                          color: '#F3EBDD',
                           lineHeight: 1.7,
                           marginBottom: '1rem',
                           whiteSpace: 'pre-line',
@@ -1933,7 +1933,7 @@ export default function LanguagesPage() {
                             background: 'rgba(0, 0, 0, 0.35)',
                             padding: '0.75rem 1rem',
                             borderRadius: '6px',
-                            border: '1px solid rgba(212, 175, 55, 0.15)',
+                            border: '1px solid rgba(198, 164, 92, 0.15)',
                             marginBottom: '0.75rem',
                             display: 'flex',
                             justifyContent: 'space-between',
@@ -1941,7 +1941,7 @@ export default function LanguagesPage() {
                           }}
                         >
                           <div style={{ color: '#c4b5fd', fontStyle: 'italic', fontSize: '0.92rem' }}>
-                            <span style={{ color: '#9A9078', fontWeight: 600, fontStyle: 'normal' }}>IAST: </span>
+                            <span style={{ color: '#A9A092', fontWeight: 600, fontStyle: 'normal' }}>IAST: </span>
                             {transResult.transliteration}
                           </div>
                           <button
@@ -1949,7 +1949,7 @@ export default function LanguagesPage() {
                             style={{
                               background: 'transparent',
                               border: 'none',
-                              color: copiedKey === 'text-translit' ? '#48bb78' : '#9A9078',
+                              color: copiedKey === 'text-translit' ? '#48bb78' : '#A9A092',
                               cursor: 'pointer',
                               fontSize: '0.8rem',
                               marginLeft: '0.5rem',
@@ -1975,7 +1975,7 @@ export default function LanguagesPage() {
                             marginBottom: '1rem',
                           }}
                         >
-                          <span style={{ color: '#F2D675', fontWeight: 600 }}>💡 Philosophical Commentary: </span>
+                          <span style={{ color: '#D8BC7A', fontWeight: 600 }}>💡 Philosophical Commentary: </span>
                           {transResult.etymologyNotes}
                         </div>
                       )}
@@ -1997,7 +1997,7 @@ export default function LanguagesPage() {
                           <div
                             style={{
                               marginTop: '1.25rem',
-                              borderTop: '1px solid rgba(212, 175, 55, 0.25)',
+                              borderTop: '1px solid rgba(198, 164, 92, 0.25)',
                               paddingTop: '1rem',
                             }}
                           >
@@ -2006,7 +2006,7 @@ export default function LanguagesPage() {
                                 className="trans-breakdown-title"
                                 style={{
                                   fontFamily: 'var(--font-serif)',
-                                  color: '#D4AF37',
+                                  color: '#C6A45C',
                                   fontSize: '1.05rem',
                                   margin: 0,
                                 }}
@@ -2014,7 +2014,7 @@ export default function LanguagesPage() {
                                 📜 Word-by-Word Grammatical &amp; Dhatu Breakdown (पदच्छेद):
                               </h4>
                               {matchedM && (
-                                <span style={{ color: '#9A9078', fontSize: '0.8rem' }}>
+                                <span style={{ color: '#A9A092', fontSize: '0.8rem' }}>
                                   {matchedM.canonicalSource} • {matchedM.verseReference}
                                 </span>
                               )}
@@ -2022,7 +2022,7 @@ export default function LanguagesPage() {
                             <div style={{ overflowX: 'auto' }}>
                               <table className="trans-breakdown-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
                                 <thead>
-                                  <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.3)', textAlign: 'left', color: '#9A9078' }}>
+                                  <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.3)', textAlign: 'left', color: '#A9A092' }}>
                                     <th style={{ padding: '0.6rem' }}>Word (पद)</th>
                                     <th style={{ padding: '0.6rem' }}>Transliteration</th>
                                     <th style={{ padding: '0.6rem' }}>Grammar / Case</th>
@@ -2033,12 +2033,12 @@ export default function LanguagesPage() {
                                 <tbody>
                                   {breakdownList.map((w, idx) => (
                                     <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                      <td className="trans-table-word" style={{ padding: '0.6rem', color: '#F2D675', fontWeight: 700, fontSize: '0.95rem' }}>
+                                      <td className="trans-table-word" style={{ padding: '0.6rem', color: '#D8BC7A', fontWeight: 700, fontSize: '0.95rem' }}>
                                         {w.word}
                                       </td>
-                                      <td style={{ padding: '0.6rem', color: '#EDE8D5' }}>{w.transliteration}</td>
-                                      <td style={{ padding: '0.6rem', color: '#9A9078' }}>{w.grammar}</td>
-                                      <td style={{ padding: '0.6rem', color: '#EDE8D5' }}>{w.meaning}</td>
+                                      <td style={{ padding: '0.6rem', color: '#F3EBDD' }}>{w.transliteration}</td>
+                                      <td style={{ padding: '0.6rem', color: '#A9A092' }}>{w.grammar}</td>
+                                      <td style={{ padding: '0.6rem', color: '#F3EBDD' }}>{w.meaning}</td>
                                       <td style={{ padding: '0.6rem', color: '#38bdf8', fontWeight: 600 }}>
                                         {w.dhatuRoot || '—'}
                                       </td>
@@ -2072,7 +2072,7 @@ export default function LanguagesPage() {
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                      <label style={{ fontSize: '0.85rem', color: '#9A9078', fontWeight: 600 }}>
+                      <label style={{ fontSize: '0.85rem', color: '#A9A092', fontWeight: 600 }}>
                         Source Script:
                       </label>
                       <select
@@ -2081,8 +2081,8 @@ export default function LanguagesPage() {
                         className="trans-lang-dropdown"
                         style={{
                           background: 'rgba(0,0,0,0.6)',
-                          border: '1px solid rgba(212,175,55,0.3)',
-                          color: '#F2D675',
+                          border: '1px solid rgba(198, 164, 92,0.3)',
+                          color: '#D8BC7A',
                           padding: '0.45rem 0.85rem',
                           borderRadius: '6px',
                           fontSize: '0.85rem',
@@ -2100,7 +2100,7 @@ export default function LanguagesPage() {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                      <label style={{ fontSize: '0.85rem', color: '#9A9078', fontWeight: 600 }}>
+                      <label style={{ fontSize: '0.85rem', color: '#A9A092', fontWeight: 600 }}>
                         Translate Inscription To:
                       </label>
                       <select
@@ -2109,8 +2109,8 @@ export default function LanguagesPage() {
                         className="trans-lang-dropdown"
                         style={{
                           background: 'rgba(0,0,0,0.6)',
-                          border: '1px solid rgba(212,175,55,0.3)',
-                          color: '#F2D675',
+                          border: '1px solid rgba(198, 164, 92,0.3)',
+                          color: '#D8BC7A',
                           padding: '0.45rem 0.85rem',
                           borderRadius: '6px',
                           fontSize: '0.85rem',
@@ -2138,10 +2138,10 @@ export default function LanguagesPage() {
                       padding: '0.75rem 1rem',
                       background: 'rgba(0, 0, 0, 0.25)',
                       borderRadius: '8px',
-                      border: '1px solid rgba(212, 175, 55, 0.2)',
+                      border: '1px solid rgba(198, 164, 92, 0.2)',
                     }}
                   >
-                    <div style={{ fontSize: '0.82rem', color: '#D4AF37', fontWeight: 600, marginBottom: '0.5rem' }}>
+                    <div style={{ fontSize: '0.82rem', color: '#C6A45C', fontWeight: 600, marginBottom: '0.5rem' }}>
                       📜 Test with Sample Sacred Manuscript Inscriptions:
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -2153,12 +2153,12 @@ export default function LanguagesPage() {
                           style={{
                             background:
                               selectedOcrPreset === preset.id
-                                ? 'rgba(212, 175, 55, 0.25)'
-                                : 'rgba(212, 175, 55, 0.08)',
+                                ? 'rgba(198, 164, 92, 0.25)'
+                                : 'rgba(198, 164, 92, 0.08)',
                             border: `1px solid ${
-                              selectedOcrPreset === preset.id ? '#D4AF37' : 'rgba(212, 175, 55, 0.3)'
+                              selectedOcrPreset === preset.id ? '#C6A45C' : 'rgba(198, 164, 92, 0.3)'
                             }`,
-                            color: selectedOcrPreset === preset.id ? '#F2D675' : '#EDE8D5',
+                            color: selectedOcrPreset === preset.id ? '#D8BC7A' : '#F3EBDD',
                             padding: '0.35rem 0.75rem',
                             borderRadius: '16px',
                             fontSize: '0.78rem',
@@ -2179,7 +2179,7 @@ export default function LanguagesPage() {
                       className="ocr-dropzone"
                       style={{
                         display: 'block',
-                        border: '2px dashed rgba(212, 175, 55, 0.4)',
+                        border: '2px dashed rgba(198, 164, 92, 0.4)',
                         borderRadius: '12px',
                         padding: '3rem 2rem',
                         textAlign: 'center',
@@ -2206,19 +2206,19 @@ export default function LanguagesPage() {
                         style={{ display: 'none' }}
                       />
                       <div className="ocr-dropzone-icon" style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>📜</div>
-                      <div className="ocr-dropzone-title" style={{ fontSize: '1.2rem', color: '#F2D675', fontWeight: 600, marginBottom: '0.5rem' }}>
+                      <div className="ocr-dropzone-title" style={{ fontSize: '1.2rem', color: '#D8BC7A', fontWeight: 600, marginBottom: '0.5rem' }}>
                         Upload Ancient Manuscript, Palm Leaf, or Inscription Photo
                       </div>
-                      <p className="ocr-dropzone-desc" style={{ color: '#9A9078', fontSize: '0.9rem', maxWidth: '520px', margin: '0 auto 1rem' }}>
+                      <p className="ocr-dropzone-desc" style={{ color: '#A9A092', fontSize: '0.9rem', maxWidth: '520px', margin: '0 auto 1rem' }}>
                         Click to browse or drag and drop an image containing sacred verses or script. Max size 8MB (PNG, JPG, WebP).
                       </p>
                       <span
                         className="ocr-dropzone-btn"
                         style={{
                           display: 'inline-block',
-                          background: 'rgba(212, 175, 55, 0.15)',
+                          background: 'rgba(198, 164, 92, 0.15)',
                           border: '1px solid var(--gold-sacred)',
-                          color: '#F2D675',
+                          color: '#D8BC7A',
                           padding: '0.5rem 1.4rem',
                           borderRadius: '20px',
                           fontSize: '0.85rem',
@@ -2234,7 +2234,7 @@ export default function LanguagesPage() {
                       className="ocr-preview-card"
                       style={{
                         background: 'rgba(0, 0, 0, 0.4)',
-                        border: '1px solid rgba(212, 175, 55, 0.3)',
+                        border: '1px solid rgba(198, 164, 92, 0.3)',
                         borderRadius: '10px',
                         padding: '1.25rem',
                         marginBottom: '1.5rem',
@@ -2256,14 +2256,14 @@ export default function LanguagesPage() {
                             height: '90px',
                             objectFit: 'cover',
                             borderRadius: '8px',
-                            border: '1px solid rgba(212, 175, 55, 0.4)',
+                            border: '1px solid rgba(198, 164, 92, 0.4)',
                           }}
                         />
                         <div>
-                          <div style={{ color: '#F2D675', fontWeight: 600, fontSize: '0.95rem', marginBottom: '0.2rem' }}>
+                          <div style={{ color: '#D8BC7A', fontWeight: 600, fontSize: '0.95rem', marginBottom: '0.2rem' }}>
                             {ocrImageFile?.name || 'Manuscript Image'}
                           </div>
-                          <div style={{ color: '#9A9078', fontSize: '0.82rem' }}>
+                          <div style={{ color: '#A9A092', fontSize: '0.82rem' }}>
                             Size: {ocrImageFile ? (ocrImageFile.size / (1024 * 1024)).toFixed(2) + ' MB' : '—'} • Format:{' '}
                             {ocrImageMime.split('/')[1]?.toUpperCase()}
                           </div>
@@ -2294,9 +2294,9 @@ export default function LanguagesPage() {
                           disabled={ocrLoading}
                           style={{
                             background: ocrLoading
-                              ? 'rgba(212, 175, 55, 0.3)'
-                              : 'linear-gradient(135deg, #D4AF37 0%, #B8860B 100%)',
-                            color: '#0D0B08',
+                              ? 'rgba(198, 164, 92, 0.3)'
+                              : '#C6A45C',
+                            color: '#12100C',
                             border: 'none',
                             padding: '0.5rem 1.4rem',
                             borderRadius: '6px',
@@ -2305,7 +2305,7 @@ export default function LanguagesPage() {
                             display: 'flex',
                             alignItems: 'center',
                             gap: '0.5rem',
-                            boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)',
+                            boxShadow: '0 4px 15px rgba(198, 164, 92, 0.3)',
                             fontSize: '0.82rem',
                           }}
                         >
@@ -2323,15 +2323,15 @@ export default function LanguagesPage() {
                         padding: '2.5rem',
                         background: 'rgba(0, 0, 0, 0.3)',
                         borderRadius: '10px',
-                        border: '1px solid rgba(212, 175, 55, 0.2)',
+                        border: '1px solid rgba(198, 164, 92, 0.2)',
                         marginBottom: '1.5rem',
                       }}
                     >
                       <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🔍</div>
-                      <div style={{ color: '#F2D675', fontWeight: 600, fontSize: '1.1rem', marginBottom: '0.3rem' }}>
+                      <div style={{ color: '#D8BC7A', fontWeight: 600, fontSize: '1.1rem', marginBottom: '0.3rem' }}>
                         Extracting Sacred Text &amp; Synthesizing Translation
                       </div>
-                      <p style={{ color: '#9A9078', fontSize: '0.88rem', margin: 0 }}>
+                      <p style={{ color: '#A9A092', fontSize: '0.88rem', margin: 0 }}>
                         Analyzing script strokes, isolating characters, and applying cross-lingual philosophical grounding...
                       </p>
                     </div>
@@ -2385,7 +2385,7 @@ export default function LanguagesPage() {
                         className="ocr-panel ocr-panel-left"
                         style={{
                           background: 'rgba(0, 0, 0, 0.5)',
-                          border: '1px solid rgba(212, 175, 55, 0.35)',
+                          border: '1px solid rgba(198, 164, 92, 0.35)',
                           borderRadius: '10px',
                           padding: '1.5rem',
                           display: 'flex',
@@ -2403,7 +2403,7 @@ export default function LanguagesPage() {
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span style={{ color: '#D4AF37', fontWeight: 700, fontSize: '0.95rem' }}>
+                            <span style={{ color: '#C6A45C', fontWeight: 700, fontSize: '0.95rem' }}>
                               📜 Extracted Original Text (मूल पाठ)
                             </span>
                           </div>
@@ -2412,7 +2412,7 @@ export default function LanguagesPage() {
                             <span
                               style={{
                                 background: 'rgba(255, 255, 255, 0.05)',
-                                color: '#9A9078',
+                                color: '#A9A092',
                                 padding: '0.15rem 0.5rem',
                                 borderRadius: '10px',
                                 fontSize: '0.75rem',
@@ -2425,8 +2425,8 @@ export default function LanguagesPage() {
                                 background:
                                   ocrResult.confidence >= 0.75
                                     ? 'rgba(72, 187, 120, 0.15)'
-                                    : 'rgba(212, 175, 55, 0.15)',
-                                color: ocrResult.confidence >= 0.75 ? '#68d391' : '#F2D675',
+                                    : 'rgba(198, 164, 92, 0.15)',
+                                color: ocrResult.confidence >= 0.75 ? '#68d391' : '#D8BC7A',
                                 padding: '0.15rem 0.5rem',
                                 borderRadius: '10px',
                                 fontSize: '0.75rem',
@@ -2441,11 +2441,11 @@ export default function LanguagesPage() {
                                 background:
                                   copiedKey === 'ocr-extracted'
                                     ? 'rgba(72, 187, 120, 0.2)'
-                                    : 'rgba(212, 175, 55, 0.15)',
+                                    : 'rgba(198, 164, 92, 0.15)',
                                 border: `1px solid ${
-                                  copiedKey === 'ocr-extracted' ? '#48bb78' : 'rgba(212, 175, 55, 0.3)'
+                                  copiedKey === 'ocr-extracted' ? '#48bb78' : 'rgba(198, 164, 92, 0.3)'
                                 }`,
-                                color: copiedKey === 'ocr-extracted' ? '#68d391' : '#F2D675',
+                                color: copiedKey === 'ocr-extracted' ? '#68d391' : '#D8BC7A',
                                 padding: '0.2rem 0.6rem',
                                 borderRadius: '4px',
                                 fontSize: '0.75rem',
@@ -2461,9 +2461,9 @@ export default function LanguagesPage() {
                                 setTranslateMode('text');
                               }}
                               style={{
-                                background: 'rgba(212, 175, 55, 0.15)',
-                                border: '1px solid rgba(212, 175, 55, 0.3)',
-                                color: '#F2D675',
+                                background: 'rgba(198, 164, 92, 0.15)',
+                                border: '1px solid rgba(198, 164, 92, 0.3)',
+                                color: '#D8BC7A',
                                 padding: '0.2rem 0.6rem',
                                 borderRadius: '4px',
                                 fontSize: '0.75rem',
@@ -2501,13 +2501,13 @@ export default function LanguagesPage() {
                             flex: 1,
                             fontFamily: 'var(--font-serif)',
                             fontSize: '1.25rem',
-                            color: '#F2D675',
+                            color: '#D8BC7A',
                             lineHeight: 1.8,
                             whiteSpace: 'pre-line',
-                            background: 'rgba(13, 11, 8, 0.6)',
+                            background: 'rgba(18, 16, 12, 0.6)',
                             padding: '1rem',
                             borderRadius: '6px',
-                            border: '1px solid rgba(212, 175, 55, 0.15)',
+                            border: '1px solid rgba(198, 164, 92, 0.15)',
                           }}
                         >
                           {ocrResult.extractedText || '(No readable script detected)'}
@@ -2518,8 +2518,8 @@ export default function LanguagesPage() {
                       <div
                         className="ocr-panel ocr-panel-right"
                         style={{
-                          background: 'rgba(212, 175, 55, 0.08)',
-                          border: '1px solid rgba(212, 175, 55, 0.4)',
+                          background: 'rgba(198, 164, 92, 0.08)',
+                          border: '1px solid rgba(198, 164, 92, 0.4)',
                           borderRadius: '10px',
                           padding: '1.5rem',
                           display: 'flex',
@@ -2537,7 +2537,7 @@ export default function LanguagesPage() {
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span style={{ color: '#F2D675', fontWeight: 700, fontSize: '0.95rem' }}>
+                            <span style={{ color: '#D8BC7A', fontWeight: 700, fontSize: '0.95rem' }}>
                               ✨ Translated Shastra (अनुवाद)
                             </span>
                             <span
@@ -2566,11 +2566,11 @@ export default function LanguagesPage() {
                               background:
                                 copiedKey === 'ocr-translated'
                                   ? 'rgba(72, 187, 120, 0.2)'
-                                  : 'rgba(212, 175, 55, 0.15)',
+                                  : 'rgba(198, 164, 92, 0.15)',
                               border: `1px solid ${
-                                copiedKey === 'ocr-translated' ? '#48bb78' : 'rgba(212, 175, 55, 0.3)'
+                                copiedKey === 'ocr-translated' ? '#48bb78' : 'rgba(198, 164, 92, 0.3)'
                               }`,
-                              color: copiedKey === 'ocr-translated' ? '#68d391' : '#F2D675',
+                              color: copiedKey === 'ocr-translated' ? '#68d391' : '#D8BC7A',
                               padding: '0.2rem 0.6rem',
                               borderRadius: '4px',
                               fontSize: '0.75rem',
@@ -2587,14 +2587,14 @@ export default function LanguagesPage() {
                           className="ocr-trans-body"
                           style={{
                             fontSize: '1.15rem',
-                            color: '#EDE8D5',
+                            color: '#F3EBDD',
                             lineHeight: 1.7,
                             whiteSpace: 'pre-line',
                             marginBottom: '1rem',
-                            background: 'rgba(13, 11, 8, 0.6)',
+                            background: 'rgba(18, 16, 12, 0.6)',
                             padding: '1rem',
                             borderRadius: '6px',
-                            border: '1px solid rgba(212, 175, 55, 0.15)',
+                            border: '1px solid rgba(198, 164, 92, 0.15)',
                             flex: 1,
                           }}
                         >
@@ -2610,14 +2610,14 @@ export default function LanguagesPage() {
                               background: 'rgba(0, 0, 0, 0.35)',
                               padding: '0.65rem 0.85rem',
                               borderRadius: '6px',
-                              border: '1px solid rgba(212, 175, 55, 0.15)',
+                              border: '1px solid rgba(198, 164, 92, 0.15)',
                               marginBottom: '0.75rem',
                               fontSize: '0.88rem',
                               color: '#c4b5fd',
                               fontStyle: 'italic',
                             }}
                           >
-                            <span style={{ color: '#9A9078', fontWeight: 600, fontStyle: 'normal' }}>IAST: </span>
+                            <span style={{ color: '#A9A092', fontWeight: 600, fontStyle: 'normal' }}>IAST: </span>
                             {ocrResult.transliteration || ocrResult.translation?.transliteration}
                           </div>
                         )}
@@ -2636,7 +2636,7 @@ export default function LanguagesPage() {
                               marginBottom: '0.75rem',
                             }}
                           >
-                            <span style={{ color: '#F2D675', fontWeight: 600 }}>💡 Context &amp; Commentary: </span>
+                            <span style={{ color: '#D8BC7A', fontWeight: 600 }}>💡 Context &amp; Commentary: </span>
                             {ocrResult.etymologyNotes || ocrResult.translation?.etymologyNotes}
                           </div>
                         )}
@@ -2660,7 +2660,7 @@ export default function LanguagesPage() {
                             <div
                               style={{
                                 marginTop: '1rem',
-                                borderTop: '1px solid rgba(212, 175, 55, 0.25)',
+                                borderTop: '1px solid rgba(198, 164, 92, 0.25)',
                                 paddingTop: '0.85rem',
                               }}
                             >
@@ -2669,7 +2669,7 @@ export default function LanguagesPage() {
                                   className="trans-breakdown-title"
                                   style={{
                                     fontFamily: 'var(--font-serif)',
-                                    color: '#D4AF37',
+                                    color: '#C6A45C',
                                     fontSize: '0.98rem',
                                     margin: 0,
                                   }}
@@ -2677,7 +2677,7 @@ export default function LanguagesPage() {
                                   📜 Word-by-Word Breakdown (पदच्छेद):
                                 </h4>
                                 {matchedM && (
-                                  <span style={{ color: '#9A9078', fontSize: '0.75rem' }}>
+                                  <span style={{ color: '#A9A092', fontSize: '0.75rem' }}>
                                     {matchedM.canonicalSource} • {matchedM.verseReference}
                                   </span>
                                 )}
@@ -2685,7 +2685,7 @@ export default function LanguagesPage() {
                               <div style={{ overflowX: 'auto' }}>
                                 <table className="trans-breakdown-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
                                   <thead>
-                                    <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.3)', textAlign: 'left', color: '#9A9078' }}>
+                                    <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.3)', textAlign: 'left', color: '#A9A092' }}>
                                       <th style={{ padding: '0.5rem' }}>Word (पद)</th>
                                       <th style={{ padding: '0.5rem' }}>Transliteration</th>
                                       <th style={{ padding: '0.5rem' }}>Grammar / Case</th>
@@ -2696,12 +2696,12 @@ export default function LanguagesPage() {
                                   <tbody>
                                     {breakdownList.map((w, idx) => (
                                       <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                                        <td className="trans-table-word" style={{ padding: '0.5rem', color: '#F2D675', fontWeight: 700 }}>
+                                        <td className="trans-table-word" style={{ padding: '0.5rem', color: '#D8BC7A', fontWeight: 700 }}>
                                           {w.word}
                                         </td>
-                                        <td style={{ padding: '0.5rem', color: '#EDE8D5' }}>{w.transliteration}</td>
-                                        <td style={{ padding: '0.5rem', color: '#9A9078' }}>{w.grammar}</td>
-                                        <td style={{ padding: '0.5rem', color: '#EDE8D5' }}>{w.meaning}</td>
+                                        <td style={{ padding: '0.5rem', color: '#F3EBDD' }}>{w.transliteration}</td>
+                                        <td style={{ padding: '0.5rem', color: '#A9A092' }}>{w.grammar}</td>
+                                        <td style={{ padding: '0.5rem', color: '#F3EBDD' }}>{w.meaning}</td>
                                         <td style={{ padding: '0.5rem', color: '#38bdf8', fontWeight: 600 }}>
                                           {w.dhatuRoot || '—'}
                                         </td>

@@ -469,7 +469,7 @@ export default function DocumentsRAGPage() {
           style={{
             display: 'flex',
             gap: '0.5rem',
-            borderBottom: '1px solid rgba(212, 175, 55, 0.2)',
+            borderBottom: '1px solid rgba(198, 164, 92, 0.2)',
             marginBottom: '2rem',
           }}
         >
@@ -614,7 +614,7 @@ export default function DocumentsRAGPage() {
                             fontSize: '0.75rem',
                             padding: '0.15rem 0.5rem',
                             borderRadius: '4px',
-                            background: 'rgba(212, 175, 55, 0.15)',
+                            background: 'rgba(198, 164, 92, 0.15)',
                             color: 'var(--gold-radiance)',
                             textTransform: 'uppercase',
                             fontWeight: 600,
@@ -749,8 +749,8 @@ export default function DocumentsRAGPage() {
                     key={preset.name}
                     onClick={() => loadPreset(preset)}
                     style={{
-                      background: 'rgba(212, 175, 55, 0.08)',
-                      border: '1px solid rgba(212, 175, 55, 0.25)',
+                      background: 'rgba(198, 164, 92, 0.08)',
+                      border: '1px solid rgba(198, 164, 92, 0.25)',
                       borderRadius: '8px',
                       padding: '0.75rem',
                       color: 'var(--text-vellum)',
@@ -926,10 +926,10 @@ export default function DocumentsRAGPage() {
                       borderRadius: '6px',
                       background: ingestSuccess
                         ? 'rgba(16, 185, 129, 0.15)'
-                        : 'rgba(212, 175, 55, 0.15)',
+                        : 'rgba(198, 164, 92, 0.15)',
                       border: ingestSuccess
                         ? '1px solid rgba(16, 185, 129, 0.3)'
-                        : '1px solid rgba(212, 175, 55, 0.3)',
+                        : '1px solid rgba(198, 164, 92, 0.3)',
                       color: ingestSuccess ? '#10b981' : 'var(--gold-radiance)',
                       fontSize: '0.9rem',
                     }}
@@ -1035,7 +1035,7 @@ export default function DocumentsRAGPage() {
                 </div>
 
                 <div
-                  style={{ borderTop: '1px solid rgba(212, 175, 55, 0.15)', paddingTop: '1rem' }}
+                  style={{ borderTop: '1px solid rgba(198, 164, 92, 0.15)', paddingTop: '1rem' }}
                 >
                   <div
                     style={{
@@ -1060,8 +1060,8 @@ export default function DocumentsRAGPage() {
                           setRagQuery(q);
                         }}
                         style={{
-                          background: 'rgba(212, 175, 55, 0.05)',
-                          border: '1px solid rgba(212, 175, 55, 0.2)',
+                          background: 'rgba(198, 164, 92, 0.05)',
+                          border: '1px solid rgba(198, 164, 92, 0.2)',
                           borderRadius: '6px',
                           padding: '0.5rem',
                           color: 'var(--text-vellum)',
@@ -1150,7 +1150,7 @@ export default function DocumentsRAGPage() {
                             style={{
                               padding: '1.25rem 1.5rem',
                               borderLeft: '4px solid #10b981',
-                              background: 'rgba(13, 11, 8, 0.75)',
+                              background: 'rgba(18, 16, 12, 0.75)',
                             }}
                           >
                             <div
@@ -1177,7 +1177,7 @@ export default function DocumentsRAGPage() {
                                       fontSize: '0.75rem',
                                       padding: '0.15rem 0.5rem',
                                       borderRadius: '4px',
-                                      background: 'rgba(212, 175, 55, 0.15)',
+                                      background: 'rgba(198, 164, 92, 0.15)',
                                       color: 'var(--gold-radiance)',
                                       fontWeight: 600,
                                     }}
@@ -1266,7 +1266,7 @@ export default function DocumentsRAGPage() {
                         fontSize: '0.82rem',
                         whiteSpace: 'pre-wrap',
                         lineHeight: '1.5',
-                        border: '1px solid rgba(212, 175, 55, 0.15)',
+                        border: '1px solid rgba(198, 164, 92, 0.15)',
                       }}
                     >
                       {ragResult.synthesizedContext}
@@ -1289,7 +1289,7 @@ export default function DocumentsRAGPage() {
               width: '100%',
               maxWidth: '560px',
               background: 'var(--surface-sanctum)',
-              borderLeft: '1px solid rgba(212, 175, 55, 0.3)',
+              borderLeft: '1px solid rgba(198, 164, 92, 0.3)',
               boxShadow: '-10px 0 30px rgba(0,0,0,0.8)',
               zIndex: 100,
               display: 'flex',
@@ -1369,8 +1369,8 @@ export default function DocumentsRAGPage() {
                   <div
                     key={chunk.id}
                     style={{
-                      background: 'rgba(13, 11, 8, 0.8)',
-                      border: '1px solid rgba(212, 175, 55, 0.2)',
+                      background: 'rgba(18, 16, 12, 0.8)',
+                      border: '1px solid rgba(198, 164, 92, 0.2)',
                       borderRadius: '8px',
                       padding: '1rem',
                     }}

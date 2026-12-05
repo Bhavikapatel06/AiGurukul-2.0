@@ -20,8 +20,8 @@ export function GlobalFooter() {
           background:
             radial-gradient(circle at 12% 38%, rgba(198, 164, 92, 0.045) 0%, transparent 28%),
             radial-gradient(circle at 88% 48%, rgba(198, 164, 92, 0.055) 0%, transparent 32%),
-            #0B0906;
-          border-top: 1px solid #2D2315;
+            #12100C;
+          border-top: 1px solid #3A3020;
           font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
           box-sizing: border-box;
           overflow: hidden;
@@ -83,7 +83,7 @@ export function GlobalFooter() {
           font-size: 1.72rem;
           font-weight: 600;
           letter-spacing: 0.015em;
-          color: #D2B167;
+          color: #C6A45C;
           line-height: 1.15;
           margin-top: 0.25rem;
         }
@@ -92,7 +92,7 @@ export function GlobalFooter() {
           font-family: var(--font-serif, Georgia, serif);
           font-style: italic;
           font-size: 0.84rem;
-          color: #CFAF68;
+          color: #C6A45C;
           margin-top: 0.22rem;
         }
 
@@ -108,7 +108,7 @@ export function GlobalFooter() {
           font-family: var(--font-serif, Georgia, serif);
           font-size: 0.96rem;
           font-weight: 600;
-          color: #D2B167;
+          color: #C6A45C;
           margin: 0 0 0.82rem 0;
           letter-spacing: 0.015em;
         }
@@ -224,7 +224,7 @@ export function GlobalFooter() {
         .ag-footer-bottom {
           position: relative;
           z-index: 2;
-          border-top: 1px solid #2D2315;
+          border-top: 1px solid #3A3020;
           padding: 0.82rem 24px 0.88rem;
           display: flex;
           align-items: center;
@@ -234,7 +234,7 @@ export function GlobalFooter() {
           font-size: 0.78rem;
           color: #A9A092;
           text-align: center;
-          background: #0B0906;
+          background: #12100C;
         }
 
         .ag-footer-bottom-sep {
@@ -717,7 +717,7 @@ export function GlobalFooter() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#100D08',
+              background: '#12100C',
               border: '1px solid #3A3020',
               borderRadius: '16px',
               maxWidth: '560px',
@@ -764,11 +764,11 @@ export function GlobalFooter() {
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.88rem' }}>
                   <div>
-                    <strong style={{ color: '#D8BC7A' }}>Q: Is AiGurukul free to use?</strong>
+                    <strong style={{ color: '#C6A45C' }}>Q: Is AiGurukul free to use?</strong>
                     <p style={{ margin: '0.25rem 0 0', color: '#A9A092' }}>Yes! All learning tools, games, quizzes, and knowledge explorers are free for learners.</p>
                   </div>
                   <div>
-                    <strong style={{ color: '#D8BC7A' }}>Q: How are puzzle levels structured?</strong>
+                    <strong style={{ color: '#C6A45C' }}>Q: How are puzzle levels structured?</strong>
                     <p style={{ margin: '0.25rem 0 0', color: '#A9A092' }}>Each realm has 20 progressive levels that scale from 3×3 to 4×4 and 5×5 grids with position-locked hints.</p>
                   </div>
                 </div>
@@ -785,11 +785,11 @@ export function GlobalFooter() {
                 </p>
                 <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.88rem' }}>
                   <div style={{ padding: '0.75rem', background: 'rgba(198, 164, 92, 0.08)', borderRadius: '8px' }}>
-                    <strong style={{ color: '#D8BC7A' }}>Email:</strong>{' '}
+                    <strong style={{ color: '#C6A45C' }}>Email:</strong>{' '}
                     <span style={{ color: '#F3EBDD' }}>contact@aigurukul.org</span>
                   </div>
                   <div style={{ padding: '0.75rem', background: 'rgba(198, 164, 92, 0.08)', borderRadius: '8px' }}>
-                    <strong style={{ color: '#D8BC7A' }}>Location:</strong>{' '}
+                    <strong style={{ color: '#C6A45C' }}>Location:</strong>{' '}
                     <span style={{ color: '#F3EBDD' }}>India</span>
                   </div>
                 </div>
@@ -825,8 +825,8 @@ export function GlobalFooter() {
               style={{
                 marginTop: '1.5rem',
                 width: '100%',
-                background: 'linear-gradient(135deg, #D8BC7A 0%, #C6A45C 100%)',
-                color: '#100D08',
+                background: '#C6A45C',
+                color: '#12100C',
                 border: 'none',
                 borderRadius: '8px',
                 padding: '0.65rem',

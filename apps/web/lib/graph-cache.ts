@@ -31,10 +31,10 @@ export const TYPE_CONFIG: Record<
   },
   text: {
     label: 'Canonical Texts',
-    color: '#D4AF37',
-    bg: 'rgba(212, 175, 55, 0.13)',
-    softBorder: 'rgba(242, 214, 117, 0.42)',
-    softText: '#F2DFA0',
+    color: '#C6A45C',
+    bg: 'rgba(198, 164, 92, 0.13)',
+    softBorder: 'rgba(216, 188, 122, 0.42)',
+    softText: '#D8BC7A',
     icon: '📜',
   },
   tradition: {
