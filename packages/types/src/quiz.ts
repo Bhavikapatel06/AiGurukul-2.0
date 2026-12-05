@@ -181,6 +181,7 @@ export interface GenerateDynamicQuizInput {
   questionCount?: number;
   language?: 'en' | 'hi' | 'sa';
   guru?: string;
+  excludeQuestionTexts?: string[];
 }
 
 export interface QuizFilterParams {
