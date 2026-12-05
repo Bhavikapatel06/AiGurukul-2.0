@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAuth } from '../../hooks/useAuth';
 import { trackActivity } from '../../lib/activity';
 
@@ -39,6 +40,10 @@ interface AncientBook {
   id: string;
   title: string;
   sanskritTitle: string;
+  heroImage: string;
+  heroHighlights: [string, string, string];
+  heroQuote: string;
+  heroQuoteSource: string;
   icon: string;
   color: string;
   author: string;
@@ -62,6 +67,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
     id: 'gita',
     title: 'Bhagavad Gita',
     sanskritTitle: 'श्रीमद्भगवद्गीता',
+    heroImage: '/images/library/gita.webp',
+    heroHighlights: ['18 Chapters', '700 Shlokas', 'Timeless Wisdom'],
+    heroQuote: 'Whenever there is a decline in righteousness and a rise in unrighteousness, I manifest Myself.',
+    heroQuoteSource: 'Bhagavad Gita (4.7)',
     icon: '🕉️',
     color: '#C6A45C',
     author: 'Maharishi Vedavyasa (Krishna-Arjuna Dialogue)',
@@ -530,6 +539,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
     id: 'ramayana',
     title: 'Valmiki Ramayana',
     sanskritTitle: 'श्रीमद्वाल्मीकिरामायणम्',
+    heroImage: '/images/library/ramayana.webp',
+    heroHighlights: ['7 Kandas', '24,000 Shlokas', 'Adi Kavya Epic'],
+    heroQuote: 'Truthfulness alone triumphs; steadfast Dharma upholds the cosmos and guards all righteous beings.',
+    heroQuoteSource: 'Valmiki Ramayana · Ayodhya Kanda',
     icon: '🏹',
     color: '#E06C75',
     author: 'Adi Kavi Maharishi Valmiki',
@@ -711,6 +724,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
     id: 'panchatantra',
     title: 'Panchatantra',
     sanskritTitle: 'पञ्चतन्त्रम्',
+    heroImage: '/images/library/panchatantra.webp',
+    heroHighlights: ['5 Tantras', 'Neeti Sutras', 'Applied Wisdom'],
+    heroQuote: 'True intelligence discerns alliance from deception, turning adversity into clarity and lasting wisdom.',
+    heroQuoteSource: 'Panchatantra · Mitrabheda',
     icon: '🐘',
     color: '#61AFEF',
     author: 'Pandit Vishnu Sharma',
@@ -846,6 +863,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
     id: 'ayurveda',
     title: 'Charaka Samhita',
     sanskritTitle: 'चरकसंहिता',
+    heroImage: '/images/library/charaka.webp',
+    heroHighlights: ['8 Sthanas', '120 Adhyayas', 'Holistic Ayurveda'],
+    heroQuote: 'When diet is aligned, medicine is of no need; when diet is wrong, medicine is of no use.',
+    heroQuoteSource: 'Charaka Samhita · Sutra Sthana',
     icon: '🌿',
     color: '#3A9B8C',
     author: 'Acharya Charaka / Agnivesha',
@@ -935,6 +956,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
     id: 'arthashastra',
     title: 'Arthashastra',
     sanskritTitle: 'कौटिलीय अर्थशास्त्रम्',
+    heroImage: '/images/library/arthashastra.webp',
+    heroHighlights: ['15 Adhikaranas', 'Statecraft & Wealth', 'Strategic Dharma'],
+    heroQuote: 'In the happiness of the people lies the leader’s happiness; in their welfare rests true prosperity.',
+    heroQuoteSource: 'Arthashastra (1.19.34)',
     icon: '⚖️',
     color: '#C46B3A',
     author: 'Acharya Chanakya (Kautilya)',
@@ -1001,6 +1026,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
     id: 'yogasutras',
     title: 'Patanjali Yoga Sutras',
     sanskritTitle: 'पातञ्जलयोगसूत्राणि',
+    heroImage: '/images/library/yogasutras.webp',
+    heroHighlights: ['4 Padas', '196 Sutras', 'Raja Yoga Mastery'],
+    heroQuote: 'Yoga is the stilling of the changing fluctuations of the mind, revealing one’s luminous inner nature.',
+    heroQuoteSource: 'Yoga Sutras (1.2–1.3)',
     icon: '🧘',
     color: '#98C379',
     author: 'Maharishi Patanjali',
@@ -1090,6 +1119,19 @@ export default function AncientKnowledgePage() {
 
   const currentBook =
     ANCIENT_BOOKS.find((b) => b.id === selectedBookId) || ANCIENT_BOOKS[0];
+
+  // Quietly preload all 6 tiny WebP hero artworks (~24 KB each) for instant tab switching
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const preload = () => {
+      ANCIENT_BOOKS.forEach((book) => {
+        const img = new window.Image();
+        img.src = book.heroImage;
+      });
+    };
+    const timer = window.setTimeout(preload, 250);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   // Load persistence scoped strictly to the authenticated seeker (or clear for guest)
   useEffect(() => {
@@ -1320,131 +1362,607 @@ export default function AncientKnowledgePage() {
         paddingBottom: '5rem',
       }}
     >
-      {/* ===================================================================
-          1. CLEAN TOP SUBHEADER (Back Option & Compact Links — 0 Dead Space)
-          =================================================================== */}
-      <div
-        className="library-subnav-bar"
-        style={{
-          borderBottom: '1px solid rgba(198, 164, 92, 0.12)',
-          background: 'rgba(18, 16, 12, 0.98)',
-          padding: '0.45rem 1.25rem',
-          position: 'relative',
-          zIndex: 50,
-          margin: 0,
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            /* Unified Library Top Bar */
+            .ag-lib-topbar {
+              border-bottom: 1px solid rgba(198, 164, 92, 0.22);
+              background: linear-gradient(180deg, rgba(16, 12, 8, 0.98) 0%, rgba(12, 9, 6, 0.98) 100%);
+              position: relative;
+              z-index: 45;
+              width: 100%;
+            }
+
+            .ag-lib-topbar-inner {
+              max-width: 1440px;
+              margin: 0 auto;
+              padding: 0.38rem 1.25rem;
+              display: grid;
+              grid-template-columns: auto minmax(0, 1fr) auto;
+              align-items: center;
+              gap: 1rem;
+              min-height: 54px;
+            }
+
+            .ag-lib-back {
+              color: #D8CFC0;
+              text-decoration: none;
+              display: inline-flex;
+              align-items: center;
+              gap: 0.4rem;
+              font-size: 0.85rem;
+              font-weight: 500;
+              white-space: nowrap;
+              transition: color 0.15s ease;
+            }
+
+            .ag-lib-back:hover {
+              color: #F0D48D;
+            }
+
+            .ag-lib-tabs {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.65rem;
+              overflow-x: auto;
+              overflow-y: hidden;
+              scrollbar-width: none;
+              -webkit-overflow-scrolling: touch;
+              padding: 0.18rem 0.35rem;
+            }
+
+            .ag-lib-tabs::-webkit-scrollbar {
+              display: none;
+            }
+
+            .ag-lib-tab {
+              display: inline-flex;
+              align-items: center;
+              gap: 0.5rem;
+              background: transparent;
+              border: 1px solid transparent;
+              border-radius: 999px;
+              padding: 0.42rem 0.95rem;
+              color: #CFC6B6;
+              font-size: 0.84rem;
+              font-weight: 500;
+              white-space: nowrap;
+              cursor: pointer;
+              flex-shrink: 0;
+              transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+            }
+
+            .ag-lib-tab:hover {
+              color: #F3EBDD;
+              background: rgba(198, 164, 92, 0.06);
+              border-color: rgba(198, 164, 92, 0.24);
+            }
+
+            .ag-lib-tab.active {
+              color: #F2D78E;
+              font-weight: 600;
+              border: 1px solid rgba(216, 188, 122, 0.72);
+              background: radial-gradient(circle at 50% 50%, rgba(198, 164, 92, 0.16) 0%, rgba(198, 164, 92, 0.06) 100%);
+              box-shadow: 0 0 14px rgba(198, 164, 92, 0.16), inset 0 0 8px rgba(198, 164, 92, 0.1);
+            }
+
+            .ag-lib-rightlinks {
+              display: flex;
+              align-items: center;
+              gap: 0.65rem;
+              font-size: 0.84rem;
+              font-weight: 500;
+              white-space: nowrap;
+            }
+
+            .ag-lib-rightlinks a {
+              color: #D8CFC0;
+              text-decoration: none;
+              transition: color 0.15s ease;
+            }
+
+            .ag-lib-rightlinks a:hover {
+              color: #F0D48D;
+            }
+
+            .ag-lib-rightlinks-sep {
+              color: rgba(198, 164, 92, 0.35);
+              user-select: none;
+            }
+
+            @media (max-width: 1120px) {
+              .ag-lib-topbar-inner {
+                grid-template-columns: auto auto;
+                grid-template-rows: auto auto;
+                gap: 0;
+                padding: 0;
+                min-height: 0;
+              }
+
+              .ag-lib-back {
+                padding: 0.55rem 0 0.55rem 1rem;
+              }
+
+              .ag-lib-rightlinks {
+                justify-self: end;
+                padding: 0.55rem 1rem 0.55rem 0;
+              }
+
+              .ag-lib-tabs {
+                grid-column: 1 / -1;
+                justify-content: flex-start;
+                border-top: 1px solid rgba(198, 164, 92, 0.12);
+                padding: 0.45rem 0.85rem;
+                gap: 0.55rem;
+              }
+
+              .ag-lib-tab {
+                padding: 0.36rem 0.82rem;
+                font-size: 0.8rem;
+              }
+            }
+
+            /* Ornate Hero Card */
+            .library-hero-card.library-hero-illustrated {
+              position: relative !important;
+              padding: 0 !important;
+              border-radius: 14px !important;
+              border: 1px solid rgba(198, 164, 92, 0.38) !important;
+              background: linear-gradient(110deg, #0F0B07 0%, #14100A 65%, #100C07 100%) !important;
+              box-shadow:
+                0 10px 36px rgba(0, 0, 0, 0.65),
+                inset 0 0 0 1px rgba(198, 164, 92, 0.12) !important;
+              margin-top: 1.25rem !important;
+              margin-bottom: 1.35rem !important;
+            }
+
+            .ag-lib-corner {
+              position: absolute;
+              width: 46px;
+              height: 46px;
+              pointer-events: none;
+              z-index: 4;
+              color: rgba(216, 188, 122, 0.55);
+            }
+
+            .ag-lib-corner-tl { top: 6px; left: 6px; }
+            .ag-lib-corner-tr { top: 6px; right: 6px; transform: scaleX(-1); }
+            .ag-lib-corner-bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+            .ag-lib-corner-br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+            .library-hero-layout {
+              display: grid;
+              grid-template-columns: clamp(290px, 35%, 425px) minmax(0, 1fr);
+              align-items: stretch;
+              width: 100%;
+            }
+
+            .library-hero-visual {
+              position: relative;
+              min-height: 292px;
+              overflow: hidden;
+              background: #0F0B07;
+            }
+
+            .library-hero-artwork {
+              object-fit: cover;
+              object-position: center 26%;
+              transition: transform 0.45s ease;
+            }
+
+            .library-hero-fade {
+              position: absolute;
+              inset: 0;
+              pointer-events: none;
+              background:
+                linear-gradient(90deg, rgba(15, 11, 7, 0.12) 0%, rgba(15, 11, 7, 0.08) 54%, rgba(18, 14, 9, 0.84) 86%, #130F09 100%),
+                linear-gradient(180deg, rgba(15, 11, 7, 0.25) 0%, transparent 18%, transparent 80%, rgba(15, 11, 7, 0.45) 100%);
+            }
+
+            .library-hero-content {
+              position: relative;
+              z-index: 3;
+              display: flex;
+              flex-direction: column;
+              justify-content: center;
+              padding: 1.65rem 2.25rem 1.55rem 0.65rem;
+              min-width: 0;
+            }
+
+            .ag-lib-highlights {
+              display: flex;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 0.75rem 1.4rem;
+              margin-bottom: 0.85rem;
+            }
+
+            .ag-lib-highlight-item {
+              display: inline-flex;
+              align-items: center;
+              gap: 0.48rem;
+              font-size: 0.84rem;
+              font-weight: 500;
+              color: #E8DFCE;
+            }
+
+            .ag-lib-hero-pills {
+              display: flex;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 0.75rem;
+              margin-top: 0.35rem;
+            }
+
+            .ag-lib-pill-primary {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.5rem;
+              min-height: 40px;
+              padding: 0.55rem 1.35rem;
+              border-radius: 999px;
+              border: 1px solid #E5C77E;
+              background: linear-gradient(135deg, #E2C174 0%, #C6A45C 100%);
+              color: #141008;
+              font-size: 0.86rem;
+              font-weight: 700;
+              cursor: pointer;
+              transition: transform 0.16s ease, box-shadow 0.16s ease;
+              box-shadow: 0 4px 16px rgba(198, 164, 92, 0.25);
+              white-space: nowrap;
+            }
+
+            .ag-lib-pill-primary:hover {
+              transform: translateY(-1px);
+              box-shadow: 0 6px 22px rgba(198, 164, 92, 0.38);
+            }
+
+            .ag-lib-pill-secondary {
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.5rem;
+              min-height: 40px;
+              padding: 0.55rem 1.25rem;
+              border-radius: 999px;
+              border: 1px solid rgba(198, 164, 92, 0.34);
+              background: rgba(20, 16, 10, 0.85);
+              color: #F3EBDD;
+              font-size: 0.85rem;
+              font-weight: 500;
+              text-decoration: none;
+              cursor: pointer;
+              transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+              white-space: nowrap;
+            }
+
+            .ag-lib-pill-secondary:hover {
+              border-color: #D8BC7A;
+              background: rgba(198, 164, 92, 0.12);
+              color: #E7C981;
+            }
+
+            .ag-lib-hero-utility {
+              display: flex;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 0.5rem 1rem;
+              margin-top: 0.85rem;
+              font-size: 0.77rem;
+              color: #9E9382;
+            }
+
+            .ag-lib-hero-utility a,
+            .ag-lib-hero-utility button {
+              color: #A9A092;
+              background: none;
+              border: none;
+              padding: 0;
+              font: inherit;
+              cursor: pointer;
+              text-decoration: none;
+              transition: color 0.15s ease;
+            }
+
+            .ag-lib-hero-utility a:hover,
+            .ag-lib-hero-utility button:hover {
+              color: #E7C981;
+            }
+
+            /* Two-Column Progress & Sacred Quote Banner */
+            .ag-lib-progress-strip {
+              position: relative;
+              display: grid;
+              grid-template-columns: minmax(260px, 0.95fr) 1px minmax(0, 1.35fr);
+              align-items: center;
+              gap: 1.5rem;
+              background: linear-gradient(95deg, rgba(24, 19, 12, 0.95) 0%, rgba(16, 12, 8, 0.96) 100%);
+              border: 1px solid rgba(198, 164, 92, 0.28);
+              border-radius: 12px;
+              padding: 1rem 1.5rem;
+              margin-bottom: 2rem;
+              overflow: hidden;
+              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+            }
+
+            .ag-lib-progress-left {
+              display: flex;
+              align-items: center;
+              gap: 1rem;
+              min-width: 0;
+            }
+
+            .ag-lib-progress-divider {
+              width: 1px;
+              height: 56px;
+              background: rgba(198, 164, 92, 0.18);
+            }
+
+            .ag-lib-progress-right {
+              position: relative;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              padding-right: 4.5rem;
+              text-align: center;
+              min-width: 0;
+            }
+
+            .ag-lib-progress-lotus {
+              position: absolute;
+              right: -0.25rem;
+              top: 50%;
+              transform: translateY(-50%);
+              opacity: 0.72;
+              pointer-events: none;
+            }
+
+            /* Ornamental Chapter-wise Learning Heading */
+            .ag-lib-section-heading-wrap {
+              position: relative;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              text-align: center;
+              margin-bottom: 1.15rem;
+            }
+
+            .ag-lib-ornate-title {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.9rem;
+              width: 100%;
+              max-width: 680px;
+            }
+
+            .ag-lib-ornate-line {
+              flex: 1;
+              height: 1px;
+              max-width: 140px;
+              background: linear-gradient(90deg, transparent, rgba(198, 164, 92, 0.55));
+            }
+
+            .ag-lib-ornate-line-right {
+              background: linear-gradient(90deg, rgba(198, 164, 92, 0.55), transparent);
+            }
+
+            /* Filter & Search Controls */
+            .ag-lib-controls-bar {
+              display: flex;
+              align-items: flex-end;
+              justify-content: space-between;
+              flex-wrap: wrap;
+              gap: 0.85rem 1.25rem;
+              margin-bottom: 1.25rem;
+            }
+
+            .ag-lib-filters-col {
+              display: flex;
+              flex-direction: column;
+              gap: 0.55rem;
+              min-width: 0;
+            }
+
+            .ag-lib-filter-row {
+              display: flex;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 0.45rem 0.65rem;
+            }
+
+            .ag-lib-history-pill {
+              padding: 0.26rem 0.75rem;
+              border-radius: 999px;
+              border: 1px solid transparent;
+              background: transparent;
+              color: #A9A092;
+              font-size: 0.78rem;
+              font-weight: 500;
+              cursor: pointer;
+              transition: all 0.15s ease;
+              white-space: nowrap;
+            }
+
+            .ag-lib-history-pill:hover {
+              color: #F3EBDD;
+            }
+
+            .ag-lib-history-pill.active {
+              border-color: rgba(198, 164, 92, 0.35);
+              background: rgba(198, 164, 92, 0.14);
+              color: #F3EBDD;
+            }
+
+            .ag-lib-search-right {
+              display: flex;
+              align-items: center;
+              gap: 0.65rem;
+              flex-wrap: wrap;
+            }
+
+            /* 4-Column Responsive Chapter Cards Grid */
+            .ag-lib-cards-grid {
+              display: grid;
+              grid-template-columns: repeat(4, minmax(0, 1fr));
+              gap: 1rem;
+              width: 100%;
+            }
+
+            .ag-lib-card {
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              background: linear-gradient(160deg, rgba(24, 19, 12, 0.94) 0%, rgba(15, 12, 8, 0.98) 100%);
+              border: 1px solid rgba(198, 164, 92, 0.24);
+              border-radius: 12px;
+              padding: 1rem 1rem 0.95rem;
+              cursor: pointer;
+              transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+              min-width: 0;
+            }
+
+            .ag-lib-card:hover {
+              transform: translateY(-3px);
+              border-color: rgba(216, 188, 122, 0.52);
+              box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(198, 164, 92, 0.12);
+            }
+
+            .ag-lib-card.completed {
+              border-color: rgba(94, 234, 212, 0.36);
+            }
+
+            .ag-lib-card-summary {
+              font-size: 0.79rem;
+              line-height: 1.5;
+              color: rgba(224, 216, 202, 0.8);
+              margin: 0 0 0.85rem;
+              display: -webkit-box;
+              -webkit-line-clamp: 4;
+              -webkit-box-orient: vertical;
+              overflow: hidden;
+            }
+
+            @media (max-width: 1200px) {
+              .ag-lib-cards-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+              }
+            }
+
+            @media (max-width: 960px) {
+              .library-hero-layout {
+                grid-template-columns: 1fr;
+              }
+
+              .library-hero-visual {
+                min-height: 0;
+                height: clamp(195px, 34vw, 250px);
+                width: 100%;
+              }
+
+              .library-hero-artwork {
+                object-position: center 22%;
+              }
+
+              .library-hero-fade {
+                background:
+                  linear-gradient(180deg, rgba(15, 11, 7, 0.08) 0%, rgba(15, 11, 7, 0.14) 48%, rgba(16, 12, 8, 0.84) 84%, #110D08 100%),
+                  linear-gradient(90deg, rgba(15, 11, 7, 0.25) 0%, transparent 18%, transparent 82%, rgba(15, 11, 7, 0.35) 100%);
+              }
+
+              .library-hero-content {
+                padding: 0.65rem 1.35rem 1.4rem;
+              }
+
+              .ag-lib-progress-strip {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                padding: 1rem 1.15rem;
+              }
+
+              .ag-lib-progress-divider {
+                width: 100%;
+                height: 1px;
+              }
+
+              .ag-lib-progress-right {
+                padding-right: 3.5rem;
+                justify-content: flex-start;
+                text-align: left;
+              }
+
+              .ag-lib-cards-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+              }
+            }
+
+            @media (max-width: 640px) {
+              .library-hero-card.library-hero-illustrated {
+                padding: 0 !important;
+                border-radius: 12px !important;
+                margin-top: 0.85rem !important;
+              }
+
+              .library-hero-visual {
+                height: clamp(165px, 46vw, 210px);
+              }
+
+              .library-hero-content {
+                padding: 0.5rem 1rem 1.2rem;
+              }
+
+              .ag-lib-hero-pills {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.5rem;
+              }
+
+              .ag-lib-pill-primary {
+                grid-column: 1 / -1;
+                width: 100%;
+              }
+
+              .ag-lib-pill-secondary {
+                width: 100%;
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
+              }
+
+              .ag-lib-progress-right {
+                padding-right: 0;
+              }
+
+              .ag-lib-progress-lotus {
+                display: none;
+              }
+
+              .ag-lib-search-right {
+                width: 100%;
+                justify-content: space-between;
+              }
+
+              .ag-lib-cards-grid {
+                grid-template-columns: 1fr;
+              }
+            }
+          `,
         }}
-      >
-        <div
-          className="library-subnav-container"
-          style={{
-            maxWidth: '1440px',
-            margin: '0 auto',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-          }}
-        >
-          {/* Back Option with simple name "Back" */}
-          <Link
-            href="/"
-            className="library-back-link"
-            style={{
-              color: '#A9A092',
-              textDecoration: 'none',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              fontSize: '0.85rem',
-              fontWeight: 400,
-              transition: 'color 0.15s ease',
-            }}
-          >
+      />
+      {/* ===================================================================
+          1 & 2. UNIFIED TOP SUBHEADER & SCRIPTURE TABS BAR
+          =================================================================== */}
+      <header className="ag-lib-topbar">
+        <div className="ag-lib-topbar-inner">
+          <Link href="/" className="ag-lib-back">
             <span style={{ fontSize: '0.95rem', lineHeight: 1 }}>←</span>
             <span>Back</span>
           </Link>
 
-          {/* Simple Text Links without redundant Sign In */}
-          <div
-            className="library-subnav-links"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              fontSize: '0.85rem',
-            }}
-          >
-            <Link
-              href="/wisdom"
-              style={{
-                color: '#F3EBDD',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                fontWeight: 400,
-                transition: 'color 0.15s ease',
-              }}
-            >
-              <span>Ask Sages</span>
-            </Link>
-
-            <span style={{ color: 'rgba(198, 164, 92, 0.3)', userSelect: 'none' }}>·</span>
-
-            <Link
-              href="/quizzes"
-              style={{
-                color: '#F3EBDD',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                fontWeight: 400,
-                transition: 'color 0.15s ease',
-              }}
-            >
-              <span>Quizzes</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* ===================================================================
-          2. SCRIPTURE NAVIGATION (Sleek Compact Bar, No Overlap, Gold Highlight)
-          =================================================================== */}
-      <nav
-        aria-label="Scripture Selection"
-        className="library-tabs-nav"
-        style={{
-          borderBottom: '1px solid rgba(198, 164, 92, 0.15)',
-          background: 'rgba(18, 16, 12, 0.98)',
-          position: 'relative',
-          top: 'auto',
-          zIndex: 40,
-          padding: '3px 0',
-          margin: 0,
-          marginBottom: '1.25rem',
-        }}
-      >
-        <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 1.25rem' }}>
-          {/* Horizontally scrollable navigation for all 6 scriptures */}
-          <div
-            className="library-tabs-container"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'nowrap',
-              justifyContent: 'center',
-              gap: '12px',
-              overflowX: 'auto',
-              overflowY: 'hidden',
-              scrollbarWidth: 'none',
-              WebkitOverflowScrolling: 'touch',
-              touchAction: 'pan-x pan-y',
-              width: '100%',
-              boxSizing: 'border-box',
-              padding: '2px 1.25rem',
-            }}
-            role="tablist"
-          >
+          <nav className="ag-lib-tabs" aria-label="Scripture Selection" role="tablist">
             {ANCIENT_BOOKS.map((book) => {
               const isSelected = book.id === currentBook.id;
               return (
@@ -1460,663 +1978,559 @@ export default function AncientKnowledgePage() {
                     setReadingStatusFilter('all');
                   }}
                   title={book.title}
-                  className={`library-tab-button ${isSelected ? 'active' : ''}`}
+                  className={`ag-lib-tab ${isSelected ? 'active' : ''}`}
                 >
-                  <span className="library-tab-icon">{book.icon}</span>
-                  <span className="library-tab-name">{book.title}</span>
+                  {book.id === 'gita' && (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2.5 5.5C2.5 4.4 3.4 3.5 4.5 3.5H11V19.5H4.5C3.4 19.5 2.5 20.1 2.5 21V5.5Z" fill="#E6C77E" stroke="#9B7732" strokeWidth="1.2" />
+                      <path d="M21.5 5.5C21.5 4.4 20.6 3.5 19.5 3.5H13V19.5H19.5C20.6 19.5 21.5 20.1 21.5 21V5.5Z" fill="#C9A55A" stroke="#9B7732" strokeWidth="1.2" />
+                      <line x1="12" y1="3.5" x2="12" y2="20" stroke="#7E5E22" strokeWidth="1.3" />
+                    </svg>
+                  )}
+                  {book.id === 'ramayana' && (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 2.5L7.5 9H16.5L12 2.5Z" fill="#E6C77E" stroke="#9B7732" strokeWidth="1.1" />
+                      <path d="M5 9H19V11.5H5V9Z" fill="#C9A55A" />
+                      <path d="M6.5 11.5V20M10 11.5V20M14 11.5V20M17.5 11.5V20" stroke="#D8BC7A" strokeWidth="1.6" />
+                      <path d="M4 20H20" stroke="#9B7732" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                  )}
+                  {book.id === 'panchatantra' && (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M4.5 19.5L18.5 5.5M18.5 5.5H14.5M18.5 5.5V9.5" stroke="#E2C174" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M19.5 19.5L5.5 5.5M5.5 5.5H9.5M5.5 5.5V9.5" stroke="#C6A45C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M4 17.5L6.5 20M20 17.5L17.5 20" stroke="#9B7732" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                  )}
+                  {book.id === 'ayurveda' && (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M5 19C5 11.5 10.5 6 19 5C18 13.5 12.5 19 5 19Z" fill="#78AA5E" stroke="#4D7838" strokeWidth="1.2" />
+                      <path d="M5 19C9 14.5 13 10.5 18 6" stroke="#B4D99A" strokeWidth="1.2" strokeLinecap="round" />
+                      <path d="M4 14C4 9.5 7 6.5 11.5 6C11 10.5 8 13.5 4 14Z" fill="#5D8D46" fillOpacity="0.85" />
+                    </svg>
+                  )}
+                  {book.id === 'arthashastra' && (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M12 4C9.8 8 9.8 12.5 12 16C14.2 12.5 14.2 8 12 4Z" fill="#E89354" />
+                      <path d="M6.8 7.5C6.2 11.5 8 14.8 11.4 16.4C10.8 12.6 9.3 9.4 6.8 7.5Z" fill="#D46E3A" />
+                      <path d="M17.2 7.5C14.7 9.4 13.2 12.6 12.6 16.4C16 14.8 17.8 11.5 17.2 7.5Z" fill="#D46E3A" />
+                      <path d="M3.5 13C5.8 16.2 8.8 17.6 12 17.6C15.2 17.6 18.2 16.2 20.5 13C17.2 14 14.5 15.2 12 16.5C9.5 15.2 6.8 14 3.5 13Z" fill="#F0B16E" />
+                    </svg>
+                  )}
+                  {book.id === 'yogasutras' && (
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <circle cx="12" cy="5.5" r="2.2" fill="#E6C26E" />
+                      <path d="M12 8.5C9.8 8.5 8.5 10.5 8.5 13L5.5 16.5C4.8 17.3 5.4 18.5 6.5 18.5H17.5C18.6 18.5 19.2 17.3 18.5 16.5L15.5 13C15.5 10.5 14.2 8.5 12 8.5Z" fill="#D4A94F" />
+                      <path d="M6 18.8H18" stroke="#E6C26E" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                  )}
+                  <span>{book.title}</span>
                 </button>
               );
             })}
+          </nav>
+
+          <div className="ag-lib-rightlinks">
+            <Link href="/wisdom">Ask Sages</Link>
+            <span className="ag-lib-rightlinks-sep" aria-hidden="true">|</span>
+            <Link href="/quizzes">Quizzes</Link>
           </div>
         </div>
-      </nav>
+      </header>
 
       <main className="library-main-container" style={{ maxWidth: '1440px', margin: '0 auto', padding: '0 1.25rem 3.5rem', position: 'relative', zIndex: 10 }}>
         {/* ===================================================================
-            3. SCRIPTURE HERO & PRIMARY ACTIONS HUB
+            3. ORNATE SCRIPTURE HERO & PRIMARY ACTIONS HUB
             =================================================================== */}
         <section
-          className="library-hero-card"
+          className="library-hero-card library-hero-illustrated"
           style={{
             position: 'relative',
-            borderRadius: '12px',
-            border: '1px solid rgba(198, 164, 92, 0.22)',
-            background: 'rgba(16, 13, 9, 0.96)',
-            padding: '1.75rem 2rem 1.6rem',
-            marginTop: 0,
-            marginBottom: '2rem',
-            boxShadow: '0 4px 24px rgba(0, 0, 0, 0.5)',
+            borderRadius: '14px',
+            border: '1px solid rgba(198, 164, 92, 0.38)',
+            background: '#100D09',
             boxSizing: 'border-box',
             overflow: 'hidden',
           }}
         >
-          {/* Dual-Script Scripture Title */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '1rem',
-              flexWrap: 'wrap',
-              marginBottom: '0.85rem',
-              width: '100%',
-            }}
-          >
-            <h1
-              className="library-hero-title"
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.75rem, 4vw, 2.6rem)',
-                margin: 0,
-                color: 'var(--gold-radiance)',
-                letterSpacing: '0.02em',
-                lineHeight: 1.2,
-                fontWeight: 600,
-                textTransform: 'none',
-                wordBreak: 'break-word',
-                maxWidth: '100%',
-              }}
+          {/* Four Antique-Gold Corner Filigree Ornaments */}
+          {(['tl', 'tr', 'bl', 'br'] as const).map((pos) => (
+            <svg
+              key={pos}
+              className={`ag-lib-corner ag-lib-corner-${pos}`}
+              viewBox="0 0 64 64"
+              fill="none"
+              aria-hidden="true"
             >
-              {currentBook.title}
-            </h1>
-            <span
-              className="library-hero-sanskrit"
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.15rem, 2.5vw, 1.6rem)',
-                color: 'rgba(198, 164, 92, 0.65)',
-                fontWeight: 400,
-                letterSpacing: '0.02em',
-                wordBreak: 'break-word',
-                maxWidth: '100%',
-                lineHeight: 1.2,
-                display: 'inline-block',
-              }}
-            >
-              {currentBook.sanskritTitle}
-            </span>
-          </div>
+              <path d="M4 44 V14 C4 8 8 4 14 4 H44" stroke="currentColor" strokeWidth="1.2" />
+              <path d="M10 34 C10 18 18 10 34 10" stroke="currentColor" strokeWidth="0.9" strokeOpacity="0.7" />
+              <path d="M14 6 C18 13 13 18 6 14" stroke="currentColor" strokeWidth="1" />
+              <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+              <circle cx="48" cy="4" r="1.5" fill="currentColor" />
+              <circle cx="4" cy="48" r="1.5" fill="currentColor" />
+            </svg>
+          ))}
 
-          {/* Metadata row — author, period, scope, tradition, progress */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              flexWrap: 'wrap',
-              marginBottom: '1rem',
-              fontSize: '0.78rem',
-              color: '#A9A092',
-              fontWeight: 400,
-            }}
-          >
-            <span>{currentBook.author}</span>
-            <span style={{ color: 'rgba(198, 164, 92, 0.3)' }}>·</span>
-            <span>{currentBook.period}</span>
-            <span style={{ color: 'rgba(198, 164, 92, 0.3)' }}>·</span>
-            <span>{currentBook.scope}</span>
-            <span style={{ color: 'rgba(198, 164, 92, 0.3)' }}>·</span>
-            <span>{currentBook.tradition}</span>
-            {isAuthenticated && (
-              <>
-                <span style={{ color: 'rgba(198, 164, 92, 0.3)' }}>·</span>
-                <span style={{ color: completedCount > 0 ? '#5eead4' : '#A9A092' }}>
-                  {completedCount}/{totalChapters} read
+          <div className="library-hero-layout">
+            {/* Left / Top Scripture Artwork Showcase */}
+            <div className="library-hero-visual">
+              <Image
+                key={currentBook.id}
+                src={currentBook.heroImage}
+                alt={`${currentBook.title} illustration`}
+                fill
+                sizes="(max-width: 960px) 100vw, 425px"
+                className="library-hero-artwork"
+                priority
+                unoptimized
+              />
+              <div className="library-hero-fade" aria-hidden="true" />
+            </div>
+
+            {/* Right / Bottom Scripture Details & Actions */}
+            <div className="library-hero-content">
+              <div style={{ marginBottom: '0.5rem' }}>
+                <span
+                  style={{
+                    display: 'inline-block',
+                    padding: '0.18rem 0.72rem',
+                    borderRadius: '999px',
+                    border: '1px solid rgba(198, 164, 92, 0.34)',
+                    background: 'rgba(198, 164, 92, 0.08)',
+                    color: '#D8BC7A',
+                    fontSize: '0.72rem',
+                    fontWeight: 500,
+                    letterSpacing: '0.03em',
+                  }}
+                >
+                  Sacred Text
                 </span>
-              </>
-            )}
-          </div>
+              </div>
 
-          {/* Scripture Overview Summary */}
-          <p
-            className="library-hero-desc"
-            style={{
-              maxWidth: '960px',
-              fontSize: '0.92rem',
-              lineHeight: 1.65,
-              fontWeight: 400,
-              color: 'rgba(237, 232, 213, 0.85)',
-              marginBottom: '1.25rem',
-            }}
-          >
-            {currentBook.overview}
-          </p>
+              {/* Dual-Script Scripture Title */}
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'baseline',
+                  gap: '0.85rem',
+                  flexWrap: 'wrap',
+                  marginBottom: '0.7rem',
+                  width: '100%',
+                }}
+              >
+                <h1
+                  className="library-hero-title"
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontSize: 'clamp(1.7rem, 3.3vw, 2.35rem)',
+                    margin: 0,
+                    color: '#E7C981',
+                    letterSpacing: '0.015em',
+                    lineHeight: 1.15,
+                    fontWeight: 600,
+                    textTransform: 'none',
+                    wordBreak: 'break-word',
+                    maxWidth: '100%',
+                  }}
+                >
+                  {currentBook.title}
+                </h1>
+                <span
+                  className="library-hero-sanskrit"
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontSize: 'clamp(1.1rem, 2vw, 1.48rem)',
+                    color: '#B89B5B',
+                    fontWeight: 400,
+                    letterSpacing: '0.02em',
+                    wordBreak: 'break-word',
+                    maxWidth: '100%',
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {currentBook.sanskritTitle}
+                </span>
+              </div>
 
-          {/* Primary Actions Hub (Clean, regular weight buttons without emojis) */}
-          <div
-            className="library-hero-actions"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '0.65rem',
-              paddingTop: '1.25rem',
-              marginTop: '1.25rem',
-              borderTop: '1px solid rgba(198, 164, 92, 0.15)',
-            }}
-          >
-            {/* Action 1: Resume / Start Reading (Primary full width on mobile) */}
-            <button
-              onClick={() => handleOpenChapter(continueChapter)}
-              className="btn-sacred library-hero-action-primary"
-              style={{
-                minHeight: '38px',
-                padding: '0.5rem 1.2rem',
-                fontSize: '0.86rem',
-                fontWeight: 500,
-                borderRadius: '6px',
-                border: '1px solid rgba(198, 164, 92, 0.35)',
-                background: 'rgba(198, 164, 92, 0.12)',
-                color: 'var(--gold-radiance)',
-                boxShadow: 'none',
-                cursor: 'pointer',
-              }}
-            >
-              <span>
-                {bookCompletedList.length > 0 ? `Resume Ch ${continueChapter.number}` : `Start Reading (Ch 1)`}
-              </span>
-            </button>
+              {/* 3 Icon-Backed Highlights (Matching Reference Mockup) */}
+              <div className="ag-lib-highlights">
+                <span className="ag-lib-highlight-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A45C" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
+                    <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
+                  </svg>
+                  <span>{currentBook.heroHighlights[0]}</span>
+                </span>
 
-            {/* Action 2: Explore All Chapters */}
-            <a
-              href="#chapter-explorer"
-              className="btn-outline-sacred library-hero-action-sub"
-              style={{
-                minHeight: '38px',
-                padding: '0.5rem 1.1rem',
-                fontSize: '0.86rem',
-                fontWeight: 400,
-                borderRadius: '6px',
-                border: '1px solid rgba(198, 164, 92, 0.16)',
-                background: 'transparent',
-                color: '#F3EBDD',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-              }}
-            >
-              <span>Explore All {currentBook.chapters.length} Chapters</span>
-            </a>
+                <span style={{ color: 'rgba(198, 164, 92, 0.25)' }} aria-hidden="true">|</span>
 
-            {/* Action 3: Ask Sages about this Scripture */}
-            <Link
-              href="/wisdom"
-              className="btn-outline-sacred library-hero-action-sub"
-              style={{
-                minHeight: '38px',
-                padding: '0.5rem 1.1rem',
-                fontSize: '0.86rem',
-                fontWeight: 400,
-                borderRadius: '6px',
-                border: '1px solid rgba(198, 164, 92, 0.16)',
-                background: 'transparent',
-                color: '#F3EBDD',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-              }}
-            >
-              <span>Consult Sages</span>
-            </Link>
+                <span className="ag-lib-highlight-item">
+                  <svg width="17" height="16" viewBox="0 0 24 24" fill="#C6A45C" aria-hidden="true">
+                    <path d="M12 3c-2.2 4-2.2 8 0 11 2.2-3 2.2-7 0-11ZM6.5 6.5c-.6 3.6 1 6.7 4.4 8.5-.7-3.4-2.1-6.4-4.4-8.5Zm11 0c-2.3 2.1-3.7 5.1-4.4 8.5 3.4-1.8 5-4.9 4.4-8.5ZM3 12.5c2.2 3 5.5 4.4 8.8 4.2-2.7-1.9-5.8-3.4-8.8-4.2Zm18 0c-3 .8-6.1 2.3-8.8 4.2 3.3.2 6.6-1.2 8.8-4.2Z" />
+                  </svg>
+                  <span>{currentBook.heroHighlights[1]}</span>
+                </span>
 
-            {/* Action 4: Take Scripture Quiz */}
-            <Link
-              href="/quizzes"
-              className="library-hero-action-sub"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: '38px',
-                padding: '0.5rem 1.1rem',
-                borderRadius: '6px',
-                border: '1px solid rgba(198, 164, 92, 0.16)',
-                background: 'transparent',
-                color: '#F3EBDD',
-                fontSize: '0.86rem',
-                fontWeight: 400,
-                textDecoration: 'none',
-                transition: 'all 0.15s ease',
-                boxSizing: 'border-box',
-              }}
-            >
-              <span>Test Discernment</span>
-            </Link>
+                <span style={{ color: 'rgba(198, 164, 92, 0.25)' }} aria-hidden="true">|</span>
 
-            {/* Action 5: Complete Unabridged Text */}
-            <a
-              href={currentBook.fullOnlineUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="library-hero-action-sub"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: '38px',
-                padding: '0.5rem 1.1rem',
-                borderRadius: '6px',
-                border: '1px solid rgba(198, 164, 92, 0.16)',
-                background: 'transparent',
-                color: '#A9A092',
-                fontSize: '0.86rem',
-                fontWeight: 400,
-                textDecoration: 'none',
-                boxSizing: 'border-box',
-              }}
-            >
-              <span>Unabridged Text ↗</span>
-            </a>
+                <span className="ag-lib-highlight-item">
+                  <svg width="15" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A45C" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M6 2h12M6 22h12M7 2v4c0 2.5 5 5.5 5 6s-5 3.5-5 6v4M17 2v4c0 2.5-5 5.5-5 6s5 3.5 5 6v4" />
+                  </svg>
+                  <span>{currentBook.heroHighlights[2]}</span>
+                </span>
+              </div>
 
-            {/* Action 6: Meditative Om Drone Audio Toggle */}
-            <button
-              onClick={handleToggleDrone}
-              className="library-hero-action-audio"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                minHeight: '38px',
-                padding: '0.5rem 1.1rem',
-                borderRadius: '6px',
-                border: isDronePlaying ? '1px solid rgba(198, 164, 92, 0.35)' : '1px solid rgba(198, 164, 92, 0.16)',
-                background: isDronePlaying ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
-                color: isDronePlaying ? 'var(--gold-radiance)' : '#A9A092',
-                fontSize: '0.86rem',
-                fontWeight: 400,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-                boxSizing: 'border-box',
-              }}
-              title="Toggle 136.1Hz Sacred Om Frequency Drone"
-            >
-              <span>{isDronePlaying ? 'Om Playing' : 'Meditative Drone'}</span>
-            </button>
+              {/* Scripture Overview Summary */}
+              <p
+                className="library-hero-desc"
+                style={{
+                  maxWidth: '680px',
+                  fontSize: '0.9rem',
+                  lineHeight: 1.6,
+                  fontWeight: 400,
+                  color: 'rgba(232, 224, 210, 0.86)',
+                  margin: '0 0 1.05rem',
+                }}
+              >
+                {currentBook.overview}
+              </p>
+
+              {/* Primary 3 Pill Buttons Matching Mockup */}
+              <div className="ag-lib-hero-pills">
+                <button
+                  type="button"
+                  onClick={() => handleOpenChapter(continueChapter)}
+                  className="ag-lib-pill-primary"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" fillOpacity="0.22" />
+                    <polygon points="10,8 16,12 10,16" />
+                  </svg>
+                  <span>
+                    {bookCompletedList.length > 0 ? `Continue Learning (Ch ${continueChapter.number}) →` : 'Continue Learning →'}
+                  </span>
+                </button>
+
+                <a href="#chapter-explorer" className="ag-lib-pill-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D8BC7A" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
+                    <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
+                  </svg>
+                  <span>Explore All {currentBook.chapters.length} Chapters</span>
+                </a>
+
+                <Link href="/quizzes" className="ag-lib-pill-secondary">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D8BC7A" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M8 21h8M12 17v4M6 4h12v4a6 6 0 0 1-12 0V4Z" />
+                    <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3" />
+                  </svg>
+                  <span>Test Yourself</span>
+                </Link>
+              </div>
+
+              {/* Subtle Utility Links */}
+              <div className="ag-lib-hero-utility">
+                <span>{currentBook.author}</span>
+                <span>·</span>
+                <Link href="/wisdom">Consult Sages</Link>
+                <span>·</span>
+                <a href={currentBook.fullOnlineUrl} target="_blank" rel="noopener noreferrer">
+                  Unabridged Text ↗
+                </a>
+                <span>·</span>
+                <button
+                  type="button"
+                  onClick={handleToggleDrone}
+                  style={{ color: isDronePlaying ? '#E7C981' : undefined }}
+                  title="Toggle 136.1Hz Sacred Om Frequency Drone"
+                >
+                  {isDronePlaying ? 'Om Drone Playing' : 'Meditative Drone'}
+                </button>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* ===================================================================
-            4. "CONTINUE READING" SANCTUM SECTION
+            4. COMPACT PERSONAL PROGRESS & SACRED QUOTE STRIP
             =================================================================== */}
-        <section
-          className="library-continue-card"
-          style={{
-            marginBottom: '2rem',
-            background: 'linear-gradient(135deg, rgba(22, 18, 12, 0.85) 0%, rgba(14, 11, 8, 0.95) 100%)',
-            border: '1px solid rgba(198, 164, 92, 0.2)',
-            borderRadius: '12px',
-            padding: '1.25rem 1.5rem',
-            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.45)',
-          }}
-        >
-          {isAuthenticated ? (
-            <>
-              {/* Authenticated Seeker's Personal Reading History */}
+        <section className="ag-lib-progress-strip">
+          {/* Left: Personal Progress Bar */}
+          <div className="ag-lib-progress-left">
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '10px',
+                background: 'rgba(198, 164, 92, 0.08)',
+                border: '1px solid rgba(198, 164, 92, 0.22)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+              aria-hidden="true"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D8BC7A" strokeWidth="1.65">
+                <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
+                <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
+                <path d="M5.5 7.5h3M5.5 11h3M15.5 7.5h3M15.5 11h3" />
+              </svg>
+            </div>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
               <div
                 style={{
                   display: 'flex',
-                  alignItems: 'center',
+                  alignItems: 'baseline',
                   justifyContent: 'space-between',
-                  flexWrap: 'wrap',
-                  gap: '0.85rem',
-                  marginBottom: '0.85rem',
+                  gap: '0.5rem',
+                  marginBottom: '0.15rem',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                  <div>
-                    <span
-                      style={{
-                        fontSize: '0.74rem',
-                        letterSpacing: '0.1em',
-                        textTransform: 'uppercase',
-                        color: 'var(--gold-sacred)',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {(() => {
-                        const seekerName = (user?.displayName || user?.email?.split('@')[0] || '').trim();
-                        const suffix = seekerName.toLowerCase() === 'seeker' || !seekerName ? '' : ` ${seekerName}`;
-                        return `Personal Sadhana · Seeker${suffix}`;
-                      })()}
-                    </span>
-                    <h3
-                      style={{
-                        fontFamily: 'var(--font-serif)',
-                        fontSize: '1.2rem',
-                        color: 'var(--gold-radiance)',
-                        margin: '0.15rem 0 0',
-                        fontWeight: 600,
-                      }}
-                    >
-                      Chapter {continueChapter.number}: {continueChapter.englishTitle} ({continueChapter.sanskritTitle})
-                    </h3>
-                  </div>
-                </div>
-
-                {/* Reading History & Scripture Progress for This User */}
-                <div
-                  className="library-progress-box"
-                  style={{
-                    width: '100%',
-                    maxWidth: '360px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.45rem',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      fontSize: '0.78rem',
-                      color: '#A9A092',
-                    }}
-                  >
-                    <span style={{ fontWeight: 500, letterSpacing: '0.04em', textTransform: 'uppercase', color: 'var(--gold-sacred)', fontSize: '0.74rem' }}>
-                      Reading History
-                    </span>
-                    <span style={{ color: 'var(--gold-radiance)', fontWeight: 600, fontSize: '0.82rem' }}>
-                      {progressPercent}% Complete
-                    </span>
-                  </div>
-
-                  {/* Progress bar */}
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '5px',
-                      background: 'rgba(0, 0, 0, 0.5)',
-                      borderRadius: '9999px',
-                      overflow: 'hidden',
-                      border: '1px solid rgba(198, 164, 92, 0.2)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: `${Math.max(completedCount > 0 ? 6 : 0, progressPercent)}%`,
-                        height: '100%',
-                        background:
-                          completedCount === totalChapters
-                            ? 'linear-gradient(90deg, #10b981 0%, #34d399 100%)'
-                            : '#C6A45C',
-                        borderRadius: '9999px',
-                        transition: 'width 0.4s ease',
-                      }}
-                    />
-                  </div>
-
-                  {/* Explicit Read vs Remaining Badges (No colorful emojis) */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '0.45rem',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.3rem',
-                        fontSize: '0.74rem',
-                        padding: '0.15rem 0.5rem',
-                        borderRadius: '6px',
-                        background: completedCount > 0 ? 'rgba(94, 234, 212, 0.12)' : 'rgba(255, 255, 255, 0.04)',
-                        border: completedCount > 0 ? '1px solid rgba(94, 234, 212, 0.35)' : '1px solid rgba(255, 255, 255, 0.1)',
-                        color: completedCount > 0 ? '#5eead4' : '#A9A092',
-                        fontWeight: 500,
-                      }}
-                    >
-                      <span>{completedCount} of {totalChapters} Read</span>
-                    </div>
-
-                    <div
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.3rem',
-                        fontSize: '0.74rem',
-                        padding: '0.15rem 0.5rem',
-                        borderRadius: '6px',
-                        background: remainingCount === 0 ? 'rgba(94, 234, 212, 0.12)' : 'rgba(245, 158, 11, 0.12)',
-                        border: remainingCount === 0 ? '1px solid rgba(94, 234, 212, 0.35)' : '1px solid rgba(245, 158, 11, 0.3)',
-                        color: remainingCount === 0 ? '#5eead4' : '#fcd34d',
-                        fontWeight: 500,
-                      }}
-                    >
-                      <span>
-                        {remainingCount === 0 ? 'All Finished!' : `${remainingCount} Remaining`}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <span style={{ fontSize: '0.78rem', color: '#A9A092' }}>Personal Progress</span>
+                <span style={{ fontSize: '0.74rem', color: '#9E9382' }}>
+                  {isAuthenticated ? `${completedCount}/${totalChapters} Read` : `Ch ${continueChapter.number} Ready`}
+                </span>
               </div>
 
-              <p
+              <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#F3EBDD', marginBottom: '0.48rem' }}>
+                {isAuthenticated ? `${progressPercent}% Complete` : '0% Complete'}
+              </div>
+
+              <div
                 style={{
-                  fontSize: '0.9rem',
-                  lineHeight: 1.6,
-                  color: 'rgba(237, 232, 213, 0.85)',
-                  margin: '0 0 1rem',
-                  fontStyle: 'italic',
-                  fontWeight: 400,
+                  width: '100%',
+                  height: '6px',
+                  borderRadius: '999px',
+                  background: '#221A10',
+                  border: '1px solid rgba(198, 164, 92, 0.2)',
+                  overflow: 'hidden',
                 }}
               >
-                &ldquo;{continueChapter.coreLesson}&rdquo;
+                <div
+                  style={{
+                    width: `${isAuthenticated && completedCount > 0 ? Math.max(6, progressPercent) : 0}%`,
+                    height: '100%',
+                    borderRadius: '999px',
+                    background:
+                      completedCount === totalChapters
+                        ? 'linear-gradient(90deg, #10b981 0%, #34d399 100%)'
+                        : 'linear-gradient(90deg, #A98743 0%, #E2C174 100%)',
+                    transition: 'width 0.35s ease',
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="ag-lib-progress-divider" aria-hidden="true" />
+
+          {/* Right: Featured Scripture Quote & Golden Lotus */}
+          <div className="ag-lib-progress-right">
+            <div style={{ maxWidth: '540px' }}>
+              <p
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  fontStyle: 'italic',
+                  fontSize: '0.9rem',
+                  lineHeight: 1.5,
+                  color: '#E6D9BE',
+                  margin: '0 0 0.3rem',
+                }}
+              >
+                &ldquo;{currentBook.heroQuote}&rdquo;
               </p>
+              <div style={{ fontSize: '0.76rem', color: '#B59E6E', letterSpacing: '0.02em' }}>
+                — {currentBook.heroQuoteSource}
+              </div>
+            </div>
 
-              <div className="library-continue-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+            <svg className="ag-lib-progress-lotus" width="64" height="40" viewBox="0 0 120 68" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="stripLotusGold" x1="20%" y1="0%" x2="80%" y2="100%">
+                  <stop offset="0%" stopColor="#E4C682" />
+                  <stop offset="55%" stopColor="#C6A45C" />
+                  <stop offset="100%" stopColor="#7A5B23" />
+                </linearGradient>
+              </defs>
+              <path d="M60 6 C50 20 50 37 60 50 C70 37 70 20 60 6 Z" fill="url(#stripLotusGold)" />
+              <path d="M39 14 C36 28 43 41 57 50 C54 35 48 22 39 14 Z" fill="url(#stripLotusGold)" fillOpacity="0.9" />
+              <path d="M81 14 C84 28 77 41 63 50 C66 35 72 22 81 14 Z" fill="url(#stripLotusGold)" fillOpacity="0.9" />
+              <path d="M21 26 C25 39 37 48 54 52 C44 40 33 30 21 26 Z" fill="url(#stripLotusGold)" fillOpacity="0.82" />
+              <path d="M99 26 C95 39 83 48 66 52 C76 40 87 30 99 26 Z" fill="url(#stripLotusGold)" fillOpacity="0.82" />
+              <path d="M10 41 C22 52 39 56 56 55 C42 49 25 43 10 41 Z" fill="url(#stripLotusGold)" fillOpacity="0.7" />
+              <path d="M110 41 C98 52 81 56 64 55 C78 49 95 43 110 41 Z" fill="url(#stripLotusGold)" fillOpacity="0.7" />
+            </svg>
+          </div>
+        </section>
+
+        {/* ===================================================================
+            5. CHAPTER-WISE LEARNING HEADER, SEARCH & FILTERS
+            =================================================================== */}
+        <section id="chapter-explorer" style={{ marginBottom: '2rem' }}>
+          <div className="ag-lib-section-heading-wrap">
+            <div className="ag-lib-ornate-title">
+              <span className="ag-lib-ornate-line" aria-hidden="true" />
+              <span style={{ color: '#C6A45C', fontSize: '0.78rem' }} aria-hidden="true">❖</span>
+              <h2
+                style={{
+                  fontFamily: 'var(--font-serif)',
+                  fontSize: 'clamp(1.4rem, 2.5vw, 1.85rem)',
+                  margin: 0,
+                  color: '#E7C981',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Chapter-wise Learning
+              </h2>
+              <span style={{ color: '#C6A45C', fontSize: '0.78rem' }} aria-hidden="true">❖</span>
+              <span className="ag-lib-ornate-line ag-lib-ornate-line-right" aria-hidden="true" />
+            </div>
+            <p style={{ margin: '0.28rem 0 0', fontSize: '0.84rem', color: '#A9A092' }}>
+              Explore all {totalChapters} chapters of the {currentBook.title}
+            </p>
+          </div>
+
+          <div className="ag-lib-controls-bar">
+            <div className="ag-lib-filters-col">
+              {/* Reading History Filter Pills */}
+              <div className="ag-lib-filter-row">
+                <span style={{ fontSize: '0.76rem', color: '#C6B8A3', fontWeight: 500, flexShrink: 0 }}>
+                  Reading History:
+                </span>
                 <button
-                  onClick={() => handleOpenChapter(continueChapter)}
-                  className="btn-sacred"
-                  style={{
-                    minHeight: '38px',
-                    padding: '0.5rem 1.2rem',
-                    fontSize: '0.86rem',
-                    gap: '0.35rem',
-                    fontWeight: 600,
-                    borderRadius: '8px',
-                  }}
+                  type="button"
+                  onClick={() => setReadingStatusFilter('all')}
+                  className={`ag-lib-history-pill ${readingStatusFilter === 'all' ? 'active' : ''}`}
                 >
-                  <span>Resume Chapter {continueChapter.number}</span>
+                  All ({totalChapters})
                 </button>
-
                 <button
-                  onClick={() => handleToggleCompleted(continueChapter.id)}
-                  className="btn-outline-sacred"
-                  style={{
-                    minHeight: '38px',
-                    padding: '0.5rem 1.1rem',
-                    fontSize: '0.84rem',
-                    gap: '0.35rem',
-                    fontWeight: 500,
-                    borderRadius: '8px',
-                    borderColor: bookCompletedList.includes(continueChapter.id) ? '#5eead4' : undefined,
-                    color: bookCompletedList.includes(continueChapter.id) ? '#5eead4' : undefined,
-                    background: bookCompletedList.includes(continueChapter.id) ? 'rgba(94, 234, 212, 0.1)' : undefined,
-                  }}
+                  type="button"
+                  onClick={() => setReadingStatusFilter('read')}
+                  className={`ag-lib-history-pill ${readingStatusFilter === 'read' ? 'active' : ''}`}
                 >
-                  <span>
-                    {bookCompletedList.includes(continueChapter.id)
-                      ? `✓ Chapter ${continueChapter.number} Finished`
-                      : `Mark Chapter ${continueChapter.number} as Finished`}
-                  </span>
+                  Read ({completedCount})
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setReadingStatusFilter('remaining')}
+                  className={`ag-lib-history-pill ${readingStatusFilter === 'remaining' ? 'active' : ''}`}
+                >
+                  Remaining ({remainingCount})
+                </button>
+              </div>
 
-                {currentBook.chapters.length > 1 && (
-                  <button
-                    onClick={() => {
-                      const nextIdx = (continueChapter.number % currentBook.chapters.length);
-                      handleOpenChapter(currentBook.chapters[nextIdx]);
+              {/* Thematic Filter Dropdown */}
+              <div className="ag-lib-filter-row">
+                <label
+                  htmlFor="thematic-filter-select"
+                  style={{ fontSize: '0.76rem', color: '#C6B8A3', fontWeight: 500, flexShrink: 0 }}
+                >
+                  Thematic Filter:
+                </label>
+                <div style={{ position: 'relative', display: 'inline-block', minWidth: '215px' }}>
+                  <select
+                    id="thematic-filter-select"
+                    value={selectedTag}
+                    onChange={(e) => setSelectedTag(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '0.36rem 2rem 0.36rem 0.85rem',
+                      fontSize: '0.8rem',
+                      borderRadius: '999px',
+                      background: 'rgba(20, 16, 10, 0.95)',
+                      border: '1px solid rgba(198, 164, 92, 0.3)',
+                      color: selectedTag === 'all' ? '#F3EBDD' : '#E7C981',
+                      cursor: 'pointer',
+                      appearance: 'none',
+                      WebkitAppearance: 'none',
+                      outline: 'none',
                     }}
+                  >
+                    <option value="all" style={{ background: '#14110b', color: '#F3EBDD' }}>
+                      All Themes ({currentBook.chapters.length})
+                    </option>
+                    {allBookTags.map((tag) => (
+                      <option key={tag} value={tag} style={{ background: '#14110b', color: '#F3EBDD' }}>
+                        {tag}
+                      </option>
+                    ))}
+                  </select>
+                  <span
+                    style={{
+                      position: 'absolute',
+                      right: '0.85rem',
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      pointerEvents: 'none',
+                      fontSize: '0.62rem',
+                      color: '#D8BC7A',
+                    }}
+                  >
+                    ▼
+                  </span>
+                </div>
+                {selectedTag !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTag('all')}
                     style={{
                       background: 'transparent',
                       border: 'none',
                       color: '#A9A092',
-                      fontSize: '0.84rem',
+                      fontSize: '0.75rem',
                       cursor: 'pointer',
-                      padding: '0.5rem 0.65rem',
+                      padding: '0.2rem 0.35rem',
                       textDecoration: 'underline',
-                      fontWeight: 400,
                     }}
                   >
-                    Jump to Next Chapter →
+                    Reset
                   </button>
                 )}
               </div>
-            </>
-          ) : (
-            /* Unauthenticated / Guest View: Clean opening chapter commencement */
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '1.25rem',
-              }}
-            >
-              <div style={{ maxWidth: '680px' }}>
-                <span
-                  style={{
-                    fontSize: '0.72rem',
-                    letterSpacing: '0.08em',
-                    textTransform: 'uppercase',
-                    color: 'rgba(198, 164, 92, 0.7)',
-                    fontWeight: 500,
-                  }}
-                >
-                  Commence Study · Chapter 1
-                </span>
-                <h3
-                  style={{
-                    fontFamily: 'var(--font-serif)',
-                    fontSize: '1.2rem',
-                    color: 'var(--gold-radiance)',
-                    margin: '0.15rem 0 0.35rem',
-                    fontWeight: 500,
-                  }}
-                >
-                  {currentBook.chapters[0].englishTitle} ({currentBook.chapters[0].sanskritTitle})
-                </h3>
-                <p
-                  style={{
-                    fontSize: '0.88rem',
-                    lineHeight: 1.55,
-                    color: '#A9A092',
-                    margin: 0,
-                    fontWeight: 400,
-                  }}
-                >
-                  {currentBook.chapters[0].summary}
-                </p>
-              </div>
-
-              <div className="library-guest-cta-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-                <button
-                  onClick={() => handleOpenChapter(currentBook.chapters[0])}
-                  className="btn-sacred"
-                  style={{
-                    minHeight: '38px',
-                    padding: '0.5rem 1.25rem',
-                    fontSize: '0.86rem',
-                    fontWeight: 500,
-                    borderRadius: '6px',
-                    border: '1px solid rgba(198, 164, 92, 0.35)',
-                    background: 'rgba(198, 164, 92, 0.12)',
-                    color: 'var(--gold-radiance)',
-                    boxShadow: 'none',
-                    cursor: 'pointer',
-                  }}
-                >
-                  Begin Chapter 1 →
-                </button>
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* ===================================================================
-            5. CHAPTER EXPLORATION SECTION HEADER & FILTERS
-            Logical Sequence: Search & View Mode -> Reading History -> Thematic
-            =================================================================== */}
-        <section id="chapter-explorer" style={{ marginBottom: '2rem' }}>
-          <div
-            className="card-nav-header library-explorer-header"
-            style={{
-              borderBottom: '1px solid rgba(198, 164, 92, 0.14)',
-              paddingBottom: '1rem',
-              marginBottom: '1.25rem',
-            }}
-          >
-            <div>
-              <div
-                style={{
-                  fontSize: '0.72rem',
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: 'rgba(198, 164, 92, 0.7)',
-                  fontWeight: 500,
-                  marginBottom: '0.2rem',
-                }}
-              >
-                Comprehensive Chapter Index
-              </div>
-              <h2
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: 'clamp(1.35rem, 2.5vw, 1.85rem)',
-                  margin: 0,
-                  color: 'var(--gold-radiance)',
-                  fontWeight: 600,
-                }}
-              >
-                Chapter Exploration &amp; Sutras
-              </h2>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap', marginTop: '0.3rem' }}>
-                <span style={{ fontSize: '0.82rem', color: '#A9A092', fontWeight: 400 }}>
-                  Showing {filteredChapters.length} of {totalChapters} Chapters
-                </span>
-                {isAuthenticated && (
-                  <>
-                    <span style={{ color: 'rgba(198, 164, 92, 0.4)' }}>•</span>
-                    <span style={{ fontSize: '0.8rem', color: '#5eead4', fontWeight: 400 }}>
-                      {completedCount} Read
-                    </span>
-                    <span style={{ color: 'rgba(198, 164, 92, 0.4)' }}>•</span>
-                    <span style={{ fontSize: '0.8rem', color: '#fcd34d', fontWeight: 400 }}>
-                      {remainingCount} Remaining
-                    </span>
-                    <span style={{ color: 'rgba(198, 164, 92, 0.4)' }}>•</span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--gold-radiance)', fontWeight: 400 }}>
-                      {progressPercent}% Complete
-                    </span>
-                  </>
-                )}
-              </div>
             </div>
 
-            {/* Step 1: Search Input & View Mode Toggles */}
-            <div className="library-search-container" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
-              <div className="library-search-wrapper" style={{ position: 'relative', width: '100%', maxWidth: '340px' }}>
+            {/* Search Input & View Mode Toggle */}
+            <div className="ag-lib-search-right">
+              <div style={{ position: 'relative', width: '250px', maxWidth: '100%', flex: '1 1 220px' }}>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#9E9382"
+                  strokeWidth="2"
+                  aria-hidden="true"
+                  style={{ position: 'absolute', left: '0.9rem', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                >
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
                 <input
                   type="text"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
-                  placeholder="Search chapters, shlokas, themes..."
+                  placeholder="Search chapters..."
                   aria-label="Search chapters"
-                  className="input-sacred"
                   style={{
-                    borderRadius: '24px',
-                    padding: '0.55rem 2.2rem 0.55rem 1.05rem',
-                    fontSize: '0.86rem',
+                    borderRadius: '999px',
+                    padding: '0.46rem 2rem 0.46rem 2.35rem',
+                    fontSize: '0.82rem',
                     width: '100%',
                     boxSizing: 'border-box',
-                    height: 'auto',
+                    background: 'rgba(18, 14, 9, 0.95)',
+                    border: '1px solid rgba(198, 164, 92, 0.28)',
+                    color: '#F3EBDD',
+                    outline: 'none',
                   }}
                 />
                 {searchFilter && (
                   <button
+                    type="button"
                     onClick={() => setSearchFilter('')}
                     style={{
                       position: 'absolute',
@@ -2125,9 +2539,9 @@ export default function AncientKnowledgePage() {
                       transform: 'translateY(-50%)',
                       background: 'transparent',
                       border: 'none',
-                      color: 'var(--gold-radiance)',
+                      color: '#D8BC7A',
                       cursor: 'pointer',
-                      fontSize: '0.86rem',
+                      fontSize: '0.82rem',
                     }}
                     aria-label="Clear search"
                   >
@@ -2136,51 +2550,36 @@ export default function AncientKnowledgePage() {
                 )}
               </div>
 
-              {/* View Mode Toggle: Grid vs Compact List (Underline only for active, transparent background) */}
-              <div
-                className="library-view-toggle"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  background: 'transparent',
-                  border: 'none',
-                  gap: '0.5rem',
-                  height: 'auto',
-                }}
-              >
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
                 <button
+                  type="button"
                   onClick={() => setViewMode('grid')}
                   style={{
                     padding: '0.35rem 0.5rem',
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: viewMode === 'grid' ? '2px solid var(--gold-radiance)' : '2px solid transparent',
-                    borderRadius: 0,
-                    color: viewMode === 'grid' ? 'var(--gold-radiance)' : '#A9A092',
+                    borderBottom: viewMode === 'grid' ? '2px solid #D8BC7A' : '2px solid transparent',
+                    color: viewMode === 'grid' ? '#E7C981' : '#A9A092',
                     cursor: 'pointer',
-                    fontSize: '0.8rem',
-                    fontWeight: viewMode === 'grid' ? 500 : 400,
-                    transition: 'all 0.15s ease',
+                    fontSize: '0.78rem',
+                    fontWeight: viewMode === 'grid' ? 600 : 400,
                   }}
-                  title="Grid View"
                 >
                   Grid
                 </button>
                 <button
+                  type="button"
                   onClick={() => setViewMode('compact')}
                   style={{
                     padding: '0.35rem 0.5rem',
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: viewMode === 'compact' ? '2px solid var(--gold-radiance)' : '2px solid transparent',
-                    borderRadius: 0,
-                    color: viewMode === 'compact' ? 'var(--gold-radiance)' : '#A9A092',
+                    borderBottom: viewMode === 'compact' ? '2px solid #D8BC7A' : '2px solid transparent',
+                    color: viewMode === 'compact' ? '#E7C981' : '#A9A092',
                     cursor: 'pointer',
-                    fontSize: '0.8rem',
-                    fontWeight: viewMode === 'compact' ? 500 : 400,
-                    transition: 'all 0.15s ease',
+                    fontSize: '0.78rem',
+                    fontWeight: viewMode === 'compact' ? 600 : 400,
                   }}
-                  title="Compact Index View"
                 >
                   List
                 </button>
@@ -2188,280 +2587,86 @@ export default function AncientKnowledgePage() {
             </div>
           </div>
 
-          {/* Step 2: Reading History Quick Filter (Underline only for active, transparent background) */}
-          <div
-            className="library-filter-chips library-history-chips"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.55rem',
-              flexWrap: 'wrap',
-              marginBottom: '0.75rem',
-            }}
-          >
-            <span style={{ fontSize: '0.74rem', color: '#A9A092', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em', flexShrink: 0 }}>
-              Reading History:
-            </span>
-
-            {isAuthenticated ? (
-              <>
-                <button
-                  onClick={() => setReadingStatusFilter('all')}
-                  style={{
-                    fontSize: '0.78rem',
-                    padding: '0.25rem 0.5rem',
-                    background: 'transparent',
-                    border: 'none',
-                    borderBottom: readingStatusFilter === 'all' ? '2px solid var(--gold-radiance)' : '2px solid transparent',
-                    borderRadius: 0,
-                    color: readingStatusFilter === 'all' ? 'var(--gold-radiance)' : '#A9A092',
-                    cursor: 'pointer',
-                    fontWeight: readingStatusFilter === 'all' ? 500 : 400,
-                    transition: 'all 0.15s ease',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                  }}
-                >
-                  All ({totalChapters})
-                </button>
-
-                <button
-                  onClick={() => setReadingStatusFilter('read')}
-                  style={{
-                    fontSize: '0.78rem',
-                    padding: '0.25rem 0.5rem',
-                    background: 'transparent',
-                    border: 'none',
-                    borderBottom: readingStatusFilter === 'read' ? '2px solid var(--gold-radiance)' : '2px solid transparent',
-                    borderRadius: 0,
-                    color: readingStatusFilter === 'read' ? 'var(--gold-radiance)' : '#A9A092',
-                    cursor: 'pointer',
-                    fontWeight: readingStatusFilter === 'read' ? 500 : 400,
-                    transition: 'all 0.15s ease',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                  }}
-                >
-                  Read ({completedCount})
-                </button>
-
-                <button
-                  onClick={() => setReadingStatusFilter('remaining')}
-                  style={{
-                    fontSize: '0.78rem',
-                    padding: '0.25rem 0.5rem',
-                    background: 'transparent',
-                    border: 'none',
-                    borderBottom: readingStatusFilter === 'remaining' ? '2px solid var(--gold-radiance)' : '2px solid transparent',
-                    borderRadius: 0,
-                    color: readingStatusFilter === 'remaining' ? 'var(--gold-radiance)' : '#A9A092',
-                    cursor: 'pointer',
-                    fontWeight: readingStatusFilter === 'remaining' ? 500 : 400,
-                    transition: 'all 0.15s ease',
-                    whiteSpace: 'nowrap',
-                    flexShrink: 0,
-                  }}
-                >
-                  Remaining ({remainingCount})
-                </button>
-              </>
-            ) : (
-              <span style={{ fontSize: '0.76rem', color: '#A9A092', fontWeight: 400 }}>
-                All {totalChapters} chapters
-              </span>
-            )}
-          </div>
-
-          {/* Step 3: Clean Thematic Filter Dropdown (Replaces chips) */}
-          <div
-            className="library-theme-dropdown-container"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.65rem',
-              marginBottom: '0.85rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <label
-              htmlFor="thematic-filter-select"
-              style={{
-                fontSize: '0.74rem',
-                color: '#A9A092',
-                fontWeight: 500,
-                textTransform: 'uppercase',
-                letterSpacing: '0.04em',
-                flexShrink: 0,
-              }}
-            >
-              Thematic Filter:
-            </label>
-            <div style={{ position: 'relative', display: 'inline-block', minWidth: '220px' }}>
-              <select
-                id="thematic-filter-select"
-                value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
-                className="input-sacred"
-                style={{
-                  width: '100%',
-                  padding: '0.38rem 2rem 0.38rem 0.75rem',
-                  fontSize: '0.82rem',
-                  borderRadius: '6px',
-                  background: 'rgba(20, 17, 11, 0.95)',
-                  border: '1px solid rgba(198, 164, 92, 0.25)',
-                  color: selectedTag === 'all' ? '#F3EBDD' : 'var(--gold-radiance)',
-                  cursor: 'pointer',
-                  appearance: 'none',
-                  WebkitAppearance: 'none',
-                  outline: 'none',
-                }}
-              >
-                <option value="all" style={{ background: '#14110b', color: '#F3EBDD' }}>
-                  All Themes ({currentBook.chapters.length})
-                </option>
-                {allBookTags.map((tag) => (
-                  <option key={tag} value={tag} style={{ background: '#14110b', color: '#F3EBDD' }}>
-                    {tag}
-                  </option>
-                ))}
-              </select>
-              <span
-                style={{
-                  position: 'absolute',
-                  right: '0.75rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  pointerEvents: 'none',
-                  fontSize: '0.65rem',
-                  color: 'var(--gold-radiance)',
-                }}
-              >
-                ▼
-              </span>
-            </div>
-            {selectedTag !== 'all' && (
-              <button
-                onClick={() => setSelectedTag('all')}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#A9A092',
-                  fontSize: '0.76rem',
-                  cursor: 'pointer',
-                  padding: '0.2rem 0.4rem',
-                  textDecoration: 'underline',
-                }}
-              >
-                Reset Theme
-              </button>
-            )}
-          </div>
-
           {/* ===================================================================
-              6A. CHAPTER GRID VIEW (Clean, compact, mobile-friendly cards)
+              6A. 4-COLUMN CHAPTER GRID VIEW
               =================================================================== */}
           {viewMode === 'grid' && (
-            <div
-              className="library-chapter-grid"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
-                gap: '1rem',
-                width: '100%',
-              }}
-            >
+            <div className="ag-lib-cards-grid">
               {filteredChapters.map((chapter) => {
-                const isCompleted = bookCompletedList.includes(chapter.id);
+                const isCompleted = isAuthenticated && bookCompletedList.includes(chapter.id);
                 return (
                   <div
                     key={chapter.id}
-                    className="temple-card temple-card-interactive library-chapter-card"
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      borderColor: isCompleted
-                        ? 'rgba(94, 234, 212, 0.35)'
-                        : 'rgba(198, 164, 92, 0.18)',
-                      background: 'rgba(20, 16, 11, 0.75)',
-                      padding: '1.15rem 1rem',
-                      borderRadius: '12px',
-                      boxShadow: isCompleted
-                        ? '0 6px 20px rgba(0, 0, 0, 0.5), 0 0 14px rgba(94, 234, 212, 0.1)'
-                        : '0 4px 16px rgba(0, 0, 0, 0.4)',
-                    }}
+                    className={`ag-lib-card ${isCompleted ? 'completed' : ''}`}
                     onClick={() => handleOpenChapter(chapter)}
                   >
                     <div>
-                      {/* Top Card Badge: Chapter Number & Read Indicator */}
+                      {/* Top Card Header: CHAPTER X OF Y + Status Pill */}
                       <div
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          marginBottom: '0.65rem',
+                          gap: '0.45rem',
+                          marginBottom: '0.55rem',
                         }}
                       >
                         <span
                           style={{
-                            fontSize: '0.72rem',
-                            letterSpacing: '0.08em',
+                            fontSize: '0.68rem',
+                            letterSpacing: '0.07em',
                             textTransform: 'uppercase',
                             color: '#A9A092',
-                            fontWeight: 500,
+                            fontWeight: 600,
                           }}
                         >
-                          Chapter {chapter.number} of {totalChapters}
+                          CHAPTER {chapter.number} OF {totalChapters}
                         </span>
 
-                        {isAuthenticated && (
-                          isCompleted ? (
-                            <span
-                              style={{
-                                fontSize: '0.7rem',
-                                padding: '0.15rem 0.5rem',
-                                borderRadius: '9999px',
-                                background: 'rgba(94, 234, 212, 0.15)',
-                                border: '1px solid rgba(94, 234, 212, 0.35)',
-                                color: '#5eead4',
-                                fontWeight: 500,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.2rem',
-                              }}
-                            >
-                              <span>✓</span>
-                              <span>Read</span>
-                            </span>
-                          ) : (
-                            <span
-                              style={{
-                                fontSize: '0.7rem',
-                                padding: '0.15rem 0.5rem',
-                                borderRadius: '9999px',
-                                background: 'rgba(245, 158, 11, 0.1)',
-                                border: '1px solid rgba(245, 158, 11, 0.25)',
-                                color: '#fcd34d',
-                                fontWeight: 500,
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '0.2rem',
-                              }}
-                            >
-                              <span>⏳</span>
-                              <span>Remaining</span>
-                            </span>
-                          )
+                        {isCompleted ? (
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              padding: '0.14rem 0.5rem',
+                              borderRadius: '999px',
+                              background: 'rgba(94, 234, 212, 0.14)',
+                              border: '1px solid rgba(94, 234, 212, 0.35)',
+                              color: '#5eead4',
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            ✓ Read
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              fontSize: '0.68rem',
+                              padding: '0.14rem 0.5rem',
+                              borderRadius: '999px',
+                              background: 'rgba(198, 164, 92, 0.1)',
+                              border: '1px solid rgba(198, 164, 92, 0.28)',
+                              color: '#D8BC7A',
+                              fontWeight: 500,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.24rem',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            <span style={{ fontSize: '0.65rem' }}>⏳</span>
+                            <span>Remaining</span>
+                          </span>
                         )}
                       </div>
 
-                      {/* Sanskrit Devanagari Title */}
+                      {/* Sanskrit Title */}
                       <h3
                         style={{
                           fontFamily: 'var(--font-serif)',
-                          fontSize: '1.25rem',
-                          color: 'var(--gold-radiance)',
-                          margin: '0.15rem 0 0.3rem',
+                          fontSize: '1.16rem',
+                          color: '#D8BC7A',
+                          margin: '0 0 0.2rem',
                           lineHeight: 1.3,
                           fontWeight: 600,
                         }}
@@ -2472,62 +2677,45 @@ export default function AncientKnowledgePage() {
                       {/* Transliteration */}
                       <div
                         style={{
-                          fontSize: '0.82rem',
+                          fontSize: '0.78rem',
                           fontStyle: 'italic',
-                          color: '#A9A092',
-                          marginBottom: '0.45rem',
-                          fontWeight: 400,
+                          color: '#9E9382',
+                          marginBottom: '0.42rem',
                         }}
                       >
                         {chapter.transliteration}
                       </div>
 
-                      {/* English Meaning Title */}
+                      {/* English Title */}
                       <h4
                         style={{
-                          fontSize: '0.98rem',
+                          fontSize: '0.88rem',
                           color: '#F3EBDD',
-                          margin: '0 0 0.65rem',
-                          fontWeight: 500,
+                          margin: '0 0 0.45rem',
+                          fontWeight: 600,
+                          lineHeight: 1.35,
                         }}
                       >
                         {chapter.englishTitle}
                       </h4>
 
-                      {/* Summary */}
-                      <p
-                        style={{
-                          fontSize: '0.86rem',
-                          lineHeight: 1.55,
-                          color: 'rgba(237, 232, 213, 0.82)',
-                          marginBottom: '1rem',
-                          fontWeight: 400,
-                        }}
-                      >
-                        {chapter.summary}
-                      </p>
+                      {/* Clamped Summary */}
+                      <p className="ag-lib-card-summary">{chapter.summary}</p>
                     </div>
 
                     <div>
-                      {/* Thematic Tags */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: '0.35rem',
-                          marginBottom: '1rem',
-                        }}
-                      >
-                        {chapter.tags.map((tag) => (
+                      {/* Tag Pills */}
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem', marginBottom: '0.85rem' }}>
+                        {chapter.tags.slice(0, 4).map((tag) => (
                           <span
                             key={tag}
                             style={{
-                              fontSize: '0.7rem',
-                              padding: '0.15rem 0.5rem',
+                              fontSize: '0.67rem',
+                              padding: '0.16rem 0.45rem',
                               borderRadius: '4px',
-                              background: 'rgba(198, 164, 92, 0.06)',
-                              border: '1px solid rgba(198, 164, 92, 0.18)',
-                              color: 'var(--gold-radiance)',
+                              background: 'rgba(26, 21, 13, 0.9)',
+                              border: '1px solid rgba(198, 164, 92, 0.26)',
+                              color: '#D8BC7A',
                               fontWeight: 500,
                             }}
                           >
@@ -2536,54 +2724,60 @@ export default function AncientKnowledgePage() {
                         ))}
                       </div>
 
-                      {/* Actions: Read Shloka & Fast Toggle Status (Consistent Buttons) */}
-                      <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                      {/* Bottom Two-Button Row */}
+                      <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center' }}>
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleOpenChapter(chapter);
                           }}
-                          className="btn-outline-sacred card-action-link"
                           style={{
                             flex: 1,
-                            minHeight: '38px',
-                            padding: '0.55rem 0.95rem',
-                            fontSize: '0.82rem',
-                            fontWeight: 600,
-                            letterSpacing: '0.02em',
-                            justifyContent: 'center',
+                            minHeight: '34px',
+                            padding: '0.4rem 0.65rem',
                             borderRadius: '6px',
+                            border: '1px solid rgba(198, 164, 92, 0.36)',
+                            background: 'rgba(198, 164, 92, 0.1)',
+                            color: '#E7C981',
+                            fontSize: '0.73rem',
+                            fontWeight: 600,
+                            letterSpacing: '0.03em',
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: '0.3rem',
+                            whiteSpace: 'nowrap',
                           }}
                         >
                           <span>READ SHLOKA</span>
-                          <span className="action-arrow">→</span>
+                          <span style={{ fontSize: '0.7rem' }}>⌄</span>
                         </button>
 
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             handleToggleCompleted(chapter.id);
                           }}
                           style={{
-                            minHeight: '38px',
-                            padding: '0.55rem 0.85rem',
+                            minHeight: '34px',
+                            padding: '0.4rem 0.65rem',
                             borderRadius: '6px',
-                            border: isAuthenticated && isCompleted
+                            border: isCompleted
                               ? '1px solid rgba(94, 234, 212, 0.45)'
-                              : '1px solid rgba(198, 164, 92, 0.25)',
-                            background: isAuthenticated && isCompleted
-                              ? 'rgba(94, 234, 212, 0.12)'
-                              : 'rgba(255, 255, 255, 0.03)',
-                            color: isAuthenticated && isCompleted ? '#5eead4' : '#A9A092',
-                            fontSize: '0.8rem',
-                            cursor: 'pointer',
+                              : '1px solid rgba(198, 164, 92, 0.22)',
+                            background: isCompleted ? 'rgba(94, 234, 212, 0.12)' : 'rgba(255, 255, 255, 0.03)',
+                            color: isCompleted ? '#5eead4' : '#B8AE9E',
+                            fontSize: '0.74rem',
                             fontWeight: 500,
+                            cursor: 'pointer',
                             whiteSpace: 'nowrap',
-                            transition: 'all 0.2s ease',
                           }}
                           title={isAuthenticated ? (isCompleted ? 'Mark chapter as unread (remaining)' : 'Mark chapter as read') : 'Sign in to record read chapter'}
                         >
-                          {isAuthenticated && isCompleted ? '✓ Read' : '○ Mark Read'}
+                          {isCompleted ? '✓ Read' : 'Mark Read'}
                         </button>
                       </div>
                     </div>
