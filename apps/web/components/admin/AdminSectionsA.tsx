@@ -28,7 +28,7 @@ export function OverviewSection({ data }: { data: any }) {
         <AdminStatCard label="Active Today" value={kpis.activeUsersToday ?? 0} sublabel={`${kpis.loginsToday ?? 0} logins today`} accent="#86EFAC" />
         <AdminStatCard label="Active Sessions" value={kpis.activeSessions ?? 0} sublabel={`Avg duration ${formatDuration(kpis.avgSessionDurationSeconds)}`} />
         <AdminStatCard label="Tracked Events" value={kpis.totalActivities ?? 0} sublabel={`${kpis.adminUsers ?? 0} authorized admins`} />
-        <AdminStatCard label="Open Feedback" value={kpis.openFeedback ?? 0} sublabel={`${kpis.totalFeedback ?? 0} total reports`} accent={kpis.openFeedback > 0 ? '#FBBF24' : '#86EFAC'} />
+        <AdminStatCard label="Open Feedback" value={kpis.openFeedback ?? 0} sublabel={`${kpis.totalFeedback ?? 0} total reports`} accent={kpis.openFeedback > 0 ? '#C6A45C' : '#86EFAC'} />
         <AdminStatCard label="Admin Audit Logs" value={kpis.totalAdminLogs ?? 0} sublabel={`${kpis.disabledUsers ?? 0} disabled accounts`} />
       </div>
 
@@ -36,7 +36,7 @@ export function OverviewSection({ data }: { data: any }) {
         title="Platform Signups & Activity Trend"
         data={data.dailyTrend || []}
         series={[
-          { key: 'activities', label: 'Activities', color: '#F2D675' },
+          { key: 'activities', label: 'Activities', color: '#D8BC7A' },
           { key: 'signups', label: 'New Users', color: '#3A9B8C' },
         ]}
       />
@@ -82,7 +82,7 @@ export function OverviewSection({ data }: { data: any }) {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.2)', textAlign: 'left', color: '#b8ae96' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
                   <th style={{ padding: '0.55rem 0.5rem' }}>User</th>
                   <th style={{ padding: '0.55rem 0.5rem' }}>Feature</th>
                   <th style={{ padding: '0.55rem 0.5rem' }}>Event</th>
@@ -93,7 +93,7 @@ export function OverviewSection({ data }: { data: any }) {
               </thead>
               <tbody>
                 {data.recentActivities.map((act: any) => (
-                  <tr key={act.id} style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
+                  <tr key={act.id} style={{ borderBottom: '1px solid rgba(198, 164, 92,0.08)' }}>
                     <td style={{ padding: '0.55rem 0.5rem', color: 'var(--text-vellum)' }}>
                       {act.userName || act.userEmail || 'Visitor'}
                     </td>
@@ -107,7 +107,7 @@ export function OverviewSection({ data }: { data: any }) {
                     <td style={{ padding: '0.55rem 0.5rem', textTransform: 'capitalize', color: 'var(--text-dust)' }}>
                       {act.deviceType}
                     </td>
-                    <td style={{ padding: '0.55rem 0.5rem', color: '#b8ae96', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '0.55rem 0.5rem', color: '#A9A092', whiteSpace: 'nowrap' }}>
                       {formatTimestamp(act.timestamp)}
                     </td>
                   </tr>
@@ -212,7 +212,7 @@ export function UsersSection({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.84rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.2)', textAlign: 'left', color: '#b8ae96' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
                   <th style={{ padding: '0.55rem 0.5rem' }}>Name</th>
                   <th style={{ padding: '0.55rem 0.5rem' }}>Email</th>
                   <th style={{ padding: '0.55rem 0.5rem' }}>Role</th>
@@ -227,7 +227,7 @@ export function UsersSection({
                   const isSelf = u.id === currentUserId;
                   const nextStatus: UserAccountStatus = u.status === 'disabled' ? 'active' : 'disabled';
                   return (
-                    <tr key={u.id} style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
+                    <tr key={u.id} style={{ borderBottom: '1px solid rgba(198, 164, 92,0.08)' }}>
                       <td style={{ padding: '0.6rem 0.5rem', color: 'var(--text-vellum)', fontWeight: 500 }}>
                         {u.displayName} {isSelf ? '(You)' : ''}
                       </td>
@@ -262,7 +262,7 @@ export function UsersSection({
                       <td style={{ padding: '0.6rem 0.5rem', color: 'var(--text-dust)', fontVariantNumeric: 'tabular-nums' }}>
                         {u.loginCount ?? 0} / {u.activityCount ?? 0}
                       </td>
-                      <td style={{ padding: '0.6rem 0.5rem', color: '#b8ae96', whiteSpace: 'nowrap' }}>
+                      <td style={{ padding: '0.6rem 0.5rem', color: '#A9A092', whiteSpace: 'nowrap' }}>
                         {formatTimestamp(u.lastLogin || u.createdAt)}
                       </td>
                       <td style={{ padding: '0.6rem 0.5rem' }}>
@@ -382,7 +382,7 @@ export function ActivitiesSection({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.2)', textAlign: 'left', color: '#b8ae96' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
                   <th style={{ padding: '0.5rem' }}>User</th>
                   <th style={{ padding: '0.5rem' }}>Feature</th>
                   <th style={{ padding: '0.5rem' }}>Event</th>
@@ -393,7 +393,7 @@ export function ActivitiesSection({
               </thead>
               <tbody>
                 {items.map((act: any) => (
-                  <tr key={act.id} style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
+                  <tr key={act.id} style={{ borderBottom: '1px solid rgba(198, 164, 92,0.08)' }}>
                     <td style={{ padding: '0.5rem', color: 'var(--text-vellum)' }}>
                       {act.userName || act.userEmail || 'Visitor'}
                     </td>
@@ -407,7 +407,7 @@ export function ActivitiesSection({
                     <td style={{ padding: '0.5rem', color: 'var(--text-dust)' }}>
                       {act.durationSeconds ? formatDuration(act.durationSeconds) : '—'}
                     </td>
-                    <td style={{ padding: '0.5rem', color: '#b8ae96', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '0.5rem', color: '#A9A092', whiteSpace: 'nowrap' }}>
                       {formatTimestamp(act.timestamp)}
                     </td>
                   </tr>
@@ -455,7 +455,7 @@ export function ActivitiesSection({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.2)', textAlign: 'left', color: '#b8ae96' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
                   <th style={{ padding: '0.5rem' }}>User</th>
                   <th style={{ padding: '0.5rem' }}>Method</th>
                   <th style={{ padding: '0.5rem' }}>Device</th>
@@ -465,7 +465,7 @@ export function ActivitiesSection({
               </thead>
               <tbody>
                 {sessions.map((s: any) => (
-                  <tr key={s.id} style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
+                  <tr key={s.id} style={{ borderBottom: '1px solid rgba(198, 164, 92,0.08)' }}>
                     <td style={{ padding: '0.5rem', color: 'var(--text-vellum)' }}>
                       {s.userName || s.userEmail || s.userId}
                     </td>
@@ -474,7 +474,7 @@ export function ActivitiesSection({
                       {s.deviceType || 'unknown'}
                     </td>
                     <td style={{ padding: '0.5rem', color: 'var(--text-dust)' }}>{s.ipAddress || 'unknown'}</td>
-                    <td style={{ padding: '0.5rem', color: '#b8ae96' }}>{formatTimestamp(s.createdAt)}</td>
+                    <td style={{ padding: '0.5rem', color: '#A9A092' }}>{formatTimestamp(s.createdAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -501,7 +501,7 @@ export function ScripturesSection({ data }: { data: any }) {
       <DailyTrendChart
         title="Daily Scripture Reading Activity"
         data={data.dailyTrend || []}
-        series={[{ key: 'reads', label: 'Scripture Reads', color: '#F2D675' }]}
+        series={[{ key: 'reads', label: 'Scripture Reads', color: '#D8BC7A' }]}
       />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
         <HorizontalBarList
@@ -589,7 +589,7 @@ export function MentorsSection({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(212,175,55,0.2)', textAlign: 'left', color: '#b8ae96' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
                   <th style={{ padding: '0.5rem' }}>User</th>
                   <th style={{ padding: '0.5rem' }}>Mentor</th>
                   <th style={{ padding: '0.5rem' }}>Question</th>
@@ -600,7 +600,7 @@ export function MentorsSection({
               </thead>
               <tbody>
                 {wisdomHistory.map((item: any) => (
-                  <tr key={item.id} style={{ borderBottom: '1px solid rgba(212,175,55,0.08)' }}>
+                  <tr key={item.id} style={{ borderBottom: '1px solid rgba(198, 164, 92,0.08)' }}>
                     <td style={{ padding: '0.5rem', color: 'var(--text-vellum)' }}>
                       {item.userName || item.userEmail || 'Seeker'}
                     </td>
@@ -626,7 +626,7 @@ export function MentorsSection({
                     <td style={{ padding: '0.5rem', color: 'var(--text-dust)', fontVariantNumeric: 'tabular-nums' }}>
                       {item.citationsCount ?? 0}
                     </td>
-                    <td style={{ padding: '0.5rem', color: '#b8ae96', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '0.5rem', color: '#A9A092', whiteSpace: 'nowrap' }}>
                       {formatTimestamp(item.createdAt)}
                     </td>
                   </tr>

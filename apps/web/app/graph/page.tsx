@@ -59,7 +59,7 @@ const GraphStatsBar = React.memo(function GraphStatsBar({ statistics }: GraphSta
         <div className="graph-stat-lbl">Doctrines (Tattvas)</div>
       </div>
       <div className="temple-card graph-stat-card">
-        <div className="graph-stat-val" style={{ color: '#D4AF37' }}>
+        <div className="graph-stat-val" style={{ color: '#C6A45C' }}>
           {statistics ? statistics.entityTypeCounts.text || 0 : '—'}
         </div>
         <div className="graph-stat-lbl">Canonical Texts</div>
@@ -227,8 +227,8 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
               <span
                 key={src}
                 style={{
-                  background: 'rgba(13, 11, 8, 0.6)',
-                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  background: 'rgba(18, 16, 12, 0.6)',
+                  border: '1px solid rgba(198, 164, 92, 0.3)',
                   color: 'var(--gold-radiance)',
                   padding: '0.25rem 0.55rem',
                   borderRadius: '4px',
@@ -276,11 +276,11 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
                     justifyContent: 'space-between',
                     gap: '0.5rem',
                     padding: '0.45rem 0.65rem',
-                    background: 'rgba(13, 11, 8, 0.45)',
+                    background: 'rgba(18, 16, 12, 0.45)',
                     borderRadius: '4px',
                     marginBottom: '0.35rem',
                     cursor: 'pointer',
-                    border: '1px solid rgba(212, 175, 55, 0.14)',
+                    border: '1px solid rgba(198, 164, 92, 0.14)',
                     textAlign: 'left',
                   }}
                 >
@@ -324,7 +324,7 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
                     justifyContent: 'space-between',
                     gap: '0.5rem',
                     padding: '0.45rem 0.65rem',
-                    background: 'rgba(13, 11, 8, 0.45)',
+                    background: 'rgba(18, 16, 12, 0.45)',
                     borderRadius: '4px',
                     marginBottom: '0.35rem',
                     cursor: 'pointer',
@@ -543,11 +543,11 @@ export default function KnowledgeGraphPage() {
             padding: '0.85rem 1.25rem',
             borderRadius: '6px',
             background: errorMsg.includes('offline mode') || errorMsg.includes('cached')
-              ? 'rgba(212, 175, 55, 0.1)'
+              ? 'rgba(198, 164, 92, 0.1)'
               : 'rgba(239, 68, 68, 0.15)',
             border: `1px solid ${
               errorMsg.includes('offline mode') || errorMsg.includes('cached')
-                ? 'rgba(212, 175, 55, 0.35)'
+                ? 'rgba(198, 164, 92, 0.35)'
                 : 'rgba(239, 68, 68, 0.3)'
             }`,
             color: errorMsg.includes('offline mode') || errorMsg.includes('cached') ? 'var(--gold-radiance)' : '#fca5a5',
@@ -565,8 +565,8 @@ export default function KnowledgeGraphPage() {
               type="button"
               onClick={() => void loadGraphData(true)}
               style={{
-                background: 'rgba(212, 175, 55, 0.15)',
-                border: '1px solid rgba(212, 175, 55, 0.35)',
+                background: 'rgba(198, 164, 92, 0.15)',
+                border: '1px solid rgba(198, 164, 92, 0.35)',
                 color: 'var(--gold-radiance)',
                 borderRadius: '4px',
                 padding: '0.25rem 0.65rem',
@@ -605,9 +605,9 @@ export default function KnowledgeGraphPage() {
             onClick={() => setSelectedType('all')}
             className={`graph-filter-pill ${selectedType === 'all' ? 'active' : ''}`}
             style={{
-              borderColor: selectedType === 'all' ? 'rgba(242, 214, 117, 0.4)' : 'rgba(212, 175, 55, 0.16)',
-              background: selectedType === 'all' ? 'rgba(242, 214, 117, 0.12)' : 'rgba(13, 11, 8, 0.45)',
-              color: selectedType === 'all' ? '#F2DFA0' : 'var(--text-vellum)',
+              borderColor: selectedType === 'all' ? 'rgba(216, 188, 122, 0.4)' : 'rgba(198, 164, 92, 0.16)',
+              background: selectedType === 'all' ? 'rgba(216, 188, 122, 0.12)' : 'rgba(18, 16, 12, 0.45)',
+              color: selectedType === 'all' ? '#D8BC7A' : 'var(--text-vellum)',
             }}
           >
             <span>All Entities ({nodes.length || 35})</span>
@@ -622,8 +622,8 @@ export default function KnowledgeGraphPage() {
                 onClick={() => setSelectedType(t)}
                 className={`graph-filter-pill ${isSelected ? 'active' : ''}`}
                 style={{
-                  borderColor: isSelected ? cfg.softBorder : 'rgba(212, 175, 55, 0.16)',
-                  background: isSelected ? cfg.bg : 'rgba(13, 11, 8, 0.45)',
+                  borderColor: isSelected ? cfg.softBorder : 'rgba(198, 164, 92, 0.16)',
+                  background: isSelected ? cfg.bg : 'rgba(18, 16, 12, 0.45)',
                   color: isSelected ? cfg.softText : 'var(--text-vellum)',
                 }}
               >
@@ -725,7 +725,7 @@ export default function KnowledgeGraphPage() {
                   justifyContent: 'center',
                   pointerEvents: 'none',
                   zIndex: 4,
-                  background: 'radial-gradient(circle at center, rgba(26,22,16,0.75) 0%, rgba(13,11,8,0.45) 100%)',
+                  background: 'radial-gradient(circle at center, rgba(26,22,16,0.75) 0%, rgba(18, 16, 12,0.45) 100%)',
                 }}
               >
                 <span style={{ fontSize: '2.2rem', marginBottom: '0.5rem' }}>🕸️</span>
@@ -793,7 +793,7 @@ export default function KnowledgeGraphPage() {
               ))}
               {activeNode && (
                 <>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#F2D675', fontWeight: 600 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#D8BC7A', fontWeight: 600 }}>
                     <span>→ Outgoing</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#4fd1c5', fontWeight: 600 }}>

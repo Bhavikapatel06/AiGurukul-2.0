@@ -181,8 +181,8 @@ export default function KnowledgeGraphD3Layer({
         .attr('fill', fill);
     };
 
-    appendArrowMarker('arrowhead-default', 8, 6, 7, 'rgba(212, 175, 55, 0.45)');
-    appendArrowMarker('arrowhead-outgoing', 10, 8, 9, '#F2D675');
+    appendArrowMarker('arrowhead-default', 8, 6, 7, 'rgba(198, 164, 92, 0.45)');
+    appendArrowMarker('arrowhead-outgoing', 10, 8, 9, '#D8BC7A');
     appendArrowMarker('arrowhead-incoming', 10, 8, 9, '#4fd1c5');
 
     const g = svg.append('g').attr('class', 'graph-viewport');
@@ -290,7 +290,7 @@ export default function KnowledgeGraphD3Layer({
         .attr('width', pillWidth)
         .attr('height', 18)
         .attr('rx', 9)
-        .attr('fill', 'rgba(13, 11, 8, 0.92)')
+        .attr('fill', 'rgba(18, 16, 12, 0.92)')
         .attr('stroke-width', 1);
       const pillText = pill
         .append('text')
@@ -420,7 +420,7 @@ export default function KnowledgeGraphD3Layer({
         .style('user-select', 'none')
         .style('pointer-events', 'none')
         .style('paint-order', 'stroke fill')
-        .style('stroke', 'rgba(13, 11, 8, 0.96)')
+        .style('stroke', 'rgba(18, 16, 12, 0.96)')
         .style('stroke-width', '4px')
         .style('stroke-linejoin', 'round')
         .style('text-shadow', '0 1px 4px rgba(0,0,0,0.95)')
@@ -438,7 +438,7 @@ export default function KnowledgeGraphD3Layer({
           .style('user-select', 'none')
           .style('pointer-events', 'none')
           .style('paint-order', 'stroke fill')
-          .style('stroke', 'rgba(13, 11, 8, 0.96)')
+          .style('stroke', 'rgba(18, 16, 12, 0.96)')
           .style('stroke-width', '3px')
           .style('stroke-linejoin', 'round')
           .style('text-shadow', '0 1px 3px rgba(0,0,0,0.9)')
@@ -532,14 +532,14 @@ export default function KnowledgeGraphD3Layer({
         const isConnected = isOutgoing || isIncoming;
         const bothVisible = vSlugs.has(d.sourceSlug) && vSlugs.has(d.targetSlug);
 
-        let strokeColor = 'rgba(212, 175, 55, 0.24)';
+        let strokeColor = 'rgba(198, 164, 92, 0.24)';
         let strokeWidth = '1.3';
         let markerId = 'url(#arrowhead-default)';
         let edgeOpacity = bothVisible ? '0.85' : '0.1';
 
         if (activeSlug) {
           if (isOutgoing) {
-            strokeColor = '#F2D675';
+            strokeColor = '#D8BC7A';
             strokeWidth = '2.4';
             markerId = 'url(#arrowhead-outgoing)';
             edgeOpacity = '1';
@@ -562,9 +562,9 @@ export default function KnowledgeGraphD3Layer({
           refs.pillEl.style.display = 'inline';
           refs.pillRectEl.setAttribute(
             'stroke',
-            isOutgoing ? 'rgba(242, 214, 117, 0.65)' : 'rgba(79, 209, 197, 0.65)'
+            isOutgoing ? 'rgba(216, 188, 122, 0.65)' : 'rgba(79, 209, 197, 0.65)'
           );
-          refs.pillTextEl.setAttribute('fill', isOutgoing ? '#F2D675' : '#4fd1c5');
+          refs.pillTextEl.setAttribute('fill', isOutgoing ? '#D8BC7A' : '#4fd1c5');
         } else {
           refs.pillEl.style.display = 'none';
         }
@@ -588,7 +588,7 @@ export default function KnowledgeGraphD3Layer({
         const isOutTarget = outSlugs.has(d.slug);
         const isInSource = inSlugs.has(d.slug);
         const isNeighbor = isOutTarget || isInSource;
-        const neighborRingColor = isOutTarget && !isInSource ? '#F2D675' : '#4fd1c5';
+        const neighborRingColor = isOutTarget && !isInSource ? '#D8BC7A' : '#4fd1c5';
 
         let opacity = '1';
         if (activeSlug) {
@@ -609,7 +609,7 @@ export default function KnowledgeGraphD3Layer({
         refs.mainCircleEl.setAttribute('fill', isSelected ? cfg.color : '#16130E');
         refs.mainCircleEl.setAttribute(
           'stroke',
-          isSelected ? '#F2D675' : isNeighbor ? neighborRingColor : cfg.color
+          isSelected ? '#D8BC7A' : isNeighbor ? neighborRingColor : cfg.color
         );
         refs.mainCircleEl.setAttribute('stroke-width', isSelected ? '3.5' : isNeighbor ? '2.5' : '2');
         refs.mainCircleEl.setAttribute(
@@ -619,14 +619,14 @@ export default function KnowledgeGraphD3Layer({
 
         refs.nameLabelEl.setAttribute(
           'fill',
-          isSelected ? '#F2D675' : isNeighbor ? '#FFFFFF' : 'var(--text-vellum)'
+          isSelected ? '#D8BC7A' : isNeighbor ? '#FFFFFF' : 'var(--text-vellum)'
         );
         refs.nameLabelEl.setAttribute('font-weight', isSelected ? '700' : isNeighbor ? '600' : '500');
 
         if (refs.sanskritLabelEl) {
           refs.sanskritLabelEl.setAttribute(
             'fill',
-            isSelected ? '#F2D675' : isNeighbor ? 'rgba(242, 214, 117, 0.9)' : 'rgba(212, 175, 55, 0.72)'
+            isSelected ? '#D8BC7A' : isNeighbor ? 'rgba(216, 188, 122, 0.9)' : 'rgba(198, 164, 92, 0.72)'
           );
         }
       }

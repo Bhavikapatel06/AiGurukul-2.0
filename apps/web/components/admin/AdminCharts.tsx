@@ -6,7 +6,7 @@ export function AdminStatCard({
   label,
   value,
   sublabel,
-  accent = '#F2D675',
+  accent = '#D8BC7A',
 }: {
   label: string;
   value: string | number;
@@ -28,7 +28,7 @@ export function AdminStatCard({
           fontSize: '0.72rem',
           textTransform: 'uppercase',
           letterSpacing: '0.08em',
-          color: '#b8ae96',
+          color: '#A9A092',
           fontWeight: 600,
         }}
       >
@@ -61,7 +61,7 @@ export function AdminEmptyState({ message }: { message: string }) {
         textAlign: 'center',
         color: 'var(--text-dust)',
         fontSize: '0.9rem',
-        border: '1px dashed rgba(212, 175, 55, 0.25)',
+        border: '1px dashed rgba(198, 164, 92, 0.25)',
         borderRadius: '10px',
       }}
     >
@@ -130,7 +130,7 @@ export function HorizontalBarList({
                   style={{
                     height: '7px',
                     borderRadius: '999px',
-                    background: 'rgba(212, 175, 55, 0.1)',
+                    background: 'rgba(198, 164, 92, 0.1)',
                     overflow: 'hidden',
                   }}
                 >
@@ -139,7 +139,7 @@ export function HorizontalBarList({
                       width: `${pct}%`,
                       height: '100%',
                       borderRadius: '999px',
-                      background: 'linear-gradient(90deg, #B8860B 0%, #F2D675 100%)',
+                      background: '#C6A45C',
                     }}
                   />
                 </div>
@@ -260,7 +260,7 @@ export function DailyTrendChart({
                 y1={y}
                 x2={width - padX}
                 y2={y}
-                stroke="rgba(212, 175, 55, 0.12)"
+                stroke="rgba(198, 164, 92, 0.12)"
                 strokeDasharray="3 4"
               />
             );
@@ -312,7 +312,7 @@ export function DailyTrendChart({
           display: 'flex',
           justifyContent: 'space-between',
           fontSize: '0.72rem',
-          color: '#b8ae96',
+          color: '#A9A092',
           marginTop: '0.35rem',
         }}
       >
