@@ -7,7 +7,7 @@ export const DOMAIN_LABELS_I18N: Record<
   Record<string, { label: string; icon: string; color: string }>
 > = {
   en: {
-    all: { label: 'All Traditions', icon: '🕉️', color: '#D4AF37' },
+    all: { label: 'All Traditions', icon: '🕉️', color: '#C6A45C' },
     custom: { label: 'My Quizzes', icon: '✨', color: '#ec4899' },
     gita: { label: 'Bhagavad Gita', icon: '🏹', color: '#7B68EE' },
     chanakya: { label: 'Chanakya Neeti', icon: '🏛️', color: '#C46B3A' },
@@ -20,7 +20,7 @@ export const DOMAIN_LABELS_I18N: Record<
     general: { label: 'Universal Vedic', icon: '📚', color: '#63b3ed' },
   },
   hi: {
-    all: { label: 'सभी परंपराएँ', icon: '🕉️', color: '#D4AF37' },
+    all: { label: 'सभी परंपराएँ', icon: '🕉️', color: '#C6A45C' },
     custom: { label: 'मेरे क्विज़', icon: '✨', color: '#ec4899' },
     gita: { label: 'भगवद् गीता', icon: '🏹', color: '#7B68EE' },
     chanakya: { label: 'चाणक्य नीति', icon: '🏛️', color: '#C46B3A' },

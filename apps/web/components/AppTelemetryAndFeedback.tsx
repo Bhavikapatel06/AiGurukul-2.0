@@ -173,8 +173,8 @@ export function AppTelemetryAndFeedback() {
           padding: '0.55rem 0.95rem',
           borderRadius: '999px',
           background: 'rgba(18, 15, 11, 0.92)',
-          border: '1px solid rgba(212, 175, 55, 0.45)',
-          color: 'var(--gold-radiance, #F2D675)',
+          border: '1px solid rgba(198, 164, 92, 0.45)',
+          color: 'var(--gold-radiance, #D8BC7A)',
           fontSize: '0.8rem',
           fontWeight: 600,
           cursor: 'pointer',
@@ -237,8 +237,8 @@ export function AppTelemetryAndFeedback() {
                 onClick={() => setModalOpen(false)}
                 aria-label="Close feedback modal"
                 style={{
-                  background: 'rgba(212, 175, 55, 0.1)',
-                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  background: 'rgba(198, 164, 92, 0.1)',
+                  border: '1px solid rgba(198, 164, 92, 0.3)',
                   color: 'var(--gold-radiance)',
                   borderRadius: '6px',
                   padding: '0.25rem 0.6rem',

@@ -1431,8 +1431,8 @@ export default function QuizzesPage() {
                 style={{
                   display: 'inline-flex',
                   borderRadius: '16px',
-                  border: '1px solid rgba(212, 175, 55, 0.35)',
-                  background: 'rgba(13, 11, 8, 0.75)',
+                  border: '1px solid rgba(198, 164, 92, 0.35)',
+                  background: 'rgba(18, 16, 12, 0.75)',
                   overflow: 'hidden',
                 }}
               >
@@ -1451,7 +1451,7 @@ export default function QuizzesPage() {
                         fontWeight: active ? 700 : 500,
                         cursor: 'pointer',
                         background: active ? 'var(--gold-sacred)' : 'transparent',
-                        color: active ? '#0D0B08' : 'var(--text-dust)',
+                        color: active ? '#12100C' : 'var(--text-dust)',
                       }}
                     >
                       {langOpt === 'en' ? 'English' : 'हिन्दी'}
@@ -1483,7 +1483,7 @@ export default function QuizzesPage() {
                     padding: '0.25rem 0.65rem',
                     borderRadius: '6px',
                     background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(212, 175, 55, 0.18)',
+                    border: '1px solid rgba(198, 164, 92, 0.18)',
                     transition: 'all 0.2s ease',
                   }}
                 >
@@ -1524,10 +1524,10 @@ export default function QuizzesPage() {
                     }}
                     className="quiz-quick-action-btn"
                     style={{
-                      background: 'linear-gradient(135deg, #D4AF37 0%, #8B6914 100%)',
-                      color: '#0D0B08',
+                      background: '#C6A45C',
+                      color: '#12100C',
                       border: 'none',
-                      boxShadow: '0 4px 16px rgba(212, 175, 55, 0.3)',
+                      boxShadow: '0 4px 16px rgba(198, 164, 92, 0.3)',
                     }}
                   >
                     <span>✨</span> {t.createQuiz}
@@ -1544,7 +1544,7 @@ export default function QuizzesPage() {
                       border:
                         selectedDomain === 'custom'
                           ? '1px solid rgba(236, 72, 153, 0.6)'
-                          : '1px solid rgba(212, 175, 55, 0.25)',
+                          : '1px solid rgba(198, 164, 92, 0.25)',
                     }}
                   >
                     <span>🪪</span> {t.myQuizzes}
@@ -1557,8 +1557,8 @@ export default function QuizzesPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       borderRadius: '20px',
-                      border: '1px solid rgba(212, 175, 55, 0.45)',
-                      background: 'rgba(13, 11, 8, 0.85)',
+                      border: '1px solid rgba(198, 164, 92, 0.45)',
+                      background: 'rgba(18, 16, 12, 0.85)',
                       padding: '2px',
                     }}
                   >
@@ -1579,9 +1579,9 @@ export default function QuizzesPage() {
                             fontWeight: active ? 700 : 500,
                             cursor: 'pointer',
                             background: active
-                              ? 'linear-gradient(135deg, #D4AF37 0%, #8B6914 100%)'
+                              ? '#C6A45C'
                               : 'transparent',
-                            color: active ? '#0D0B08' : 'var(--text-vellum)',
+                            color: active ? '#12100C' : 'var(--text-vellum)',
                           }}
                         >
                           {langOpt === 'en' ? '🌐 English' : '🇮🇳 हिन्दी'}
@@ -1665,7 +1665,7 @@ export default function QuizzesPage() {
             style={{
               borderColor: attemptResult.passed
                 ? 'rgba(72, 187, 120, 0.4)'
-                : 'rgba(212, 175, 55, 0.3)',
+                : 'rgba(198, 164, 92, 0.3)',
             }}
           >
             {/* Top Language Switcher on Result Screen */}
@@ -1676,8 +1676,8 @@ export default function QuizzesPage() {
                 style={{
                   display: 'inline-flex',
                   borderRadius: '16px',
-                  border: '1px solid rgba(212, 175, 55, 0.35)',
-                  background: 'rgba(13, 11, 8, 0.75)',
+                  border: '1px solid rgba(198, 164, 92, 0.35)',
+                  background: 'rgba(18, 16, 12, 0.75)',
                   overflow: 'hidden',
                 }}
               >
@@ -1696,7 +1696,7 @@ export default function QuizzesPage() {
                         fontWeight: active ? 700 : 500,
                         cursor: 'pointer',
                         background: active ? 'var(--gold-sacred)' : 'transparent',
-                        color: active ? '#0D0B08' : 'var(--text-dust)',
+                        color: active ? '#12100C' : 'var(--text-dust)',
                       }}
                     >
                       {langOpt === 'en' ? 'English' : 'हिन्दी'}
@@ -1778,8 +1778,8 @@ export default function QuizzesPage() {
               <div
                 role="status"
                 style={{
-                  background: 'rgba(212, 175, 55, 0.14)',
-                  border: '1px solid rgba(212, 175, 55, 0.5)',
+                  background: 'rgba(198, 164, 92, 0.14)',
+                  border: '1px solid rgba(198, 164, 92, 0.5)',
                   color: 'var(--gold-radiance)',
                   padding: '0.95rem 1.25rem',
                   borderRadius: '10px',
@@ -1822,8 +1822,8 @@ export default function QuizzesPage() {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: '0.75rem',
-                  background: 'rgba(212, 175, 55, 0.08)',
-                  border: '1px solid rgba(212, 175, 55, 0.3)',
+                  background: 'rgba(198, 164, 92, 0.08)',
+                  border: '1px solid rgba(198, 164, 92, 0.3)',
                   borderRadius: '10px',
                   padding: '0.9rem 1.15rem',
                   color: 'var(--gold-sacred)',
@@ -1872,7 +1872,7 @@ export default function QuizzesPage() {
                           <span
                             key={idx}
                             style={{
-                              background: 'rgba(13, 11, 8, 0.6)',
+                              background: 'rgba(18, 16, 12, 0.6)',
                               border: '1px solid rgba(196, 107, 58, 0.4)',
                               color: 'var(--text-vellum)',
                               fontSize: 'clamp(0.76rem, 1.8vw, 0.85rem)',
@@ -1930,7 +1930,7 @@ export default function QuizzesPage() {
                               <span
                                 style={{
                                   fontSize: '0.8rem',
-                                  background: 'rgba(212, 175, 55, 0.1)',
+                                  background: 'rgba(198, 164, 92, 0.1)',
                                   color: 'var(--gold-sacred)',
                                   padding: '0.2rem 0.6rem',
                                   borderRadius: '12px',
@@ -1953,8 +1953,8 @@ export default function QuizzesPage() {
                               marginBottom: '0.85rem',
                               padding: '0.6rem 0.85rem',
                               borderRadius: '8px',
-                              background: 'rgba(13, 11, 8, 0.55)',
-                              border: '1px solid rgba(212, 175, 55, 0.15)',
+                              background: 'rgba(18, 16, 12, 0.55)',
+                              border: '1px solid rgba(198, 164, 92, 0.15)',
                               fontSize: '0.85rem',
                             }}
                           >
@@ -1984,7 +1984,7 @@ export default function QuizzesPage() {
                               const isChosen = a.selectedIndex === oIdx;
                               const isAnswer = a.correctIndex === oIdx;
                               let bg = 'rgba(255, 255, 255, 0.02)';
-                              let border = 'rgba(212, 175, 55, 0.1)';
+                              let border = 'rgba(198, 164, 92, 0.1)';
                               let color = 'var(--text-vellum)';
 
                               if (isAnswer) {
@@ -2072,7 +2072,7 @@ export default function QuizzesPage() {
                 }}
                 className="quiz-result-btn"
                 style={{
-                  background: 'rgba(212, 175, 55, 0.15)',
+                  background: 'rgba(198, 164, 92, 0.15)',
                   border: '1px solid var(--gold-sacred)',
                   color: 'var(--gold-radiance)',
                   padding: '0.75rem 1.75rem',
@@ -2132,10 +2132,10 @@ export default function QuizzesPage() {
                     color: 'var(--gold-sacred)',
                     letterSpacing: '0.06em',
                     fontWeight: 700,
-                    background: 'rgba(212, 175, 55, 0.1)',
+                    background: 'rgba(198, 164, 92, 0.1)',
                     padding: '0.15rem 0.5rem',
                     borderRadius: '12px',
-                    border: '1px solid rgba(212, 175, 55, 0.2)',
+                    border: '1px solid rgba(198, 164, 92, 0.2)',
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -2220,7 +2220,7 @@ export default function QuizzesPage() {
                   style={{
                     height: '100%',
                     width: `${((currentQuestionIdx + 1) / activeQuiz.totalQuestions) * 100}%`,
-                    background: 'linear-gradient(90deg, #D4AF37, #F2D675)',
+                    background: '#C6A45C',
                     transition: 'width 0.3s ease',
                   }}
                 />
@@ -2234,7 +2234,7 @@ export default function QuizzesPage() {
                   <span
                     style={{
                       display: 'inline-block',
-                      background: 'rgba(212, 175, 55, 0.1)',
+                      background: 'rgba(198, 164, 92, 0.1)',
                       color: 'var(--gold-sacred)',
                       fontSize: '0.75rem',
                       padding: '0.15rem 0.5rem',
@@ -2270,10 +2270,10 @@ export default function QuizzesPage() {
                           cursor: isLocked ? 'not-allowed' : 'pointer',
                           opacity: isLocked && !isSelected ? 0.65 : 1,
                           background: isSelected
-                            ? 'rgba(212, 175, 55, 0.18)'
-                            : 'rgba(13, 11, 8, 0.65)',
-                          border: `1px solid ${isSelected ? 'var(--gold-sacred)' : 'rgba(212, 175, 55, 0.2)'}`,
-                          boxShadow: isSelected ? '0 0 12px rgba(212, 175, 55, 0.2)' : 'none',
+                            ? 'rgba(198, 164, 92, 0.18)'
+                            : 'rgba(18, 16, 12, 0.65)',
+                          border: `1px solid ${isSelected ? 'var(--gold-sacred)' : 'rgba(198, 164, 92, 0.2)'}`,
+                          boxShadow: isSelected ? '0 0 12px rgba(198, 164, 92, 0.2)' : 'none',
                         }}
                       >
                         <div
@@ -2326,7 +2326,7 @@ export default function QuizzesPage() {
                     className="quiz-nav-btn"
                     style={{
                       background: 'transparent',
-                      border: '1px solid rgba(212, 175, 55, 0.25)',
+                      border: '1px solid rgba(198, 164, 92, 0.25)',
                       color: currentQuestionIdx <= 0 ? 'var(--text-dust)' : 'var(--text-vellum)',
                       cursor: currentQuestionIdx <= 0 ? 'not-allowed' : 'pointer',
                       opacity: currentQuestionIdx <= 0 ? 0.55 : 1,
@@ -2463,9 +2463,9 @@ export default function QuizzesPage() {
                         className="quiz-difficulty-btn"
                         style={{
                           background: isDiffActive
-                            ? 'linear-gradient(135deg, var(--gold-sacred) 0%, var(--gold-antique) 100%)'
+                            ? 'var(--gold-sacred)'
                             : 'transparent',
-                          color: isDiffActive ? '#0D0B08' : 'var(--text-vellum)',
+                          color: isDiffActive ? '#12100C' : 'var(--text-vellum)',
                           fontWeight: isDiffActive ? 700 : 500,
                         }}
                       >
@@ -2514,8 +2514,8 @@ export default function QuizzesPage() {
                   marginBottom: '1rem',
                   padding: '0.55rem 0.9rem',
                   borderRadius: '10px',
-                  background: 'rgba(212, 175, 55, 0.06)',
-                  border: '1px solid rgba(212, 175, 55, 0.18)',
+                  background: 'rgba(198, 164, 92, 0.06)',
+                  border: '1px solid rgba(198, 164, 92, 0.18)',
                   fontSize: '0.82rem',
                   color: 'var(--text-vellum)',
                 }}
@@ -2555,7 +2555,7 @@ export default function QuizzesPage() {
                   padding: '4rem 1.5rem',
                   background: selectedDomain === 'custom' ? 'rgba(236, 72, 153, 0.04)' : 'var(--surface-stone)',
                   borderRadius: '12px',
-                  border: selectedDomain === 'custom' ? '1px dashed rgba(236, 72, 153, 0.35)' : '1px dashed rgba(212, 175, 55, 0.2)',
+                  border: selectedDomain === 'custom' ? '1px dashed rgba(236, 72, 153, 0.35)' : '1px dashed rgba(198, 164, 92, 0.2)',
                 }}
               >
                 <div style={{ fontSize: '2.8rem', marginBottom: '0.75rem' }}>
@@ -2719,11 +2719,11 @@ export default function QuizzesPage() {
                                 key={tIdx}
                                 style={{
                                   fontSize: '0.72rem',
-                                  background: 'rgba(212, 175, 55, 0.08)',
+                                  background: 'rgba(198, 164, 92, 0.08)',
                                   color: 'var(--gold-radiance)',
                                   padding: '0.18rem 0.55rem',
                                   borderRadius: '6px',
-                                  border: '1px solid rgba(212, 175, 55, 0.18)',
+                                  border: '1px solid rgba(198, 164, 92, 0.18)',
                                 }}
                               >
                                 #{tag}
@@ -2739,7 +2739,7 @@ export default function QuizzesPage() {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          borderTop: '1px solid rgba(212, 175, 55, 0.15)',
+                          borderTop: '1px solid rgba(198, 164, 92, 0.15)',
                           paddingTop: '1.15rem',
                           marginTop: '0.5rem',
                           flexWrap: 'wrap',
@@ -2887,14 +2887,14 @@ export default function QuizzesPage() {
                     suppressHydrationWarning
                     style={{
                       width: '100%',
-                      background: 'rgba(13, 11, 8, 0.9)',
-                      border: '1px solid rgba(212, 175, 55, 0.45)',
+                      background: 'rgba(18, 16, 12, 0.9)',
+                      border: '1px solid rgba(198, 164, 92, 0.45)',
                       color: 'var(--text-vellum)',
                       padding: '0.55rem 0.85rem',
                       borderRadius: '8px',
                       fontSize: '0.88rem',
                       outline: 'none',
-                      boxShadow: '0 0 10px rgba(212, 175, 55, 0.1)',
+                      boxShadow: '0 0 10px rgba(198, 164, 92, 0.1)',
                       boxSizing: 'border-box',
                     }}
                   />
@@ -2918,8 +2918,8 @@ export default function QuizzesPage() {
                       onChange={(e) => setGenDomain(e.target.value)}
                       style={{
                         width: '100%',
-                        background: 'rgba(13, 11, 8, 0.8)',
-                        border: '1px solid rgba(212, 175, 55, 0.3)',
+                        background: 'rgba(18, 16, 12, 0.8)',
+                        border: '1px solid rgba(198, 164, 92, 0.3)',
                         color: 'var(--text-vellum)',
                         padding: '0.5rem 0.65rem',
                         borderRadius: '6px',
@@ -2968,8 +2968,8 @@ export default function QuizzesPage() {
                             style={{
                               padding: '0.48rem 0.5rem',
                               borderRadius: '6px',
-                              border: `1px solid ${isSel ? 'var(--gold-sacred)' : 'rgba(212, 175, 55, 0.25)'}`,
-                              background: isSel ? 'rgba(212, 175, 55, 0.22)' : 'rgba(13, 11, 8, 0.8)',
+                              border: `1px solid ${isSel ? 'var(--gold-sacred)' : 'rgba(198, 164, 92, 0.25)'}`,
+                              background: isSel ? 'rgba(198, 164, 92, 0.22)' : 'rgba(18, 16, 12, 0.8)',
                               color: isSel ? 'var(--gold-radiance)' : 'var(--text-vellum)',
                               fontWeight: isSel ? 700 : 500,
                               fontSize: '0.82rem',
@@ -3002,8 +3002,8 @@ export default function QuizzesPage() {
                       onChange={(e) => setGenDifficulty(e.target.value as 'beginner' | 'intermediate')}
                       style={{
                         width: '100%',
-                        background: 'rgba(13, 11, 8, 0.8)',
-                        border: '1px solid rgba(212, 175, 55, 0.3)',
+                        background: 'rgba(18, 16, 12, 0.8)',
+                        border: '1px solid rgba(198, 164, 92, 0.3)',
                         color: 'var(--text-vellum)',
                         padding: '0.5rem 0.65rem',
                         borderRadius: '6px',
@@ -3040,9 +3040,9 @@ export default function QuizzesPage() {
                             minWidth: '28px',
                             padding: '0.25rem 0.2rem',
                             borderRadius: '5px',
-                            border: `1px solid ${genCount === num ? 'var(--gold-sacred)' : 'rgba(212, 175, 55, 0.25)'}`,
-                            background: genCount === num ? 'linear-gradient(135deg, rgba(212, 175, 55, 0.3) 0%, rgba(184, 134, 11, 0.2) 100%)' : 'rgba(0,0,0,0.4)',
-                            color: genCount === num ? 'var(--gold-radiance)' : 'var(--text-dust)',
+                            border: `1px solid ${genCount === num ? 'var(--gold-sacred)' : '#3A3020'}`,
+                            background: genCount === num ? 'rgba(198, 164, 92, 0.2)' : 'rgba(0,0,0,0.4)',
+                            color: genCount === num ? 'var(--gold-sacred)' : 'var(--text-dust)',
                             fontWeight: genCount === num ? 700 : 500,
                             fontSize: '0.76rem',
                             cursor: 'pointer',
@@ -3134,7 +3134,7 @@ export default function QuizzesPage() {
                 maxWidth: '420px',
                 width: '100%',
                 background: '#16130B',
-                border: '1.5px solid #D4AF37',
+                border: '1.5px solid #C6A45C',
                 borderRadius: '16px',
                 padding: '1.5rem',
                 boxShadow: '0 18px 50px rgba(0, 0, 0, 0.9)',
@@ -3168,7 +3168,7 @@ export default function QuizzesPage() {
                   onClick={() => setShowExitConfirmModal(false)}
                   style={{
                     background: 'transparent',
-                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    border: '1px solid rgba(198, 164, 92, 0.3)',
                     color: 'var(--text-vellum)',
                     padding: '0.5rem 1rem',
                     borderRadius: '20px',

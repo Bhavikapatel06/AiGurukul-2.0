@@ -71,7 +71,7 @@ const DEFAULT_PERSONAS: PersonaInfo[] = [
     name: 'Sage Vyasa',
     title: 'Chronicler of Epics & Cosmic Observer',
     domain: 'Mahabharata & Puranic Wisdom',
-    color: '#B8860B',
+    color: '#A98743',
     avatarIcon: '📖',
     description:
       'Explores the multi-layered complexity of human destiny, moral dilemmas in grey areas, and the unfolding cycles of time.',
@@ -253,8 +253,8 @@ function SafeMessageContent({
                 gap: '0.25rem',
                 margin: '0 0.25rem',
                 padding: '0.15rem 0.45rem',
-                background: 'rgba(212, 175, 55, 0.18)',
-                border: '1px solid var(--gold-antique, #d4af37)',
+                background: 'rgba(198, 164, 92, 0.18)',
+                border: '1px solid var(--gold-antique, #C6A45C)',
                 borderRadius: '4px',
                 color: 'var(--gold-radiance, #ffd700)',
                 fontSize: '0.82rem',
@@ -631,7 +631,7 @@ export default function WisdomChatPage() {
           >
             ← Sanctum
           </Link>
-          <span style={{ color: 'rgba(212, 175, 55, 0.3)' }}>/</span>
+          <span style={{ color: 'rgba(198, 164, 92, 0.3)' }}>/</span>
           <h1
             style={{
               fontFamily: 'var(--font-serif)',
@@ -683,8 +683,8 @@ export default function WisdomChatPage() {
             suppressHydrationWarning
             onClick={() => setMobileHistoryOpen(!mobileHistoryOpen)}
             style={{
-              background: mobileHistoryOpen ? 'rgba(212, 175, 55, 0.25)' : 'rgba(212, 175, 55, 0.08)',
-              border: '1px solid rgba(212, 175, 55, 0.25)',
+              background: mobileHistoryOpen ? 'rgba(198, 164, 92, 0.25)' : 'rgba(198, 164, 92, 0.08)',
+              border: '1px solid rgba(198, 164, 92, 0.25)',
               color: 'var(--gold-radiance)',
               padding: '0.3rem 0.65rem',
               borderRadius: '6px',
@@ -730,9 +730,9 @@ export default function WisdomChatPage() {
                 borderRadius: '20px',
                 border: isSelected
                   ? `1.5px solid ${p.color}`
-                  : '1px solid rgba(212, 175, 55, 0.2)',
+                  : '1px solid rgba(198, 164, 92, 0.2)',
                 background: isSelected
-                  ? `linear-gradient(135deg, ${p.color}28 0%, rgba(13, 11, 8, 0.95) 100%)`
+                  ? `linear-gradient(135deg, ${p.color}28 0%, rgba(18, 16, 12, 0.95) 100%)`
                   : 'rgba(255, 255, 255, 0.03)',
                 color: isSelected ? 'var(--text-vellum)' : 'var(--text-dust)',
                 cursor: 'pointer',
@@ -758,7 +758,7 @@ export default function WisdomChatPage() {
           className="wisdom-mobile-history-panel"
           style={{
             background: 'var(--surface-wood)',
-            border: '1px solid rgba(212, 175, 55, 0.3)',
+            border: '1px solid rgba(198, 164, 92, 0.3)',
             borderRadius: '8px',
             padding: '0.85rem',
             marginBottom: '0.5rem',
@@ -775,7 +775,7 @@ export default function WisdomChatPage() {
               alignItems: 'center',
               marginBottom: '0.6rem',
               paddingBottom: '0.35rem',
-              borderBottom: '1px solid rgba(212, 175, 55, 0.15)',
+              borderBottom: '1px solid rgba(198, 164, 92, 0.15)',
             }}
           >
             <span
@@ -827,11 +827,11 @@ export default function WisdomChatPage() {
                       padding: '0.5rem 0.65rem',
                       borderRadius: '6px',
                       background: isCurrent
-                        ? 'rgba(212, 175, 55, 0.16)'
-                        : 'rgba(13, 11, 8, 0.5)',
+                        ? 'rgba(198, 164, 92, 0.16)'
+                        : 'rgba(18, 16, 12, 0.5)',
                       border: isCurrent
                         ? '1px solid var(--gold-sacred)'
-                        : '1px solid rgba(212, 175, 55, 0.12)',
+                        : '1px solid rgba(198, 164, 92, 0.12)',
                       color: 'var(--text-vellum)',
                       fontSize: '0.8rem',
                       textAlign: 'left',
@@ -918,9 +918,9 @@ export default function WisdomChatPage() {
                       borderRadius: '8px',
                       border: isSelected
                         ? `2px solid ${p.color}`
-                        : '1px solid rgba(212, 175, 55, 0.15)',
+                        : '1px solid rgba(198, 164, 92, 0.15)',
                       background: isSelected
-                        ? `linear-gradient(135deg, ${p.color}22 0%, rgba(13, 11, 8, 0.85) 100%)`
+                        ? `linear-gradient(135deg, ${p.color}22 0%, rgba(18, 16, 12, 0.85) 100%)`
                         : 'rgba(255, 255, 255, 0.02)',
                       color: isSelected ? 'var(--text-vellum)' : 'var(--text-dust)',
                       cursor: 'pointer',
@@ -938,8 +938,8 @@ export default function WisdomChatPage() {
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: '1.25rem',
-                        background: isSelected ? `${p.color}25` : 'rgba(212, 175, 55, 0.08)',
-                        border: `1px solid ${isSelected ? p.color : 'rgba(212, 175, 55, 0.2)'}`,
+                        background: isSelected ? `${p.color}25` : 'rgba(198, 164, 92, 0.08)',
+                        border: `1px solid ${isSelected ? p.color : 'rgba(198, 164, 92, 0.2)'}`,
                         flexShrink: 0,
                       }}
                     >
@@ -959,7 +959,7 @@ export default function WisdomChatPage() {
             </div>
           </div>
 
-          <hr style={{ border: 'none', borderTop: '1px solid rgba(212, 175, 55, 0.1)' }} />
+          <hr style={{ border: 'none', borderTop: '1px solid rgba(198, 164, 92, 0.1)' }} />
 
           {/* Previous Dialogues */}
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -996,11 +996,11 @@ export default function WisdomChatPage() {
                         padding: '0.6rem 0.75rem',
                         borderRadius: '6px',
                         background: isCurrent
-                          ? 'rgba(212, 175, 55, 0.16)'
-                          : 'rgba(13, 11, 8, 0.4)',
+                          ? 'rgba(198, 164, 92, 0.16)'
+                          : 'rgba(18, 16, 12, 0.4)',
                         border: isCurrent
                           ? '1px solid var(--gold-sacred)'
-                          : '1px solid rgba(212, 175, 55, 0.12)',
+                          : '1px solid rgba(198, 164, 92, 0.12)',
                         color: 'var(--text-vellum)',
                         fontSize: '0.82rem',
                         textAlign: 'left',
@@ -1174,8 +1174,8 @@ export default function WisdomChatPage() {
                       className="wisdom-suggested-btn"
                       style={{
                         padding: '0.55rem 0.85rem',
-                        background: 'rgba(13, 11, 8, 0.6)',
-                        border: '1px solid rgba(212, 175, 55, 0.2)',
+                        background: 'rgba(18, 16, 12, 0.6)',
+                        border: '1px solid rgba(198, 164, 92, 0.2)',
                         borderRadius: '6px',
                         color: 'var(--text-vellum)',
                         fontSize: 'clamp(0.82rem, 1.9vw, 0.88rem)',
@@ -1191,7 +1191,7 @@ export default function WisdomChatPage() {
                         (e.currentTarget.style.borderColor = 'var(--gold-radiance)')
                       }
                       onMouseLeave={(e) =>
-                        (e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.2)')
+                        (e.currentTarget.style.borderColor = 'rgba(198, 164, 92, 0.2)')
                       }
                     >
                       💡 {inq}
@@ -1230,12 +1230,12 @@ export default function WisdomChatPage() {
                   <div
                     className="wisdom-msg-text"
                     style={{
-                      background: isUser ? 'rgba(212, 175, 55, 0.12)' : 'var(--surface-wood)',
+                      background: isUser ? 'rgba(198, 164, 92, 0.12)' : 'var(--surface-wood)',
                       border: isUser
-                        ? '1px solid rgba(212, 175, 55, 0.3)'
-                        : `1px solid rgba(212, 175, 55, 0.15)`,
+                        ? '1px solid rgba(198, 164, 92, 0.3)'
+                        : `1px solid rgba(198, 164, 92, 0.15)`,
                       borderLeft: isUser
-                        ? '1px solid rgba(212, 175, 55, 0.3)'
+                        ? '1px solid rgba(198, 164, 92, 0.3)'
                         : `3px solid ${currentPersonaInfo?.color || 'var(--gold-sacred)'}`,
                       padding: '0.85rem 1.15rem',
                       borderRadius: '8px',
@@ -1275,7 +1275,7 @@ export default function WisdomChatPage() {
                           suppressHydrationWarning
                           onClick={() => setInspectedCitation(c)}
                           style={{
-                            background: 'rgba(212, 175, 55, 0.15)',
+                            background: 'rgba(198, 164, 92, 0.15)',
                             border: '1px solid var(--gold-antique)',
                             color: 'var(--gold-radiance)',
                             padding: '0.2rem 0.5rem',
@@ -1454,7 +1454,7 @@ export default function WisdomChatPage() {
             <div
               style={{
                 padding: '0.85rem 1rem',
-                background: 'rgba(13, 11, 8, 0.6)',
+                background: 'rgba(18, 16, 12, 0.6)',
                 borderRadius: '6px',
                 borderLeft: '3px solid var(--gold-sacred)',
                 marginBottom: '1rem',

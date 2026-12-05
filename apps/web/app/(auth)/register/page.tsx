@@ -147,19 +147,19 @@ export default function RegisterPage() {
               onChange={(e) => setPreferredPersona(e.target.value as WisdomPersona)}
               style={{ cursor: 'pointer' }}
             >
-              <option value="krishna" style={{ background: '#211D12', color: '#EDE8D5' }}>
+              <option value="krishna" style={{ background: '#211D15', color: '#F3EBDD' }}>
                 Lord Krishna – Bhagavad Gita &amp; Dharma
               </option>
-              <option value="chanakya" style={{ background: '#211D12', color: '#EDE8D5' }}>
+              <option value="chanakya" style={{ background: '#211D15', color: '#F3EBDD' }}>
                 Chanakya – Strategic Intellect &amp; Neeti
               </option>
-              <option value="vaidya" style={{ background: '#211D12', color: '#EDE8D5' }}>
+              <option value="vaidya" style={{ background: '#211D15', color: '#F3EBDD' }}>
                 Vaidya – Ayurveda &amp; Holistic Balance
               </option>
-              <option value="vyasa" style={{ background: '#211D12', color: '#EDE8D5' }}>
+              <option value="vyasa" style={{ background: '#211D15', color: '#F3EBDD' }}>
                 Sage Vyasa – Epic Narratives &amp; Mahabharata
               </option>
-              <option value="patanjali" style={{ background: '#211D12', color: '#EDE8D5' }}>
+              <option value="patanjali" style={{ background: '#211D15', color: '#F3EBDD' }}>
                 Patanjali – Yoga Sutras &amp; Mental Mastery
               </option>
             </select>

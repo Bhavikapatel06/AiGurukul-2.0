@@ -35,7 +35,7 @@ interface ShopItem {
 }
 
 const CATEGORIES: { id: GameCategory; name: string; subtitle: string; icon: string; bannerColor: string }[] = [
-  { id: 'ramayana', name: 'RAMAYANA', subtitle: 'The Journey of Rama', icon: '🏹', bannerColor: '#eab308' },
+  { id: 'ramayana', name: 'RAMAYANA', subtitle: 'The Journey of Rama', icon: '🏹', bannerColor: '#C6A45C' },
   { id: 'mahabharata', name: 'MAHABHARATA', subtitle: 'The Great Epic of India', icon: '🦚', bannerColor: '#3b82f6' },
   { id: 'ayurveda', name: 'AYURVEDA', subtitle: 'Ancient science of life', icon: '🌿', bannerColor: '#10b981' },
   { id: 'temples', name: 'DIVINE TEMPLES', subtitle: 'Architectural Wonders', icon: '🕉️', bannerColor: '#a855f7' },
@@ -3159,9 +3159,9 @@ export default function GamificationPage() {
       className="game-page-root"
       style={{
         minHeight: '100vh',
-        background: '#0D0B08',
-        backgroundImage: 'radial-gradient(circle at 50% 20%, rgba(212, 175, 55, 0.08) 0%, transparent 60%)',
-        color: '#EDE8D5',
+        background: '#12100C',
+        backgroundImage: 'radial-gradient(circle at 50% 20%, rgba(198, 164, 92, 0.08) 0%, transparent 60%)',
+        color: '#F3EBDD',
         fontFamily: 'system-ui, -apple-system, sans-serif',
       }}
     >
@@ -3174,9 +3174,9 @@ export default function GamificationPage() {
           position: 'sticky',
           top: 0,
           zIndex: 1000,
-          background: 'rgba(13, 11, 8, 0.96)',
+          background: 'rgba(18, 16, 12, 0.96)',
           backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid rgba(212, 175, 55, 0.35)',
+          borderBottom: '1px solid rgba(198, 164, 92, 0.35)',
           padding: '0.75rem 1.25rem',
           boxShadow: '0 4px 24px rgba(0,0,0,0.7)',
         }}
@@ -3193,8 +3193,8 @@ export default function GamificationPage() {
                 else if (screen === 'categories') window.location.href = '/';
               }}
               style={{
-                background: '#D4AF37',
-                color: '#0D0B08',
+                background: '#C6A45C',
+                color: '#12100C',
                 fontWeight: 700,
                 fontSize: '0.85rem',
                 letterSpacing: '0.05em',
@@ -3219,7 +3219,7 @@ export default function GamificationPage() {
                 fontFamily: 'var(--font-serif, serif)',
                 fontSize: 'clamp(0.95rem, 1.3vw, 1.15rem)',
                 fontWeight: 700,
-                color: '#F2D675',
+                color: '#D8BC7A',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
                 overflow: 'hidden',
@@ -3242,14 +3242,14 @@ export default function GamificationPage() {
               onClick={() => setShowProfileModal(true)}
               title="View your Seeker Saga Progress"
               style={{
-                background: 'rgba(212, 175, 55, 0.15)',
-                border: '1px solid rgba(212, 175, 55, 0.45)',
+                background: 'rgba(198, 164, 92, 0.15)',
+                border: '1px solid rgba(198, 164, 92, 0.45)',
                 padding: '0.35rem 0.85rem',
                 borderRadius: '20px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.45rem',
-                color: '#F2D675',
+                color: '#D8BC7A',
                 cursor: 'pointer',
                 fontSize: '0.82rem',
                 fontWeight: 600,
@@ -3259,8 +3259,8 @@ export default function GamificationPage() {
               <span>{activeUser.displayName || activeUser.email.split('@')[0]}</span>
               <span
                 style={{
-                  background: '#D4AF37',
-                  color: '#0D0B08',
+                  background: '#C6A45C',
+                  color: '#12100C',
                   borderRadius: '10px',
                   padding: '1px 6px',
                   fontSize: '0.72rem',
@@ -3302,9 +3302,9 @@ export default function GamificationPage() {
               onClick={() => setShowTutorial(true)}
               title="How to Play / Rules"
               style={{
-                background: 'rgba(212, 175, 55, 0.12)',
-                border: '1px solid rgba(212, 175, 55, 0.35)',
-                color: '#F2D675',
+                background: 'rgba(198, 164, 92, 0.12)',
+                border: '1px solid rgba(198, 164, 92, 0.35)',
+                color: '#D8BC7A',
                 padding: '0.45rem 0.75rem',
                 borderRadius: '8px',
                 fontSize: '0.85rem',
@@ -3324,7 +3324,7 @@ export default function GamificationPage() {
               style={{
                 background: 'rgba(255, 255, 255, 0.05)',
                 border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: '#EDE8D5',
+                color: '#F3EBDD',
                 padding: '0.45rem 0.65rem',
                 borderRadius: '8px',
                 cursor: 'pointer',
@@ -3336,16 +3336,16 @@ export default function GamificationPage() {
             {/* Coins Pill */}
             <div
               style={{
-                background: 'rgba(212, 175, 55, 0.15)',
-                border: '1px solid #D4AF37',
+                background: 'rgba(198, 164, 92, 0.15)',
+                border: '1px solid #C6A45C',
                 padding: '0.45rem 1rem',
                 borderRadius: '20px',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.5rem',
                 fontWeight: 700,
-                color: '#F2D675',
-                boxShadow: '0 0 12px rgba(212, 175, 55, 0.2)',
+                color: '#D8BC7A',
+                boxShadow: '0 0 12px rgba(198, 164, 92, 0.2)',
               }}
             >
               <span style={{ fontSize: '1.1rem' }}>🪙</span>
@@ -3356,8 +3356,8 @@ export default function GamificationPage() {
             <button
               onClick={() => setScreen('boutique')}
               style={{
-                background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
-                color: '#0D0B08',
+                background: '#C6A45C',
+                color: '#12100C',
                 fontWeight: 700,
                 fontSize: '0.9rem',
                 letterSpacing: '0.04em',
@@ -3368,7 +3368,7 @@ export default function GamificationPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.4rem',
-                boxShadow: '0 2px 10px rgba(212, 175, 55, 0.4)',
+                boxShadow: '0 2px 10px rgba(198, 164, 92, 0.4)',
               }}
             >
               🛍️ SHOP
@@ -3389,8 +3389,8 @@ export default function GamificationPage() {
               }}
               className="game-exit-btn"
               style={{
-                background: '#D4AF37',
-                color: '#0D0B08',
+                background: '#C6A45C',
+                color: '#12100C',
                 fontWeight: 700,
                 fontSize: 'clamp(0.68rem, 2.2vw, 0.76rem)',
                 letterSpacing: '0.03em',
@@ -3414,7 +3414,7 @@ export default function GamificationPage() {
                 fontFamily: 'var(--font-serif, serif)',
                 fontSize: 'clamp(0.68rem, 2.3vw, 0.8rem)',
                 fontWeight: 700,
-                color: '#F2D675',
+                color: '#D8BC7A',
                 letterSpacing: '0.04em',
                 textTransform: 'uppercase',
                 overflow: 'hidden',
@@ -3437,9 +3437,9 @@ export default function GamificationPage() {
               title="How to Play / Rules"
               className="game-rules-btn"
               style={{
-                background: 'rgba(212, 175, 55, 0.16)',
-                border: '1px solid #D4AF37',
-                color: '#F2D675',
+                background: 'rgba(198, 164, 92, 0.16)',
+                border: '1px solid #C6A45C',
+                color: '#D8BC7A',
                 padding: '0.26rem 0.55rem',
                 borderRadius: '6px',
                 fontSize: 'clamp(0.68rem, 2.2vw, 0.76rem)',
@@ -3449,7 +3449,7 @@ export default function GamificationPage() {
                 alignItems: 'center',
                 gap: '0.25rem',
                 whiteSpace: 'nowrap',
-                boxShadow: '0 0 8px rgba(212, 175, 55, 0.25)',
+                boxShadow: '0 0 8px rgba(198, 164, 92, 0.25)',
                 flexShrink: 0,
               }}
             >
@@ -3467,14 +3467,14 @@ export default function GamificationPage() {
                 onClick={() => setShowProfileModal(true)}
                 title="View your Seeker Saga Progress"
                 style={{
-                  background: 'rgba(212, 175, 55, 0.15)',
-                  border: '1px solid rgba(212, 175, 55, 0.45)',
+                  background: 'rgba(198, 164, 92, 0.15)',
+                  border: '1px solid rgba(198, 164, 92, 0.45)',
                   padding: '0.28rem 0.5rem',
                   borderRadius: '16px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.3rem',
-                  color: '#F2D675',
+                  color: '#D8BC7A',
                   cursor: 'pointer',
                   fontSize: '0.72rem',
                   fontWeight: 600,
@@ -3484,8 +3484,8 @@ export default function GamificationPage() {
                 <span>🧘</span>
                 <span
                   style={{
-                    background: '#D4AF37',
-                    color: '#0D0B08',
+                    background: '#C6A45C',
+                    color: '#12100C',
                     borderRadius: '10px',
                     padding: '1px 5px',
                     fontSize: '0.68rem',
@@ -3534,7 +3534,7 @@ export default function GamificationPage() {
                 style={{
                   background: 'rgba(255, 255, 255, 0.05)',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#EDE8D5',
+                  color: '#F3EBDD',
                   padding: '0.28rem 0.45rem',
                   borderRadius: '6px',
                   cursor: 'pointer',
@@ -3550,17 +3550,17 @@ export default function GamificationPage() {
               {/* Coins Pill */}
               <div
                 style={{
-                  background: 'rgba(212, 175, 55, 0.15)',
-                  border: '1px solid #D4AF37',
+                  background: 'rgba(198, 164, 92, 0.15)',
+                  border: '1px solid #C6A45C',
                   padding: '0.28rem 0.55rem',
                   borderRadius: '16px',
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.3rem',
                   fontWeight: 700,
-                  color: '#F2D675',
+                  color: '#D8BC7A',
                   fontSize: '0.75rem',
-                  boxShadow: '0 0 10px rgba(212, 175, 55, 0.2)',
+                  boxShadow: '0 0 10px rgba(198, 164, 92, 0.2)',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -3572,8 +3572,8 @@ export default function GamificationPage() {
               <button
                 onClick={() => setScreen('boutique')}
                 style={{
-                  background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
-                  color: '#0D0B08',
+                  background: '#C6A45C',
+                  color: '#12100C',
                   fontWeight: 700,
                   fontSize: '0.74rem',
                   letterSpacing: '0.03em',
@@ -3584,7 +3584,7 @@ export default function GamificationPage() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.2rem',
-                  boxShadow: '0 2px 8px rgba(212, 175, 55, 0.35)',
+                  boxShadow: '0 2px 8px rgba(198, 164, 92, 0.35)',
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -3627,11 +3627,11 @@ export default function GamificationPage() {
               flexDirection: 'column',
               overflow: 'hidden',
               background: '#16130B',
-              border: '2px solid #D4AF37',
+              border: '2px solid #C6A45C',
               borderRadius: '20px',
               padding: '1.25rem 1.35rem',
               boxShadow: '0 20px 60px rgba(0,0,0,0.9)',
-              color: '#EDE8D5',
+              color: '#F3EBDD',
             }}
             onClick={(e) => e.stopPropagation()}
           >
@@ -3639,10 +3639,10 @@ export default function GamificationPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
                 <span style={{ fontSize: '1.65rem', flexShrink: 0 }}>🧘</span>
                 <div style={{ minWidth: 0 }}>
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-serif, serif)', color: '#F2D675', fontSize: '1.2rem', lineHeight: 1.25, wordBreak: 'break-word' }}>
+                  <h3 style={{ margin: 0, fontFamily: 'var(--font-serif, serif)', color: '#D8BC7A', fontSize: '1.2rem', lineHeight: 1.25, wordBreak: 'break-word' }}>
                     {activeUser.displayName || activeUser.email}
                   </h3>
-                  <span style={{ display: 'block', fontSize: '0.74rem', color: '#9A9078', wordBreak: 'break-word' }}>
+                  <span style={{ display: 'block', fontSize: '0.74rem', color: '#A9A092', wordBreak: 'break-word' }}>
                     Seeker ID: {activeUser.id} • {activeUser.email}
                   </span>
                 </div>
@@ -3654,7 +3654,7 @@ export default function GamificationPage() {
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#9A9078',
+                  color: '#A9A092',
                   fontSize: '1.35rem',
                   lineHeight: 1,
                   padding: '0.2rem 0.35rem',
@@ -3677,29 +3677,29 @@ export default function GamificationPage() {
               >
                 <div
                   style={{
-                    background: 'rgba(212, 175, 55, 0.1)',
-                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    background: 'rgba(198, 164, 92, 0.1)',
+                    border: '1px solid rgba(198, 164, 92, 0.3)',
                     borderRadius: '12px',
                     padding: '0.7rem 0.85rem',
                     textAlign: 'center',
                   }}
                 >
-                  <div style={{ fontSize: '0.72rem', color: '#9A9078', textTransform: 'uppercase' }}>Total Solved</div>
-                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#F2D675' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#A9A092', textTransform: 'uppercase' }}>Total Solved</div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#D8BC7A' }}>
                     {completedLevels.length} / 100
                   </div>
                 </div>
                 <div
                   style={{
-                    background: 'rgba(212, 175, 55, 0.1)',
-                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    background: 'rgba(198, 164, 92, 0.1)',
+                    border: '1px solid rgba(198, 164, 92, 0.3)',
                     borderRadius: '12px',
                     padding: '0.7rem 0.85rem',
                     textAlign: 'center',
                   }}
                 >
-                  <div style={{ fontSize: '0.72rem', color: '#9A9078', textTransform: 'uppercase' }}>Divine Vault</div>
-                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#F2D675' }}>
+                  <div style={{ fontSize: '0.72rem', color: '#A9A092', textTransform: 'uppercase' }}>Divine Vault</div>
+                  <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#D8BC7A' }}>
                     🪙 {coins}
                   </div>
                 </div>
@@ -3708,7 +3708,7 @@ export default function GamificationPage() {
               <h4
                 style={{
                   fontFamily: 'var(--font-serif, serif)',
-                  color: '#D4AF37',
+                  color: '#C6A45C',
                   fontSize: '0.92rem',
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
@@ -3734,10 +3734,10 @@ export default function GamificationPage() {
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem', fontSize: '0.82rem' }}>
-                        <span style={{ fontWeight: 600, color: '#EDE8D5' }}>
+                        <span style={{ fontWeight: 600, color: '#F3EBDD' }}>
                           {cat.icon} {cat.name}
                         </span>
-                        <span style={{ color: '#F2D675', whiteSpace: 'nowrap' }}>
+                        <span style={{ color: '#D8BC7A', whiteSpace: 'nowrap' }}>
                           {count}/20 Solved ({unlocked} Unlocked)
                         </span>
                       </div>
@@ -3746,7 +3746,7 @@ export default function GamificationPage() {
                           style={{
                             width: `${pct}%`,
                             height: '100%',
-                            background: 'linear-gradient(90deg, #D4AF37, #10B981)',
+                            background: 'linear-gradient(90deg, #C6A45C, #10B981)',
                             borderRadius: '3px',
                             transition: 'width 0.4s ease',
                           }}
@@ -3769,8 +3769,8 @@ export default function GamificationPage() {
             top: '4.8rem',
             right: '1.5rem',
             zIndex: 9999,
-            background: 'rgba(212, 175, 55, 0.95)',
-            color: '#0D0B08',
+            background: 'rgba(198, 164, 92, 0.95)',
+            color: '#12100C',
             fontWeight: 700,
             padding: '0.8rem 1.4rem',
             borderRadius: '8px',
@@ -3792,12 +3792,12 @@ export default function GamificationPage() {
             <div
               style={{
                 display: 'inline-block',
-                background: 'rgba(212, 175, 55, 0.12)',
-                border: '1px solid rgba(212, 175, 55, 0.3)',
+                background: 'rgba(198, 164, 92, 0.12)',
+                border: '1px solid rgba(198, 164, 92, 0.3)',
                 padding: '0.35rem 1.1rem',
                 borderRadius: '20px',
                 fontSize: '0.85rem',
-                color: '#F2D675',
+                color: '#D8BC7A',
                 marginBottom: '0.85rem',
               }}
             >
@@ -3807,14 +3807,14 @@ export default function GamificationPage() {
               style={{
                 fontFamily: 'var(--font-serif, serif)',
                 fontSize: 'clamp(1.75rem, 5vw, 2.5rem)',
-                color: '#D4AF37',
+                color: '#C6A45C',
                 letterSpacing: '0.04em',
                 marginBottom: '0.5rem',
               }}
             >
               Choose Your Sacred Chronicle
             </h1>
-            <p style={{ color: '#9A9078', fontSize: '1.05rem', maxWidth: '640px', margin: '0 auto' }}>
+            <p style={{ color: '#A9A092', fontSize: '1.05rem', maxWidth: '640px', margin: '0 auto' }}>
               Embark on a multi-level sliding jigsaw odyssey through ancient epics, ayurvedic healing, and architectural wonders.
             </p>
           </div>
@@ -3840,7 +3840,7 @@ export default function GamificationPage() {
                   }}
                   style={{
                     background: 'rgba(25, 22, 15, 0.9)',
-                    border: '1px solid rgba(212, 175, 55, 0.3)',
+                    border: '1px solid rgba(198, 164, 92, 0.3)',
                     borderRadius: '16px',
                     padding: '2.5rem 1.5rem',
                     textAlign: 'center',
@@ -3850,12 +3850,12 @@ export default function GamificationPage() {
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.transform = 'translateY(-6px)';
-                    e.currentTarget.style.borderColor = '#D4AF37';
-                    e.currentTarget.style.boxShadow = '0 12px 36px rgba(212, 175, 55, 0.25)';
+                    e.currentTarget.style.borderColor = '#C6A45C';
+                    e.currentTarget.style.boxShadow = '0 12px 36px rgba(198, 164, 92, 0.25)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'none';
-                    e.currentTarget.style.borderColor = 'rgba(212, 175, 55, 0.3)';
+                    e.currentTarget.style.borderColor = 'rgba(198, 164, 92, 0.3)';
                     e.currentTarget.style.boxShadow = '0 8px 32px rgba(0,0,0,0.5)';
                   }}
                 >
@@ -3864,20 +3864,20 @@ export default function GamificationPage() {
                     style={{
                       fontFamily: 'var(--font-serif, serif)',
                       fontSize: '1.45rem',
-                      color: '#F2D675',
+                      color: '#D8BC7A',
                       letterSpacing: '0.05em',
                       marginBottom: '0.4rem',
                     }}
                   >
                     {cat.name}
                   </h3>
-                  <p style={{ color: '#9A9078', fontSize: '0.9rem', marginBottom: '1.1rem' }}>
+                  <p style={{ color: '#A9A092', fontSize: '0.9rem', marginBottom: '1.1rem' }}>
                     {cat.subtitle}
                   </p>
 
                   {/* Progress Bar */}
                   <div style={{ width: '85%', margin: '0 auto 0.85rem', background: 'rgba(0,0,0,0.6)', height: '6px', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #D4AF37, #10B981)', borderRadius: '3px' }} />
+                    <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #C6A45C, #10B981)', borderRadius: '3px' }} />
                   </div>
 
                   <div
@@ -3885,16 +3885,16 @@ export default function GamificationPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.4rem',
-                      background: 'rgba(212, 175, 55, 0.12)',
-                      border: '1px solid rgba(212, 175, 55, 0.25)',
+                      background: 'rgba(198, 164, 92, 0.12)',
+                      border: '1px solid rgba(198, 164, 92, 0.25)',
                       padding: '0.35rem 0.85rem',
                       borderRadius: '20px',
                       fontSize: '0.8rem',
-                      color: '#EDE8D5',
+                      color: '#F3EBDD',
                     }}
                   >
                     <span>⚡ L{activeLvl} / 20</span>
-                    <span style={{ color: '#D4AF37' }}>•</span>
+                    <span style={{ color: '#C6A45C' }}>•</span>
                     <span style={{ color: '#A7F3D0' }}>{solvedCount} Solved</span>
                   </div>
                 </div>
@@ -3926,7 +3926,7 @@ export default function GamificationPage() {
               style={{
                 fontFamily: 'var(--font-serif, serif)',
                 fontSize: 'clamp(1.2rem, 3.5vw, 1.85rem)',
-                color: '#D4AF37',
+                color: '#C6A45C',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
                 display: 'block',
@@ -3935,18 +3935,18 @@ export default function GamificationPage() {
             >
               {activeCategoryData.icon} {activeCategoryData.name} SAGA MAP
             </span>
-            <p style={{ color: '#9A9078', fontSize: '0.82rem', marginTop: '0.35rem', lineHeight: 1.4 }}>
-              Seeker <strong style={{ color: '#EDE8D5' }}>{activeUser.displayName || activeUser.email}</strong>: {completedLevels.filter((k) => k.startsWith(`${selectedCategory}-`)).length} of 20 Challenges Mastered
+            <p style={{ color: '#A9A092', fontSize: '0.82rem', marginTop: '0.35rem', lineHeight: 1.4 }}>
+              Seeker <strong style={{ color: '#F3EBDD' }}>{activeUser.displayName || activeUser.email}</strong>: {completedLevels.filter((k) => k.startsWith(`${selectedCategory}-`)).length} of 20 Challenges Mastered
             </p>
 
             {/* View Mode Toggle (Map vs Grid) */}
-            <div style={{ marginTop: '0.75rem', display: 'inline-flex', background: 'rgba(212, 175, 55, 0.12)', padding: '3px', borderRadius: '10px', border: '1px solid rgba(212, 175, 55, 0.3)', gap: '4px' }}>
+            <div style={{ marginTop: '0.75rem', display: 'inline-flex', background: 'rgba(198, 164, 92, 0.12)', padding: '3px', borderRadius: '10px', border: '1px solid rgba(198, 164, 92, 0.3)', gap: '4px' }}>
               <button
                 type="button"
                 onClick={() => setSagaViewMode('map')}
                 style={{
-                  background: sagaViewMode === 'map' ? 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)' : 'transparent',
-                  color: sagaViewMode === 'map' ? '#0D0B08' : '#EDE8D5',
+                  background: sagaViewMode === 'map' ? '#C6A45C' : 'transparent',
+                  color: sagaViewMode === 'map' ? '#12100C' : '#F3EBDD',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '6px 14px',
@@ -3963,8 +3963,8 @@ export default function GamificationPage() {
                 type="button"
                 onClick={() => setSagaViewMode('grid')}
                 style={{
-                  background: sagaViewMode === 'grid' ? 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)' : 'transparent',
-                  color: sagaViewMode === 'grid' ? '#0D0B08' : '#EDE8D5',
+                  background: sagaViewMode === 'grid' ? '#C6A45C' : 'transparent',
+                  color: sagaViewMode === 'grid' ? '#12100C' : '#F3EBDD',
                   border: 'none',
                   borderRadius: '8px',
                   padding: '6px 14px',
@@ -3980,7 +3980,7 @@ export default function GamificationPage() {
             </div>
 
             {sagaViewMode === 'map' && (
-              <div style={{ marginTop: '0.6rem', color: '#9A9078', fontSize: '0.75rem' }}>
+              <div style={{ marginTop: '0.6rem', color: '#A9A092', fontSize: '0.75rem' }}>
                 <span className="saga-map-desktop-container">
                   ✨ Click any unlocked quest along the sacred path to challenge the trial
                 </span>
@@ -4021,9 +4021,9 @@ export default function GamificationPage() {
                   >
                     <defs>
                       <linearGradient id="goldGradientDesktop" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#F2D675" />
-                        <stop offset="50%" stopColor="#D4AF37" />
-                        <stop offset="100%" stopColor="#B8860B" />
+                        <stop offset="0%" stopColor="#D8BC7A" />
+                        <stop offset="50%" stopColor="#C6A45C" />
+                        <stop offset="100%" stopColor="#A98743" />
                       </linearGradient>
                       <filter id="goldGlowDesktop" x="-20%" y="-20%" width="140%" height="140%">
                         <feGaussianBlur stdDeviation="4" result="blur" />
@@ -4037,7 +4037,7 @@ export default function GamificationPage() {
                     {/* Under-glow ambient trail */}
                     <path
                       d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
-                      stroke="#D4AF37"
+                      stroke="#C6A45C"
                       strokeWidth="10"
                       fill="none"
                       opacity="0.14"
@@ -4047,7 +4047,7 @@ export default function GamificationPage() {
                     {/* Golden dashed highway path */}
                     <path
                       d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
-                      stroke="#D4AF37"
+                      stroke="#C6A45C"
                       strokeWidth="4"
                       fill="none"
                       strokeDasharray="10 8"
@@ -4129,7 +4129,7 @@ export default function GamificationPage() {
                               height: isCurrent ? '58px' : '48px',
                               borderRadius: '50%',
                               background: isCompleted
-                                ? 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)'
+                                ? '#C6A45C'
                                 : isCurrent
                                 ? '#1A160E'
                                 : 'rgba(25, 22, 15, 0.95)',
@@ -4137,13 +4137,13 @@ export default function GamificationPage() {
                                 ? '3px solid #FFF'
                                 : isCompleted
                                 ? '2px solid #FFF'
-                                : '2px solid rgba(212, 175, 55, 0.3)',
+                                : '2px solid rgba(198, 164, 92, 0.3)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               margin: '0 auto',
                               boxShadow: isCurrent
-                                ? '0 0 24px rgba(242, 214, 117, 0.8), 0 0 45px rgba(212, 175, 55, 0.4)'
+                                ? '0 0 24px rgba(216, 188, 122, 0.8), 0 0 45px rgba(198, 164, 92, 0.4)'
                                 : '0 4px 16px rgba(0,0,0,0.8)',
                               opacity: isLocked ? 0.38 : 1,
                               filter: isLocked ? 'grayscale(1)' : 'none',
@@ -4155,7 +4155,7 @@ export default function GamificationPage() {
                                 fontFamily: 'var(--font-serif, serif)',
                                 fontSize: isCurrent ? '1.3rem' : '1.05rem',
                                 fontWeight: 800,
-                                color: isCompleted ? '#0D0B08' : isCurrent ? '#F2D675' : '#9A9078',
+                                color: isCompleted ? '#12100C' : isCurrent ? '#D8BC7A' : '#A9A092',
                               }}
                             >
                               {isCompleted ? '✓' : isLocked ? '🔒' : lvlNum}
@@ -4168,12 +4168,12 @@ export default function GamificationPage() {
                               marginTop: '0.4rem',
                               fontSize: '0.72rem',
                               fontWeight: 700,
-                              color: isCurrent ? '#F2D675' : isCompleted ? '#D4AF37' : '#9A9078',
+                              color: isCurrent ? '#D8BC7A' : isCompleted ? '#C6A45C' : '#A9A092',
                               background: 'rgba(0,0,0,0.75)',
                               padding: '2px 8px',
                               borderRadius: '4px',
                               whiteSpace: 'nowrap',
-                              border: isCurrent ? '1px solid rgba(212,175,55,0.45)' : 'none',
+                              border: isCurrent ? '1px solid rgba(198, 164, 92,0.45)' : 'none',
                             }}
                           >
                             L{lvlNum}
@@ -4196,15 +4196,15 @@ export default function GamificationPage() {
                     marginBottom: '1rem',
                     padding: '0.6rem 0.85rem',
                     borderRadius: '12px',
-                    background: 'linear-gradient(180deg, rgba(212, 175, 55, 0.16) 0%, rgba(13, 11, 8, 0.5) 100%)',
-                    border: '1px solid rgba(212, 175, 55, 0.35)',
+                    background: 'linear-gradient(180deg, rgba(198, 164, 92, 0.16) 0%, rgba(18, 16, 12, 0.5) 100%)',
+                    border: '1px solid rgba(198, 164, 92, 0.35)',
                     boxShadow: '0 4px 16px rgba(0,0,0,0.5)',
                   }}
                 >
-                  <div style={{ fontSize: '0.72rem', letterSpacing: '0.08em', color: '#D4AF37', fontWeight: 800 }}>
+                  <div style={{ fontSize: '0.72rem', letterSpacing: '0.08em', color: '#C6A45C', fontWeight: 800 }}>
                     🪷 AYODHYA • THE JOURNEY BEGINS
                   </div>
-                  <div style={{ fontSize: '0.64rem', color: '#9A9078', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.64rem', color: '#A9A092', marginTop: '2px' }}>
                     Conquer each sacred quest in order to reveal the divine epic
                   </div>
                 </div>
@@ -4233,9 +4233,9 @@ export default function GamificationPage() {
                   >
                     <defs>
                       <linearGradient id="goldGradientMobile" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#F2D675" />
-                        <stop offset="50%" stopColor="#D4AF37" />
-                        <stop offset="100%" stopColor="#B8860B" />
+                        <stop offset="0%" stopColor="#D8BC7A" />
+                        <stop offset="50%" stopColor="#C6A45C" />
+                        <stop offset="100%" stopColor="#A98743" />
                       </linearGradient>
                       <filter id="goldGlowMobile" x="-20%" y="-20%" width="140%" height="140%">
                         <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -4249,7 +4249,7 @@ export default function GamificationPage() {
                     {/* Outer glow trail */}
                     <path
                       d={getMobileBezierPath(MOBILE_MAP_POINTS)}
-                      stroke="#D4AF37"
+                      stroke="#C6A45C"
                       strokeWidth="10"
                       fill="none"
                       opacity="0.16"
@@ -4259,7 +4259,7 @@ export default function GamificationPage() {
                     {/* Base golden dashed path */}
                     <path
                       d={getMobileBezierPath(MOBILE_MAP_POINTS)}
-                      stroke="#D4AF37"
+                      stroke="#C6A45C"
                       strokeWidth="4"
                       fill="none"
                       strokeDasharray="8 6"
@@ -4334,7 +4334,7 @@ export default function GamificationPage() {
                               height: isCurrent ? '48px' : '42px',
                               borderRadius: '50%',
                               background: isCompleted
-                                ? 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)'
+                                ? '#C6A45C'
                                 : isCurrent
                                 ? '#1A160E'
                                 : 'rgba(25, 22, 15, 0.95)',
@@ -4342,12 +4342,12 @@ export default function GamificationPage() {
                                 ? '2.5px solid #FFF'
                                 : isCompleted
                                 ? '2px solid #FFF'
-                                : '2px solid rgba(212, 175, 55, 0.3)',
+                                : '2px solid rgba(198, 164, 92, 0.3)',
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
                               boxShadow: isCurrent
-                                ? '0 0 16px rgba(242, 214, 117, 0.8), 0 0 30px rgba(212, 175, 55, 0.4)'
+                                ? '0 0 16px rgba(216, 188, 122, 0.8), 0 0 30px rgba(198, 164, 92, 0.4)'
                                 : '0 3px 12px rgba(0,0,0,0.8)',
                               opacity: isLocked ? 0.4 : 1,
                               filter: isLocked ? 'grayscale(1)' : 'none',
@@ -4359,7 +4359,7 @@ export default function GamificationPage() {
                                 fontFamily: 'var(--font-serif, serif)',
                                 fontSize: isCurrent ? '1.15rem' : '0.98rem',
                                 fontWeight: 800,
-                                color: isCompleted ? '#0D0B08' : isCurrent ? '#F2D675' : '#9A9078',
+                                color: isCompleted ? '#12100C' : isCurrent ? '#D8BC7A' : '#A9A092',
                               }}
                             >
                               {isCompleted ? '✓' : isLocked ? '🔒' : lvlNum}
@@ -4370,8 +4370,8 @@ export default function GamificationPage() {
                           <div
                             style={{
                               marginTop: '3px',
-                              background: isCurrent ? 'rgba(212, 175, 55, 0.25)' : 'rgba(13, 11, 8, 0.85)',
-                              border: isCurrent ? '1px solid #F2D675' : '1px solid rgba(212, 175, 55, 0.22)',
+                              background: isCurrent ? 'rgba(198, 164, 92, 0.25)' : 'rgba(18, 16, 12, 0.85)',
+                              border: isCurrent ? '1px solid #D8BC7A' : '1px solid rgba(198, 164, 92, 0.22)',
                               borderRadius: '10px',
                               padding: '2px 8px',
                               boxShadow: '0 2px 8px rgba(0,0,0,0.7)',
@@ -4382,7 +4382,7 @@ export default function GamificationPage() {
                               style={{
                                 fontSize: '0.64rem',
                                 fontWeight: 800,
-                                color: isCurrent ? '#F2D675' : isCompleted ? '#D4AF37' : '#9A9078',
+                                color: isCurrent ? '#D8BC7A' : isCompleted ? '#C6A45C' : '#A9A092',
                                 letterSpacing: '0.03em',
                                 whiteSpace: 'nowrap',
                               }}
@@ -4405,9 +4405,9 @@ export default function GamificationPage() {
                     borderRadius: '12px',
                     background:
                       completedLevels.filter((k) => k.startsWith(`${selectedCategory}-`)).length === 20
-                        ? 'linear-gradient(135deg, rgba(212, 175, 55, 0.3) 0%, rgba(16, 185, 129, 0.2) 100%)'
+                        ? 'linear-gradient(135deg, rgba(198, 164, 92, 0.3) 0%, rgba(16, 185, 129, 0.2) 100%)'
                         : 'rgba(21, 18, 12, 0.85)',
-                    border: '1px solid rgba(212, 175, 55, 0.35)',
+                    border: '1px solid rgba(198, 164, 92, 0.35)',
                     boxShadow: '0 6px 20px rgba(0,0,0,0.7)',
                   }}
                 >
@@ -4417,13 +4417,13 @@ export default function GamificationPage() {
                       fontFamily: 'var(--font-serif, serif)',
                       fontSize: '0.85rem',
                       fontWeight: 700,
-                      color: '#F2D675',
+                      color: '#D8BC7A',
                       letterSpacing: '0.06em',
                     }}
                   >
                     RAMA RAJYA • SAGA CONQUERED
                   </div>
-                  <div style={{ fontSize: '0.65rem', color: '#9A9078', marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.65rem', color: '#A9A092', marginTop: '2px' }}>
                     Conquer all 20 sacred trials to achieve supreme chronicle mastery
                   </div>
                 </div>
@@ -4466,15 +4466,15 @@ export default function GamificationPage() {
                     }}
                     style={{
                       background: isCurrent
-                        ? 'linear-gradient(145deg, rgba(212, 175, 55, 0.22) 0%, rgba(25, 22, 15, 0.95) 100%)'
+                        ? 'linear-gradient(145deg, rgba(198, 164, 92, 0.22) 0%, rgba(25, 22, 15, 0.95) 100%)'
                         : isCompleted
-                        ? 'rgba(212, 175, 55, 0.08)'
+                        ? 'rgba(198, 164, 92, 0.08)'
                         : 'rgba(25, 22, 15, 0.75)',
                       border: isCurrent
-                        ? '2px solid #F2D675'
+                        ? '2px solid #D8BC7A'
                         : isCompleted
                         ? '1px solid #10B981'
-                        : '1px solid rgba(212, 175, 55, 0.2)',
+                        : '1px solid rgba(198, 164, 92, 0.2)',
                       borderRadius: '12px',
                       padding: '1rem 0.75rem',
                       textAlign: 'center',
@@ -4482,7 +4482,7 @@ export default function GamificationPage() {
                       opacity: isLocked ? 0.45 : 1,
                       filter: isLocked ? 'grayscale(0.8)' : 'none',
                       transition: 'all 0.2s ease',
-                      boxShadow: isCurrent ? '0 0 16px rgba(212, 175, 55, 0.3)' : 'none',
+                      boxShadow: isCurrent ? '0 0 16px rgba(198, 164, 92, 0.3)' : 'none',
                     }}
                   >
                     <div
@@ -4490,8 +4490,8 @@ export default function GamificationPage() {
                         width: '42px',
                         height: '42px',
                         borderRadius: '50%',
-                        background: isCompleted ? '#10B981' : isCurrent ? '#D4AF37' : 'rgba(0,0,0,0.5)',
-                        color: isCompleted || isCurrent ? '#0D0B08' : '#9A9078',
+                        background: isCompleted ? '#10B981' : isCurrent ? '#C6A45C' : 'rgba(0,0,0,0.5)',
+                        color: isCompleted || isCurrent ? '#12100C' : '#A9A092',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -4502,7 +4502,7 @@ export default function GamificationPage() {
                     >
                       {isCompleted ? '✓' : isLocked ? '🔒' : lvlNum}
                     </div>
-                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: isCurrent ? '#F2D675' : '#EDE8D5' }}>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: isCurrent ? '#D8BC7A' : '#F3EBDD' }}>
                       L{lvlNum}
                     </div>
                   </div>
@@ -4531,19 +4531,19 @@ export default function GamificationPage() {
               background: 'rgba(25, 22, 15, 0.85)',
               padding: '0.75rem 1.25rem',
               borderRadius: '10px',
-              border: '1px solid rgba(212, 175, 55, 0.25)',
+              border: '1px solid rgba(198, 164, 92, 0.25)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', minWidth: 0 }}>
-              <span style={{ fontSize: '0.8rem', color: '#9A9078', textTransform: 'uppercase' }}>Target Persona: </span>
-              <span style={{ fontWeight: 700, color: '#F2D675' }}>{activeLevelData.title}</span>
+              <span style={{ fontSize: '0.8rem', color: '#A9A092', textTransform: 'uppercase' }}>Target Persona: </span>
+              <span style={{ fontWeight: 700, color: '#D8BC7A' }}>{activeLevelData.title}</span>
               <span
                 style={{
                   fontSize: '0.72rem',
                   fontWeight: 700,
-                  color: '#F2D675',
-                  background: 'rgba(212, 175, 55, 0.14)',
-                  border: '1px solid rgba(212, 175, 55, 0.35)',
+                  color: '#D8BC7A',
+                  background: 'rgba(198, 164, 92, 0.14)',
+                  border: '1px solid rgba(198, 164, 92, 0.35)',
                   borderRadius: '999px',
                   padding: '0.15rem 0.55rem',
                 }}
@@ -4561,7 +4561,7 @@ export default function GamificationPage() {
                 style={{
                   background: swapMode ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255, 255, 255, 0.05)',
                   border: swapMode ? '1px solid #10B981' : '1px solid rgba(255, 255, 255, 0.15)',
-                  color: swapMode ? '#34D399' : '#EDE8D5',
+                  color: swapMode ? '#34D399' : '#F3EBDD',
                   padding: '0.35rem 0.75rem',
                   borderRadius: '6px',
                   fontSize: '0.78rem',
@@ -4582,7 +4582,7 @@ export default function GamificationPage() {
                 style={{
                   background: 'rgba(255, 255, 255, 0.05)',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#EDE8D5',
+                  color: '#F3EBDD',
                   padding: '0.35rem 0.75rem',
                   borderRadius: '6px',
                   fontSize: '0.78rem',
@@ -4622,8 +4622,8 @@ export default function GamificationPage() {
                 background: '#1A160E',
                 padding: '6px',
                 borderRadius: '12px',
-                border: '3px solid #D4AF37',
-                boxShadow: '0 0 45px rgba(0,0,0,0.9), 0 0 20px rgba(212, 175, 55, 0.25)',
+                border: '3px solid #C6A45C',
+                boxShadow: '0 0 45px rgba(0,0,0,0.9), 0 0 20px rgba(198, 164, 92, 0.25)',
                 maxWidth: '100%',
                 boxSizing: 'border-box',
                 touchAction: 'manipulation',
@@ -4636,14 +4636,14 @@ export default function GamificationPage() {
                     position: 'absolute',
                     inset: 0,
                     zIndex: 10,
-                    background: 'rgba(13, 11, 8, 0.88)',
+                    background: 'rgba(18, 16, 12, 0.88)',
                     borderRadius: '10px',
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
                     gap: '0.6rem',
-                    color: '#F2D675',
+                    color: '#D8BC7A',
                     fontSize: '0.88rem',
                     fontWeight: 600,
                     letterSpacing: '0.03em',
@@ -4654,8 +4654,8 @@ export default function GamificationPage() {
                       width: '30px',
                       height: '30px',
                       borderRadius: '50%',
-                      border: '2.5px solid rgba(212, 175, 55, 0.25)',
-                      borderTopColor: '#F2D675',
+                      border: '2.5px solid rgba(198, 164, 92, 0.25)',
+                      borderTopColor: '#D8BC7A',
                       animation: 'spin 0.8s linear infinite',
                     }}
                   />
@@ -4678,8 +4678,8 @@ export default function GamificationPage() {
                         width: '100%',
                         height: '100%',
                         aspectRatio: '1 / 1',
-                        background: '#0D0B08',
-                        border: '2px dashed rgba(212, 175, 55, 0.3)',
+                        background: '#12100C',
+                        border: '2px dashed rgba(198, 164, 92, 0.3)',
                         borderRadius: '6px',
                         cursor: 'pointer',
                         touchAction: 'manipulation',
@@ -4704,7 +4704,7 @@ export default function GamificationPage() {
                       width: '100%',
                       height: '100%',
                       aspectRatio: '1 / 1',
-                      backgroundColor: '#1E1911',
+                      backgroundColor: '#211D15',
                       backgroundImage: `url("${encodedBgUrl}")`,
                       backgroundSize: `${renderGridSize * 100}% ${renderGridSize * 100}%`,
                       backgroundPosition: `${bgX} ${bgY}`,
@@ -4753,7 +4753,7 @@ export default function GamificationPage() {
             className="game-hints-card"
             style={{
               background: 'rgba(25, 22, 15, 0.95)',
-              border: '1px solid rgba(212, 175, 55, 0.3)',
+              border: '1px solid rgba(198, 164, 92, 0.3)',
               borderRadius: '10px',
               padding: '1.25rem 1.5rem',
               marginBottom: '2rem',
@@ -4762,7 +4762,7 @@ export default function GamificationPage() {
           >
             <div
               style={{
-                color: '#F2D675',
+                color: '#D8BC7A',
                 fontWeight: 700,
                 fontSize: '0.95rem',
                 display: 'flex',
@@ -4775,7 +4775,7 @@ export default function GamificationPage() {
             </div>
 
             {revealedHints.length === 0 ? (
-              <p style={{ color: '#9A9078', fontStyle: 'italic', fontSize: '0.85rem', margin: 0 }}>
+              <p style={{ color: '#A9A092', fontStyle: 'italic', fontSize: '0.85rem', margin: 0 }}>
                 Slide a puzzle piece into its correct position to unveil divine wisdom and shastric clues...
               </p>
             ) : (
@@ -4784,16 +4784,16 @@ export default function GamificationPage() {
                   <div
                     key={hint.index}
                     style={{
-                      background: 'rgba(212, 175, 55, 0.08)',
-                      borderLeft: '3px solid #D4AF37',
+                      background: 'rgba(198, 164, 92, 0.08)',
+                      borderLeft: '3px solid #C6A45C',
                       padding: '0.55rem 0.85rem',
                       borderRadius: '0 6px 6px 0',
                       fontSize: '0.88rem',
-                      color: '#EDE8D5',
+                      color: '#F3EBDD',
                       lineHeight: 1.45,
                     }}
                   >
-                    <strong style={{ color: '#F2D675', marginRight: '0.4rem' }}>
+                    <strong style={{ color: '#D8BC7A', marginRight: '0.4rem' }}>
                       🪷 Hint:
                     </strong>
                     {hint.text}
@@ -4808,7 +4808,7 @@ export default function GamificationPage() {
             className="game-guess-card"
             style={{
               background: 'rgba(25, 22, 15, 0.95)',
-              border: '1px solid rgba(212, 175, 55, 0.35)',
+              border: '1px solid rgba(198, 164, 92, 0.35)',
               borderRadius: '12px',
               padding: '1.8rem',
               textAlign: 'center',
@@ -4819,15 +4819,15 @@ export default function GamificationPage() {
               style={{
                 fontFamily: 'var(--font-serif, serif)',
                 fontSize: '1.35rem',
-                color: '#F2D675',
+                color: '#D8BC7A',
                 letterSpacing: '0.04em',
                 marginBottom: '0.35rem',
               }}
             >
               GUESS THE NAME
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#9A9078', marginBottom: '1.25rem' }}>
-              Current Guess Reward: <span style={{ color: '#F2D675', fontWeight: 700 }}>{currentGuessPoints} 🪙</span>
+            <p style={{ fontSize: '0.85rem', color: '#A9A092', marginBottom: '1.25rem' }}>
+              Current Guess Reward: <span style={{ color: '#D8BC7A', fontWeight: 700 }}>{currentGuessPoints} 🪙</span>
             </p>
 
             {guessSuccess ? (
@@ -4870,10 +4870,10 @@ export default function GamificationPage() {
                       width: '100%',
                       boxSizing: 'border-box',
                       padding: '0.8rem 1rem',
-                      background: 'rgba(13, 11, 8, 0.9)',
-                      border: `1px solid ${guessStatus === 'incorrect' || guessStatus === 'empty' ? '#F87171' : 'rgba(212, 175, 55, 0.4)'}`,
+                      background: 'rgba(18, 16, 12, 0.9)',
+                      border: `1px solid ${guessStatus === 'incorrect' || guessStatus === 'empty' ? '#F87171' : 'rgba(198, 164, 92, 0.4)'}`,
                       borderRadius: '8px',
-                      color: '#EDE8D5',
+                      color: '#F3EBDD',
                       fontSize: '1rem',
                       outline: 'none',
                       textAlign: 'center',
@@ -4886,8 +4886,8 @@ export default function GamificationPage() {
                     type="button"
                     onClick={handleSubmitGuess}
                     style={{
-                      background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
-                      color: '#0D0B08',
+                      background: '#C6A45C',
+                      color: '#12100C',
                       fontWeight: 700,
                       padding: '0.65rem 1.6rem',
                       borderRadius: '6px',
@@ -4904,9 +4904,9 @@ export default function GamificationPage() {
                     type="button"
                     onClick={() => setShowClue(!showClue)}
                     style={{
-                      background: 'rgba(212, 175, 55, 0.15)',
-                      border: '1px solid rgba(212, 175, 55, 0.3)',
-                      color: '#F2D675',
+                      background: 'rgba(198, 164, 92, 0.15)',
+                      border: '1px solid rgba(198, 164, 92, 0.3)',
+                      color: '#D8BC7A',
                       padding: '0.65rem 1rem',
                       borderRadius: '6px',
                       cursor: 'pointer',
@@ -4924,9 +4924,9 @@ export default function GamificationPage() {
                     <div
                       style={{
                         padding: '0.6rem 0.9rem',
-                        background: 'rgba(212, 175, 55, 0.1)',
+                        background: 'rgba(198, 164, 92, 0.1)',
                         borderRadius: '6px',
-                        color: '#F2D675',
+                        color: '#D8BC7A',
                         fontSize: '0.88rem',
                         letterSpacing: '0.08em',
                       }}
@@ -5024,7 +5024,7 @@ export default function GamificationPage() {
             <div
               style={{
                 background: 'rgba(25, 22, 15, 0.95)',
-                border: '1px solid rgba(212, 175, 55, 0.35)',
+                border: '1px solid rgba(198, 164, 92, 0.35)',
                 borderRadius: '16px',
                 padding: '2rem',
                 textAlign: 'center',
@@ -5034,14 +5034,14 @@ export default function GamificationPage() {
               <h3
                 style={{
                   fontFamily: 'var(--font-serif, serif)',
-                  color: '#F2D675',
+                  color: '#D8BC7A',
                   fontSize: '1.4rem',
                   marginBottom: '0.4rem',
                 }}
               >
                 Avatar Wardrobe
               </h3>
-              <p style={{ color: '#9A9078', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
+              <p style={{ color: '#A9A092', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
                 Equip your relics and adorn your spiritual presence.
               </p>
 
@@ -5055,9 +5055,9 @@ export default function GamificationPage() {
                   width: '260px',
                   height: '320px',
                   margin: '0 auto 1.5rem',
-                  background: 'linear-gradient(180deg, rgba(212, 175, 55, 0.15) 0%, rgba(13, 11, 8, 0.8) 100%)',
+                  background: 'linear-gradient(180deg, rgba(198, 164, 92, 0.15) 0%, rgba(18, 16, 12, 0.8) 100%)',
                   borderRadius: '16px',
-                  border: '2px solid rgba(212, 175, 55, 0.4)',
+                  border: '2px solid rgba(198, 164, 92, 0.4)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -5099,7 +5099,7 @@ export default function GamificationPage() {
                   {/* Top: Crown / Feather / Halo */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
                     {inventory.find((i) => i.id === 'gold-crown' && i.equipped) && (
-                      <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 0 10px #F2D675)' }}>👑</span>
+                      <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 0 10px #D8BC7A)' }}>👑</span>
                     )}
                     {inventory.find((i) => i.id === 'peacock-feather' && i.equipped) && (
                       <span style={{ fontSize: '2.2rem', filter: 'drop-shadow(0 0 8px #38BDF8)' }}>🪶</span>
@@ -5121,10 +5121,10 @@ export default function GamificationPage() {
                 </div>
               </div>
 
-              <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#F2D675' }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#D8BC7A' }}>
                 {activeLevelData.name}
               </div>
-              <div style={{ fontSize: '0.85rem', color: '#9A9078', marginTop: '0.2rem' }}>
+              <div style={{ fontSize: '0.85rem', color: '#A9A092', marginTop: '0.2rem' }}>
                 {activeLevelData.title}
               </div>
             </div>
@@ -5135,14 +5135,14 @@ export default function GamificationPage() {
                 <h3
                   style={{
                     fontFamily: 'var(--font-serif, serif)',
-                    color: '#D4AF37',
+                    color: '#C6A45C',
                     fontSize: '1.4rem',
                     margin: 0,
                   }}
                 >
                   Boutique Catalog
                 </h3>
-                <div style={{ color: '#F2D675', fontWeight: 700, fontSize: '0.95rem' }}>
+                <div style={{ color: '#D8BC7A', fontWeight: 700, fontSize: '0.95rem' }}>
                   Vault: {coins} 🪙
                 </div>
               </div>
@@ -5156,7 +5156,7 @@ export default function GamificationPage() {
                       className="game-boutique-item"
                       style={{
                         background: 'rgba(25, 22, 15, 0.9)',
-                        border: owned ? '1px solid #10B981' : '1px solid rgba(212, 175, 55, 0.25)',
+                        border: owned ? '1px solid #10B981' : '1px solid rgba(198, 164, 92, 0.25)',
                         borderRadius: '12px',
                         padding: '1.1rem 1.4rem',
                         display: 'flex',
@@ -5170,7 +5170,7 @@ export default function GamificationPage() {
                         <span style={{ fontSize: '2.2rem' }}>{item.icon}</span>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <span style={{ fontWeight: 700, color: '#EDE8D5', fontSize: '1rem' }}>
+                            <span style={{ fontWeight: 700, color: '#F3EBDD', fontSize: '1rem' }}>
                               {item.name}
                             </span>
                             <span
@@ -5182,13 +5182,13 @@ export default function GamificationPage() {
                                 fontWeight: 700,
                                 background:
                                   item.rarity === 'Legendary'
-                                    ? 'rgba(234, 179, 8, 0.2)'
+                                    ? 'rgba(198, 164, 92, 0.2)'
                                     : item.rarity === 'Epic'
                                     ? 'rgba(168, 85, 247, 0.2)'
                                     : 'rgba(59, 130, 246, 0.2)',
                                 color:
                                   item.rarity === 'Legendary'
-                                    ? '#FACC15'
+                                    ? '#C6A45C'
                                     : item.rarity === 'Epic'
                                     ? '#C084FC'
                                     : '#93C5FD',
@@ -5197,7 +5197,7 @@ export default function GamificationPage() {
                               {item.rarity}
                             </span>
                           </div>
-                          <p style={{ color: '#9A9078', fontSize: '0.8rem', margin: '0.2rem 0' }}>
+                          <p style={{ color: '#A9A092', fontSize: '0.8rem', margin: '0.2rem 0' }}>
                             {item.description}
                           </p>
                           <div style={{ color: '#C4B5FD', fontSize: '0.75rem', fontStyle: 'italic' }}>
@@ -5207,7 +5207,7 @@ export default function GamificationPage() {
                       </div>
 
                       <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                        <div style={{ color: '#F2D675', fontWeight: 700, marginBottom: '0.4rem', fontSize: '0.95rem' }}>
+                        <div style={{ color: '#D8BC7A', fontWeight: 700, marginBottom: '0.4rem', fontSize: '0.95rem' }}>
                           {owned ? '✓ OWNED' : `${item.price} 🪙`}
                         </div>
 
@@ -5217,9 +5217,9 @@ export default function GamificationPage() {
                             style={{
                               padding: '0.4rem 0.9rem',
                               borderRadius: '6px',
-                              border: owned.equipped ? '1px solid #10B981' : '1px solid rgba(212,175,55,0.4)',
+                              border: owned.equipped ? '1px solid #10B981' : '1px solid rgba(198, 164, 92,0.4)',
                               background: owned.equipped ? 'rgba(16, 185, 129, 0.2)' : 'transparent',
-                              color: owned.equipped ? '#34D399' : '#EDE8D5',
+                              color: owned.equipped ? '#34D399' : '#F3EBDD',
                               fontSize: '0.8rem',
                               fontWeight: 600,
                               cursor: 'pointer',
@@ -5234,8 +5234,8 @@ export default function GamificationPage() {
                               padding: '0.4rem 1.1rem',
                               borderRadius: '6px',
                               border: 'none',
-                              background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
-                              color: '#0D0B08',
+                              background: '#C6A45C',
+                              color: '#12100C',
                               fontWeight: 700,
                               fontSize: '0.82rem',
                               cursor: 'pointer',
@@ -5282,7 +5282,7 @@ export default function GamificationPage() {
               width: '100%',
               maxWidth: '350px',
               background: '#1A160E',
-              border: '1.5px solid #D4AF37',
+              border: '1.5px solid #C6A45C',
               borderRadius: '12px',
               padding: '1rem 1.15rem',
               boxShadow: '0 16px 48px rgba(0, 0, 0, 0.95)',
@@ -5299,7 +5299,7 @@ export default function GamificationPage() {
                 right: '0.6rem',
                 background: 'transparent',
                 border: 'none',
-                color: '#9A9078',
+                color: '#A9A092',
                 fontSize: '1.2rem',
                 cursor: 'pointer',
                 padding: '0.2rem',
@@ -5315,7 +5315,7 @@ export default function GamificationPage() {
               style={{
                 fontFamily: 'var(--font-serif, serif)',
                 fontSize: '1.15rem',
-                color: '#F2D675',
+                color: '#D8BC7A',
                 letterSpacing: '0.04em',
                 margin: '0 0 0.1rem 0',
               }}
@@ -5325,7 +5325,7 @@ export default function GamificationPage() {
             <p
               style={{
                 fontSize: '0.62rem',
-                color: '#9A9078',
+                color: '#A9A092',
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
                 margin: '0 0 0.75rem 0',
@@ -5340,7 +5340,7 @@ export default function GamificationPage() {
               <div
                 style={{
                   background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(212, 175, 55, 0.16)',
+                  border: '1px solid rgba(198, 164, 92, 0.16)',
                   borderRadius: '7px',
                   padding: '0.4rem 0.65rem',
                   display: 'flex',
@@ -5350,10 +5350,10 @@ export default function GamificationPage() {
               >
                 <span style={{ fontSize: '1.15rem' }}>🧩</span>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#F2D675', fontWeight: 700 }}>
+                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     SLIDE PIECES
                   </h4>
-                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#9A9078', lineHeight: 1.25 }}>
+                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#A9A092', lineHeight: 1.25 }}>
                     Tap a puzzle piece next to the empty slot to slide it into place.
                   </p>
                 </div>
@@ -5363,7 +5363,7 @@ export default function GamificationPage() {
               <div
                 style={{
                   background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(212, 175, 55, 0.16)',
+                  border: '1px solid rgba(198, 164, 92, 0.16)',
                   borderRadius: '7px',
                   padding: '0.4rem 0.65rem',
                   display: 'flex',
@@ -5373,10 +5373,10 @@ export default function GamificationPage() {
               >
                 <span style={{ fontSize: '1.15rem' }}>💡</span>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#F2D675', fontWeight: 700 }}>
+                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     UNLOCK HINTS
                   </h4>
-                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#9A9078', lineHeight: 1.25 }}>
+                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#A9A092', lineHeight: 1.25 }}>
                     Place a piece in its correct spot to reveal a Divine Hint.
                   </p>
                 </div>
@@ -5386,7 +5386,7 @@ export default function GamificationPage() {
               <div
                 style={{
                   background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(212, 175, 55, 0.16)',
+                  border: '1px solid rgba(198, 164, 92, 0.16)',
                   borderRadius: '7px',
                   padding: '0.4rem 0.65rem',
                   display: 'flex',
@@ -5396,10 +5396,10 @@ export default function GamificationPage() {
               >
                 <span style={{ fontSize: '1.15rem' }}>🤔</span>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#F2D675', fontWeight: 700 }}>
+                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     GUESS THE NAME
                   </h4>
-                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#9A9078', lineHeight: 1.25 }}>
+                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#A9A092', lineHeight: 1.25 }}>
                     Use hints to guess the answer! Earlier guesses earn more 🪙 coins.
                   </p>
                 </div>
@@ -5409,7 +5409,7 @@ export default function GamificationPage() {
               <div
                 style={{
                   background: 'rgba(255, 255, 255, 0.03)',
-                  border: '1px solid rgba(212, 175, 55, 0.16)',
+                  border: '1px solid rgba(198, 164, 92, 0.16)',
                   borderRadius: '7px',
                   padding: '0.4rem 0.65rem',
                   display: 'flex',
@@ -5419,10 +5419,10 @@ export default function GamificationPage() {
               >
                 <span style={{ fontSize: '1.15rem' }}>🏆</span>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#F2D675', fontWeight: 700 }}>
+                  <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     COMPLETE & EARN
                   </h4>
-                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#9A9078', lineHeight: 1.25 }}>
+                  <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#A9A092', lineHeight: 1.25 }}>
                     Finish the puzzle to progress and unlock Avatar shop items!
                   </p>
                 </div>
@@ -5434,8 +5434,8 @@ export default function GamificationPage() {
               onClick={() => setShowTutorial(false)}
               style={{
                 width: '100%',
-                background: 'linear-gradient(135deg, #F2D675 0%, #D4AF37 100%)',
-                color: '#0D0B08',
+                background: '#C6A45C',
+                color: '#12100C',
                 fontWeight: 700,
                 fontSize: '0.82rem',
                 letterSpacing: '0.04em',
@@ -5447,7 +5447,7 @@ export default function GamificationPage() {
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.35rem',
-                boxShadow: '0 4px 14px rgba(212, 175, 55, 0.3)',
+                boxShadow: '0 4px 14px rgba(198, 164, 92, 0.3)',
               }}
             >
               START JOURNEY ✨
@@ -5477,7 +5477,7 @@ export default function GamificationPage() {
               position: 'relative',
               maxWidth: '420px',
               background: '#1A160E',
-              border: '2px solid #D4AF37',
+              border: '2px solid #C6A45C',
               borderRadius: '14px',
               padding: '1.8rem',
               textAlign: 'center',
@@ -5492,7 +5492,7 @@ export default function GamificationPage() {
                 right: '0.8rem',
                 background: 'transparent',
                 border: 'none',
-                color: '#9A9078',
+                color: '#A9A092',
                 fontSize: '1.2rem',
                 cursor: 'pointer',
               }}
@@ -5504,7 +5504,7 @@ export default function GamificationPage() {
               style={{
                 fontFamily: 'var(--font-serif, serif)',
                 fontSize: '1.3rem',
-                color: '#F2D675',
+                color: '#D8BC7A',
                 margin: '0 0 0.85rem 0',
               }}
             >
@@ -5513,12 +5513,12 @@ export default function GamificationPage() {
             <p
               style={{
                 fontSize: '0.95rem',
-                color: '#EDE8D5',
+                color: '#F3EBDD',
                 lineHeight: 1.5,
-                background: 'rgba(212, 175, 55, 0.1)',
+                background: 'rgba(198, 164, 92, 0.1)',
                 padding: '0.85rem',
                 borderRadius: '8px',
-                border: '1px solid rgba(212, 175, 55, 0.25)',
+                border: '1px solid rgba(198, 164, 92, 0.25)',
                 margin: 0,
               }}
             >

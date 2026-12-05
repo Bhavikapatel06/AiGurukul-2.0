@@ -18,7 +18,7 @@ export default function NotFound() {
         style={{
           fontSize: '4.5rem',
           marginBottom: '1rem',
-          filter: 'drop-shadow(0 0 20px rgba(212, 175, 55, 0.4))',
+          filter: 'drop-shadow(0 0 20px rgba(198, 164, 92, 0.4))',
         }}
       >
         🕉️

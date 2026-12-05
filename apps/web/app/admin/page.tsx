@@ -385,7 +385,7 @@ export default function AdminDashboardPage() {
           padding: '0.75rem 1rem',
           borderRadius: '10px',
           background: 'rgba(18, 15, 11, 0.92)',
-          border: '1px solid rgba(212, 175, 55, 0.25)',
+          border: '1px solid rgba(198, 164, 92, 0.25)',
         }}
       >
         <div style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', fontSize: '1rem' }}>
@@ -413,7 +413,7 @@ export default function AdminDashboardPage() {
             top: '4.5rem',
           }}
         >
-          <div style={{ padding: '0.35rem 0.65rem 0.75rem', borderBottom: '1px solid rgba(212,175,55,0.18)', marginBottom: '0.4rem' }}>
+          <div style={{ padding: '0.35rem 0.65rem 0.75rem', borderBottom: '1px solid rgba(198, 164, 92,0.18)', marginBottom: '0.4rem' }}>
             <div style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', fontSize: '1rem', fontWeight: 700 }}>
               Gurukul Admin
             </div>
@@ -440,8 +440,8 @@ export default function AdminDashboardPage() {
                   textAlign: 'left',
                   padding: '0.58rem 0.75rem',
                   borderRadius: '8px',
-                  border: active ? '1px solid rgba(212, 175, 55, 0.4)' : '1px solid transparent',
-                  background: active ? 'rgba(212, 175, 55, 0.14)' : 'transparent',
+                  border: active ? '1px solid rgba(198, 164, 92, 0.4)' : '1px solid transparent',
+                  background: active ? 'rgba(198, 164, 92, 0.14)' : 'transparent',
                   color: active ? 'var(--gold-radiance)' : 'var(--text-vellum)',
                   fontSize: '0.86rem',
                   fontWeight: active ? 600 : 400,

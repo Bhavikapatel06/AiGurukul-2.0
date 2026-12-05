@@ -189,8 +189,8 @@ export default function LoginPage() {
                     width: '14px',
                     height: '14px',
                     borderRadius: '50%',
-                    border: '2px solid rgba(13, 11, 8, 0.35)',
-                    borderTopColor: '#0D0B08',
+                    border: '2px solid rgba(18, 16, 12, 0.35)',
+                    borderTopColor: '#12100C',
                     display: 'inline-block',
                     animation: 'spin 0.8s linear infinite',
                   }}
