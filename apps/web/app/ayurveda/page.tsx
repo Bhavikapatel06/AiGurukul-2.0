@@ -9,6 +9,15 @@ export default function AyurvedaPage() {
   const [selectedDosha, setSelectedDosha] = useState<'all' | 'vata' | 'pitta' | 'kapha' | 'tridosha'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeModalPlant, setActiveModalPlant] = useState<AyurvedicPlant | null>(null);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+
+  const toggleCardSection = (plantId: string, section: 'benefits' | 'dosage' | 'timing') => {
+    const key = `${plantId}:${section}`;
+    setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const isSectionOpen = (plantId: string, section: 'benefits' | 'dosage' | 'timing') =>
+    Boolean(expandedSections[`${plantId}:${section}`]);
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -77,134 +86,108 @@ export default function AyurvedaPage() {
         paddingBottom: '4rem',
       }}
     >
-      {/* ── 1. SUBNAV BAR ─────────────────────────────────────── */}
-      <div
-        className="ayurveda-subnav-bar"
-        style={{
-          borderBottom: '1px solid rgba(198, 164, 92, 0.12)',
-          background: 'rgba(18, 16, 12, 0.98)',
-          padding: '0.65rem 1.25rem',
-          position: 'relative',
-          zIndex: 50,
-        }}
-      >
-        <div
-          className="ayurveda-subnav-container"
-          style={{
-            maxWidth: '1280px',
-            margin: '0 auto',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-            gap: '0.75rem',
-          }}
-        >
-          {/* Breadcrumb Back Option */}
-          <nav
-            aria-label="Breadcrumb"
-            className="ayurveda-subnav-breadcrumb"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              fontSize: '0.85rem',
-              color: '#A9A092',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            <Link
-              href="/"
-              className="ayurveda-back-link"
-              style={{
-                color: '#A9A092',
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                transition: 'color 0.15s ease',
-              }}
-            >
-              <span>←</span>
-              <span>Sanctum Home</span>
-            </Link>
-            <span style={{ color: 'rgba(198, 164, 92, 0.35)', userSelect: 'none' }}>›</span>
-            <span style={{ color: 'var(--gold-radiance)', fontWeight: 500 }}>Ayurveda</span>
-            <span className="ayurveda-breadcrumb-leaf" style={{ color: 'rgba(198, 164, 92, 0.35)', userSelect: 'none' }}>›</span>
-            <span className="ayurveda-breadcrumb-leaf" style={{ color: '#F3EBDD', fontWeight: 500 }}>Medicinal Plants</span>
-          </nav>
-        </div>
-      </div>
-
-      {/* ── 2. PAGE HEADER ────────────────────────────────────── */}
-      <main className="ayurveda-main-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.75rem 1.25rem 3.5rem', position: 'relative', zIndex: 10 }}>
+      {/* ── 1. PAGE HEADER WITH TOP-LEFT BACK ARROW ────────────── */}
+      <main className="ayurveda-main-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.25rem 1.25rem 3.5rem', position: 'relative', zIndex: 10 }}>
         <section
-          className="ayurveda-hero-card"
+          className="ayurveda-page-header"
           style={{
             textAlign: 'center',
-            padding: '1.75rem 2rem 1.6rem',
-            background: 'rgba(16, 13, 9, 0.96)',
-            border: '1px solid rgba(198, 164, 92, 0.2)',
-            borderRadius: '12px',
-            marginBottom: '1.75rem',
-            marginTop: 0,
-            boxSizing: 'border-box',
+            padding: '0 0 0.5rem',
+            marginBottom: '1.25rem',
           }}
         >
-          <h1
+          <div
             style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: 'clamp(1.6rem, 3.2vw, 2.2rem)',
-              letterSpacing: '0.03em',
-              lineHeight: 1.25,
-              color: 'var(--gold-radiance)',
-              margin: '0 0 0.65rem',
-              fontWeight: 600,
+              display: 'grid',
+              gridTemplateColumns: '40px 1fr 40px',
+              alignItems: 'center',
+              gap: '0.5rem',
+              marginBottom: '0.55rem',
+              width: '100%',
             }}
           >
-            Ayurveda &amp; Sacred Plant Matrix
-          </h1>
+            <div style={{ justifySelf: 'start' }}>
+              <Link
+                href="/"
+                aria-label="Back to Sanctum Home"
+                title="Back to Sanctum Home"
+                className="ayurveda-heading-back-btn"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: 'var(--gold-sacred)',
+                  textDecoration: 'none',
+                  fontSize: '1.35rem',
+                  lineHeight: 1,
+                  padding: '0.2rem 0.25rem',
+                  background: 'transparent',
+                  border: 'none',
+                  transition: 'color 0.18s ease, transform 0.18s ease',
+                }}
+              >
+                <span aria-hidden="true">←</span>
+              </Link>
+            </div>
+
+            <h1
+              style={{
+                fontFamily: 'var(--font-serif)',
+                fontSize: 'clamp(1.4rem, 3.2vw, 2.2rem)',
+                letterSpacing: '0.03em',
+                lineHeight: 1.2,
+                color: 'var(--gold-sacred)',
+                margin: 0,
+                fontWeight: 600,
+                textAlign: 'center',
+              }}
+            >
+              Ayurveda &amp; Sacred Plant Matrix
+            </h1>
+
+            <span aria-hidden="true" />
+          </div>
 
           <p
             style={{
               color: '#A9A092',
-              maxWidth: '720px',
+              maxWidth: '680px',
               margin: '0 auto',
               fontSize: '0.92rem',
               lineHeight: 1.6,
               fontWeight: 400,
             }}
           >
-            Authentic medicinal plants grounded in the <em>Charaka Samhita</em>, <em>Sushruta Samhita</em>, and{' '}
-            <em>Bhavaprakasha Nighantu</em>. Exact preparation methods, circadian timings, and doshic dynamics.
+            Explore medicinal plants from Ayurveda, their health benefits, traditional uses, and how they help maintain
+            balance in the body.
           </p>
         </section>
 
-        {/* ── 3. SEARCH & FILTER CONTROLS ───────────────────── */}
+        {/* ── 2. COMPACT SEARCH & FILTER CONTROLS ───────────── */}
         <section
           className="ayurveda-filter-section"
           style={{
-            marginBottom: '2rem',
-            padding: '1.25rem 1.25rem 1rem',
+            marginBottom: '1.35rem',
+            padding: '0.85rem 1rem',
             background: 'rgba(18, 15, 10, 0.9)',
-            border: '1px solid rgba(198, 164, 92, 0.15)',
+            border: '1px solid rgba(198, 164, 92, 0.16)',
             borderRadius: '10px',
           }}
         >
-          {/* Search Input */}
-          <div style={{ marginBottom: '1rem' }}>
+          {/* Row 1: Full-width Search Input */}
+          <div style={{ marginBottom: '0.7rem' }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                background: 'rgba(18, 16, 12, 0.8)',
-                border: '1px solid rgba(198, 164, 92, 0.2)',
+                background: 'rgba(18, 16, 12, 0.85)',
+                border: '1px solid rgba(198, 164, 92, 0.22)',
                 borderRadius: '6px',
-                padding: '0.5rem 0.85rem',
+                padding: '0.42rem 0.8rem',
                 gap: '0.5rem',
               }}
             >
-              <span style={{ fontSize: '0.9rem', color: 'rgba(198, 164, 92, 0.6)', flexShrink: 0 }}>⌕</span>
+              <span style={{ fontSize: '0.9rem', color: 'rgba(198, 164, 92, 0.65)', flexShrink: 0 }}>⌕</span>
               <input
                 type="text"
                 value={searchQuery}
@@ -216,7 +199,7 @@ export default function AyurvedaPage() {
                   border: 'none',
                   outline: 'none',
                   color: '#F3EBDD',
-                  fontSize: '0.86rem',
+                  fontSize: '0.85rem',
                   fontFamily: 'inherit',
                 }}
               />
@@ -240,169 +223,131 @@ export default function AyurvedaPage() {
             </div>
           </div>
 
-          {/* Dosha Filter Row */}
-          <div className="ayurveda-filter-row" style={{ marginBottom: '1rem' }}>
-            <span className="ayurveda-filter-label">Dosha Action</span>
-            <div className="ayurveda-filter-chips">
-              {[
-                { id: 'all', label: 'All Plants' },
-                { id: 'vata', label: 'Vata' },
-                { id: 'pitta', label: 'Pitta' },
-                { id: 'kapha', label: 'Kapha' },
-                { id: 'tridosha', label: 'Tridoshic' },
-              ].map((tab) => {
-                const isActive = selectedDosha === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setSelectedDosha(tab.id as any)}
-                    className={`ayurveda-chip ${isActive ? 'active dosha-active' : ''}`}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      borderBottom: isActive
-                        ? '2px solid var(--gold-radiance)'
-                        : '2px solid transparent',
-                      color: isActive ? 'var(--gold-radiance)' : '#A9A092',
-                      padding: '0.25rem 0.5rem',
-                      borderRadius: 0,
-                      fontSize: '0.78rem',
-                      fontWeight: isActive ? 500 : 400,
-                      cursor: 'pointer',
-                      transition: 'color 0.15s ease, border-color 0.15s ease',
-                      whiteSpace: 'nowrap',
-                      flexShrink: 0,
-                      outline: 'none',
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
+          {/* Row 2: Compact Horizontal Dosha Action + Target System + Count */}
+          <div className="ayurveda-compact-controls">
+            {/* Dosha Action */}
+            <div className="ayurveda-filter-group ayurveda-dosha-group">
+              <span className="ayurveda-filter-label">Dosha Action</span>
+              <div className="ayurveda-filter-chips">
+                {[
+                  { id: 'all', label: 'All Plants' },
+                  { id: 'vata', label: 'Vata' },
+                  { id: 'pitta', label: 'Pitta' },
+                  { id: 'kapha', label: 'Kapha' },
+                  { id: 'tridosha', label: 'Tridoshic' },
+                ].map((tab) => {
+                  const isActive = selectedDosha === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setSelectedDosha(tab.id as any)}
+                      className={`ayurveda-chip ${isActive ? 'active dosha-active' : ''}`}
+                      style={{
+                        background: 'transparent',
+                        border: 'none',
+                        borderBottom: isActive
+                          ? '2px solid var(--gold-sacred)'
+                          : '2px solid transparent',
+                        color: isActive ? 'var(--gold-sacred)' : '#A9A092',
+                        padding: '0.22rem 0.45rem',
+                        borderRadius: 0,
+                        fontSize: '0.78rem',
+                        fontWeight: isActive ? 600 : 400,
+                        cursor: 'pointer',
+                        transition: 'color 0.15s ease, border-color 0.15s ease',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                        outline: 'none',
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          {/* Target System Dropdown Row */}
-          <div
-            className="ayurveda-filter-row"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.75rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <label
-              htmlFor="target-system-select"
-              className="ayurveda-filter-label"
-              style={{
-                fontSize: '0.68rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.08em',
-                color: '#A9A092',
-                fontWeight: 500,
-                minWidth: '80px',
-                flexShrink: 0,
-              }}
-            >
-              Target System
-            </label>
-            <div style={{ position: 'relative', display: 'inline-block', minWidth: '200px', maxWidth: '320px', flex: '1 1 auto' }}>
-              <select
-                id="target-system-select"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="input-sacred"
-                style={{
-                  width: '100%',
-                  padding: '0.38rem 2rem 0.38rem 0.75rem',
-                  fontSize: '0.82rem',
-                  borderRadius: '6px',
-                  background: 'rgba(20, 17, 11, 0.95)',
-                  border: '1px solid rgba(198, 164, 92, 0.25)',
-                  color: selectedCategory === 'all' ? '#F3EBDD' : 'var(--gold-radiance)',
-                  cursor: 'pointer',
-                  appearance: 'none',
-                  WebkitAppearance: 'none',
-                  outline: 'none',
-                  fontFamily: 'inherit',
-                }}
+            {/* Target System */}
+            <div className="ayurveda-filter-group ayurveda-system-group">
+              <label
+                htmlFor="target-system-select"
+                className="ayurveda-filter-label"
               >
-                <option value="all" style={{ background: '#14110b', color: '#F3EBDD' }}>All Target Systems</option>
-                <option value="vitality" style={{ background: '#14110b', color: '#F3EBDD' }}>Vitality</option>
-                <option value="brain" style={{ background: '#14110b', color: '#F3EBDD' }}>Mind &amp; Focus</option>
-                <option value="immunity" style={{ background: '#14110b', color: '#F3EBDD' }}>Immunity</option>
-                <option value="digestion" style={{ background: '#14110b', color: '#F3EBDD' }}>Digestion</option>
-                <option value="skin" style={{ background: '#14110b', color: '#F3EBDD' }}>Skin Detox</option>
-                <option value="joints" style={{ background: '#14110b', color: '#F3EBDD' }}>Joints</option>
-                <option value="heart" style={{ background: '#14110b', color: '#F3EBDD' }}>Heart</option>
-              </select>
-              <span
-                style={{
-                  position: 'absolute',
-                  right: '0.75rem',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  pointerEvents: 'none',
-                  color: 'rgba(198, 164, 92, 0.6)',
-                  fontSize: '0.68rem',
-                }}
-              >
-                ▼
+                Target System
+              </label>
+              <div className="ayurveda-system-select-wrap" style={{ position: 'relative' }}>
+                <select
+                  id="target-system-select"
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="input-sacred"
+                  style={{
+                    width: '100%',
+                    padding: '0.32rem 1.85rem 0.32rem 0.65rem',
+                    fontSize: '0.8rem',
+                    borderRadius: '6px',
+                    background: 'rgba(20, 17, 11, 0.95)',
+                    border: '1px solid rgba(198, 164, 92, 0.25)',
+                    color: selectedCategory === 'all' ? '#F3EBDD' : 'var(--gold-sacred)',
+                    cursor: 'pointer',
+                    appearance: 'none',
+                    WebkitAppearance: 'none',
+                    textAlign: 'center',
+                    textAlignLast: 'center',
+                    outline: 'none',
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  <option value="all" style={{ background: '#14110b', color: '#F3EBDD' }}>All Target Systems</option>
+                  <option value="vitality" style={{ background: '#14110b', color: '#F3EBDD' }}>Vitality</option>
+                  <option value="brain" style={{ background: '#14110b', color: '#F3EBDD' }}>Mind &amp; Focus</option>
+                  <option value="immunity" style={{ background: '#14110b', color: '#F3EBDD' }}>Immunity</option>
+                  <option value="digestion" style={{ background: '#14110b', color: '#F3EBDD' }}>Digestion</option>
+                  <option value="skin" style={{ background: '#14110b', color: '#F3EBDD' }}>Skin Detox</option>
+                  <option value="joints" style={{ background: '#14110b', color: '#F3EBDD' }}>Joints</option>
+                  <option value="heart" style={{ background: '#14110b', color: '#F3EBDD' }}>Heart</option>
+                </select>
+                <span
+                  style={{
+                    position: 'absolute',
+                    right: '0.65rem',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    pointerEvents: 'none',
+                    color: 'rgba(198, 164, 92, 0.6)',
+                    fontSize: '0.65rem',
+                  }}
+                >
+                  ▼
+                </span>
+              </div>
+            </div>
+
+            {/* Count + Reset */}
+            <div className="ayurveda-filter-meta">
+              <span style={{ color: '#A9A092', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
+                Showing <strong style={{ color: '#F3EBDD', fontWeight: 500 }}>{filteredPlants.length}</strong> of{' '}
+                {AYURVEDIC_PLANTS.length} medicinal plants
               </span>
+              {(searchQuery || selectedDosha !== 'all' || selectedCategory !== 'all') && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    color: 'var(--gold-sacred)',
+                    cursor: 'pointer',
+                    fontSize: '0.76rem',
+                    textDecoration: 'underline',
+                    padding: 0,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  Reset filters
+                </button>
+              )}
             </div>
-            {selectedCategory !== 'all' && (
-              <button
-                type="button"
-                onClick={() => setSelectedCategory('all')}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#A9A092',
-                  fontSize: '0.74rem',
-                  cursor: 'pointer',
-                  textDecoration: 'underline',
-                  padding: '0.2rem 0.4rem',
-                  flexShrink: 0,
-                }}
-              >
-                Reset System
-              </button>
-            )}
-          </div>
-
-          {/* Results count + Reset */}
-          <div
-            style={{
-              marginTop: '1rem',
-              paddingTop: '0.75rem',
-              borderTop: '1px solid rgba(198, 164, 92, 0.1)',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              fontSize: '0.78rem',
-            }}
-          >
-            <span style={{ color: '#A9A092' }}>
-              Showing <strong style={{ color: '#F3EBDD', fontWeight: 500 }}>{filteredPlants.length}</strong> of{' '}
-              {AYURVEDIC_PLANTS.length} medicinal plants
-            </span>
-            {(searchQuery || selectedDosha !== 'all' || selectedCategory !== 'all') && (
-              <button
-                onClick={resetFilters}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: 'var(--gold-radiance)',
-                  cursor: 'pointer',
-                  fontSize: '0.76rem',
-                  textDecoration: 'underline',
-                  padding: 0,
-                }}
-              >
-                Reset filters
-              </button>
-            )}
           </div>
         </section>
 
@@ -639,116 +584,208 @@ export default function AyurvedaPage() {
                     </div>
                   </div>
 
-                  {/* Benefits */}
-                  <div style={{ marginBottom: '1rem' }}>
-                    <h4
+                  {/* 1. Collapsible Health Benefits Dropdown */}
+                  <div
+                    style={{
+                      background: 'rgba(18, 16, 12, 0.55)',
+                      border: '1px solid rgba(198, 164, 92, 0.16)',
+                      borderRadius: '7px',
+                      marginBottom: '0.65rem',
+                      overflow: 'hidden',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isSectionOpen(plant.id, 'benefits')}
+                      onClick={() => toggleCardSection(plant.id, 'benefits')}
+                      className="ayurveda-benefits-toggle"
                       style={{
-                        fontSize: '0.7rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.1em',
-                        color: 'rgba(198, 164, 92, 0.65)',
-                        fontWeight: 600,
-                        margin: '0 0 0.5rem',
-                      }}
-                    >
-                      Health Benefits
-                    </h4>
-                    <ul
-                      style={{
-                        listStyle: 'none',
-                        padding: 0,
-                        margin: 0,
+                        width: '100%',
                         display: 'flex',
-                        flexDirection: 'column',
-                        gap: '0.35rem',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        padding: '0.5rem 0.75rem',
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--gold-sacred)',
+                        fontSize: '0.72rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.09em',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        transition: 'background 0.18s ease',
                       }}
                     >
-                      {plant.benefits.map((b, idx) => (
-                        <li
-                          key={idx}
-                          style={{
-                            fontSize: '0.84rem',
-                            color: '#F3EBDD',
-                            display: 'flex',
-                            alignItems: 'flex-start',
-                            gap: '0.5rem',
-                            lineHeight: 1.45,
-                            fontWeight: 400,
-                          }}
-                        >
-                          <span style={{ color: '#81e6d9', flexShrink: 0, fontSize: '0.78rem', marginTop: '0.1em' }}>✓</span>
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
+                      <span>Health Benefits</span>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          fontSize: '0.72rem',
+                          transition: 'transform 0.2s ease',
+                          transform: isSectionOpen(plant.id, 'benefits') ? 'rotate(180deg)' : 'rotate(0deg)',
+                          display: 'inline-block',
+                        }}
+                      >
+                        ▾
+                      </span>
+                    </button>
+
+                    {isSectionOpen(plant.id, 'benefits') && (
+                      <ul
+                        style={{
+                          listStyle: 'none',
+                          padding: '0.2rem 0.75rem 0.7rem',
+                          margin: 0,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '0.35rem',
+                        }}
+                      >
+                        {plant.benefits.map((b, idx) => (
+                          <li
+                            key={idx}
+                            style={{
+                              fontSize: '0.84rem',
+                              color: '#F3EBDD',
+                              display: 'flex',
+                              alignItems: 'flex-start',
+                              gap: '0.5rem',
+                              lineHeight: 1.45,
+                              fontWeight: 400,
+                            }}
+                          >
+                            <span style={{ color: '#81e6d9', flexShrink: 0, fontSize: '0.78rem', marginTop: '0.1em' }}>✓</span>
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
 
-                  {/* How to Use */}
+                  {/* 2. Collapsible Preparation & Dosage Dropdown */}
                   <div
                     style={{
                       background: 'rgba(79, 209, 197, 0.06)',
                       border: '1px solid rgba(79, 209, 197, 0.18)',
-                      padding: '0.75rem',
                       borderRadius: '7px',
-                      marginBottom: '0.85rem',
+                      marginBottom: '0.65rem',
+                      overflow: 'hidden',
                     }}
                   >
-                    <h4
+                    <button
+                      type="button"
+                      aria-expanded={isSectionOpen(plant.id, 'dosage')}
+                      onClick={() => toggleCardSection(plant.id, 'dosage')}
+                      className="ayurveda-dosage-toggle"
                       style={{
-                        fontSize: '0.7rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.1em',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        padding: '0.5rem 0.75rem',
+                        background: 'transparent',
+                        border: 'none',
                         color: '#81e6d9',
+                        fontSize: '0.72rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.09em',
                         fontWeight: 600,
-                        margin: '0 0 0.4rem',
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        transition: 'background 0.18s ease',
                       }}
                     >
-                      Preparation &amp; Dosage
-                    </h4>
-                    <div style={{ fontSize: '0.83rem', color: '#F3EBDD', lineHeight: 1.5, fontWeight: 400 }}>
-                      <div style={{ marginBottom: '0.25rem' }}>
-                        <strong style={{ color: 'var(--gold-radiance)', fontWeight: 500 }}>Form &amp; Dosage:</strong>{' '}
-                        {plant.howToUse.dosage} in {plant.howToUse.form}.
+                      <span>Preparation &amp; Dosage</span>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          fontSize: '0.72rem',
+                          transition: 'transform 0.2s ease',
+                          transform: isSectionOpen(plant.id, 'dosage') ? 'rotate(180deg)' : 'rotate(0deg)',
+                          display: 'inline-block',
+                        }}
+                      >
+                        ▾
+                      </span>
+                    </button>
+
+                    {isSectionOpen(plant.id, 'dosage') && (
+                      <div style={{ fontSize: '0.83rem', color: '#F3EBDD', lineHeight: 1.5, fontWeight: 400, padding: '0.15rem 0.75rem 0.7rem' }}>
+                        <div style={{ marginBottom: '0.25rem' }}>
+                          <strong style={{ color: 'var(--gold-sacred)', fontWeight: 500 }}>Usage:</strong>{' '}
+                          {plant.howToUse.dosage} in {plant.howToUse.form}.
+                        </div>
+                        <div>
+                          <strong style={{ color: 'var(--gold-sacred)', fontWeight: 500 }}>Pairing:</strong>{' '}
+                          {plant.howToUse.anupana}
+                        </div>
                       </div>
-                      <div>
-                        <strong style={{ color: 'var(--gold-radiance)', fontWeight: 500 }}>Anupana (Vehicle):</strong>{' '}
-                        {plant.howToUse.anupana}
-                      </div>
-                    </div>
+                    )}
                   </div>
 
-                  {/* When & Where */}
+                  {/* 3. Collapsible Timing & Application Dropdown */}
                   <div
                     style={{
                       background: 'rgba(198, 164, 92, 0.05)',
                       border: '1px solid rgba(198, 164, 92, 0.15)',
-                      padding: '0.75rem',
                       borderRadius: '7px',
-                      marginBottom: '1.25rem',
+                      marginBottom: '1rem',
+                      overflow: 'hidden',
                     }}
                   >
-                    <h4
+                    <button
+                      type="button"
+                      aria-expanded={isSectionOpen(plant.id, 'timing')}
+                      onClick={() => toggleCardSection(plant.id, 'timing')}
+                      className="ayurveda-timing-toggle"
                       style={{
-                        fontSize: '0.7rem',
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                        padding: '0.5rem 0.75rem',
+                        background: 'transparent',
+                        border: 'none',
+                        color: 'var(--gold-sacred)',
+                        fontSize: '0.72rem',
                         textTransform: 'uppercase',
-                        letterSpacing: '0.1em',
-                        color: 'rgba(198, 164, 92, 0.7)',
+                        letterSpacing: '0.09em',
                         fontWeight: 600,
-                        margin: '0 0 0.4rem',
+                        cursor: 'pointer',
+                        fontFamily: 'inherit',
+                        transition: 'background 0.18s ease',
                       }}
                     >
-                      Timing &amp; Application
-                    </h4>
-                    <div style={{ fontSize: '0.83rem', color: '#F3EBDD', lineHeight: 1.5, fontWeight: 400 }}>
-                      <div style={{ marginBottom: '0.25rem' }}>
-                        <strong style={{ color: '#A9A092', fontWeight: 500 }}>When:</strong>{' '}
-                        {plant.whereAndWhen.whenToUse} ({plant.whereAndWhen.seasonalRitucharya}).
+                      <span>Timing &amp; Application</span>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          fontSize: '0.72rem',
+                          transition: 'transform 0.2s ease',
+                          transform: isSectionOpen(plant.id, 'timing') ? 'rotate(180deg)' : 'rotate(0deg)',
+                          display: 'inline-block',
+                        }}
+                      >
+                        ▾
+                      </span>
+                    </button>
+
+                    {isSectionOpen(plant.id, 'timing') && (
+                      <div style={{ fontSize: '0.83rem', color: '#F3EBDD', lineHeight: 1.5, fontWeight: 400, padding: '0.15rem 0.75rem 0.7rem' }}>
+                        <div style={{ marginBottom: '0.25rem' }}>
+                          <strong style={{ color: '#A9A092', fontWeight: 500 }}>When:</strong>{' '}
+                          {plant.whereAndWhen.whenToUse} ({plant.whereAndWhen.seasonalRitucharya}).
+                        </div>
+                        <div>
+                          <strong style={{ color: '#A9A092', fontWeight: 500 }}>Target:</strong>{' '}
+                          {plant.whereAndWhen.whereToUse}.
+                        </div>
                       </div>
-                      <div>
-                        <strong style={{ color: '#A9A092', fontWeight: 500 }}>Target:</strong>{' '}
-                        {plant.whereAndWhen.whereToUse}.
-                      </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 

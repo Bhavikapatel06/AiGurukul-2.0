@@ -661,7 +661,7 @@ export const CANONICAL_QUESTIONS_HI_BY_ID: Record<string, QuizQuestionHindi> = {
   },
 
   'upanishads-5-q1': {
-    questionText: '"मोक्ष" का क्या अर्थ है?',
+    questionText: 'उपनिषद की शिक्षाओं में "मोक्ष" का क्या अर्थ है?',
     options: ['भौतिक सफलता', 'जन्म-मरण के चक्र से मुक्ति', 'शारीरिक चुस्ती', 'सामाजिक पद'],
     explanation: 'मोक्ष का अर्थ पुनर्जन्म और अज्ञान के बंधनों से पूर्ण आध्यात्मिक मुक्ति है।',
   },

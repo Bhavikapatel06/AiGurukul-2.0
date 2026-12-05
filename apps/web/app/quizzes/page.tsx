@@ -1202,12 +1202,13 @@ export default function QuizzesPage() {
         }
       }
 
+      const domainMeta = domainLabels[genDomain];
       const res = await apiClient<ActiveQuiz>('/quizzes/generate', {
         method: 'POST',
         body: JSON.stringify({
           domain: genDomain,
           guru: genGuru || undefined,
-          topic: genTopic.trim() || undefined,
+          topic: genTopic.trim() || domainMeta?.label || undefined,
           difficulty: genDifficulty,
           questionCount: Number(genCount),
           language: genLanguage,
@@ -1430,9 +1431,10 @@ export default function QuizzesPage() {
                 aria-label="Quiz language switcher"
                 style={{
                   display: 'inline-flex',
-                  borderRadius: '16px',
+                  borderRadius: '9999px',
                   border: '1px solid rgba(198, 164, 92, 0.35)',
-                  background: 'rgba(18, 16, 12, 0.75)',
+                  background: 'transparent',
+                  padding: '2px',
                   overflow: 'hidden',
                 }}
               >
@@ -1445,13 +1447,14 @@ export default function QuizzesPage() {
                       suppressHydrationWarning
                       onClick={() => handleLanguageChange(langOpt)}
                       style={{
-                        border: 'none',
-                        padding: '0.22rem 0.65rem',
+                        border: active ? '1px solid rgba(216, 188, 122, 0.6)' : '1px solid transparent',
+                        borderRadius: '9999px',
+                        padding: '0.2rem 0.65rem',
                         fontSize: '0.75rem',
-                        fontWeight: active ? 700 : 500,
+                        fontWeight: active ? 600 : 500,
                         cursor: 'pointer',
-                        background: active ? 'var(--gold-sacred)' : 'transparent',
-                        color: active ? '#12100C' : 'var(--text-dust)',
+                        background: active ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
+                        color: active ? 'var(--gold-radiance)' : 'var(--text-dust)',
                       }}
                     >
                       {langOpt === 'en' ? 'English' : 'हिन्दी'}
@@ -1493,7 +1496,6 @@ export default function QuizzesPage() {
 
               <div className="quiz-banner-inner">
                 <div className="quiz-banner-badge">
-                  <span style={{ fontSize: '1rem' }}>🎯</span>
                   <span
                     style={{
                       fontSize: '0.78rem',
@@ -1513,7 +1515,7 @@ export default function QuizzesPage() {
                   {t.pageDesc}
                 </p>
 
-                {/* Quick Action Buttons + Language Toggle */}
+                {/* Quick Action Buttons + Language Toggle (Subtle border / light highlight styling) */}
                 <div className="quiz-quick-actions" style={{ alignItems: 'center' }}>
                   <button
                     type="button"
@@ -1524,13 +1526,12 @@ export default function QuizzesPage() {
                     }}
                     className="quiz-quick-action-btn"
                     style={{
-                      background: '#C6A45C',
-                      color: '#12100C',
-                      border: 'none',
-                      boxShadow: '0 4px 16px rgba(198, 164, 92, 0.3)',
+                      background: 'transparent',
+                      color: 'var(--gold-sacred)',
+                      border: '1px solid rgba(198, 164, 92, 0.42)',
                     }}
                   >
-                    <span>✨</span> {t.createQuiz}
+                    {t.createQuiz}
                   </button>
                   <button
                     type="button"
@@ -1538,16 +1539,15 @@ export default function QuizzesPage() {
                     onClick={() => setSelectedDomain('custom')}
                     className="quiz-quick-action-btn"
                     style={{
-                      background:
-                        selectedDomain === 'custom' ? 'rgba(236, 72, 153, 0.25)' : 'rgba(20, 17, 11, 0.85)',
-                      color: selectedDomain === 'custom' ? '#f472b6' : 'var(--text-vellum)',
+                      background: selectedDomain === 'custom' ? 'rgba(198, 164, 92, 0.1)' : 'transparent',
+                      color: selectedDomain === 'custom' ? 'var(--gold-radiance)' : 'var(--text-vellum)',
                       border:
                         selectedDomain === 'custom'
-                          ? '1px solid rgba(236, 72, 153, 0.6)'
-                          : '1px solid rgba(198, 164, 92, 0.25)',
+                          ? '1px solid rgba(216, 188, 122, 0.65)'
+                          : '1px solid rgba(198, 164, 92, 0.3)',
                     }}
                   >
-                    <span>🪪</span> {t.myQuizzes}
+                    {t.myQuizzes}
                   </button>
                   <div
                     role="group"
@@ -1556,10 +1556,11 @@ export default function QuizzesPage() {
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
-                      borderRadius: '20px',
-                      border: '1px solid rgba(198, 164, 92, 0.45)',
-                      background: 'rgba(18, 16, 12, 0.85)',
+                      borderRadius: '9999px',
+                      border: '1px solid rgba(198, 164, 92, 0.35)',
+                      background: 'transparent',
                       padding: '2px',
+                      gap: '2px',
                     }}
                   >
                     {(['en', 'hi'] as const).map((langOpt) => {
@@ -1572,19 +1573,18 @@ export default function QuizzesPage() {
                           onClick={() => handleLanguageChange(langOpt)}
                           data-testid={`lang-btn-${langOpt}`}
                           style={{
-                            border: 'none',
-                            borderRadius: '18px',
-                            padding: '0.35rem 0.85rem',
+                            border: active ? '1px solid rgba(216, 188, 122, 0.6)' : '1px solid transparent',
+                            borderRadius: '9999px',
+                            padding: '0.32rem 0.85rem',
                             fontSize: '0.82rem',
-                            fontWeight: active ? 700 : 500,
+                            fontWeight: active ? 600 : 500,
                             cursor: 'pointer',
-                            background: active
-                              ? '#C6A45C'
-                              : 'transparent',
-                            color: active ? '#12100C' : 'var(--text-vellum)',
+                            background: active ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
+                            color: active ? 'var(--gold-radiance)' : 'var(--text-vellum)',
+                            transition: 'all 0.18s ease',
                           }}
                         >
-                          {langOpt === 'en' ? '🌐 English' : '🇮🇳 हिन्दी'}
+                          {langOpt === 'en' ? 'English' : 'हिन्दी'}
                         </button>
                       );
                     })}
@@ -1620,11 +1620,6 @@ export default function QuizzesPage() {
               boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
             }}
           >
-            <span style={{ fontSize: '1.5rem', flexShrink: 0 }}>
-              {errorMsg.toLowerCase().includes('knowledge base') || errorMsg.toLowerCase().includes('passages')
-                ? '📜'
-                : '⚠️'}
-            </span>
             <div style={{ flex: 1, fontSize: '0.92rem', lineHeight: 1.5 }}>
               <div style={{ fontWeight: 700, marginBottom: '0.25rem', color: '#fff' }}>
                 {errorMsg.toLowerCase().includes('knowledge base') || errorMsg.toLowerCase().includes('passages')
@@ -1675,9 +1670,11 @@ export default function QuizzesPage() {
                 aria-label="Select result language"
                 style={{
                   display: 'inline-flex',
-                  borderRadius: '16px',
+                  borderRadius: '9999px',
                   border: '1px solid rgba(198, 164, 92, 0.35)',
-                  background: 'rgba(18, 16, 12, 0.75)',
+                  background: 'transparent',
+                  padding: '2px',
+                  gap: '2px',
                   overflow: 'hidden',
                 }}
               >
@@ -1690,13 +1687,14 @@ export default function QuizzesPage() {
                       suppressHydrationWarning
                       onClick={() => handleLanguageChange(langOpt)}
                       style={{
-                        border: 'none',
-                        padding: '0.25rem 0.7rem',
+                        border: active ? '1px solid rgba(216, 188, 122, 0.6)' : '1px solid transparent',
+                        borderRadius: '9999px',
+                        padding: '0.22rem 0.7rem',
                         fontSize: '0.76rem',
-                        fontWeight: active ? 700 : 500,
+                        fontWeight: active ? 600 : 500,
                         cursor: 'pointer',
-                        background: active ? 'var(--gold-sacred)' : 'transparent',
-                        color: active ? '#12100C' : 'var(--text-dust)',
+                        background: active ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
+                        color: active ? 'var(--gold-radiance)' : 'var(--text-dust)',
                       }}
                     >
                       {langOpt === 'en' ? 'English' : 'हिन्दी'}
@@ -1708,9 +1706,6 @@ export default function QuizzesPage() {
 
             {/* Header Result */}
             <div className="quiz-results-header">
-              <div className="quiz-results-icon">
-                {attemptResult.passed ? '🏆' : '📜'}
-              </div>
               <h2
                 style={{
                   fontFamily: 'var(--font-serif)',
@@ -1865,7 +1860,7 @@ export default function QuizzesPage() {
                           flexWrap: 'wrap',
                         }}
                       >
-                        <span>🔍</span> {t.weakAreasHeading}
+                        {t.weakAreasHeading}
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                         {attemptResult.weakAreas.map((w, idx) => (
@@ -1936,7 +1931,7 @@ export default function QuizzesPage() {
                                   borderRadius: '12px',
                                 }}
                               >
-                                📜 {a.sourceRef}
+                                {a.sourceRef}
                               </span>
                             )}
                           </div>
@@ -2242,7 +2237,7 @@ export default function QuizzesPage() {
                       marginBottom: '0.5rem',
                     }}
                   >
-                    📜 {activeQ.sourceRef}
+                    {activeQ.sourceRef}
                   </span>
                 )}
                 <h3 className="quiz-question-heading">
@@ -2436,7 +2431,7 @@ export default function QuizzesPage() {
                         fontSize: '0.84rem',
                       }}
                     >
-                      <span style={{ fontSize: '1.05rem' }}>{meta.icon}</span>
+                      {meta.icon && <span style={{ fontSize: '1rem' }}>{meta.icon}</span>}
                       <span>{meta.label}</span>
                     </button>
                   );
@@ -2444,123 +2439,105 @@ export default function QuizzesPage() {
               </div>
             </div>
 
-            {/* Secondary Controls: Search & Difficulty */}
+            {/* Compact Controls Panel: Difficulty, Search, Completed Quizzes, Chocolate Rewards */}
             <div className="quiz-filter-bar">
-              {/* Difficulty selector */}
-              <div className="quiz-difficulty-wrapper">
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                  {t.difficultyLabel}
-                </span>
-                <div className="quiz-difficulty-pills">
-                  {['all', 'beginner', 'intermediate', 'advanced'].map((diff) => {
-                    const isDiffActive = selectedDifficulty === diff;
-                    return (
-                      <button
-                        key={diff}
-                        type="button"
-                        suppressHydrationWarning
-                        onClick={() => setSelectedDifficulty(diff)}
-                        className="quiz-difficulty-btn"
-                        style={{
-                          background: isDiffActive
-                            ? 'var(--gold-sacred)'
-                            : 'transparent',
-                          color: isDiffActive ? '#12100C' : 'var(--text-vellum)',
-                          fontWeight: isDiffActive ? 700 : 500,
-                        }}
-                      >
-                        {difficultyLabels[diff] || diff}
-                      </button>
-                    );
-                  })}
+              <div className="quiz-filter-top-row">
+                {/* Difficulty selector */}
+                <div className="quiz-difficulty-wrapper">
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text-dust)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    {t.difficultyLabel}
+                  </span>
+                  <div className="quiz-difficulty-pills">
+                    {['all', 'beginner', 'intermediate', 'advanced'].map((diff) => {
+                      const isDiffActive = selectedDifficulty === diff;
+                      return (
+                        <button
+                          key={diff}
+                          type="button"
+                          suppressHydrationWarning
+                          onClick={() => setSelectedDifficulty(diff)}
+                          className="quiz-difficulty-btn"
+                          style={{
+                            background: isDiffActive
+                              ? 'var(--gold-sacred)'
+                              : 'transparent',
+                            color: isDiffActive ? '#12100C' : 'var(--text-vellum)',
+                            fontWeight: isDiffActive ? 700 : 500,
+                          }}
+                        >
+                          {difficultyLabels[diff] || diff}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                {/* Search Bar */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    loadQuizzes();
+                  }}
+                  className="quiz-search-form"
+                >
+                  <input
+                    type="text"
+                    placeholder={t.searchPlaceholder}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="quiz-search-input"
+                    suppressHydrationWarning
+                  />
+                  <button
+                    type="submit"
+                    suppressHydrationWarning
+                    className="quiz-search-btn"
+                  >
+                    {t.searchBtn}
+                  </button>
+                </form>
               </div>
 
-              {/* Search Bar */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  loadQuizzes();
-                }}
-                className="quiz-search-form"
-              >
-                <input
-                  type="text"
-                  placeholder={t.searchPlaceholder}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="quiz-search-input"
-                  suppressHydrationWarning
-                />
-                <button
-                  type="submit"
-                  suppressHydrationWarning
-                  className="quiz-search-btn"
-                >
-                  {t.searchBtn}
-                </button>
-              </form>
+              {!loading && activeUserId && quizzes.length > 0 && (
+                <div className="quiz-stats-inline-row">
+                  <span>
+                    {t.completedQuizzes}{' '}
+                    <strong style={{ color: 'var(--gold-radiance)' }}>
+                      {
+                        quizzes.filter(
+                          (q) =>
+                            Boolean(userQuizStats) &&
+                            (userQuizStats!.completedQuizIds.includes(q.id) ||
+                              userQuizStats!.completedQuizTitles.includes(q.title))
+                        ).length
+                      }
+                      /{quizzes.length}
+                    </strong>
+                  </span>
+                  <span>
+                    {t.chocolateRewards}{' '}
+                    <strong style={{ color: 'var(--gold-radiance)' }}>
+                      {userQuizStats?.chocolateRewards || 0}
+                    </strong>
+                  </span>
+                </div>
+              )}
             </div>
 
-            {/* Quiz Cards Grid */}
-            {!loading && activeUserId && quizzes.length > 0 && (
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: '0.5rem',
-                  marginBottom: '1rem',
-                  padding: '0.55rem 0.9rem',
-                  borderRadius: '10px',
-                  background: 'rgba(198, 164, 92, 0.06)',
-                  border: '1px solid rgba(198, 164, 92, 0.18)',
-                  fontSize: '0.82rem',
-                  color: 'var(--text-vellum)',
-                }}
-              >
-                <span>
-                  {t.completedQuizzes}{' '}
-                  <strong style={{ color: 'var(--gold-radiance)' }}>
-                    {
-                      quizzes.filter(
-                        (q) =>
-                          Boolean(userQuizStats) &&
-                          (userQuizStats!.completedQuizIds.includes(q.id) ||
-                            userQuizStats!.completedQuizTitles.includes(q.title))
-                      ).length
-                    }
-                    /{quizzes.length}
-                  </strong>
-                </span>
-                <span>
-                  🍫 {t.chocolateRewards}{' '}
-                  <strong style={{ color: 'var(--gold-radiance)' }}>
-                    {userQuizStats?.chocolateRewards || 0}
-                  </strong>
-                </span>
-              </div>
-            )}
-
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-dust)' }}>
-                <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🕉️</div>
+              <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text-dust)' }}>
                 {t.loadingQuizzes}
               </div>
             ) : quizzes.length === 0 ? (
               <div
                 style={{
                   textAlign: 'center',
-                  padding: '4rem 1.5rem',
+                  padding: '3rem 1.5rem',
                   background: selectedDomain === 'custom' ? 'rgba(236, 72, 153, 0.04)' : 'var(--surface-stone)',
                   borderRadius: '12px',
                   border: selectedDomain === 'custom' ? '1px dashed rgba(236, 72, 153, 0.35)' : '1px dashed rgba(198, 164, 92, 0.2)',
                 }}
               >
-                <div style={{ fontSize: '2.8rem', marginBottom: '0.75rem' }}>
-                  {selectedDomain === 'custom' ? '✨' : '📜'}
-                </div>
                 <h3
                   style={{
                     fontFamily: 'var(--font-serif)',
@@ -2643,7 +2620,6 @@ export default function QuizzesPage() {
                                   boxShadow: '0 0 10px rgba(236, 72, 153, 0.2)',
                                 }}
                               >
-                                <span>✨</span>
                                 <span>{t.yourQuizBadge}</span>
                               </span>
                             )}
@@ -2657,7 +2633,7 @@ export default function QuizzesPage() {
                                 fontWeight: 700,
                               }}
                             >
-                              <span>{domainMeta.icon}</span>
+                              {domainMeta.icon && <span>{domainMeta.icon}</span>}
                               <span>{domainMeta.label}</span>
                             </span>
                           </div>
@@ -2748,7 +2724,7 @@ export default function QuizzesPage() {
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                           <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>
-                            📝 {quiz.questionCount} {t.questionsSuffix}
+                            {quiz.questionCount} {t.questionsSuffix}
                           </span>
                           {isCompletedByUser && (
                             <span
@@ -2762,7 +2738,7 @@ export default function QuizzesPage() {
                                 borderRadius: '9999px',
                               }}
                             >
-                              ✓ {t.completedTag}
+                              {t.completedTag}
                             </span>
                           )}
                         </div>
@@ -2822,121 +2798,85 @@ export default function QuizzesPage() {
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  marginBottom: '0.65rem',
+                  marginBottom: '0.5rem',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '1.3rem' }}>✨</span>
-                  <div>
-                    <h3
-                      style={{
-                        fontFamily: 'var(--font-serif)',
-                        fontSize: '1.2rem',
-                        color: 'var(--gold-sacred)',
-                        margin: 0,
-                      }}
-                    >
-                      {t.modalTitle}
-                    </h3>
-                    <span style={{ fontSize: '0.72rem', color: '#f472b6', fontWeight: 600 }}>
-                      {t.modalSubtitle}
-                    </span>
-                  </div>
-                </div>
+                <h3
+                  style={{
+                    fontFamily: 'var(--font-serif)',
+                    fontSize: '1.22rem',
+                    color: 'var(--gold-sacred)',
+                    margin: 0,
+                  }}
+                >
+                  {t.modalTitle}
+                </h3>
                 <button
                   type="button"
                   suppressHydrationWarning
                   onClick={() => setShowGenerateModal(false)}
+                  aria-label="Close modal"
                   style={{
                     background: 'transparent',
                     border: 'none',
                     color: 'var(--text-dust)',
-                    fontSize: '1.3rem',
+                    fontSize: '1.25rem',
                     cursor: 'pointer',
                     padding: '0.2rem',
                   }}
                 >
-                  ✕
+                  ×
                 </button>
               </div>
 
-              <p style={{ color: 'var(--text-dust)', fontSize: '0.8rem', marginBottom: '0.75rem', lineHeight: 1.4 }}>
+              <p style={{ color: 'var(--text-dust)', fontSize: '0.84rem', marginBottom: '1rem', lineHeight: 1.45 }}>
                 {t.modalDesc}
               </p>
 
               <form onSubmit={handleGenerateAIQuiz}>
-                {/* Specific Topic Input - Primary */}
-                <div style={{ marginBottom: '0.75rem' }}>
-                  <label
-                    style={{
-                      display: 'block',
-                      fontSize: '0.8rem',
-                      marginBottom: '0.3rem',
-                      color: 'var(--gold-radiance)',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {t.topicLabel} <span style={{ color: '#fc8181' }}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t.topicPlaceholder}
-                    value={genTopic}
-                    onChange={(e) => setGenTopic(e.target.value)}
-                    suppressHydrationWarning
-                    style={{
-                      width: '100%',
-                      background: 'rgba(18, 16, 12, 0.9)',
-                      border: '1px solid rgba(198, 164, 92, 0.45)',
-                      color: 'var(--text-vellum)',
-                      padding: '0.55rem 0.85rem',
-                      borderRadius: '8px',
-                      fontSize: '0.88rem',
-                      outline: 'none',
-                      boxShadow: '0 0 10px rgba(198, 164, 92, 0.1)',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                </div>
-
-                {/* 2-Column Grid: Domain Picker & Guru Picker */}
+                {/* 2-Column Grid: Topic Picker & Language Picker */}
                 <div className="quiz-modal-grid-2col">
                   <div>
                     <label
+                      htmlFor="create-quiz-topic"
                       style={{
                         display: 'block',
-                        fontSize: '0.78rem',
-                        marginBottom: '0.3rem',
+                        fontSize: '0.8rem',
+                        marginBottom: '0.35rem',
                         color: 'var(--text-vellum)',
+                        fontWeight: 600,
                       }}
                     >
-                      {t.categoryLabel}
+                      {t.topicLabel}
                     </label>
                     <select
+                      id="create-quiz-topic"
                       value={genDomain}
-                      onChange={(e) => setGenDomain(e.target.value)}
+                      onChange={(e) => {
+                        setGenDomain(e.target.value);
+                        setGenTopic('');
+                      }}
                       style={{
                         width: '100%',
-                        background: 'rgba(18, 16, 12, 0.8)',
-                        border: '1px solid rgba(198, 164, 92, 0.3)',
+                        background: 'rgba(18, 16, 12, 0.85)',
+                        border: '1px solid rgba(198, 164, 92, 0.35)',
                         color: 'var(--text-vellum)',
-                        padding: '0.5rem 0.65rem',
-                        borderRadius: '6px',
-                        fontSize: '0.82rem',
+                        padding: '0.52rem 0.7rem',
+                        borderRadius: '8px',
+                        fontSize: '0.84rem',
                         outline: 'none',
                         boxSizing: 'border-box',
                       }}
                     >
-                      <option value="gita">🏹 {domainLabels.gita.label}</option>
-                      <option value="chanakya">🏛️ {domainLabels.chanakya.label}</option>
-                      <option value="upanishads">✨ {domainLabels.upanishads.label}</option>
-                      <option value="ayurveda">🌿 {domainLabels.ayurveda.label}</option>
-                      <option value="mahabharata">⚔️ {domainLabels.mahabharata.label}</option>
-                      <option value="ramayana">🔆 {domainLabels.ramayana.label}</option>
-                      <option value="panchatantra">📖 {domainLabels.panchatantra.label}</option>
-                      <option value="yoga">🧘 {domainLabels.yoga.label}</option>
-                      <option value="general">🕉️ {domainLabels.general.label}</option>
+                      <option value="gita">{domainLabels.gita.label}</option>
+                      <option value="chanakya">{domainLabels.chanakya.label}</option>
+                      <option value="upanishads">{domainLabels.upanishads.label}</option>
+                      <option value="ayurveda">{domainLabels.ayurveda.label}</option>
+                      <option value="mahabharata">{domainLabels.mahabharata.label}</option>
+                      <option value="ramayana">{domainLabels.ramayana.label}</option>
+                      <option value="panchatantra">{domainLabels.panchatantra.label}</option>
+                      <option value="yoga">{domainLabels.yoga.label}</option>
+                      <option value="general">{domainLabels.general.label}</option>
                     </select>
                   </div>
 
@@ -2944,9 +2884,10 @@ export default function QuizzesPage() {
                     <label
                       style={{
                         display: 'block',
-                        fontSize: '0.78rem',
-                        marginBottom: '0.3rem',
+                        fontSize: '0.8rem',
+                        marginBottom: '0.35rem',
                         color: 'var(--text-vellum)',
+                        fontWeight: 600,
                       }}
                     >
                       {t.modalLanguageLabel}
@@ -2955,7 +2896,7 @@ export default function QuizzesPage() {
                       style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr 1fr',
-                        gap: '0.35rem',
+                        gap: '0.4rem',
                       }}
                     >
                       {(['en', 'hi'] as const).map((langOpt) => {
@@ -2966,17 +2907,17 @@ export default function QuizzesPage() {
                             type="button"
                             onClick={() => setGenLanguage(langOpt)}
                             style={{
-                              padding: '0.48rem 0.5rem',
-                              borderRadius: '6px',
-                              border: `1px solid ${isSel ? 'var(--gold-sacred)' : 'rgba(198, 164, 92, 0.25)'}`,
-                              background: isSel ? 'rgba(198, 164, 92, 0.22)' : 'rgba(18, 16, 12, 0.8)',
+                              padding: '0.5rem 0.55rem',
+                              borderRadius: '9999px',
+                              border: `1px solid ${isSel ? 'rgba(216, 188, 122, 0.65)' : 'rgba(198, 164, 92, 0.3)'}`,
+                              background: isSel ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
                               color: isSel ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                              fontWeight: isSel ? 700 : 500,
-                              fontSize: '0.82rem',
+                              fontWeight: isSel ? 600 : 500,
+                              fontSize: '0.84rem',
                               cursor: 'pointer',
                             }}
                           >
-                            {langOpt === 'en' ? '🌐 English' : '🇮🇳 हिन्दी'}
+                            {langOpt === 'en' ? 'English' : 'हिन्दी'}
                           </button>
                         );
                       })}
@@ -2984,30 +2925,33 @@ export default function QuizzesPage() {
                   </div>
                 </div>
 
-                {/* Difficulty (Easy / Medium Only) & Count */}
-                <div className="quiz-modal-grid-2col" style={{ marginBottom: '1rem' }}>
+                {/* Difficulty (Easy / Medium) & Number of Questions */}
+                <div className="quiz-modal-grid-2col" style={{ marginBottom: '1.15rem' }}>
                   <div>
                     <label
+                      htmlFor="create-quiz-level"
                       style={{
                         display: 'block',
-                        fontSize: '0.78rem',
-                        marginBottom: '0.3rem',
+                        fontSize: '0.8rem',
+                        marginBottom: '0.35rem',
                         color: 'var(--text-vellum)',
+                        fontWeight: 600,
                       }}
                     >
                       {t.modalDifficultyLabel}
                     </label>
                     <select
+                      id="create-quiz-level"
                       value={genDifficulty}
                       onChange={(e) => setGenDifficulty(e.target.value as 'beginner' | 'intermediate')}
                       style={{
                         width: '100%',
-                        background: 'rgba(18, 16, 12, 0.8)',
-                        border: '1px solid rgba(198, 164, 92, 0.3)',
+                        background: 'rgba(18, 16, 12, 0.85)',
+                        border: '1px solid rgba(198, 164, 92, 0.35)',
                         color: 'var(--text-vellum)',
-                        padding: '0.5rem 0.65rem',
-                        borderRadius: '6px',
-                        fontSize: '0.82rem',
+                        padding: '0.52rem 0.7rem',
+                        borderRadius: '8px',
+                        fontSize: '0.84rem',
                         outline: 'none',
                         boxSizing: 'border-box',
                       }}
@@ -3021,14 +2965,15 @@ export default function QuizzesPage() {
                     <label
                       style={{
                         display: 'block',
-                        fontSize: '0.78rem',
-                        marginBottom: '0.3rem',
+                        fontSize: '0.8rem',
+                        marginBottom: '0.35rem',
                         color: 'var(--text-vellum)',
+                        fontWeight: 600,
                       }}
                     >
-                      {t.questionCountLabel} <strong style={{ color: 'var(--gold-radiance)' }}>{genCount}</strong>
+                      {t.questionCountLabel}
                     </label>
-                    <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '0.35rem', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                       {[3, 5, 8, 10, 15].map((num) => (
                         <button
                           key={num}
@@ -3037,33 +2982,22 @@ export default function QuizzesPage() {
                           onClick={() => setGenCount(num)}
                           style={{
                             flex: 1,
-                            minWidth: '28px',
-                            padding: '0.25rem 0.2rem',
-                            borderRadius: '5px',
-                            border: `1px solid ${genCount === num ? 'var(--gold-sacred)' : '#3A3020'}`,
-                            background: genCount === num ? 'rgba(198, 164, 92, 0.2)' : 'rgba(0,0,0,0.4)',
-                            color: genCount === num ? 'var(--gold-sacred)' : 'var(--text-dust)',
+                            minWidth: '34px',
+                            padding: '0.48rem 0.25rem',
+                            borderRadius: '9999px',
+                            border: `1px solid ${genCount === num ? 'rgba(216, 188, 122, 0.65)' : 'rgba(198, 164, 92, 0.25)'}`,
+                            background: genCount === num ? 'rgba(198, 164, 92, 0.14)' : 'transparent',
+                            color: genCount === num ? 'var(--gold-radiance)' : 'var(--text-vellum)',
                             fontWeight: genCount === num ? 700 : 500,
-                            fontSize: '0.76rem',
+                            fontSize: '0.82rem',
                             cursor: 'pointer',
                             transition: 'all 0.15s ease',
                           }}
                         >
-                          {num} {t.qsSuffix}
+                          {num}
                         </button>
                       ))}
                     </div>
-                    <input
-                      type="range"
-                      min="1"
-                      max="15"
-                      value={genCount}
-                      onChange={(e) => setGenCount(Number(e.target.value))}
-                      style={{
-                        width: '100%',
-                        accentColor: 'var(--gold-sacred)',
-                      }}
-                    />
                   </div>
                 </div>
 
@@ -3075,10 +3009,10 @@ export default function QuizzesPage() {
                     onClick={() => setShowGenerateModal(false)}
                     style={{
                       background: 'transparent',
-                      border: '1px solid rgba(255, 255, 255, 0.2)',
+                      border: '1px solid rgba(198, 164, 92, 0.28)',
                       color: 'var(--text-vellum)',
-                      padding: '0.5rem 1.1rem',
-                      borderRadius: '20px',
+                      padding: '0.48rem 1.15rem',
+                      borderRadius: '9999px',
                       fontSize: '0.85rem',
                       cursor: 'pointer',
                     }}
@@ -3089,17 +3023,20 @@ export default function QuizzesPage() {
                   <button
                     type="submit"
                     suppressHydrationWarning
-                    disabled={isGenerating || !genTopic.trim()}
-                    className="gold-button"
+                    disabled={isGenerating}
                     style={{
-                      padding: '0.55rem 1.4rem',
-                      borderRadius: '20px',
-                      fontSize: '0.88rem',
-                      opacity: !genTopic.trim() ? 0.6 : 1,
-                      cursor: !genTopic.trim() ? 'not-allowed' : 'pointer',
+                      padding: '0.5rem 1.4rem',
+                      borderRadius: '9999px',
+                      border: '1px solid rgba(198, 164, 92, 0.55)',
+                      background: 'rgba(198, 164, 92, 0.14)',
+                      color: 'var(--gold-radiance)',
+                      fontWeight: 600,
+                      fontSize: '0.86rem',
+                      opacity: isGenerating ? 0.6 : 1,
+                      cursor: isGenerating ? 'wait' : 'pointer',
                     }}
                   >
-                    {isGenerating ? t.synthesizingCount(genCount) : t.generateStart(genCount)}
+                    {isGenerating ? t.synthesizingCount(genCount) : t.generateStart()}
                   </button>
                 </div>
               </form>

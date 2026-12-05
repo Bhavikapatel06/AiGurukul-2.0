@@ -12,10 +12,9 @@ export default function HomePage() {
     { number: '32', label: 'Knowledge Nodes' },
   ];
 
-  const getPillTintStyle = (color: string, rgb: string, bold?: boolean): React.CSSProperties =>
+  const getPillTintStyle = (color: string, rgb: string): React.CSSProperties =>
     ({
       color,
-      ...(bold ? { fontWeight: 700 } : {}),
       '--pill-border': `rgba(${rgb}, 0.38)`,
       '--pill-bg': `rgba(${rgb}, 0.08)`,
       '--pill-bg-hover': `rgba(${rgb}, 0.16)`,
@@ -222,17 +221,7 @@ export default function HomePage() {
         {/* ===================================================================
             CORE NAVIGATION BLOCKS (Matching User Reference Image 2 Bento Grid)
             =================================================================== */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
-            gap: '1.25rem',
-            maxWidth: '1180px',
-            margin: '0 auto 2.5rem',
-            textAlign: 'left',
-            width: '100%',
-          }}
-        >
+        <div className="landing-feature-grid">
           {/* Block 1: Learn Concepts */}
           <Link
             href="/concepts"
@@ -241,6 +230,8 @@ export default function HomePage() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              padding: '1.5rem',
+              height: '100%',
               minHeight: '260px',
             }}
             className="temple-card temple-card-interactive"
@@ -305,6 +296,8 @@ export default function HomePage() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              padding: '1.5rem',
+              height: '100%',
               minHeight: '260px',
             }}
             className="temple-card temple-card-featured temple-card-interactive"
@@ -343,7 +336,7 @@ export default function HomePage() {
               >
                 SOLVE MY PROBLEM
               </h3>
-              <div style={{ color: '#c4b5fd', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
+              <div style={{ color: '#C6A45C', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
                 Get Guidance for Life
               </div>
               <p style={{ color: 'var(--text-vellum)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
@@ -353,7 +346,7 @@ export default function HomePage() {
             <div style={{ marginTop: '1.5rem' }}>
               <span
                 className="feature-card-action"
-                style={getPillTintStyle('#c4b5fd', '180, 168, 214', true)}
+                style={getPillTintStyle('#C6A45C', '180, 168, 214')}
               >
                 <span>Get Personal Guidance</span>
                 <span className="action-arrow">→</span>
@@ -369,6 +362,8 @@ export default function HomePage() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              padding: '1.5rem',
+              height: '100%',
               minHeight: '260px',
             }}
             className="temple-card temple-card-interactive"
@@ -433,6 +428,8 @@ export default function HomePage() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              padding: '1.5rem',
+              height: '100%',
               minHeight: '260px',
             }}
             className="temple-card temple-card-interactive"
@@ -471,7 +468,7 @@ export default function HomePage() {
               >
                 MANUSCRIPT TRANSLATOR
               </h3>
-              <div style={{ color: '#38bdf8', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
+              <div style={{ color: '#C6A45C', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
                 Understand Ancient Texts
               </div>
               <p style={{ color: 'var(--text-dust)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
@@ -481,7 +478,7 @@ export default function HomePage() {
             <div style={{ marginTop: '1.5rem' }}>
               <span
                 className="feature-card-action"
-                style={getPillTintStyle('#38bdf8', '132, 187, 182')}
+                style={getPillTintStyle('#C6A45C', '132, 187, 182')}
               >
                 <span>Translate a Manuscript</span>
                 <span className="action-arrow">→</span>
@@ -497,6 +494,8 @@ export default function HomePage() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              padding: '1.5rem',
+              height: '100%',
               minHeight: '260px',
             }}
             className="temple-card temple-card-interactive"
@@ -561,6 +560,8 @@ export default function HomePage() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              padding: '1.5rem',
+              height: '100%',
               minHeight: '260px',
             }}
             className="temple-card temple-card-interactive"
@@ -634,6 +635,7 @@ export default function HomePage() {
               className="temple-card temple-card-interactive"
               style={{
                 padding: '1.1rem 0.9rem',
+                height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
