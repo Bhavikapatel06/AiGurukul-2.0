@@ -75,6 +75,7 @@ export const generateDynamicQuizSchema = z.object({
   questionCount: z.number().int().min(1).max(20).default(5),
   language: z.enum(['en', 'hi', 'sa']).default('en'),
   guru: z.string().optional(),
+  excludeQuestionTexts: z.array(z.string().max(400)).max(150).optional(),
 });
 
 export const quizFilterSchema = z.object({

@@ -122,4 +122,25 @@ export class QuizRepository extends BaseRepository<IQuizDocument> {
     });
     return quiz.save();
   }
+
+  public async findUserDynamicQuestionTexts(userId: string): Promise<string[]> {
+    if (!Types.ObjectId.isValid(userId)) return [];
+    const docs = await this.model
+      .find({ ownerId: new Types.ObjectId(userId), isDynamic: true })
+      .select('questions.questionText')
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean()
+      .exec();
+
+    const texts: string[] = [];
+    for (const d of docs) {
+      if (Array.isArray(d.questions)) {
+        for (const q of d.questions) {
+          if (q?.questionText) texts.push(String(q.questionText));
+        }
+      }
+    }
+    return texts;
+  }
 }
