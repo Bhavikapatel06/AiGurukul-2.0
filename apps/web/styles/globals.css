@@ -1284,7 +1284,7 @@ input[type="password"] {
   }
 
   .library-shloka-sanskrit {
-    font-size: 1.25rem !important;
+    font-size: calc(1.25rem * var(--lib-font-scale, 1)) !important;
     line-height: 1.55 !important;
     word-break: break-word !important;
   }

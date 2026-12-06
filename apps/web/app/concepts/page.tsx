@@ -78,7 +78,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     scope: '18 Chapters · 700 Shlokas',
     tradition: 'Prasthanatrayi · Bhishma Parva of Mahabharata',
     overview:
-      'A 700-verse dialogue between Prince Arjuna and Lord Krishna on the battlefield of Kurukshetra. Each of the 18 chapters focuses on a different path to liberation — duty, action, devotion, psychological mastery, or transcendental knowledge.',
+      'A famous 700-verse conversation between Prince Arjuna and Lord Krishna on the battlefield of Kurukshetra. Each of the 18 chapters shares a clear lesson on doing your duty, staying calm, and living with wisdom and kindness.',
     fullOnlineUrl: 'https://www.holy-bhagavad-gita.org/',
     chapters: [
       {
@@ -88,8 +88,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Arjuna Vishada Yoga',
         englishTitle: "The Yoga of Arjuna's Grief",
         summary:
-          'Arjuna sees his own teachers, mentors, and kinsmen aligned for battle. Overcome with ethical anguish and emotional paralysis, he drops his bow Gandiva.',
-        tags: ['Grief', 'Duty', 'Paralysis', 'Dilemma'],
+          'Arjuna sees his own teachers, elders, and family ready for battle. Filled with sadness and doubt, he lowers his bow and feels unable to fight.',
+        tags: ['Grief', 'Duty', 'Doubt', 'Courage'],
         keyShloka: {
           speaker: 'धृतराष्ट्र उवाच —',
           sanskrit:
@@ -108,10 +108,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
           ],
         },
         coreLesson:
-          'Even the greatest warrior can be paralysed by emotion. Acknowledging grief is the first step to wisdom.',
+          'Even brave and skilled people can feel overwhelmed by worry. Accepting your feelings honestly is the first step toward finding clarity.',
         modernConnection:
-          'Arjuna shows classic acute stress response symptoms — racing heart, trembling limbs, mental fog. Modern psychology calls this "crisis paralysis." Before we can solve a life dilemma, we must face our subconscious attachments.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/1',
+          'Before a tough exam, match, or big decision, stress can make your mind freeze. Taking a breath and facing what is bothering you helps you move forward calmly.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/1/',
       },
       {
         id: 'gita-ch-2',
@@ -120,8 +120,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Sankhya Yoga',
         englishTitle: 'The Yoga of Knowledge',
         summary:
-          'Krishna reveals the immortal nature of the Soul (Atman), the transient nature of the body, and introduces the foundational formula of Nishkama Karma.',
-        tags: ['Soul', 'Immortality', 'Nishkama Karma', 'Equanimity'],
+          'Krishna explains that the soul never dies while the body changes over time, and teaches Arjuna to work sincerely without worrying over the final result.',
+        tags: ['Soul', 'Effort', 'Inner Calm', 'Duty'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -140,10 +140,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
           ],
         },
         coreLesson:
-          'Focus 100% of your energy on your craft and preparation, not on outcome anxiety.',
+          'Put 100% of your energy into your effort and preparation instead of stressing over the final result.',
         modernConnection:
-          'Outcome bias and anxiety cripple modern high-performers during exams and career interviews. Detaching from the scoreboard while giving full effort maximizes flow state and psychological resilience.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/2',
+          'Worrying too much about marks or winning makes students nervous during exams and interviews. Focusing on doing your best right now keeps you calm and helps you perform better.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/2/',
       },
       {
         id: 'gita-ch-3',
@@ -152,8 +152,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Karma Yoga',
         englishTitle: 'The Yoga of Action',
         summary:
-          'Krishna teaches that one cannot abstain from action. One must perform duties as a sacred contribution to society (Lokasamgraha) without selfish desire.',
-        tags: ['Action', 'Duty', 'Selfless Work', 'Lokasamgraha'],
+          'Krishna teaches that everyone must stay active in life. Good work means doing your duty honestly to help others without being selfish.',
+        tags: ['Action', 'Duty', 'Selfless Work', 'Teamwork'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -164,10 +164,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Whatever standard a great person sets by exemplary action, ordinary people follow. Whatever benchmark they establish, the entire world pursues.',
         },
         coreLesson:
-          'Leadership is not about commanding others; it is about inspiring through personal integrity.',
+          'True leadership is not about commanding others; it is about setting a good example through your own honest actions.',
         modernConnection:
-          'In modern corporate culture and parenting, authentic values are caught, not taught. Leaders who hold themselves to high ethical benchmarks naturally build high-trust organizations.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/3',
+          'At school, at home, or on a team, people learn more from what you do than from what you say. When you stay honest and hardworking, others naturally follow your example.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/3/',
       },
       {
         id: 'gita-ch-4',
@@ -176,8 +176,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Jnana Karma Sanyasa Yoga',
         englishTitle: 'The Yoga of Knowledge & Renunciation of Action',
         summary:
-          'The ancient lineage of spiritual wisdom is explained. Action ignited by the fire of wisdom ceases to create binding karma.',
-        tags: ['Wisdom', 'Avatara', 'Dharma', 'Sacrifice'],
+          'Explains how timeless wisdom has been passed down through generations, and how working with understanding keeps your heart free from selfishness.',
+        tags: ['Wisdom', 'Dharma', 'Fairness', 'Truth'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -188,10 +188,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Whenever there is a decline in righteousness and a rise in unrighteousness, O Bharata, at that time I manifest Myself.',
         },
         coreLesson:
-          'When moral order collapses, the universe naturally organizes forces to restore balance.',
+          'Whenever fairness and goodness weaken, wise forces and brave people step up to restore balance.',
         modernConnection:
-          'Whenever corrupt or toxic systems reach an unsustainable tipping point, whistleblowers, courageous innovators, and reformers emerge to realign humanity with ethical principles.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/4',
+          'Whenever a school, workplace, or community becomes unfair, honest people stand up, speak the truth, and help make things right again.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/4/',
       },
       {
         id: 'gita-ch-5',
@@ -200,8 +200,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Karma Sanyasa Yoga',
         englishTitle: 'The Yoga of Renunciation',
         summary:
-          'Clarifies the harmony between outer duty and inner detachment. Like a lotus leaf untouched by water, the wise person acts in the world without being stained.',
-        tags: ['Renunciation', 'Inner Peace', 'Lotus Metaphor'],
+          'Shows how you can work actively in the world while keeping your heart peaceful—just like a lotus leaf that stays dry even while floating on water.',
+        tags: ['Detachment', 'Inner Peace', 'Lotus Example'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -212,10 +212,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'One who acts offering all deeds to the Supreme, abandoning all selfish attachment, remains untouched by negativity, like a lotus leaf in water.',
         },
         coreLesson:
-          'You do not have to escape the world to be pure. Engage fully, but do not let greed stick to your soul.',
+          'You do not have to run away from daily life to be peaceful. Do your work well without letting greed or selfishness stick to your heart.',
         modernConnection:
-          'You can work in high-pressure finance, tech, or politics without letting cynical, manipulative office politics erode your inner character.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/5',
+          'Even in competitive classrooms, sports, or busy workplaces, you can work hard while staying honest, kind, and calm.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/5/',
       },
       {
         id: 'gita-ch-6',
@@ -224,7 +224,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Atma Samyama Yoga',
         englishTitle: 'The Yoga of Meditation & Mind Mastery',
         summary:
-          'The practical manual of Dhyana (meditation). The mind can be your greatest friend or your deadliest adversary depending on how it is disciplined.',
+          'Gives simple steps for meditation and self-discipline. Your mind can be your best friend or your worst enemy, depending on how you train it.',
         tags: ['Meditation', 'Mind Control', 'Habits', 'Self-Mastery'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
@@ -236,10 +236,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Elevate yourself through your own mind; do not degrade yourself. For the mind alone is your best ally, and the mind alone is your worst enemy.',
         },
         coreLesson:
-          'Nobody can save you if your own self-talk is destructive; nobody can defeat you if your mind is disciplined.',
+          'No one can hold you back when your mind is calm and disciplined; negative self-talk is what weakens you most.',
         modernConnection:
-          'Modern cognitive behavioral therapy (CBT) revolves around this truth: reframing negative self-talk into constructive agency is the key to overcoming depression and self-sabotage.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/6',
+          'Replacing negative thoughts ("I cannot do this") with calm step-by-step effort helps students overcome stress and build real confidence.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/6/',
       },
       {
         id: 'gita-ch-7',
@@ -248,8 +248,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Jnana Vijnana Yoga',
         englishTitle: 'The Yoga of Knowledge & Realization',
         summary:
-          'Krishna reveals the twin energies of the cosmos: the material nature (Prakriti) and the conscious spirit (Purusha).',
-        tags: ['Creation', 'Cosmic Energy', 'Realization'],
+          'Krishna explains the visible world around us and the quiet inner spirit that holds all of creation together like pearls on a single thread.',
+        tags: ['Creation', 'Nature', 'Unity'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -260,10 +260,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'There is nothing higher than Me, O Arjuna. All this universe is strung upon Me, like pearls upon a sacred thread.',
         },
         coreLesson:
-          'Behind diverse physical phenomena lies an underlying unifying consciousness.',
+          'Beneath all the differences we see around us, one shared thread connects every living being.',
         modernConnection:
-          'Just as theoretical physics seeks the unified field theory behind all forces, ancient Indian thought recognized the fundamental interconnection of all life.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/7',
+          'Just as science searches for simple laws that connect everything in nature, ancient Indian wisdom teaches us to respect all people and living things as connected.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/7/',
       },
       {
         id: 'gita-ch-8',
@@ -272,8 +272,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Akshara Brahma Yoga',
         englishTitle: 'The Yoga of the Imperishable Absolute',
         summary:
-          'Explains the mystery of death, the nature of continuous mindfulness, and how the focus of one’s lifetime thoughts determines transition.',
-        tags: ['Mindfulness', 'Death', 'Cosmic Cycles'],
+          'Explains why remembering what truly matters every day builds lasting inner peace throughout life and even at life’s end.',
+        tags: ['Mindfulness', 'Daily Habits', 'Focus'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -284,10 +284,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Whoever remembers Me at the time of leaving the body attains My divine state; of this there is no doubt.',
         },
         coreLesson:
-          'What you practice every day is what will spontaneously surface in times of extreme crisis.',
+          'What you practice every day is what naturally guides you when a sudden challenge arrives.',
         modernConnection:
-          'Under extreme pressure, soldiers, surgeons, and athletes do not rise to the occasion; they sink to the level of their daily training habits.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/8',
+          'During a big exam, match, or emergency, students, athletes, and musicians rely on the calm habits they practiced every day beforehand.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/8/',
       },
       {
         id: 'gita-ch-9',
@@ -296,7 +296,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Raja Vidya Raja Guhya Yoga',
         englishTitle: 'The Yoga of Sovereign Science & Secret',
         summary:
-          'The most profound confidential science of devotion: how the Divine personally supports those who surrender wholeheartedly with pure intention.',
+          'Shares the simple strength of pure devotion: when you stay faithful to goodness with a sincere heart, you always feel supported.',
         tags: ['Grace', 'Devotion', 'Protection'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
@@ -308,10 +308,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'To those who constantly contemplate Me with undivided devotion, I personally provide what they lack and preserve what they possess.',
         },
         coreLesson:
-          'Complete trust in righteous principles dissolves the paralysis of chronic worry.',
+          'Deep trust in what is good and right takes away constant worry and fear.',
         modernConnection:
-          'Psychological surrender to purpose frees immense cognitive bandwidth previously wasted on catastrophic future anxieties.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/9',
+          'When you stop worrying endlessly about things you cannot control and put your heart into honest effort, your mind feels much calmer and clearer.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/9/',
       },
       {
         id: 'gita-ch-10',
@@ -320,7 +320,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Vibhuti Yoga',
         englishTitle: 'The Yoga of Divine Splendors',
         summary:
-          'Krishna enumerates how the Divine is present as the highest excellence in every category of creation.',
+          'Krishna explains that every wonderful quality in nature and life—courage, beauty, wisdom, and kindness—reflects a spark of the Divine.',
         tags: ['Excellence', 'Divine Spark', 'Wonder'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
@@ -332,10 +332,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Whatever is glorious, majestic, beautiful, or mighty in this world, understand it to be born of a mere spark of My supreme splendor.',
         },
         coreLesson:
-          'Cultivate awe for exceptional beauty, intelligence, and virtue in the world around you.',
+          'Notice and appreciate the beauty, kindness, and excellence all around you every day.',
         modernConnection:
-          'Cultivating daily gratitude and awe for nature and human brilliance is scientifically proven to reduce cortisol and increase creative problem-solving.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/10',
+          'Taking a few minutes each day to appreciate nature, good books, and helpful people lowers stress and refreshes your mind.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/10/',
       },
       {
         id: 'gita-ch-11',
@@ -344,8 +344,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Vishwarupa Darshana Yoga',
         englishTitle: 'The Yoga of the Cosmic Vision',
         summary:
-          'Arjuna receives divine sight and witnesses the awe-inspiring, terrifying cosmic form of Krishna encompassing time, life, and annihilation.',
-        tags: ['Cosmic Vision', 'Time', 'Awe', 'Kala'],
+          'Arjuna is given special sight and sees the vast, awe-inspiring cosmic form of Krishna holding all worlds, life, and time.',
+        tags: ['Cosmic Vision', 'Time', 'Wonder', 'Humility'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -356,10 +356,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'I am mighty Time, the shatterer of worlds, engaged in subduing the realms. Even without your fight, all the warriors assembled in enemy ranks will cease to be.',
         },
         coreLesson:
-          'You are an instrument of a much greater cosmic timeline. Do your duty without arrogant delusion of control.',
+          'You are part of a much bigger world and timeline. Do your duty humbly without letting pride fool you into thinking you control everything.',
         modernConnection:
-          'When Oppenheimer witnessed the first atomic detonation, this is the shloka he recalled: recognizing that human arrogance is dwarfed by the unstoppable forces of nature.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/11',
+          'Looking up at the night sky or learning about the size of the universe reminds us to stay humble, care for nature, and do our own small part responsibly.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/11/',
       },
       {
         id: 'gita-ch-12',
@@ -368,7 +368,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Bhakti Yoga',
         englishTitle: 'The Yoga of Devotion',
         summary:
-          'Outlines the qualities of an authentic devotee: non-envious, compassionate, patient, free from egoism, balanced in joy and grief.',
+          'Describes the gentle qualities of a true devotee: kind, patient, free from jealousy, and steady in both happiness and hard times.',
         tags: ['Devotion', 'Compassion', 'Emotional Balance'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
@@ -380,10 +380,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'One by whom the world is not agitated and who is not agitated by the world, free from euphoric extremes, anger, fear, and anxiety — such a person is dear to Me.',
         },
         coreLesson:
-          'True spiritual maturity means you do not disrupt others, nor do others easily upset your calm.',
+          'True inner strength means you stay calm—you do not trouble others, and harsh words do not easily upset your peace.',
         modernConnection:
-          'This is the pinnacle of Emotional Intelligence (EQ): possessing an unshakeable inner anchor that neither reacts defensively to criticism nor seeks toxic external validation.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/12',
+          'A calm student does not brag when winning or get angry at every criticism, and treats classmates with patience and kindness.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/12/',
       },
       {
         id: 'gita-ch-13',
@@ -392,8 +392,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Kshetra Kshetragnya Vibhaga Yoga',
         englishTitle: 'The Yoga of the Field & the Knower',
         summary:
-          'Distinguishes between the biological field of experience (Kshetra) and the silent conscious observer (Kshetragnya).',
-        tags: ['Observer', 'Consciousness', 'Metacognition'],
+          'Explains the difference between the body (the "field" that changes) and the quiet aware self inside (the "knower" who watches your thoughts).',
+        tags: ['Awareness', 'Self-Knowledge', 'Calm Mind'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -404,10 +404,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'This physical body, O son of Kunti, is called the Field; and the one who knows it is called the Knower of the Field by the wise.',
         },
         coreLesson:
-          'You are not your fleeting thoughts or pains; you are the awareness observing them.',
+          'You are not your passing anger or sadness; you are the calm awareness watching those thoughts come and go.',
         modernConnection:
-          'Practicing metacognitive awareness ("I am noticing an angry thought" rather than "I am angry") allows you to break free from reactive emotional loops.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/13',
+          'Saying to yourself, "I notice I am feeling upset right now" instead of getting swept away by anger gives you space to breathe and choose a wiser response.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/13/',
       },
       {
         id: 'gita-ch-14',
@@ -416,8 +416,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Gunatraya Vibhaga Yoga',
         englishTitle: 'The Yoga of the Three Gunas',
         summary:
-          'Analyzes how the three fundamental qualities of nature — Sattva (clarity), Rajas (passion/restlessness), and Tamas (inertia/fog) — dictate human behavior.',
-        tags: ['Gunas', 'Sattva', 'Rajas', 'Tamas', 'Psychology'],
+          'Explains the three natural moods that shape our habits: Sattva (clear and peaceful), Rajas (restless and busy), and Tamas (lazy or confused).',
+        tags: ['Gunas', 'Sattva', 'Rajas', 'Tamas', 'Habits'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -428,10 +428,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Transcending these three qualities that arise from material nature, the embodied soul is freed from birth, death, decay, and sorrow, tasting immortality.',
         },
         coreLesson:
-          'Diagnose whether your mind is in Tamas (sluggish procrastination), Rajas (hyperactive agitation), or Sattva (lucid calm), and consciously cultivate Sattva.',
+          'Notice whether your mind feels sluggish (Tamas), restless (Rajas), or clear and calm (Sattva), and choose healthy habits that bring Sattva.',
         modernConnection:
-          'Understanding your mental state helps you make better lifestyle choices — like reducing social media doomscrolling (Tamas/Rajas) in favor of deep creative focus and sleep (Sattva).',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/14',
+          'Watching endless videos late at night leaves your mind tired and foggy (Tamas/Rajas), while good sleep, fresh food, and quiet study make your mind sharp and peaceful (Sattva).',
+        onlineReadUrl: 'https://www.updesh.app/chapter/14/',
       },
       {
         id: 'gita-ch-15',
@@ -440,7 +440,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Purushottama Yoga',
         englishTitle: 'The Yoga of the Supreme Divine Person',
         summary:
-          'The metaphor of the cosmic Ashvattha tree with roots above and branches below. Cutting attachments with the axe of dispassion.',
+          'Uses the picture of a great cosmic tree to show how attachments spread, and teaches how letting go of greed brings peace.',
         tags: ['Cosmic Tree', 'Detachment', 'Supreme Being'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
@@ -452,10 +452,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'I am seated in everyone’s heart, and from Me come memory, knowledge, and their loss. By all the Vedas, I alone am to be known; I am the author of Vedanta and the knower of the Vedas.',
         },
         coreLesson:
-          'Inner wisdom and intuition come from connecting to the deep conscious core within you.',
+          'Clear wisdom and good judgment grow stronger when you connect with the quiet truth inside your heart.',
         modernConnection:
-          'Intuition is not magic; it is the synthesis of deep subconscious pattern recognition when the conscious ego quiets down.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/15',
+          'When your mind is rushed and noisy, good answers feel hard to find; when you slow down and think calmly, the right choice becomes much clearer.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/15/',
       },
       {
         id: 'gita-ch-16',
@@ -464,8 +464,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Daivasura Sampad Vibhaga Yoga',
         englishTitle: 'The Yoga of Divine & Demonic Qualities',
         summary:
-          'Contrasts noble qualities (fearlessness, purity, charity, forgiveness) against destructive traits (pride, arrogance, deceit, anger, harshness).',
-        tags: ['Ethics', 'Integrity', 'Dark Triad', 'Virtue'],
+          'Compares good qualities like courage, honesty, kindness, and forgiveness with harmful habits like pride, anger, greed, and harshness.',
+        tags: ['Ethics', 'Honesty', 'Kindness', 'Virtue'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -476,10 +476,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'There are three gateways leading to the ruin of the self: Lust, Anger, and Greed. Therefore, one must renounce these three.',
         },
         coreLesson:
-          'Uncontrolled impulse, resentment, and insatiable greed always destroy life relationships and mental sanity.',
+          'Uncontrolled desire, anger, and greed slowly damage your peace of mind and your friendships.',
         modernConnection:
-          'Every toxic corporate scandal, financial fraud, and personal burnout crisis can be traced back to the deadly trio of impulsivity, rage, and unchecked greed.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/16',
+          'Cheating in class, shouting in anger, or caring only about money creates trouble everywhere. Honesty and self-control protect your friendships and future.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/16/',
       },
       {
         id: 'gita-ch-17',
@@ -488,7 +488,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Shraddhatraya Vibhaga Yoga',
         englishTitle: 'The Yoga of the Threefold Faith',
         summary:
-          'Explains how faith, diet, speech, and charity are shaped by the three Gunas. The sacred power of speech that is truthful, beneficial, and pleasing.',
+          'Explains how our faith, food choices, speech, and generosity reflect our inner nature, highlighting speech that is truthful, kind, and helpful.',
         tags: ['Speech', 'Diet', 'Faith', 'Charity'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
@@ -500,10 +500,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Speech that causes no agitation, that is truthful, pleasant, and beneficial, combined with regular self-study, is declared the austerity of speech.',
         },
         coreLesson:
-          'Never use honesty as a blunt weapon to cruelty. Speak what is true, kind, and useful.',
+          'Never use honesty as an excuse to hurt someone. Speak what is true, gentle, and helpful.',
         modernConnection:
-          'Before posting or replying in heated communications: Ask: Is it true? Is it necessary? Is it kind? If not, pause before hitting send.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/17',
+          'Before replying in an argument or typing a message when upset, pause and ask: Is it true? Is it kind? Is it helpful?',
+        onlineReadUrl: 'https://www.updesh.app/chapter/17/',
       },
       {
         id: 'gita-ch-18',
@@ -512,8 +512,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Moksha Sanyasa Yoga',
         englishTitle: 'The Yoga of Liberation by Renunciation',
         summary:
-          'The master synthesis of the entire Gita. Summarizes the nature of work, determination, joy, and the crowning call to follow your authentic calling (Svabhava).',
-        tags: ['Liberation', 'Svadharma', 'Surrender', 'Mastery'],
+          'Brings together the whole teaching of the Gita: understand your strengths, do your work sincerely, and stay devoted to truth and goodness.',
+        tags: ['Freedom', 'Duty', 'Trust', 'Mastery'],
         keyShloka: {
           speaker: 'श्रीभगवानुवाच —',
           sanskrit:
@@ -524,10 +524,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Abandoning all conventional dependencies, surrender unto Me alone. I shall deliver you from all distress and sins; do not grieve!',
         },
         coreLesson:
-          'When you surrender the burden of ego and align with cosmic truth, fear vanishes completely.',
+          'When you let go of selfish fear and trust in doing what is right, courage and peace naturally follow.',
         modernConnection:
-          'True freedom is not doing whatever whim arises; it is knowing who you are, fulfilling your authentic purpose without fear, and letting go of what you cannot control.',
-        onlineReadUrl: 'https://www.holy-bhagavad-gita.org/chapter/18',
+          'Real freedom is not doing whatever sudden whim pops into your head; it is knowing your strengths, doing your part honestly, and letting go of what you cannot control.',
+        onlineReadUrl: 'https://www.updesh.app/chapter/18/',
       },
     ],
   },
@@ -550,7 +550,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     scope: '7 Kandas · 24,000 Shlokas',
     tradition: 'Itihasa · Maryada Purushottama Canon',
     overview:
-      'The primordial Sanskrit epic celebrating Maryada Purushottama Sri Rama — the embodiment of virtue, filial duty, unwavering truthfulness, sovereign governance, and victory of Dharma over tyranny.',
+      'The classic Sanskrit epic celebrating Sri Rama — an inspiring example of honesty, respect for parents, loyalty in friendship, fair leadership, and the victory of good over evil.',
     fullOnlineUrl: 'https://www.valmikiramayan.net/',
     chapters: [
       {
@@ -560,7 +560,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Bala Kanda',
         englishTitle: 'The Book of Divine Youth & Promise',
         summary:
-          'The birth of Rama in Ayodhya, his tutelage under Sage Vishvamitra, slaying of demoness Tataka, protection of sacred rituals, and the lifting of Shiva’s bow in Mithila to win Sita.',
+          'Tells the story of Rama’s birth in Ayodhya, learning under Sage Vishvamitra, protecting peaceful sages, and lifting Shiva’s bow in Mithila to marry Sita.',
         tags: ['Youth', 'Mentorship', 'Character', 'Preparation'],
         keyShloka: {
           sanskrit:
@@ -571,10 +571,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Valmiki asks Narada: Who in this world today possesses noble virtue, unmatched prowess, deep knowledge of righteousness, gratitude, truthfulness, and steadfast resolve?',
         },
         coreLesson:
-          'Greatness is not an accident of birth; it is built on disciplined mentorship, gratitude, and moral steadfastness.',
+          'Great character is not born by luck; it grows through good teachers, gratitude, and steady self-discipline.',
         modernConnection:
-          'Early habits, respectful apprenticeship, and learning how to protect constructive work from toxic disruptions form the foundation of lifelong mastery.',
-        onlineReadUrl: 'https://www.valmikiramayan.net/utf8/baala/sarga1/bala_1_frame.htm',
+          'Building good study habits, respecting teachers and mentors, and staying focused despite distractions prepare students for lifelong success.',
+        onlineReadUrl: 'https://ramayana.com/valmiki-ramayana/bala-kanda',
       },
       {
         id: 'ram-kanda-2',
@@ -583,7 +583,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Ayodhya Kanda',
         englishTitle: 'The Book of Ayodhya & Sacrificial Duty',
         summary:
-          'On the eve of Rama’s coronation, Queen Kaikeyi demands his fourteen-year exile. Rama accepts with tranquil grace to protect his father’s word and sovereign honor.',
+          'Right before Rama is crowned king, Queen Kaikeyi sends him to live in the forest for fourteen years. Rama accepts calmly to honor his father’s promise.',
         tags: ['Duty', 'Sacrifice', 'Parental Respect', 'Honor'],
         keyShloka: {
           sanskrit:
@@ -594,10 +594,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'There is indeed no higher practice of righteousness than honoring one’s parents and upholding their honorable pledge with dignity.',
         },
         coreLesson:
-          'Character is revealed when unexpected disaster strikes right when triumph was promised.',
+          'True character shows up when sudden trouble arrives just when everything seemed ready to go your way.',
         modernConnection:
-          'When life abruptly cancels your promotions or plans through unfair circumstances, meeting adversity with calmness rather than bitterness defines your spiritual caliber.',
-        onlineReadUrl: 'https://www.valmikiramayan.net/utf8/ayodhya/sarga1/ayodhya_1_frame.htm',
+          'When plans fall apart unexpectedly—like losing a match or missing an expected prize—staying calm and respectful instead of turning bitter shows real strength.',
+        onlineReadUrl: 'https://ramayana.com/valmiki-ramayana/ayodhya-kanda',
       },
       {
         id: 'ram-kanda-3',
@@ -606,8 +606,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Aranya Kanda',
         englishTitle: 'The Book of the Forest & Ordeal',
         summary:
-          'Life in the sacred forests, encounters with sages and rakshasas, the golden deer illusion, and the tragic abduction of Sita by Ravana.',
-        tags: ['Forest', 'Vigilance', 'Illusion', 'Separation'],
+          'Follows Rama, Sita, and Lakshmana living simply in the forest, meeting wise sages, being tricked by the golden deer, and Sita’s abduction by Ravana.',
+        tags: ['Forest', 'Alertness', 'Trickery', 'Courage'],
         keyShloka: {
           sanskrit:
             'रामो विग्रहवान् धर्मः साधुः सत्यपराक्रमः।\nराजा सर्वस्य लोकस्य देवानां मघवानिव॥',
@@ -617,10 +617,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Rama is the living embodiment of righteousness, noble, valiant in truth, and protector of all worlds like Indra is to the gods.',
         },
         coreLesson:
-          'Beware of superficial allurements that seem glittering (the golden deer); they often distract from safety.',
+          'Do not get fooled by shiny promises or traps that look exciting on the outside; stay alert to what is truly safe and right.',
         modernConnection:
-          'Modern get-rich-quick scams, deceptive social media promises, and addictions are modern golden deers that trap even smart people when vigilance drops.',
-        onlineReadUrl: 'https://www.valmikiramayan.net/utf8/aranya/sarga1/aranya_1_frame.htm',
+          'Fake online offers, misleading videos, and unhealthy peer pressure act like modern "golden deers" that distract students when they stop being careful.',
+        onlineReadUrl: 'https://ramayana.com/valmiki-ramayana/aranya-kanda',
       },
       {
         id: 'ram-kanda-4',
@@ -629,7 +629,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Kishkindha Kanda',
         englishTitle: 'The Book of Kishkindha & Sacred Alliance',
         summary:
-          'Rama meets Hanuman and forms a sacred alliance with Sugriva at Lake Pampa. Overcoming despair, they mobilize the Vanara forces to search all four corners of the Earth.',
+          'Rama meets Hanuman and becomes loyal friends with Sugriva. Working together, they unite the Vanara army to search in every direction for Sita.',
         tags: ['Friendship', 'Hanuman', 'Alliance', 'Determination'],
         keyShloka: {
           sanskrit:
@@ -640,10 +640,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Enthusiasm and resolve are the greatest strength, O noble one! There is no power superior to unyielding enthusiasm. For one with enthusiasm, nothing in this world is unattainable.',
         },
         coreLesson:
-          'Despair achieves nothing. Courageous action combined with high-trust alliances can move mountains.',
+          'Giving up solves nothing. Courage, enthusiasm, and loyal friends working together can solve problems that look impossible.',
         modernConnection:
-          'Teamwork, psychological safety, and infectious enthusiasm can conquer impossible startup goals when individuals stop pointing fingers and align on a shared quest.',
-        onlineReadUrl: 'https://www.valmikiramayan.net/utf8/kish/sarga1/kishkindha_1_frame.htm',
+          'When classmates or teammates stop blaming each other and work enthusiastically toward one goal, even the hardest school project becomes achievable.',
+        onlineReadUrl: 'https://ramayana.com/valmiki-ramayana/kishkindha-kanda',
       },
       {
         id: 'ram-kanda-5',
@@ -652,7 +652,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Sundara Kanda',
         englishTitle: 'The Book of Beauty, Courage & Hanuman’s Leap',
         summary:
-          'Hanuman leaps across the ocean to Lanka, discovers Sita in the Ashoka Vatika, delivers Rama’s signet ring, outwits Ravana’s court, and restores supreme hope.',
+          'Hanuman leaps across the ocean to Lanka, finds Sita in the garden, delivers Rama’s ring as proof, faces Ravana boldly, and brings back hope.',
         tags: ['Courage', 'Hanuman', 'Devotion', 'Hope'],
         keyShloka: {
           sanskrit:
@@ -663,10 +663,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Salutations to Rama along with Lakshmana, and to the divine Sita, daughter of Janaka! Salutations to Rudra, Indra, Yama, Vayu, and the celestial forces of Sun, Moon, and Maruts!',
         },
         coreLesson:
-          'You possess latent powers inside you. All you need is selfless purpose to leap across oceans of doubt.',
+          'You already have hidden strength inside you. When you act to help others with a brave heart, fear disappears.',
         modernConnection:
-          'Imposter syndrome vanishes when your motivation shifts from self-aggrandizement to serving others. Purpose unlocks reservoirs of focus and resilience.',
-        onlineReadUrl: 'https://www.valmikiramayan.net/utf8/sundara/sarga1/sundara_1_frame.htm',
+          'Self-doubt fades when you stop worrying only about looking foolish and focus instead on helping your team, family, or community.',
+        onlineReadUrl: 'https://ramayana.com/valmiki-ramayana/sundara-kanda',
       },
       {
         id: 'ram-kanda-6',
@@ -675,7 +675,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Yuddha Kanda',
         englishTitle: 'The Book of War, Justice & Victory',
         summary:
-          'The building of Ram Setu across the ocean, the epic battle between the forces of Dharma and Ravana’s titans, the vanquishing of Ravana, and the sacred return to Ayodhya.',
+          'Tells how the bridge across the sea (Ram Setu) is built, how Dharma defeats Ravana in the great battle, and how Rama and Sita return safely home to Ayodhya.',
         tags: ['Justice', 'Motherland', 'Leadership', 'Dharma'],
         keyShloka: {
           sanskrit:
@@ -686,10 +686,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Even though Lanka is made of solid gold, Lakshmana, it does not appeal to my heart. Mother and Motherland are far more exalted than heaven itself!',
         },
         coreLesson:
-          'Material opulence can never buy honor, family roots, and the soil that nurtured your soul.',
+          'Wealth and golden palaces can never replace honesty, love for family, and respect for your own roots.',
         modernConnection:
-          'No salary or foreign luxury compensates for abandoning your core cultural roots and integrity. True pride lies in giving back to your roots and loved ones.',
-        onlineReadUrl: 'https://www.valmikiramayan.net/utf8/yuddha/sarga1/yuddha_1_frame.htm',
+          'No shiny gadget or big salary can make up for forgetting your family, good values, and the community that raised and supported you.',
+        onlineReadUrl: 'https://ramayana.com/valmiki-ramayana/yuddha-kanda',
       },
       {
         id: 'ram-kanda-7',
@@ -698,8 +698,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Uttara Kanda',
         englishTitle: 'The Book of the Sovereign Ideal (Ramrajya)',
         summary:
-          'The establishment of Ramrajya — the model of welfare governance where no citizen suffers from poverty, injustice, or untimely grief. The story of Lava and Kusha singing the epic.',
-        tags: ['Ramrajya', 'Governance', 'Legacy', 'Public Duty'],
+          'Describes Ramrajya—a fair, peaceful society where everyone is cared for—and tells the story of young Lava and Kusha singing the Ramayana.',
+        tags: ['Ramrajya', 'Fairness', 'Kindness', 'Public Care'],
         keyShloka: {
           sanskrit:
             'न पर्यदेवयन् वृद्धा बालप्रेतेषु कर्मसु।\nसर्वं मुदितमेवासीत् सर्वो धर्मपरोऽभवत्॥',
@@ -709,10 +709,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'In Ramrajya, no elder ever wept over the loss of a youth. All hearts were joyful, and every citizen was naturally devoted to righteousness.',
         },
         coreLesson:
-          'The hallmark of a great civilization is that the vulnerable are protected and justice is universal.',
+          'A truly great society is measured by how safely and fairly it protects ordinary, vulnerable people.',
         modernConnection:
-          'Good governance, corporate social responsibility, and ethical leadership must prioritize public well-being above short-term self-interest.',
-        onlineReadUrl: 'https://www.valmikiramayan.net/utf8/yuddha/sarga128/yuddha_128_frame.htm',
+          'Good leaders—whether school captains, teachers, or community heads—always care about fairness and helping everyone feel safe and respected.',
+        onlineReadUrl: 'https://ramayana.com/valmiki-ramayana/uttara-kanda',
       },
     ],
   },
@@ -735,7 +735,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     scope: '5 Tantras · Animal Fables & Neeti Sutras',
     tradition: 'Neeti Shastra · Applied Pragmatism & Strategy',
     overview:
-      'The world’s most celebrated Sanskrit treatise on practical intelligence, statecraft, friendship, and conflict management, told through witty interconnected animal fables.',
+      'India’s beloved collection of clever animal stories teaching practical wisdom, smart decision-making, friendship, and how to handle tricky situations.',
     fullOnlineUrl: 'https://www.sacred-texts.com/hin/pancha/',
     chapters: [
       {
@@ -745,8 +745,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Mitra Bheda',
         englishTitle: 'The Estrangement of Friends',
         summary:
-          'How the trusting friendship between the lion Pingalaka and the bull Sanjivaka was poisoned by the conniving jackal Damanaka through false rumors.',
-        tags: ['Gossip', 'Manipulation', 'Trust', 'Vigilance'],
+          'Shows how the close friendship between Pingalaka the lion and Sanjivaka the bull is ruined when a clever jackal spreads false rumors between them.',
+        tags: ['Gossip', 'Trust', 'Carefulness', 'Friendship'],
         keyShloka: {
           sanskrit:
             'यस्य नास्ति स्वयं प्रज्ञा शास्त्रं तस्य करोति किम्।\nलोचनाभ्यां विहीनस्य दर्पणः किं करिष्यति॥',
@@ -756,10 +756,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'For one who lacks their own discernment, what can scriptures do? For a person devoid of eyes, what purpose does a mirror serve?',
         },
         coreLesson:
-          'Never permit cunning third parties to whisper doubts that poison your most loyal friendships.',
+          'Never let selfish troublemakers whisper doubts that break apart your trusted friendships.',
         modernConnection:
-          'Office politics and toxic whisper networks routinely destroy high-performing partnerships. Always verify rumors directly with your trusted colleague.',
-        onlineReadUrl: 'https://www.sacred-texts.com/hin/pancha/index.htm',
+          'Rumors in group chats or classrooms can quickly hurt good friendships. Always check the truth directly with your friend before believing gossip.',
+        onlineReadUrl: 'https://gitagraph.com/panchatantra/book/1/',
       },
       {
         id: 'pancha-2',
@@ -768,8 +768,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Mitra Samprapti',
         englishTitle: 'The Winning of Friends (Alliance)',
         summary:
-          'How four naturally incompatible creatures — a crow, mouse, turtle, and deer — formed an unbreakable bond and repeatedly saved one another from hunters.',
-        tags: ['Diversity', 'Alliances', 'Loyalty', 'Survival'],
+          'Four unlikely friends—a crow, mouse, turtle, and deer—form a loyal team and rescue one another again and again from danger.',
+        tags: ['Teamwork', 'Friendship', 'Loyalty', 'Safety'],
         keyShloka: {
           sanskrit:
             'अल्पैरपि हि वस्तुभिः संहतिः कार्यसाधिका।\nतृणैर्गुणत्वमापन्नैर्बध्यन्ते मत्तदन्तिनः॥',
@@ -779,10 +779,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Even frail and small items, when united, accomplish momentous deeds. Tiny blades of grass woven into a rope can bind even a furious rogue elephant!',
         },
         coreLesson:
-          'Strength is not in individual size, but in cohesive, diverse collaboration.',
+          'True strength comes from loyal friends helping one another, even when everyone has very different skills.',
         modernConnection:
-          'A cross-functional team with varied skillsets (design, engineering, storytelling) outcompetes solitary geniuses every single time.',
-        onlineReadUrl: 'https://www.sacred-texts.com/hin/pancha/index.htm',
+          'A group where students bring different talents—some good at writing, some at art, some at math—achieves far more together than working alone.',
+        onlineReadUrl: 'https://gitagraph.com/panchatantra/book/2/',
       },
       {
         id: 'pancha-3',
@@ -791,8 +791,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Kakolukiyam',
         englishTitle: 'On Crows & Owls (War & Peace)',
         summary:
-          'The ancient enmity between crows and owls. How a wise crow pretended to be injured, infiltrated the owl fortress as a spy, and eliminated the threat.',
-        tags: ['Strategy', 'Espionage', 'Timing', 'Deception'],
+          'Tells of the rivalry between crows and owls, and how a clever crow studies the situation carefully to protect his group from attack.',
+        tags: ['Planning', 'Strategy', 'Timing', 'Wisdom'],
         keyShloka: {
           sanskrit:
             'न विश्वसेदविश्वस्ते विश्वस्ते नातिविश्वसेत्।\nविश्वासाद्भयमुत्पन्नं मूलान्यपि निकृन्तति॥',
@@ -802,10 +802,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Never trust the untrustworthy, nor place blind trust even in the trusted. A danger born of misplaced trust tears up the deepest roots.',
         },
         coreLesson:
-          'Maintain situational awareness. Overconfidence and naive trust invite disaster.',
+          'Stay observant and think carefully before trusting strangers with important secrets or safety.',
         modernConnection:
-          'Cybersecurity and zero-trust architectures in modern tech follow this rule: verify continuously, protect sensitive credentials, and never assume passive safety.',
-        onlineReadUrl: 'https://www.sacred-texts.com/hin/pancha/index.htm',
+          'Online safety follows the same rule: never share passwords or private information with strangers, and double-check links before clicking.',
+        onlineReadUrl: 'https://gitagraph.com/panchatantra/book/3/',
       },
       {
         id: 'pancha-4',
@@ -814,8 +814,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Labdhapranasam',
         englishTitle: 'The Loss of Gains (Greed & Guile)',
         summary:
-          'The monkey and the crocodile. How quick wit saved the monkey when the crocodile was lured by his wife’s greed into attempting to drown his friend.',
-        tags: ['Presence of Mind', 'Greed', 'Quick Thinking'],
+          'The story of the clever monkey and the crocodile: how calm, quick thinking helped the monkey escape a dangerous trap.',
+        tags: ['Quick Thinking', 'Calmness', 'Greed'],
         keyShloka: {
           sanskrit:
             'आपत्सु ये न मुह्यन्ति धीराः पश्यन्ति चोभयम्।\nन तेषां सीदते बुद्धिर्गभीरमिव सागरम्॥',
@@ -825,10 +825,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'The courageous who do not panic in emergencies and calmly observe both sides never lose their intellect; they remain deep like the ocean.',
         },
         coreLesson:
-          'When caught in an unexpected trap, do not panic. Quick wit and psychological composure can save your life.',
+          'If you land in sudden trouble, do not panic. Staying calm and thinking clearly can help you find a way out.',
         modernConnection:
-          'In crisis management and public relations, panic makes situations 10x worse. Breathing, analyzing leverage, and acting deliberately resolves crises.',
-        onlineReadUrl: 'https://www.sacred-texts.com/hin/pancha/index.htm',
+          'When something goes wrong before a class presentation or sports game, taking a calm breath helps you fix the mistake instead of freezing in panic.',
+        onlineReadUrl: 'https://gitagraph.com/panchatantra/book/4/',
       },
       {
         id: 'pancha-5',
@@ -837,8 +837,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Apariksitakarakam',
         englishTitle: 'Action Without Examination (The Mongoose Fable)',
         summary:
-          'The famous story of the loyal mongoose and the snake. The mother kills the bloodstained mongoose in hasty assumption, only to discover it had saved her baby from a cobra.',
-        tags: ['Impulsivity', 'Assumptions', 'Patience', 'Tragedy'],
+          'The touching story of the loyal mongoose who saves a baby from a snake, but is wrongly punished by a hasty mother who jumps to conclusions.',
+        tags: ['Patience', 'Checking Facts', 'Kindness'],
         keyShloka: {
           sanskrit:
             'सहसा विदधीत न क्रियां विवेकः परमापदां पदम्।\nवृणुते हि विमृश्यकारिणं गुणलुब्धाः स्वयमेव सम्पदः॥',
@@ -848,10 +848,10 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Never act in rash haste! Lack of discernment is the breeding ground of catastrophic disaster. Fortune, attracted by virtues, voluntarily crowns the thoughtful actor.',
         },
         coreLesson:
-          'Never react on superficial appearances without verifying the facts.',
+          'Never jump to conclusions or act in anger before checking all the facts.',
         modernConnection:
-          'Mob outrage and cancel culture thrive on knee-jerk assumptions. Always take 24 hours to investigate facts before launching accusations.',
-        onlineReadUrl: 'https://www.sacred-texts.com/hin/pancha/index.htm',
+          'Blaming a classmate or posting angry comments before hearing the whole story causes unfair hurt. Always check the full truth first.',
+        onlineReadUrl: 'https://gitagraph.com/panchatantra/book/5/',
       },
     ],
   },
@@ -874,7 +874,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     scope: '8 Sthanas · 120 Adhyayas',
     tradition: 'Ayurveda · Holistic Well-Being & Bio-Energetics',
     overview:
-      'The foundational master-text of Ayurvedic medicine. It details Tri-Dosha physiology, mind-body constitution (Prakriti), seasonal living (Ritucharya), herbal pharmacology, and preventive health.',
+      'One of India’s oldest and most respected books on natural health (Ayurveda). It teaches how healthy food, daily routines, natural herbs, and calm habits keep body and mind balanced.',
     fullOnlineUrl: 'https://www.carakasamhitaonline.com/',
     chapters: [
       {
@@ -884,8 +884,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Sutra Sthana',
         englishTitle: 'Foundations of Life & Vital Health',
         summary:
-          'The definition of Ayus (life), the balance of Vata, Pitta, and Kapha, daily rituals (Dinacharya), and the role of pure diet (Ahara) as the primary medicine.',
-        tags: ['Dinacharya', 'Tri-Dosha', 'Ahara', 'Prevention'],
+          'Explains what makes a healthy life, how Vata, Pitta, and Kapha balance the body, healthy daily routines, and why fresh wholesome food works like daily medicine.',
+        tags: ['Daily Routine', 'Three Doshas', 'Healthy Food', 'Prevention'],
         keyShloka: {
           sanskrit:
             'हिताहितं सुखं दुःखमायुस्तस्य हिताहितम्।\nमानं च तच्च यत्रोक्तमायुर्वेदः स उच्यते॥',
@@ -895,9 +895,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Ayurveda is defined as the sacred science that explains what is wholesome and unwholesome, happy and sorrowful for life, its measure and its ultimate nature.',
         },
         coreLesson:
-          'Health is not merely the absence of disease; it is the vibrant harmony of body, senses, mind, and spirit.',
+          'Good health does not just mean not being sick; it means feeling balanced and cheerful in body, senses, and mind.',
         modernConnection:
-          'Preventive lifestyle medicine, circadian rhythm alignment, and anti-inflammatory diets are modern rediscoveries of Charaka’s 2500-year-old Sutra Sthana.',
+          'Sleeping on time, eating fresh home-cooked meals, and staying active each day reflect the simple healthy habits taught here long ago.',
         onlineReadUrl: 'https://www.carakasamhitaonline.com/index.php?title=Sutra_Sthana',
       },
       {
@@ -907,8 +907,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Vimana Sthana',
         englishTitle: 'The Measure of Doses, Toxins & Epidemics',
         summary:
-          'Epidemic causation (Janapadodhvamsa), environmental pollution of water, air, and soil, and the scientific methods of diagnosis through direct observation and inference.',
-        tags: ['Public Health', 'Environment', 'Epidemiology'],
+          'Explains how clean air, clean water, and careful observation protect community health, and how ignoring our own good sense leads to illness.',
+        tags: ['Clean Environment', 'Public Health', 'Smart Habits'],
         keyShloka: {
           sanskrit:
             'प्रज्ञापराधः सर्वेषां रोगाणां मूलकारणम्।',
@@ -918,9 +918,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Volitional transgression against your own intellect (Prajnaparadha) is the root cause of all illnesses.',
         },
         coreLesson:
-          'We fall ill not through ignorance, but by knowingly doing what damages us.',
+          'Many health troubles happen not because we lack knowledge, but because we ignore what we already know harms us.',
         modernConnection:
-          'Eating processed junk foods when we know they hurt us, skipping sleep for Netflix, and sitting sedentary for 12 hours are textbook modern examples of Prajnaparadha.',
+          'Eating too much junk food when we know better, staying up late staring at screens, or sitting indoors all day are everyday examples of ignoring our own good sense.',
         onlineReadUrl: 'https://www.carakasamhitaonline.com/index.php?title=Vimana_Sthana',
       },
       {
@@ -930,8 +930,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Chikitsa Sthana',
         englishTitle: 'Therapeutics, Herbal Formulations & Rasayana',
         summary:
-          'Comprehensive treatment protocols, rejuvenative therapies (Rasayana), immune-boosting formulations (Chyawanprash, Ashwagandha), and holistic rehabilitation.',
-        tags: ['Herbs', 'Rasayana', 'Longevity', 'Immunity'],
+          'Shares natural healing methods, nourishing herbal tonics (Rasayana) like Chyawanprash and Ashwagandha, and gentle ways to build strength and immunity.',
+        tags: ['Herbs', 'Immunity', 'Healthy Aging', 'Energy'],
         keyShloka: {
           sanskrit:
             'दीर्घमायुः स्मृतिं मेधामारोग्यं तरुणं वयः।\nप्रभो वर्णं स्वरोदार्यं देहेन्द्रियबलं परम्॥',
@@ -941,9 +941,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Through authentic Rasayana therapy, one gains longevity, photographic memory, brilliant intellect, robust health, radiant youth, and supreme vitality.',
         },
         coreLesson:
-          'Invest in cellular regeneration and mental rejuvenation every single day.',
+          'Care for your body’s strength and mental energy steadily every single day.',
         modernConnection:
-          'Modern bio-hacking, adaptogens, and longevity science mirror Charaka’s Rasayana protocols for delaying biological aging.',
+          'Eating nourishing seasonal foods, drinking enough water, and resting well naturally boost immunity and keep students energetic all year.',
         onlineReadUrl: 'https://www.carakasamhitaonline.com/index.php?title=Chikitsa_Sthana',
       },
     ],
@@ -967,7 +967,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     scope: '15 Adhikaranas · Statecraft, Wealth & Defense',
     tradition: 'Artha & Dandaniti · Strategic Governance',
     overview:
-      'The foundational Indian manual on statecraft, economic prosperity, anti-corruption systems, intelligence networks, and international diplomacy.',
+      'A classic Indian guide to wise leadership, fair economics, honest administration, and building a safe, prosperous society.',
     fullOnlineUrl: 'https://www.sacred-texts.com/hin/arta/',
     chapters: [
       {
@@ -977,7 +977,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Vinayadhikarika',
         englishTitle: 'The Discipline & Self-Control of the Leader',
         summary:
-          'The supreme prerequisite for holding power: conquering the six inner enemies (lust, anger, greed, arrogance, jealousy, and rashness).',
+          'Teaches the first rule for any leader: learning self-control by overcoming anger, greed, jealousy, pride, and hasty decisions.',
         tags: ['Leadership', 'Discipline', 'Self-Control'],
         keyShloka: {
           sanskrit:
@@ -988,9 +988,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'True leadership discipline is rooted in mastery over the senses. One achieves sense-mastery by abandoning lust, rage, greed, egoism, intoxication, and irrational exuberance.',
         },
         coreLesson:
-          'If you cannot govern your own impulses, you have zero moral authority to govern other human beings.',
+          'If you cannot manage your own temper and habits, you are not ready to guide or lead others.',
         modernConnection:
-          'Founders and CEOs who suffer from emotional volatility or megalomania burn through company capital and alienate talented teams.',
+          'Class captains and team leaders who lose their temper or show off lose their team’s trust, while calm and fair leaders bring out everyone’s best.',
         onlineReadUrl: 'https://www.sacred-texts.com/hin/arta/index.htm',
       },
       {
@@ -1000,8 +1000,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Adhyakshaprachara',
         englishTitle: 'Administration, Auditing & Public Wealth',
         summary:
-          'The building of robust treasuries, transparent public accounting, meritocratic appointments, and detecting financial fraud in government departments.',
-        tags: ['Finance', 'Anti-Corruption', 'Accountability'],
+          'Explains how to look after shared funds honestly, keep clear records, choose capable people fairly, and prevent cheating or waste.',
+        tags: ['Fairness', 'Honesty', 'Public Trust'],
         keyShloka: {
           sanskrit:
             'प्रजासुखे सुखं राज्ञः प्रजानां च हिते हितम्।\nनात्मप्रियं हितं राज्ञः प्रजानां तु प्रियं हितम्॥',
@@ -1011,9 +1011,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'In the happiness of the people lies the happiness of the king; in their welfare, his welfare. Whatever pleases himself is not considered good by the king; only what pleases the people is truly good.',
         },
         coreLesson:
-          'A leader’s true wealth is the prosperity and security of those they serve.',
+          'A leader’s real success is the happiness, safety, and well-being of the people they serve.',
         modernConnection:
-          'Servant leadership and shareholder capitalism being replaced by stakeholder stewardship is Chanakya’s ancient maxim put into modern practice.',
+          'Good student leaders and community organizers measure success by whether everyone in the group is treated fairly and helped to grow.',
         onlineReadUrl: 'https://www.sacred-texts.com/hin/arta/index.htm',
       },
     ],
@@ -1037,7 +1037,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     scope: '4 Padas · 196 Sutras',
     tradition: 'Darshana · Classical Raja Yoga & Meditation',
     overview:
-      'The definitive psychology text of classical India. It lays out the Eight Limbs of Yoga (Ashtanga Yoga) for quieting mental oscillations and attaining pure consciousness (Kaivalya).',
+      'A classic guide to understanding the mind and practicing calm focus. It teaches the Eight Steps of Yoga for building self-discipline, peace, and clear awareness.',
     fullOnlineUrl: 'https://www.sacred-texts.com/hin/yogasutr.htm',
     chapters: [
       {
@@ -1047,8 +1047,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Samadhi Pada',
         englishTitle: 'The Portion on Contemplative Stillness',
         summary:
-          'Defines Yoga as the mastery and cessation of mental fluctuations. The nature of concentration, obstacles, and effortless absorption.',
-        tags: ['Stillness', 'Meditation', 'Focus', 'Mindfulness'],
+          'Explains Yoga as calming the nonstop chatter of the mind, and describes how steady practice brings peaceful focus.',
+        tags: ['Calmness', 'Meditation', 'Focus', 'Clarity'],
         keyShloka: {
           sanskrit:
             'योगश्चित्तवृत्तिनिरोधः।\nतदा द्रष्टुः स्वरूपेऽवस्थानम्॥',
@@ -1058,9 +1058,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Yoga is the cessation of the restless whirls of the mind. Then the Seer abides comfortably in their own true nature.',
         },
         coreLesson:
-          'When the water of the lake is calm, you can finally see the jewels at the bottom. Quiet your mind to know who you are.',
+          'When a lake is still, you can see clearly to the bottom. When your mind is calm, you understand yourself clearly.',
         modernConnection:
-          'Attention spans fragmented by notifications and dopamine spikes find instant healing in Patanjali’s practice of sustained single-pointed awareness.',
+          'Taking five quiet minutes away from phones and constant messages helps students clear their heads and focus much better on reading and studying.',
         onlineReadUrl: 'https://www.sacred-texts.com/hin/yogasutr.htm',
       },
       {
@@ -1070,8 +1070,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
         transliteration: 'Sadhana Pada',
         englishTitle: 'The Portion on Daily Practice (Ashtanga Yoga)',
         summary:
-          'The practical path: Yamas (ethical restrains), Niyamas (observances), Asana (posture), Pranayama (breathwork), and Pratyahara (sensory withdrawal).',
-        tags: ['Ashtanga', 'Breathwork', 'Habits', 'Yamas'],
+          'Introduces practical steps for everyday life: honest values (Yamas), healthy habits (Niyamas), gentle posture (Asana), steady breathing (Pranayama), and quiet focus.',
+        tags: ['Eight Limbs', 'Breathing', 'Good Habits', 'Kindness'],
         keyShloka: {
           sanskrit:
             'मैत्रीकरुणामुदितोपेक्षाणां सुखदुःखपुण्यापुण्यविषयाणां भावनातश्चित्तप्रसादनम्॥',
@@ -1081,9 +1081,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'The mind becomes serene by cultivating friendliness toward the happy, compassion for the sorrowful, delight in the virtuous, and neutral equanimity toward the wicked.',
         },
         coreLesson:
-          'Protect your peace by not reacting with jealousy to others’ success, nor with anger to malice.',
+          'Protect your peace of mind by staying happy for others’ success, kind to those in pain, and calm around unkind people.',
         modernConnection:
-          'Patanjali’s fourfold social attitude formula is the most elegant mental health safeguard against toxic comparison and internet hostility.',
+          'This simple habit protects students from jealousy and online negativity, making friendships healthier and life much happier.',
         onlineReadUrl: 'https://www.sacred-texts.com/hin/yogasutr.htm',
       },
     ],
@@ -1105,7 +1105,6 @@ export default function AncientKnowledgePage() {
   const [readingStatusFilter, setReadingStatusFilter] = useState<'all' | 'read' | 'remaining'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'compact'>('grid');
   const [fontSizeScale, setFontSizeScale] = useState<number>(1);
-  const [copiedFeedback, setCopiedFeedback] = useState<boolean>(false);
   const [isReciting, setIsReciting] = useState<boolean>(false);
   const [isDronePlaying, setIsDronePlaying] = useState<boolean>(false);
 
@@ -1251,15 +1250,6 @@ export default function AncientKnowledgePage() {
         // ignore
       }
       return next;
-    });
-  };
-
-  // Copy Shloka to clipboard
-  const handleCopyShloka = (chapter: ChapterDetail) => {
-    const textToCopy = `${chapter.keyShloka.speaker ? chapter.keyShloka.speaker + '\n' : ''}${chapter.keyShloka.sanskrit}\n\n${chapter.keyShloka.transliteration}\n\nTranslation:\n"${chapter.keyShloka.translation}"\n\n— ${currentBook.title}, Chapter ${chapter.number}: ${chapter.englishTitle}`;
-    navigator.clipboard.writeText(textToCopy).then(() => {
-      setCopiedFeedback(true);
-      setTimeout(() => setCopiedFeedback(false), 2200);
     });
   };
 
@@ -1604,20 +1594,20 @@ export default function AncientKnowledgePage() {
               min-height: 40px;
               padding: 0.55rem 1.35rem;
               border-radius: 999px;
-              border: 1px solid #E5C77E;
-              background: linear-gradient(135deg, #E2C174 0%, #C6A45C 100%);
-              color: #141008;
+              border: 1px solid rgba(198, 164, 92, 0.45);
+              background: rgba(20, 16, 10, 0.85);
+              color: #E7C981;
               font-size: 0.86rem;
-              font-weight: 700;
+              font-weight: 600;
               cursor: pointer;
-              transition: transform 0.16s ease, box-shadow 0.16s ease;
-              box-shadow: 0 4px 16px rgba(198, 164, 92, 0.25);
+              transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
               white-space: nowrap;
             }
 
             .ag-lib-pill-primary:hover {
-              transform: translateY(-1px);
-              box-shadow: 0 6px 22px rgba(198, 164, 92, 0.38);
+              border-color: #D8BC7A;
+              background: rgba(198, 164, 92, 0.12);
+              color: #F3EBDD;
             }
 
             .ag-lib-pill-secondary {
@@ -3063,7 +3053,7 @@ export default function AncientKnowledgePage() {
                   )}
                 </div>
 
-                {/* Right: Actions (Font Scaler, Audio, Bookmark, Copy, Close) - TEXT ONLY */}
+                {/* Right: Actions (Font Scaler, Audio Icon, Bookmark, Close Icon) */}
                 <div className="library-modal-toolbar" style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
                   {/* Font Size Scaler */}
                   <div
@@ -3077,30 +3067,36 @@ export default function AncientKnowledgePage() {
                     }}
                   >
                     <button
-                      onClick={() => setFontSizeScale((prev) => Math.max(0.85, prev - 0.1))}
+                      type="button"
+                      onClick={() => setFontSizeScale((prev) => Math.max(0.8, Number((prev - 0.1).toFixed(2))))}
+                      disabled={fontSizeScale <= 0.8}
+                      aria-label="Decrease reading text size"
                       style={{
                         padding: '0.3rem 0.55rem',
                         background: 'transparent',
                         border: 'none',
-                        color: '#A9A092',
+                        color: fontSizeScale <= 0.8 ? 'rgba(169, 160, 146, 0.4)' : '#D8BC7A',
                         fontSize: '0.78rem',
                         fontWeight: 600,
-                        cursor: 'pointer',
+                        cursor: fontSizeScale <= 0.8 ? 'not-allowed' : 'pointer',
                       }}
                       title="Smaller Text"
                     >
                       A−
                     </button>
                     <button
-                      onClick={() => setFontSizeScale((prev) => Math.min(1.3, prev + 0.1))}
+                      type="button"
+                      onClick={() => setFontSizeScale((prev) => Math.min(1.4, Number((prev + 0.1).toFixed(2))))}
+                      disabled={fontSizeScale >= 1.4}
+                      aria-label="Increase reading text size"
                       style={{
                         padding: '0.3rem 0.55rem',
                         background: 'transparent',
                         border: 'none',
-                        color: '#A9A092',
+                        color: fontSizeScale >= 1.4 ? 'rgba(169, 160, 146, 0.4)' : '#D8BC7A',
                         fontSize: '0.78rem',
                         fontWeight: 600,
-                        cursor: 'pointer',
+                        cursor: fontSizeScale >= 1.4 ? 'not-allowed' : 'pointer',
                         borderLeft: '1px solid rgba(198, 164, 92, 0.2)',
                       }}
                       title="Larger Text"
@@ -3109,28 +3105,43 @@ export default function AncientKnowledgePage() {
                     </button>
                   </div>
 
-                  {/* Audio Recite Shloka Toggle (Text Only) */}
+                  {/* Audio Recite Shloka Speaker Icon Toggle */}
                   <button
+                    type="button"
                     onClick={() => handleToggleRecitation(activeModalChapter)}
+                    aria-label={isReciting ? 'Stop recitation' : 'Recite Sanskrit verse'}
                     style={{
-                      padding: '0.3rem 0.65rem',
+                      padding: '0.3rem 0.55rem',
                       borderRadius: '6px',
-                      background: isReciting ? 'rgba(198, 164, 92, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(198, 164, 92, 0.3)',
+                      background: isReciting ? 'rgba(198, 164, 92, 0.22)' : 'rgba(255, 255, 255, 0.04)',
+                      border: isReciting ? '1px solid rgba(216, 188, 122, 0.65)' : '1px solid rgba(198, 164, 92, 0.3)',
                       color: isReciting ? 'var(--gold-radiance)' : '#F3EBDD',
-                      fontSize: '0.78rem',
-                      fontWeight: 600,
                       cursor: 'pointer',
-                      whiteSpace: 'nowrap',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       transition: 'all 0.15s ease',
                     }}
-                    title="Audio recitation of Sanskrit shloka"
+                    title={isReciting ? 'Stop audio recitation' : 'Audio recitation of Sanskrit verse'}
                   >
-                    {isReciting ? 'Stop' : 'Recite'}
+                    {isReciting ? (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <line x1="22" y1="9" x2="16" y2="15" />
+                        <line x1="16" y1="9" x2="22" y2="15" />
+                      </svg>
+                    ) : (
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                      </svg>
+                    )}
                   </button>
 
-                  {/* Bookmark / Mark Complete (Text Only) */}
+                  {/* Bookmark / Mark Complete */}
                   <button
+                    type="button"
                     onClick={() => handleToggleCompleted(activeModalChapter.id)}
                     style={{
                       padding: '0.3rem 0.65rem',
@@ -3153,44 +3164,29 @@ export default function AncientKnowledgePage() {
                     {isAuthenticated && bookCompletedList.includes(activeModalChapter.id) ? 'Completed' : 'Mark Read'}
                   </button>
 
-                  {/* Copy Shloka Action (Text Only) */}
+                  {/* Modal Close Button (× Icon) */}
                   <button
-                    onClick={() => handleCopyShloka(activeModalChapter)}
-                    style={{
-                      padding: '0.3rem 0.65rem',
-                      borderRadius: '6px',
-                      background: copiedFeedback ? 'rgba(198, 164, 92, 0.25)' : 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(198, 164, 92, 0.3)',
-                      color: copiedFeedback ? 'var(--gold-radiance)' : '#F3EBDD',
-                      fontSize: '0.78rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      whiteSpace: 'nowrap',
-                      transition: 'all 0.15s ease',
-                    }}
-                    title="Copy shloka and translation to clipboard"
-                  >
-                    {copiedFeedback ? 'Copied' : 'Copy'}
-                  </button>
-
-                  {/* Modal Close Button (Text Only) */}
-                  <button
+                    type="button"
                     onClick={() => setActiveModalChapter(null)}
+                    aria-label="Close"
                     style={{
-                      padding: '0.32rem 0.75rem',
+                      padding: '0.26rem 0.58rem',
                       borderRadius: '6px',
-                      background: 'rgba(198, 164, 92, 0.15)',
-                      border: '1px solid rgba(198, 164, 92, 0.45)',
+                      background: 'rgba(198, 164, 92, 0.14)',
+                      border: '1px solid rgba(198, 164, 92, 0.42)',
                       color: 'var(--gold-radiance)',
-                      fontSize: '0.8rem',
+                      fontSize: '1.1rem',
+                      lineHeight: 1,
                       fontWeight: 600,
                       cursor: 'pointer',
-                      whiteSpace: 'nowrap',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                       transition: 'all 0.15s ease',
                     }}
                     title="Close (Press Escape)"
                   >
-                    Close
+                    ×
                   </button>
                 </div>
               </div>
@@ -3291,9 +3287,10 @@ export default function AncientKnowledgePage() {
                 WebkitOverflowScrolling: 'touch',
                 overscrollBehaviorY: 'contain',
                 padding: '2rem 2.25rem 3rem',
-                fontSize: `${fontSizeScale}rem`,
+                fontSize: '1rem',
                 boxSizing: 'border-box',
-              }}
+                '--lib-font-scale': fontSizeScale,
+              } as React.CSSProperties}
             >
               {/* Chapter Main Title presentation */}
               <div style={{ marginBottom: '2rem' }}>
@@ -3385,21 +3382,8 @@ export default function AncientKnowledgePage() {
                       fontWeight: 700,
                     }}
                   >
-                    KEY SHLOKA (SANSKRIT & TRANSLITERATION)
+                    KEY VERSE (SANSKRIT & TRANSLITERATION)
                   </span>
-                  <button
-                    onClick={() => handleCopyShloka(activeModalChapter)}
-                    style={{
-                      background: 'transparent',
-                      border: 'none',
-                      color: 'var(--gold-radiance)',
-                      fontSize: '0.78rem',
-                      cursor: 'pointer',
-                      textDecoration: 'underline',
-                    }}
-                  >
-                    Copy Shloka
-                  </button>
                 </div>
 
                 <div
@@ -3417,7 +3401,7 @@ export default function AncientKnowledgePage() {
                       style={{
                         fontFamily: 'var(--font-serif)',
                         color: '#A9A092',
-                        fontSize: '1rem',
+                        fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
                         marginBottom: '0.65rem',
                         fontWeight: 600,
                       }}
@@ -3430,7 +3414,7 @@ export default function AncientKnowledgePage() {
                     className="library-shloka-sanskrit"
                     style={{
                       fontFamily: 'var(--font-serif)',
-                      fontSize: '1.45rem',
+                      fontSize: 'calc(1.45rem * var(--lib-font-scale, 1))',
                       lineHeight: 1.65,
                       color: 'var(--gold-radiance)',
                       whiteSpace: 'pre-line',
@@ -3443,7 +3427,7 @@ export default function AncientKnowledgePage() {
                   <div
                     style={{
                       fontFamily: 'monospace',
-                      fontSize: '0.92rem',
+                      fontSize: 'calc(0.92rem * var(--lib-font-scale, 1))',
                       fontStyle: 'italic',
                       color: '#d4ccb8',
                       whiteSpace: 'pre-line',
@@ -3456,7 +3440,7 @@ export default function AncientKnowledgePage() {
                   {/* Verbatim English Translation */}
                   <div
                     style={{
-                      fontSize: '1.02rem',
+                      fontSize: 'calc(1.02rem * var(--lib-font-scale, 1))',
                       lineHeight: 1.65,
                       color: '#F3EBDD',
                       borderTop: '1px solid rgba(198, 164, 92, 0.15)',
@@ -3467,7 +3451,7 @@ export default function AncientKnowledgePage() {
                     &ldquo;{activeModalChapter.keyShloka.translation}&rdquo;
                   </div>
 
-                  {/* Sandhi Word Breakdown Chips */}
+                  {/* Word-by-Word Meaning Chips */}
                   {activeModalChapter.keyShloka.wordBreakdown && (
                     <div
                       style={{
@@ -3485,14 +3469,14 @@ export default function AncientKnowledgePage() {
                           marginBottom: '0.5rem',
                         }}
                       >
-                        Word-by-Word Sandhi Meaning:
+                        Word-by-Word Meaning:
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
                         {activeModalChapter.keyShloka.wordBreakdown.map((w, i) => (
                           <span
                             key={i}
                             style={{
-                              fontSize: '0.8rem',
+                              fontSize: 'calc(0.8rem * var(--lib-font-scale, 1))',
                               background: 'rgba(18, 16, 12, 0.8)',
                               padding: '0.3rem 0.6rem',
                               borderRadius: '4px',
@@ -3508,7 +3492,7 @@ export default function AncientKnowledgePage() {
                 </div>
               </div>
 
-              {/* Section 2: Core Lesson (Illuminated Golden Box) */}
+              {/* Section 2: Key Lesson (Illuminated Golden Box) */}
               <div style={{ marginBottom: '2.25rem' }}>
                 <div
                   style={{
@@ -3520,7 +3504,7 @@ export default function AncientKnowledgePage() {
                     marginBottom: '0.65rem',
                   }}
                 >
-                  CORE SUTRA LESSON
+                  KEY LESSON
                 </div>
 
                 <div
@@ -3530,7 +3514,7 @@ export default function AncientKnowledgePage() {
                     borderLeft: '5px solid #C6A45C',
                     borderRadius: '8px',
                     padding: '1.4rem 1.6rem',
-                    fontSize: '1.1rem',
+                    fontSize: 'calc(1.1rem * var(--lib-font-scale, 1))',
                     fontStyle: 'italic',
                     lineHeight: 1.65,
                     color: 'var(--gold-radiance)',
@@ -3540,7 +3524,7 @@ export default function AncientKnowledgePage() {
                 </div>
               </div>
 
-              {/* Section 3: Modern Relevance / Connection */}
+              {/* Section 3: Real-Life Example */}
               <div style={{ marginBottom: '2.5rem' }}>
                 <div
                   style={{
@@ -3552,12 +3536,12 @@ export default function AncientKnowledgePage() {
                     marginBottom: '0.65rem',
                   }}
                 >
-                  CONTEMPORARY PSYCHOLOGICAL & LEADERSHIP CONNECTION
+                  REAL-LIFE EXAMPLE
                 </div>
 
                 <p
                   style={{
-                    fontSize: '1rem',
+                    fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
                     lineHeight: 1.7,
                     color: 'rgba(237, 232, 213, 0.9)',
                     margin: 0,
