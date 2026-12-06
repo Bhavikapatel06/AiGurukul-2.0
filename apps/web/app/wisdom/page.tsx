@@ -616,22 +616,9 @@ export default function WisdomChatPage() {
         maxWidth: '1350px',
       }}
     >
-      {/* Subpage Breadcrumb Bar */}
+      {/* Subpage Header Bar */}
       <div className="wisdom-header-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', minWidth: 0 }}>
-          <Link
-            href="/"
-            style={{
-              color: 'var(--text-dust)',
-              fontSize: '0.85rem',
-              textDecoration: 'none',
-              transition: 'color 0.2s',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            ← Sanctum
-          </Link>
-          <span style={{ color: 'rgba(198, 164, 92, 0.3)' }}>/</span>
           <h1
             style={{
               fontFamily: 'var(--font-serif)',
@@ -642,30 +629,10 @@ export default function WisdomChatPage() {
           >
             Vedic Wisdom Dialogue
           </h1>
-          <span
-            className="badge"
-            style={{
-              borderColor: 'rgba(123, 104, 238, 0.4)',
-              color: '#c4b5fd',
-              fontSize: '0.68rem',
-              marginLeft: '0.2rem',
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-              lineHeight: 1.2,
-            }}
-          >
-            Live SSE Stream
-          </span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', flexShrink: 0 }}>
-          {user ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', whiteSpace: 'nowrap' }}>
-                Seeker: <strong style={{ color: 'var(--gold-radiance)' }}>{user.displayName}</strong>
-              </span>
-            </div>
-          ) : (
+          {!user && (
             <div style={{ display: 'flex', gap: '0.5rem' }}>
               <Link
                 href="/login"
