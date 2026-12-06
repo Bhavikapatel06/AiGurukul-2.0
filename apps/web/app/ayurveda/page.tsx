@@ -1,23 +1,44 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { AYURVEDIC_PLANTS, AyurvedicPlant } from '../../lib/ayurvedic-plants';
+
+const HOMEPAGE_ACCENTS = [
+  '#8FAF9B', // Soft Sage (Lord Krishna)
+  '#C9939B', // Muted Rose (Chanakya Pandit)
+  '#7EB4B0', // Soft Teal (Vaidya Charaka)
+  '#C2A074', // Warm Gold (Sage Vyasa)
+  '#A79EC9', // Soft Lavender (Sage Patanjali)
+];
 
 export default function AyurvedaPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDosha, setSelectedDosha] = useState<'all' | 'vata' | 'pitta' | 'kapha' | 'tridosha'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeModalPlant, setActiveModalPlant] = useState<AyurvedicPlant | null>(null);
-  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const [benefitsOpen, setBenefitsOpen] = useState<boolean>(true);
+  const [timingOpen, setTimingOpen] = useState<boolean>(false);
 
-  const toggleCardSection = (plantId: string, section: 'benefits' | 'dosage' | 'timing') => {
-    const key = `${plantId}:${section}`;
-    setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  const openPlantModal = (plant: AyurvedicPlant) => {
+    setBenefitsOpen(true);
+    setTimingOpen(false);
+    setActiveModalPlant(plant);
   };
 
-  const isSectionOpen = (plantId: string, section: 'benefits' | 'dosage' | 'timing') =>
-    Boolean(expandedSections[`${plantId}:${section}`]);
+  useEffect(() => {
+    if (!activeModalPlant) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveModalPlant(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeModalPlant]);
 
   const resetFilters = () => {
     setSearchQuery('');
@@ -38,8 +59,9 @@ export default function AyurvedaPage() {
           s.toLowerCase().includes(query)
         );
         const matchesHow =
-          plant.howToUse.form.toLowerCase().includes(query) ||
-          plant.howToUse.anupana.toLowerCase().includes(query);
+          plant.preparationRecipe.title.toLowerCase().includes(query) ||
+          plant.preparationRecipe.note.toLowerCase().includes(query) ||
+          plant.preparationRecipe.steps.some((step) => step.toLowerCase().includes(query));
 
         if (
           !matchesName &&
@@ -86,6 +108,125 @@ export default function AyurvedaPage() {
         paddingBottom: '4rem',
       }}
     >
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            .ayurveda-plant-grid.ag-ayu-cards-grid {
+              align-items: stretch !important;
+            }
+
+            .ag-ayu-card {
+              border-top: 1px solid #3A3020;
+              border-right: 1px solid #3A3020;
+              border-bottom: 1px solid #3A3020;
+              border-radius: 14px;
+              padding: 1.5rem;
+              height: 100%;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
+              cursor: pointer;
+              box-sizing: border-box;
+            }
+
+            .ag-ayu-card-desc {
+              color: var(--text-dust, #A9A092);
+              font-size: 0.92rem;
+              line-height: 1.6;
+              margin: 0;
+              display: -webkit-box;
+              -webkit-line-clamp: 3;
+              -webkit-box-orient: vertical;
+              overflow: hidden;
+            }
+
+            .ag-ayu-modal-shell {
+              max-width: 1080px;
+              width: 100%;
+              max-height: 90vh;
+              overflow-y: auto;
+              background: linear-gradient(160deg, rgba(24, 20, 13, 0.99) 0%, rgba(14, 11, 8, 0.99) 100%);
+              border: 1px solid rgba(198, 164, 92, 0.34);
+              border-radius: 14px;
+              padding: 1.75rem 1.65rem 1.45rem;
+              position: relative;
+              box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+              box-sizing: border-box;
+            }
+
+            .ag-ayu-modal-split {
+              display: grid;
+              grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+              gap: 1.35rem;
+              align-items: stretch;
+            }
+
+            .ag-ayu-modal-col {
+              min-width: 0;
+              display: flex;
+              flex-direction: column;
+              gap: 0.9rem;
+              height: 100%;
+            }
+
+            .ag-ayu-modal-stretch {
+              flex: 1 1 auto;
+              display: flex;
+              flex-direction: column;
+              justify-content: flex-start;
+            }
+
+            .ag-ayu-dropdown-btn {
+              width: 100%;
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              gap: 0.5rem;
+              padding: 0.72rem 0.95rem;
+              background: transparent;
+              border: none;
+              cursor: pointer;
+              font-family: inherit;
+              text-align: left;
+              transition: background-color 0.16s ease;
+            }
+
+            .ag-ayu-dropdown-btn:hover {
+              background: rgba(198, 164, 92, 0.06);
+            }
+
+            @media (max-width: 820px) {
+              .ag-ayu-modal-shell {
+                padding: 1.35rem 1.15rem 1.25rem;
+              }
+
+              .ag-ayu-modal-split {
+                gap: 1rem;
+              }
+            }
+
+            @media (max-width: 600px) {
+              .ag-ayu-modal-shell {
+                padding: 1.25rem 0.95rem 1.2rem;
+              }
+
+              .ag-ayu-modal-split {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+              }
+
+              .ag-ayu-modal-col {
+                height: auto;
+              }
+
+              .ag-ayu-modal-stretch {
+                flex: 0 0 auto;
+              }
+            }
+          `,
+        }}
+      />
       {/* ── 1. PAGE HEADER WITH TOP-LEFT BACK ARROW ────────────── */}
       <main className="ayurveda-main-container" style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.25rem 1.25rem 3.5rem', position: 'relative', zIndex: 10 }}>
         <section
@@ -387,450 +528,110 @@ export default function AyurvedaPage() {
             </button>
           </div>
         ) : (
-          <div className="ayurveda-plant-grid">
-            {filteredPlants.map((plant) => (
-              <div
-                key={plant.id}
-                className="ayurveda-plant-card"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  padding: '1.5rem',
-                  background: 'rgba(18, 15, 10, 0.95)',
-                  border: '1px solid rgba(198, 164, 92, 0.12)',
-                  borderTop: '2px solid rgba(79, 209, 197, 0.35)',
-                  borderRadius: '10px',
-                  position: 'relative',
-                }}
-              >
-                <div>
-                  {/* Card Top: Icon, Sanskrit & Category */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'flex-start',
-                      marginBottom: '0.85rem',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                      <div
-                        style={{
-                          fontSize: '1.5rem',
-                          lineHeight: 1,
-                          flexShrink: 0,
-                        }}
-                      >
-                        {plant.icon}
-                      </div>
-                      <div>
-                        <div
-                          style={{
-                            fontSize: '0.78rem',
-                            color: '#81e6d9',
-                            fontWeight: 500,
-                            letterSpacing: '0.03em',
-                          }}
-                        >
-                          {plant.sanskritName}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: '0.74rem',
-                            fontStyle: 'italic',
-                            color: '#A9A092',
-                          }}
-                        >
-                          {plant.botanicalName}
-                        </div>
-                      </div>
-                    </div>
-
-                    <span
-                      style={{
-                        fontSize: '0.7rem',
-                        padding: '0.2rem 0.55rem',
-                        borderRadius: '9999px',
-                        border: '1px solid rgba(79, 209, 197, 0.3)',
-                        color: '#81e6d9',
-                        background: 'rgba(79, 209, 197, 0.07)',
-                        fontWeight: 400,
-                        maxWidth: '130px',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        flexShrink: 0,
-                      }}
-                      title={plant.category}
-                    >
-                      {plant.category.split('(')[0].trim()}
-                    </span>
-                  </div>
-
-                  {/* Plant Common Name */}
-                  <h3
-                    style={{
-                      fontFamily: 'var(--font-serif)',
-                      fontSize: '1.3rem',
-                      color: 'var(--gold-radiance)',
-                      marginBottom: '0.85rem',
-                      lineHeight: 1.3,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {plant.name}
-                  </h3>
-
-                  {/* Dosha Matrix */}
-                  <div
-                    style={{
-                      padding: '0.6rem 0.75rem',
-                      borderRadius: '7px',
-                      border: '1px solid rgba(198, 164, 92, 0.12)',
-                      background: 'rgba(18, 16, 12, 0.5)',
-                      marginBottom: '1rem',
-                    }}
-                  >
+          <div className="ayurveda-plant-grid ag-ayu-cards-grid">
+            {filteredPlants.map((plant, index) => {
+              const accentColor = HOMEPAGE_ACCENTS[index % HOMEPAGE_ACCENTS.length];
+              const shortCategory = plant.category.split('(')[0].trim();
+              const shortSanskrit = plant.sanskritName.split('(')[0].trim();
+              return (
+                <div
+                  key={plant.id}
+                  onClick={() => openPlantModal(plant)}
+                  className="temple-card temple-card-interactive ayurveda-plant-card ag-ayu-card"
+                  style={{
+                    borderTop: '1px solid #3A3020',
+                    borderRight: '1px solid #3A3020',
+                    borderBottom: '1px solid #3A3020',
+                    borderLeft: `4px solid ${accentColor}`,
+                  }}
+                >
+                  <div>
                     <div
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: '0.4rem',
+                        alignItems: 'baseline',
+                        marginBottom: '0.55rem',
+                        flexWrap: 'wrap',
+                        gap: '0.4rem',
                       }}
                     >
                       <span
                         style={{
-                          fontSize: '0.65rem',
+                          color: 'var(--gold-sacred)',
+                          fontSize: '0.74rem',
+                          fontWeight: 700,
                           textTransform: 'uppercase',
-                          letterSpacing: '0.1em',
-                          color: 'rgba(198, 164, 92, 0.65)',
-                          fontWeight: 600,
+                          letterSpacing: '0.06em',
+                          background: 'rgba(198, 164, 92, 0.08)',
+                          padding: '0.2rem 0.62rem',
+                          borderRadius: '9999px',
+                          border: '1px solid rgba(198, 164, 92, 0.25)',
+                          maxWidth: '68%',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}
+                        title={plant.category}
+                      >
+                        {shortCategory}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: '0.82rem',
+                          color: 'var(--gold-sacred)',
+                          fontStyle: 'italic',
+                          fontWeight: 500,
                         }}
                       >
-                        Tri-Dosha Action
-                      </span>
-                      <span style={{ fontSize: '0.68rem', color: '#A9A092' }}>
-                        {plant.doshaMatrix.summary}
+                        {shortSanskrit}
                       </span>
                     </div>
-                    <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-                      {/* Vata */}
-                      <span
-                        style={{
-                          fontSize: '0.72rem',
-                          padding: '0.18rem 0.5rem',
-                          borderRadius: '4px',
-                          background:
-                            plant.doshaMatrix.vata === 'reduces'
-                              ? 'rgba(79, 209, 197, 0.12)'
-                              : 'rgba(18, 16, 12, 0.4)',
-                          border:
-                            plant.doshaMatrix.vata === 'reduces'
-                              ? '1px solid rgba(79, 209, 197, 0.35)'
-                              : '1px solid rgba(198, 164, 92, 0.12)',
-                          color:
-                            plant.doshaMatrix.vata === 'reduces' ? '#81e6d9' : '#A9A092',
-                        }}
-                      >
-                        Vata: {plant.doshaMatrix.vata === 'reduces' ? '↓ Pacifies' : '= Neutral'}
-                      </span>
-                      {/* Pitta */}
-                      <span
-                        style={{
-                          fontSize: '0.72rem',
-                          padding: '0.18rem 0.5rem',
-                          borderRadius: '4px',
-                          background:
-                            plant.doshaMatrix.pitta === 'reduces'
-                              ? 'rgba(248, 113, 113, 0.12)'
-                              : 'rgba(18, 16, 12, 0.4)',
-                          border:
-                            plant.doshaMatrix.pitta === 'reduces'
-                              ? '1px solid rgba(248, 113, 113, 0.35)'
-                              : '1px solid rgba(198, 164, 92, 0.12)',
-                          color:
-                            plant.doshaMatrix.pitta === 'reduces' ? '#fca5a5' : '#A9A092',
-                        }}
-                      >
-                        Pitta:{' '}
-                        {plant.doshaMatrix.pitta === 'reduces'
-                          ? '↓ Cools'
-                          : plant.doshaMatrix.pitta === 'neutral'
-                          ? '= Neutral'
-                          : '↑ Warms'}
-                      </span>
-                      {/* Kapha */}
-                      <span
-                        style={{
-                          fontSize: '0.72rem',
-                          padding: '0.18rem 0.5rem',
-                          borderRadius: '4px',
-                          background:
-                            plant.doshaMatrix.kapha === 'reduces'
-                              ? 'rgba(198, 164, 92, 0.12)'
-                              : 'rgba(18, 16, 12, 0.4)',
-                          border:
-                            plant.doshaMatrix.kapha === 'reduces'
-                              ? '1px solid rgba(198, 164, 92, 0.35)'
-                              : '1px solid rgba(198, 164, 92, 0.12)',
-                          color:
-                            plant.doshaMatrix.kapha === 'reduces' ? '#fde68a' : '#A9A092',
-                        }}
-                      >
-                        Kapha: {plant.doshaMatrix.kapha === 'reduces' ? '↓ Reduces' : '= Neutral'}
-                      </span>
-                    </div>
+
+                    <h3
+                      style={{
+                        fontFamily: 'var(--font-serif)',
+                        fontSize: '1.45rem',
+                        margin: '0.55rem 0 0.55rem',
+                        color: 'var(--text-vellum)',
+                        fontWeight: 700,
+                        lineHeight: 1.25,
+                      }}
+                    >
+                      {plant.name}
+                    </h3>
+
+                    <p className="ag-ayu-card-desc">
+                      {plant.doshaMatrix.summary}. {plant.benefits[0]}.
+                    </p>
                   </div>
 
-                  {/* 1. Collapsible Health Benefits Dropdown */}
-                  <div
-                    style={{
-                      background: 'rgba(18, 16, 12, 0.55)',
-                      border: '1px solid rgba(198, 164, 92, 0.16)',
-                      borderRadius: '7px',
-                      marginBottom: '0.65rem',
-                      overflow: 'hidden',
-                    }}
-                  >
+                  <div style={{ marginTop: '1.5rem' }}>
                     <button
                       type="button"
-                      aria-expanded={isSectionOpen(plant.id, 'benefits')}
-                      onClick={() => toggleCardSection(plant.id, 'benefits')}
-                      className="ayurveda-benefits-toggle"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openPlantModal(plant);
+                      }}
+                      className="btn-outline-sacred card-action-link"
                       style={{
-                        width: '100%',
-                        display: 'flex',
+                        display: 'inline-flex',
                         alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.5rem',
-                        padding: '0.5rem 0.75rem',
-                        background: 'transparent',
-                        border: 'none',
+                        gap: '0.45rem',
+                        padding: '0.55rem 1.15rem',
+                        fontSize: '0.85rem',
+                        borderColor: 'rgba(198, 164, 92, 0.35)',
                         color: 'var(--gold-sacred)',
-                        fontSize: '0.72rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.09em',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        fontFamily: 'inherit',
-                        transition: 'background 0.18s ease',
+                        background: 'rgba(198, 164, 92, 0.05)',
                       }}
                     >
-                      <span>Health Benefits</span>
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          fontSize: '0.72rem',
-                          transition: 'transform 0.2s ease',
-                          transform: isSectionOpen(plant.id, 'benefits') ? 'rotate(180deg)' : 'rotate(0deg)',
-                          display: 'inline-block',
-                        }}
-                      >
-                        ▾
-                      </span>
+                      <span>Explore Remedy</span>
+                      <span className="action-arrow">→</span>
                     </button>
-
-                    {isSectionOpen(plant.id, 'benefits') && (
-                      <ul
-                        style={{
-                          listStyle: 'none',
-                          padding: '0.2rem 0.75rem 0.7rem',
-                          margin: 0,
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '0.35rem',
-                        }}
-                      >
-                        {plant.benefits.map((b, idx) => (
-                          <li
-                            key={idx}
-                            style={{
-                              fontSize: '0.84rem',
-                              color: '#F3EBDD',
-                              display: 'flex',
-                              alignItems: 'flex-start',
-                              gap: '0.5rem',
-                              lineHeight: 1.45,
-                              fontWeight: 400,
-                            }}
-                          >
-                            <span style={{ color: '#81e6d9', flexShrink: 0, fontSize: '0.78rem', marginTop: '0.1em' }}>✓</span>
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  {/* 2. Collapsible Preparation & Dosage Dropdown */}
-                  <div
-                    style={{
-                      background: 'rgba(79, 209, 197, 0.06)',
-                      border: '1px solid rgba(79, 209, 197, 0.18)',
-                      borderRadius: '7px',
-                      marginBottom: '0.65rem',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isSectionOpen(plant.id, 'dosage')}
-                      onClick={() => toggleCardSection(plant.id, 'dosage')}
-                      className="ayurveda-dosage-toggle"
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.5rem',
-                        padding: '0.5rem 0.75rem',
-                        background: 'transparent',
-                        border: 'none',
-                        color: '#81e6d9',
-                        fontSize: '0.72rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.09em',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        fontFamily: 'inherit',
-                        transition: 'background 0.18s ease',
-                      }}
-                    >
-                      <span>Preparation &amp; Dosage</span>
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          fontSize: '0.72rem',
-                          transition: 'transform 0.2s ease',
-                          transform: isSectionOpen(plant.id, 'dosage') ? 'rotate(180deg)' : 'rotate(0deg)',
-                          display: 'inline-block',
-                        }}
-                      >
-                        ▾
-                      </span>
-                    </button>
-
-                    {isSectionOpen(plant.id, 'dosage') && (
-                      <div style={{ fontSize: '0.83rem', color: '#F3EBDD', lineHeight: 1.5, fontWeight: 400, padding: '0.15rem 0.75rem 0.7rem' }}>
-                        <div style={{ marginBottom: '0.25rem' }}>
-                          <strong style={{ color: 'var(--gold-sacred)', fontWeight: 500 }}>Usage:</strong>{' '}
-                          {plant.howToUse.dosage} in {plant.howToUse.form}.
-                        </div>
-                        <div>
-                          <strong style={{ color: 'var(--gold-sacred)', fontWeight: 500 }}>Pairing:</strong>{' '}
-                          {plant.howToUse.anupana}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* 3. Collapsible Timing & Application Dropdown */}
-                  <div
-                    style={{
-                      background: 'rgba(198, 164, 92, 0.05)',
-                      border: '1px solid rgba(198, 164, 92, 0.15)',
-                      borderRadius: '7px',
-                      marginBottom: '1rem',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      aria-expanded={isSectionOpen(plant.id, 'timing')}
-                      onClick={() => toggleCardSection(plant.id, 'timing')}
-                      className="ayurveda-timing-toggle"
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '0.5rem',
-                        padding: '0.5rem 0.75rem',
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--gold-sacred)',
-                        fontSize: '0.72rem',
-                        textTransform: 'uppercase',
-                        letterSpacing: '0.09em',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        fontFamily: 'inherit',
-                        transition: 'background 0.18s ease',
-                      }}
-                    >
-                      <span>Timing &amp; Application</span>
-                      <span
-                        aria-hidden="true"
-                        style={{
-                          fontSize: '0.72rem',
-                          transition: 'transform 0.2s ease',
-                          transform: isSectionOpen(plant.id, 'timing') ? 'rotate(180deg)' : 'rotate(0deg)',
-                          display: 'inline-block',
-                        }}
-                      >
-                        ▾
-                      </span>
-                    </button>
-
-                    {isSectionOpen(plant.id, 'timing') && (
-                      <div style={{ fontSize: '0.83rem', color: '#F3EBDD', lineHeight: 1.5, fontWeight: 400, padding: '0.15rem 0.75rem 0.7rem' }}>
-                        <div style={{ marginBottom: '0.25rem' }}>
-                          <strong style={{ color: '#A9A092', fontWeight: 500 }}>When:</strong>{' '}
-                          {plant.whereAndWhen.whenToUse} ({plant.whereAndWhen.seasonalRitucharya}).
-                        </div>
-                        <div>
-                          <strong style={{ color: '#A9A092', fontWeight: 500 }}>Target:</strong>{' '}
-                          {plant.whereAndWhen.whereToUse}.
-                        </div>
-                      </div>
-                    )}
                   </div>
                 </div>
-
-                {/* Card Footer */}
-                <div>
-                  <div
-                    style={{
-                      fontSize: '0.72rem',
-                      color: '#A9A092',
-                      fontStyle: 'italic',
-                      marginBottom: '0.85rem',
-                      paddingTop: '0.65rem',
-                      borderTop: '1px solid rgba(198, 164, 92, 0.1)',
-                      fontWeight: 400,
-                    }}
-                  >
-                    {plant.classicalCitation.source}
-                  </div>
-
-                  <button
-                    onClick={() => setActiveModalPlant(plant)}
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      padding: '0.65rem 1rem',
-                      background: 'rgba(79, 209, 197, 0.1)',
-                      border: '1px solid rgba(79, 209, 197, 0.3)',
-                      color: '#81e6d9',
-                      fontWeight: 500,
-                      fontSize: '0.84rem',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
-                      fontFamily: 'inherit',
-                    }}
-                  >
-                    <span>View Classical Recipe &amp; Precautions</span>
-                    <span>→</span>
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -946,46 +747,39 @@ export default function AyurvedaPage() {
         </section>
       </main>
 
-      {/* ── 6. DETAIL MODAL ───────────────────────────────────── */}
+      {/* ── 6. TWO-COLUMN SPLIT DETAIL MODAL ─────────────────────── */}
       {activeModalPlant && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${activeModalPlant.name} Classical Preparation and Benefits`}
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(5, 4, 3, 0.85)',
+            background: 'rgba(5, 4, 3, 0.86)',
             backdropFilter: 'blur(8px)',
             zIndex: 1000,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '1.25rem',
+            padding: '1.15rem',
           }}
           onClick={() => setActiveModalPlant(null)}
         >
           <div
-            className="ayurveda-modal"
-            style={{
-              maxWidth: '680px',
-              width: '100%',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-              background: 'linear-gradient(160deg, rgba(22, 18, 12, 0.98) 0%, rgba(14, 11, 8, 0.99) 100%)',
-              border: '1px solid rgba(198, 164, 92, 0.25)',
-              borderRadius: '12px',
-              padding: '2rem 1.5rem',
-              position: 'relative',
-            }}
+            className="ayurveda-modal ag-ayu-modal-shell"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Close Button */}
             <button
+              type="button"
               onClick={() => setActiveModalPlant(null)}
               style={{
                 position: 'absolute',
                 top: '1rem',
                 right: '1rem',
-                background: 'rgba(18, 16, 12, 0.6)',
-                border: '1px solid rgba(198, 164, 92, 0.2)',
+                background: 'rgba(18, 16, 12, 0.7)',
+                border: '1px solid rgba(198, 164, 92, 0.25)',
                 color: '#F3EBDD',
                 width: '34px',
                 height: '34px',
@@ -1001,179 +795,497 @@ export default function AyurvedaPage() {
               ✕
             </button>
 
-            {/* Modal Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '1.25rem' }}>
+            {/* Full-Width Modal Header */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.85rem',
+                marginBottom: '1.2rem',
+                paddingBottom: '0.9rem',
+                paddingRight: '2.5rem',
+                borderBottom: '1px solid rgba(198, 164, 92, 0.18)',
+              }}
+            >
               <div
                 style={{
-                  fontSize: '2rem',
-                  background: 'rgba(79, 209, 197, 0.1)',
-                  padding: '0.6rem',
+                  fontSize: '1.9rem',
+                  background: 'rgba(198, 164, 92, 0.08)',
+                  padding: '0.55rem',
                   borderRadius: '10px',
-                  border: '1px solid rgba(79, 209, 197, 0.25)',
+                  border: '1px solid rgba(198, 164, 92, 0.25)',
                   lineHeight: 1,
                   flexShrink: 0,
                 }}
               >
                 {activeModalPlant.icon}
               </div>
-              <div>
-                <div style={{ fontSize: '0.76rem', color: '#81e6d9', fontWeight: 500, marginBottom: '0.2rem' }}>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.78rem', color: '#81e6d9', fontWeight: 500, marginBottom: '0.18rem' }}>
                   {activeModalPlant.sanskritName} · <em>{activeModalPlant.botanicalName}</em>
                 </div>
                 <h2
                   style={{
                     fontFamily: 'var(--font-serif)',
-                    fontSize: 'clamp(1.3rem, 3vw, 1.65rem)',
+                    fontSize: 'clamp(1.2rem, 2.6vw, 1.55rem)',
                     color: 'var(--gold-radiance)',
                     margin: 0,
                     fontWeight: 600,
                   }}
                 >
-                  {activeModalPlant.name} — Classical Preparation
+                  {activeModalPlant.name}
                 </h2>
               </div>
             </div>
 
-            {/* Shastra Verse */}
+            {/* Two-Column Equal-Height Split Content */}
+            <div className="ag-ayu-modal-split">
+              {/* LEFT COLUMN: 1. Shastra Verse, 2. Combined Classical Preparation, 3. Precautions (Stretches) */}
+              <div className="ag-ayu-modal-col">
+                {/* 1. Shastra Verse Card */}
+                {activeModalPlant.classicalCitation.verse && activeModalPlant.classicalCitation.source && (
+                  <div
+                    style={{
+                      background: 'rgba(18, 16, 12, 0.8)',
+                      padding: '0.95rem 1.05rem',
+                      borderRadius: '10px',
+                      border: '1px solid rgba(198, 164, 92, 0.22)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: '0.66rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.1em',
+                        color: 'var(--gold-sacred)',
+                        fontWeight: 600,
+                        marginBottom: '0.45rem',
+                      }}
+                    >
+                      Shastra Verse · {activeModalPlant.classicalCitation.source}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: 'var(--font-serif)',
+                        fontSize: '0.96rem',
+                        color: 'var(--gold-radiance)',
+                        lineHeight: 1.55,
+                        marginBottom: '0.45rem',
+                        fontWeight: 500,
+                      }}
+                    >
+                      &ldquo;{activeModalPlant.classicalCitation.verse}&rdquo;
+                    </div>
+                    <div style={{ fontSize: '0.83rem', color: '#B6AC9A', lineHeight: 1.5 }}>
+                      {activeModalPlant.classicalCitation.translation}
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. Combined Classical Preparation & Dosage Card */}
+                <div
+                  style={{
+                    background: 'rgba(79, 209, 197, 0.05)',
+                    border: '1px solid rgba(79, 209, 197, 0.24)',
+                    borderRadius: '10px',
+                    padding: '0.95rem 1.05rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.66rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.1em',
+                      color: '#81e6d9',
+                      fontWeight: 700,
+                      marginBottom: '0.35rem',
+                    }}
+                  >
+                    Classical Preparation &amp; Dose
+                  </div>
+                  <h3
+                    style={{
+                      fontFamily: 'var(--font-serif)',
+                      fontSize: '1.02rem',
+                      color: 'var(--gold-radiance)',
+                      margin: '0 0 0.6rem',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {activeModalPlant.preparationRecipe.title}
+                  </h3>
+                  <ol
+                    style={{
+                      margin: '0 0 0.65rem 1.2rem',
+                      padding: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.45rem',
+                      fontSize: '0.85rem',
+                      color: '#F3EBDD',
+                      lineHeight: 1.5,
+                    }}
+                  >
+                    {activeModalPlant.preparationRecipe.steps.map((step, idx) => (
+                      <li key={idx}>{step}</li>
+                    ))}
+                  </ol>
+                  <div
+                    style={{
+                      fontSize: '0.78rem',
+                      color: '#81e6d9',
+                      paddingTop: '0.5rem',
+                      borderTop: '1px solid rgba(79, 209, 197, 0.16)',
+                    }}
+                  >
+                    {activeModalPlant.preparationRecipe.note}
+                  </div>
+                </div>
+
+                {/* 3. Precautions & Contraindications (Stretches to match right column bottom) */}
+                <div
+                  className="ag-ayu-modal-stretch"
+                  style={{
+                    background: 'rgba(239, 68, 68, 0.08)',
+                    border: '1px solid rgba(239, 68, 68, 0.28)',
+                    padding: '0.95rem 1.05rem',
+                    borderRadius: '10px',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.68rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.1em',
+                      color: '#fca5a5',
+                      fontWeight: 700,
+                      marginBottom: '0.4rem',
+                    }}
+                  >
+                    Precautions &amp; Contraindications
+                  </div>
+                  <p style={{ margin: 0, fontSize: '0.83rem', color: '#fed7d7', lineHeight: 1.55 }}>
+                    {activeModalPlant.preparationRecipe.precautions}
+                  </p>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: 1. Tri-Dosha Action, 2. Health Benefits (Open), 3. Timing & Application (Closed), 4. Rasa/Virya/Vipaka (Stretches) */}
+              <div className="ag-ayu-modal-col">
+                {/* 1. Tri-Dosha Action */}
+                <div
+                  style={{
+                    padding: '0.9rem 1rem',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(198, 164, 92, 0.22)',
+                    background: 'rgba(18, 16, 12, 0.72)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.68rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.09em',
+                      color: 'var(--gold-sacred)',
+                      fontWeight: 700,
+                      marginBottom: '0.35rem',
+                    }}
+                  >
+                    Tri-Dosha Action
+                  </div>
+                  <p style={{ margin: '0 0 0.6rem', fontSize: '0.82rem', color: '#CFC6B6', lineHeight: 1.45 }}>
+                    {activeModalPlant.doshaMatrix.summary}
+                  </p>
+                  <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    {(
+                      [
+                        { name: 'Vata', status: activeModalPlant.doshaMatrix.vata },
+                        { name: 'Pitta', status: activeModalPlant.doshaMatrix.pitta },
+                        { name: 'Kapha', status: activeModalPlant.doshaMatrix.kapha },
+                      ] as const
+                    ).map((d) => {
+                      const badgeStyle =
+                        d.status === 'reduces'
+                          ? {
+                              background: 'rgba(79, 209, 197, 0.12)',
+                              border: '1px solid rgba(79, 209, 197, 0.35)',
+                              color: '#81e6d9',
+                              label: '↓ Pacifies',
+                            }
+                          : d.status === 'increases'
+                          ? {
+                              background: 'rgba(248, 113, 113, 0.12)',
+                              border: '1px solid rgba(248, 113, 113, 0.35)',
+                              color: '#fca5a5',
+                              label: '↑ Increases',
+                            }
+                          : {
+                              background: 'rgba(198, 164, 92, 0.08)',
+                              border: '1px solid rgba(198, 164, 92, 0.22)',
+                              color: '#B6AC9A',
+                              label: '= Neutral',
+                            };
+                      return (
+                        <span
+                          key={d.name}
+                          style={{
+                            fontSize: '0.73rem',
+                            padding: '0.22rem 0.6rem',
+                            borderRadius: '999px',
+                            background: badgeStyle.background,
+                            border: badgeStyle.border,
+                            color: badgeStyle.color,
+                            fontWeight: 500,
+                          }}
+                        >
+                          {d.name}: {badgeStyle.label}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 2. Health Benefits Dropdown (Open by default) */}
+                <div
+                  style={{
+                    background: 'rgba(18, 16, 12, 0.7)',
+                    border: '1px solid rgba(198, 164, 92, 0.22)',
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={benefitsOpen}
+                    onClick={() => setBenefitsOpen((prev) => !prev)}
+                    className="ag-ayu-dropdown-btn"
+                  >
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.09em',
+                        color: 'var(--gold-sacred)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      Health Benefits
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        fontSize: '0.82rem',
+                        color: 'var(--gold-radiance)',
+                        transform: benefitsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s ease',
+                        display: 'inline-block',
+                      }}
+                    >
+                      ▾
+                    </span>
+                  </button>
+
+                  {benefitsOpen && (
+                    <ul
+                      style={{
+                        listStyle: 'none',
+                        padding: '0.1rem 0.95rem 0.85rem',
+                        margin: 0,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.42rem',
+                      }}
+                    >
+                      {activeModalPlant.benefits.map((b, idx) => (
+                        <li
+                          key={idx}
+                          style={{
+                            fontSize: '0.84rem',
+                            color: '#F3EBDD',
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '0.5rem',
+                            lineHeight: 1.48,
+                          }}
+                        >
+                          <span style={{ color: '#81e6d9', flexShrink: 0, fontSize: '0.78rem', marginTop: '0.12em' }}>✓</span>
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {/* 3. Timing & Application Dropdown (Closed by default) */}
+                <div
+                  style={{
+                    background: 'rgba(18, 16, 12, 0.7)',
+                    border: '1px solid rgba(198, 164, 92, 0.22)',
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                  }}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={timingOpen}
+                    onClick={() => setTimingOpen((prev) => !prev)}
+                    className="ag-ayu-dropdown-btn"
+                  >
+                    <span
+                      style={{
+                        fontSize: '0.7rem',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.09em',
+                        color: 'var(--gold-sacred)',
+                        fontWeight: 700,
+                      }}
+                    >
+                      Timing &amp; Application
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        fontSize: '0.82rem',
+                        color: 'var(--gold-radiance)',
+                        transform: timingOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s ease',
+                        display: 'inline-block',
+                      }}
+                    >
+                      ▾
+                    </span>
+                  </button>
+
+                  {timingOpen && (
+                    <div
+                      style={{
+                        padding: '0.1rem 0.95rem 0.85rem',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '0.38rem',
+                        fontSize: '0.83rem',
+                        color: '#F3EBDD',
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      <div>
+                        <strong style={{ color: '#D8BC7A', fontWeight: 600 }}>When:</strong>{' '}
+                        {activeModalPlant.whereAndWhen.whenToUse}
+                      </div>
+                      <div>
+                        <strong style={{ color: '#D8BC7A', fontWeight: 600 }}>Season:</strong>{' '}
+                        {activeModalPlant.whereAndWhen.seasonalRitucharya}
+                      </div>
+                      <div>
+                        <strong style={{ color: '#D8BC7A', fontWeight: 600 }}>Body Areas:</strong>{' '}
+                        {activeModalPlant.whereAndWhen.whereToUse}
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem', marginTop: '0.3rem' }}>
+                        {activeModalPlant.whereAndWhen.symptomsAddressed.map((symptom) => (
+                          <span
+                            key={symptom}
+                            style={{
+                              fontSize: '0.71rem',
+                              padding: '0.16rem 0.5rem',
+                              borderRadius: '999px',
+                              background: 'rgba(79, 209, 197, 0.08)',
+                              border: '1px solid rgba(79, 209, 197, 0.25)',
+                              color: '#81e6d9',
+                            }}
+                          >
+                            {symptom}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* 4. Rasa, Virya & Vipaka Card (Stretches to match left column bottom) */}
+                <div
+                  className="ag-ayu-modal-stretch"
+                  style={{
+                    background: 'rgba(18, 16, 12, 0.72)',
+                    padding: '0.95rem 1.05rem',
+                    borderRadius: '10px',
+                    border: '1px solid rgba(79, 209, 197, 0.22)',
+                    gap: '0.65rem',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: '0.68rem',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.09em',
+                      color: '#81e6d9',
+                      fontWeight: 700,
+                    }}
+                  >
+                    Rasa, Virya &amp; Vipaka (Classical Properties)
+                  </div>
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
+                      gap: '0.75rem',
+                      fontSize: '0.82rem',
+                      lineHeight: 1.45,
+                    }}
+                  >
+                    <div>
+                      <div style={{ color: 'rgba(198, 164, 92, 0.78)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
+                        Rasa (Taste)
+                      </div>
+                      <div style={{ color: '#F3EBDD' }}>{activeModalPlant.rasaGuna.rasa}</div>
+                    </div>
+                    <div>
+                      <div style={{ color: 'rgba(198, 164, 92, 0.78)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
+                        Virya (Thermal Potency)
+                      </div>
+                      <div style={{ color: '#F3EBDD' }}>{activeModalPlant.rasaGuna.virya}</div>
+                    </div>
+                    <div>
+                      <div style={{ color: 'rgba(198, 164, 92, 0.78)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
+                        Vipaka (Post-Digestive)
+                      </div>
+                      <div style={{ color: '#F3EBDD' }}>{activeModalPlant.rasaGuna.vipaka}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer: Verification Sources + Done */}
             <div
               style={{
-                background: 'rgba(18, 16, 12, 0.7)',
-                padding: '1rem 1.1rem',
-                borderRadius: '8px',
-                border: '1px solid rgba(198, 164, 92, 0.18)',
-                marginBottom: '1.25rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '0.75rem',
+                marginTop: '1.2rem',
+                paddingTop: '0.9rem',
+                borderTop: '1px solid rgba(198, 164, 92, 0.16)',
               }}
             >
-              <div
-                style={{
-                  fontSize: '0.65rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.1em',
-                  color: 'rgba(198, 164, 92, 0.65)',
-                  fontWeight: 600,
-                  marginBottom: '0.5rem',
-                }}
-              >
-                Shastra Verse · {activeModalPlant.classicalCitation.source}
+              <div style={{ fontSize: '0.73rem', color: '#9E9382', lineHeight: 1.4 }}>
+                <strong style={{ color: '#B6AC9A', fontWeight: 600 }}>Sources:</strong>{' '}
+                {activeModalPlant.sources.join(' · ')}
               </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '1rem',
-                  color: 'var(--gold-radiance)',
-                  lineHeight: 1.6,
-                  marginBottom: '0.5rem',
-                  fontWeight: 500,
-                }}
-              >
-                &ldquo;{activeModalPlant.classicalCitation.verse}&rdquo;
-              </div>
-              <div style={{ fontSize: '0.86rem', color: '#A9A092', fontStyle: 'italic', lineHeight: 1.5, fontWeight: 400 }}>
-                {activeModalPlant.classicalCitation.translation}
-              </div>
-            </div>
-
-            {/* Step-by-Step Recipe */}
-            <div style={{ marginBottom: '1.25rem' }}>
-              <h3
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '1.1rem',
-                  color: '#81e6d9',
-                  marginBottom: '0.65rem',
-                  fontWeight: 500,
-                }}
-              >
-                {activeModalPlant.preparationRecipe.title}
-              </h3>
-              <ol
-                style={{
-                  margin: '0 0 0 1.25rem',
-                  padding: 0,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.5rem',
-                  fontSize: '0.88rem',
-                  color: '#F3EBDD',
-                  lineHeight: 1.5,
-                  fontWeight: 400,
-                }}
-              >
-                {activeModalPlant.preparationRecipe.steps.map((step, idx) => (
-                  <li key={idx}>{step}</li>
-                ))}
-              </ol>
-            </div>
-
-            {/* Energetics Grid */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                gap: '0.65rem',
-                background: 'rgba(18, 16, 12, 0.5)',
-                padding: '0.85rem',
-                borderRadius: '8px',
-                border: '1px solid rgba(79, 209, 197, 0.15)',
-                marginBottom: '1.25rem',
-                fontSize: '0.82rem',
-              }}
-            >
-              <div>
-                <div style={{ color: 'rgba(198, 164, 92, 0.65)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Rasa (Taste)</div>
-                <div style={{ color: '#F3EBDD', fontWeight: 400 }}>{activeModalPlant.rasaGuna.rasa}</div>
-              </div>
-              <div>
-                <div style={{ color: 'rgba(198, 164, 92, 0.65)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Virya (Thermal)</div>
-                <div style={{ color: '#F3EBDD', fontWeight: 400 }}>{activeModalPlant.rasaGuna.virya}</div>
-              </div>
-              <div>
-                <div style={{ color: 'rgba(198, 164, 92, 0.65)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>Vipaka (Post-Digestive)</div>
-                <div style={{ color: '#F3EBDD', fontWeight: 400 }}>{activeModalPlant.rasaGuna.vipaka}</div>
-              </div>
-            </div>
-
-            {/* Precautions */}
-            <div
-              style={{
-                background: 'rgba(239, 68, 68, 0.08)',
-                border: '1px solid rgba(239, 68, 68, 0.25)',
-                padding: '0.85rem 1rem',
-                borderRadius: '8px',
-                marginBottom: '1.25rem',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: '0.68rem',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.1em',
-                  color: '#fca5a5',
-                  fontWeight: 600,
-                  marginBottom: '0.35rem',
-                }}
-              >
-                Precautions &amp; Contraindications
-              </div>
-              <p style={{ margin: 0, fontSize: '0.84rem', color: '#fed7d7', lineHeight: 1.5, fontWeight: 400 }}>
-                {activeModalPlant.preparationRecipe.precautions}
-              </p>
-            </div>
-
-            {/* Modal Close */}
-            <div style={{ textAlign: 'right' }}>
               <button
+                type="button"
                 onClick={() => setActiveModalPlant(null)}
                 style={{
-                  padding: '0.6rem 1.35rem',
-                  background: 'rgba(79, 209, 197, 0.12)',
-                  border: '1px solid rgba(79, 209, 197, 0.35)',
-                  color: '#81e6d9',
-                  borderRadius: '6px',
+                  padding: '0.55rem 1.45rem',
+                  background: 'rgba(198, 164, 92, 0.14)',
+                  border: '1px solid rgba(198, 164, 92, 0.42)',
+                  color: 'var(--gold-radiance)',
+                  borderRadius: '8px',
                   cursor: 'pointer',
-                  fontWeight: 500,
+                  fontWeight: 600,
                   fontSize: '0.86rem',
                   fontFamily: 'inherit',
+                  flexShrink: 0,
                 }}
               >
                 Done
