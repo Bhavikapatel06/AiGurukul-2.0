@@ -200,8 +200,8 @@ export function GlobalNavbar() {
                   color: isActive ? 'var(--gold-sacred)' : '#F3EBDD',
                   background: 'transparent',
                   border: 'none',
-                  borderBottom: isActive ? '2px solid var(--gold-sacred)' : '2px solid transparent',
-                  padding: '0.35rem 0.6rem',
+                  borderBottom: isActive ? '1.5px solid rgba(198, 164, 92, 0.82)' : '1.5px solid transparent',
+                  padding: '0.32rem 0.6rem',
                   borderRadius: 0,
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',
@@ -610,9 +610,9 @@ export function GlobalNavbar() {
                     padding: '0.65rem 0.95rem',
                     borderRadius: '6px',
                     color: isActive ? 'var(--gold-sacred)' : '#F3EBDD',
-                    background: isActive ? 'rgba(198, 164, 92, 0.08)' : 'transparent',
+                    background: 'transparent',
                     border: 'none',
-                    borderLeft: isActive ? '3px solid var(--gold-sacred)' : '3px solid transparent',
+                    borderBottom: isActive ? '1.5px solid rgba(198, 164, 92, 0.82)' : '1.5px solid transparent',
                     textDecoration: 'none',
                     fontSize: '0.92rem',
                     fontWeight: isActive ? 500 : 400,
@@ -622,20 +622,6 @@ export function GlobalNavbar() {
                   }}
                 >
                   <span>{link.label}</span>
-                  {isActive && (
-                    <span
-                      style={{
-                        marginLeft: 'auto',
-                        fontSize: '0.72rem',
-                        fontWeight: 500,
-                        color: 'var(--gold-sacred)',
-                        borderBottom: '2px solid var(--gold-sacred)',
-                        paddingBottom: '1px',
-                      }}
-                    >
-                      Active
-                    </span>
-                  )}
                 </Link>
               );
             })}

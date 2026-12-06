@@ -1533,22 +1533,6 @@ export default function QuizzesPage() {
                   >
                     {t.createQuiz}
                   </button>
-                  <button
-                    type="button"
-                    suppressHydrationWarning
-                    onClick={() => setSelectedDomain('custom')}
-                    className="quiz-quick-action-btn"
-                    style={{
-                      background: selectedDomain === 'custom' ? 'rgba(198, 164, 92, 0.1)' : 'transparent',
-                      color: selectedDomain === 'custom' ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                      border:
-                        selectedDomain === 'custom'
-                          ? '1px solid rgba(216, 188, 122, 0.65)'
-                          : '1px solid rgba(198, 164, 92, 0.3)',
-                    }}
-                  >
-                    {t.myQuizzes}
-                  </button>
                   <div
                     role="group"
                     aria-label="Select quiz language"
@@ -2439,40 +2423,40 @@ export default function QuizzesPage() {
               </div>
             </div>
 
-            {/* Compact Controls Panel: Difficulty, Search, Completed Quizzes, Chocolate Rewards */}
+            {/* Compact Controls Panel: Difficulty Dropdown, Compact Search, Rewards */}
             <div className="quiz-filter-bar">
               <div className="quiz-filter-top-row">
-                {/* Difficulty selector */}
+                {/* Difficulty dropdown */}
                 <div className="quiz-difficulty-wrapper">
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-dust)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                  <label
+                    htmlFor="quiz-difficulty-select"
+                    style={{
+                      fontSize: '0.8rem',
+                      color: 'var(--text-dust)',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.05em',
+                      fontWeight: 600,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
                     {t.difficultyLabel}
-                  </span>
-                  <div className="quiz-difficulty-pills">
-                    {['all', 'beginner', 'intermediate', 'advanced'].map((diff) => {
-                      const isDiffActive = selectedDifficulty === diff;
-                      return (
-                        <button
-                          key={diff}
-                          type="button"
-                          suppressHydrationWarning
-                          onClick={() => setSelectedDifficulty(diff)}
-                          className="quiz-difficulty-btn"
-                          style={{
-                            background: isDiffActive
-                              ? 'var(--gold-sacred)'
-                              : 'transparent',
-                            color: isDiffActive ? '#12100C' : 'var(--text-vellum)',
-                            fontWeight: isDiffActive ? 700 : 500,
-                          }}
-                        >
-                          {difficultyLabels[diff] || diff}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  </label>
+                  <select
+                    id="quiz-difficulty-select"
+                    value={selectedDifficulty}
+                    onChange={(e) => setSelectedDifficulty(e.target.value)}
+                    className="quiz-difficulty-select"
+                    suppressHydrationWarning
+                  >
+                    {['all', 'beginner', 'intermediate', 'advanced'].map((diff) => (
+                      <option key={diff} value={diff} style={{ background: '#14110b', color: '#F3EBDD' }}>
+                        {difficultyLabels[diff] || diff}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
-                {/* Search Bar */}
+                {/* Compact Search Bar */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -2496,32 +2480,15 @@ export default function QuizzesPage() {
                     {t.searchBtn}
                   </button>
                 </form>
-              </div>
 
-              {!loading && activeUserId && quizzes.length > 0 && (
-                <div className="quiz-stats-inline-row">
-                  <span>
-                    {t.completedQuizzes}{' '}
-                    <strong style={{ color: 'var(--gold-radiance)' }}>
-                      {
-                        quizzes.filter(
-                          (q) =>
-                            Boolean(userQuizStats) &&
-                            (userQuizStats!.completedQuizIds.includes(q.id) ||
-                              userQuizStats!.completedQuizTitles.includes(q.title))
-                        ).length
-                      }
-                      /{quizzes.length}
-                    </strong>
-                  </span>
-                  <span>
-                    {t.chocolateRewards}{' '}
-                    <strong style={{ color: 'var(--gold-radiance)' }}>
-                      {userQuizStats?.chocolateRewards || 0}
-                    </strong>
-                  </span>
+                {/* Rewards */}
+                <div className="quiz-rewards-inline">
+                  <span>{t.chocolateRewards}</span>
+                  <strong style={{ color: 'var(--gold-radiance)' }}>
+                    {userQuizStats?.chocolateRewards || 0}
+                  </strong>
                 </div>
-              )}
+              </div>
             </div>
 
             {loading ? (

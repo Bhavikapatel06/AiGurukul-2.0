@@ -36,10 +36,10 @@ export const DOMAIN_LABELS_I18N: Record<
 
 export const DIFFICULTY_LABELS_I18N: Record<QuizLanguage, Record<string, string>> = {
   en: {
-    all: 'all',
-    beginner: 'easy',
-    intermediate: 'intermediate',
-    advanced: 'advanced',
+    all: 'All',
+    beginner: 'Easy',
+    intermediate: 'Intermediate',
+    advanced: 'Advanced',
   },
   hi: {
     all: 'सभी',
@@ -63,7 +63,7 @@ export const QUIZ_UI_STRINGS = {
     searchPlaceholder: 'Search topics, verses...',
     searchBtn: 'Search',
     completedQuizzes: 'Completed Quizzes:',
-    chocolateRewards: 'Chocolate Rewards:',
+    chocolateRewards: 'Rewards:',
     loadingQuizzes: 'Loading classical Vedic assessments...',
     noCustomTitle: 'No Custom Quizzes Created Yet',
     noFilterTitle: 'No Quizzes Found for Current Filter',
@@ -151,7 +151,7 @@ export const QUIZ_UI_STRINGS = {
     searchPlaceholder: 'विषय या श्लोक खोजें...',
     searchBtn: 'खोजें',
     completedQuizzes: 'पूर्ण क्विज़:',
-    chocolateRewards: 'चॉकलेट पुरस्कार:',
+    chocolateRewards: 'पुरस्कार:',
     loadingQuizzes: 'वैदिक प्रश्नोत्तरी लोड हो रही है...',
     noCustomTitle: 'अभी कोई कस्टम क्विज़ नहीं बना है',
     noFilterTitle: 'इस फ़िल्टर के लिए कोई क्विज़ नहीं मिला',
