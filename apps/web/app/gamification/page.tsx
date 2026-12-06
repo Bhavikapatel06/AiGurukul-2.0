@@ -42,6 +42,14 @@ const CATEGORIES: { id: GameCategory; name: string; subtitle: string; icon: stri
   { id: 'culture', name: 'INDIAN CULTURE', subtitle: 'Arts, Dance, Music & Heritage', icon: '🪔', bannerColor: '#f97316' },
 ];
 
+function formatRealmTitle(name: string): string {
+  return name
+    .toLowerCase()
+    .split(' ')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : ''))
+    .join(' ');
+}
+
 const CATEGORY_LEVELS: Record<GameCategory, LevelData[]> = {
   ramayana: [
     {
@@ -2162,7 +2170,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Jewelry',
     price: 100,
     forCategory: ['ramayana', 'mahabharata', 'temples'],
-    icon: '👑',
+    icon: '',
     rarity: 'Epic',
     description: 'Consecrated golden crown adorned with navaratna gems, worn by kings and divine beings.',
     benefit: '+20% bonus coins awarded on all first-try character guesses.',
@@ -2173,7 +2181,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Accessory',
     price: 50,
     forCategory: ['mahabharata', 'culture'],
-    icon: '🪶',
+    icon: '',
     rarity: 'Rare',
     description: 'Radiant feather mirroring Sri Krishna’s divine headpiece, symbol of equanimity and joy.',
     benefit: 'Unlocks a radiant golden halo frame around your seeker avatar.',
@@ -2184,7 +2192,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Weapon',
     price: 150,
     forCategory: ['ramayana', 'mahabharata'],
-    icon: '🏹',
+    icon: '',
     rarity: 'Legendary',
     description: 'Celestial bow of Sri Rama forged to protect cosmic truth and pierce the veil of illusion.',
     benefit: 'Reduces incorrect guess coin penalties by 50%.',
@@ -2195,7 +2203,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Relic',
     price: 60,
     forCategory: ['ramayana', 'mahabharata', 'ayurveda', 'temples', 'culture'],
-    icon: '📿',
+    icon: '',
     rarity: 'Common',
     description: '108 pure holy basil and lotus seed beads consecrated for steadying meditative focus.',
     benefit: 'Emits a soothing singing bowl vibration upon every correct puzzle move.',
@@ -2206,7 +2214,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Decoration',
     price: 80,
     forCategory: ['temples', 'culture', 'ramayana'],
-    icon: '🔔',
+    icon: '',
     rarity: 'Rare',
     description: 'Sacred brass temple bell that disperses negative thoughts and brings sattvic clarity.',
     benefit: 'Automatically flashes the next correct tile in green when requested.',
@@ -2217,7 +2225,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Relic',
     price: 70,
     forCategory: ['ayurveda', 'culture'],
-    icon: '🏺',
+    icon: '',
     rarity: 'Rare',
     description: 'Golden urn holding botanical nectar formulated by Sage Charaka and Lord Dhanvantari.',
     benefit: 'Provides a free letter clue whenever you need assistance guessing a name.',
@@ -2228,7 +2236,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Decoration',
     price: 200,
     forCategory: ['temples', 'ramayana', 'mahabharata'],
-    icon: '✨',
+    icon: '',
     rarity: 'Legendary',
     description: 'Pure 24-karat gold leafing mirroring the glowing spires of Kashi and Somnath.',
     benefit: 'Transforms the avatar preview with a shimmering golden cosmic aura.',
@@ -2239,7 +2247,7 @@ const SHOP_ITEMS: ShopItem[] = [
     category: 'Relic',
     price: 120,
     forCategory: ['culture', 'temples', 'ayurveda'],
-    icon: '🧘',
+    icon: '',
     rarity: 'Epic',
     description: 'Sacred seed infused with the vibrational silence of the Yoga Sutras.',
     benefit: 'Earns 2x XP points for all completed jigsaw puzzle levels.',
@@ -2499,9 +2507,28 @@ export default function GamificationPage() {
   const loadedGameUserIdRef = useRef<string | null>(null);
   const gameAuthEpochRef = useRef<number>(0);
   const [showProfileModal, setShowProfileModal] = useState<boolean>(false);
+  const [showSettingsMenu, setShowSettingsMenu] = useState<boolean>(false);
 
   // Audio / Sound toggle
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (!showSettingsMenu) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      const target = e.target;
+      if (target instanceof Element && target.closest('[data-settings-menu="true"]')) return;
+      setShowSettingsMenu(false);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSettingsMenu(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showSettingsMenu]);
 
   // Tutorial Modal
   const [showTutorial, setShowTutorial] = useState<boolean>(false);
@@ -2559,7 +2586,7 @@ export default function GamificationPage() {
     localStorage.setItem('aigurukul_user', JSON.stringify(target));
     localStorage.setItem('aigurukul_access_token', `demo_token_${demoType}`);
     window.dispatchEvent(new CustomEvent('aigurukul_auth_state_changed', { detail: { user: target } }));
-    showToast(`🧘 Welcomed ${target.displayName}! Loaded isolated saga track.`);
+    showToast(`Welcomed ${target.displayName}! Loaded isolated saga track.`);
   };
 
   const computeUnlockedLevelsMap = (_completed: string[]): Record<GameCategory, number> => ({
@@ -2981,13 +3008,13 @@ export default function GamificationPage() {
     if (!query) {
       triggerSound('slide');
       setGuessStatus('empty');
-      setGuessFeedback('❌ Incorrect Answer: Please enter a name before submitting your guess.');
+      setGuessFeedback('Incorrect Answer: Please enter a name before submitting your guess.');
       return;
     }
 
     if (guessSuccess) {
       setGuessStatus('correct');
-      setGuessFeedback(`✅ Correct Answer! You already recognized ${activeLevelData.name}.`);
+      setGuessFeedback(`Correct Answer! You already recognized ${activeLevelData.name}.`);
       return;
     }
 
@@ -3015,7 +3042,7 @@ export default function GamificationPage() {
       setGuessSuccess(true);
       setGuessStatus('correct');
       setGuessFeedback(
-        `✅ Correct Answer! You recognized ${activeLevelData.name}!${awarded > 0 ? ` (+${awarded} 🪙 Coins)` : ''}`
+        `Correct Answer! You recognized ${activeLevelData.name}!${awarded > 0 ? ` (+${awarded} Coins)` : ''}`
       );
       if (isFirstGuessReward) {
         setGuessedLevels(nextGuessed);
@@ -3093,7 +3120,7 @@ export default function GamificationPage() {
     } else {
       triggerSound('slide');
       setGuessStatus('incorrect');
-      setGuessFeedback(`❌ Incorrect Answer. Reflect upon the divine hints above and try again.`);
+      setGuessFeedback(`Incorrect Answer. Reflect upon the divine hints above and try again.`);
       setCurrentGuessPoints((prev) => Math.max(25, prev - 10));
     }
   }
@@ -3101,21 +3128,21 @@ export default function GamificationPage() {
   // Shop purchase
   function handleBuyItem(item: ShopItem) {
     if (coins < item.price) {
-      showToast(`❌ Insufficient coins! Need ${item.price} 🪙, you have ${coins} 🪙.`);
+      showToast(`Insufficient coins! Need ${item.price} Coins, you have ${coins} Coins.`);
       return;
     }
 
     setCoins((c) => c - item.price);
     setInventory((prev) => [...prev, { id: item.id, equipped: true }]);
     triggerSound('buy');
-    showToast(`🛍️ Acquired "${item.name}"! Equipped to your avatar.`);
+    showToast(`Acquired "${item.name}"! Equipped to your avatar.`);
   }
 
   function handleToggleEquip(itemId: string) {
     setInventory((prev) =>
       prev.map((i) => (i.id === itemId ? { ...i, equipped: !i.equipped } : i))
     );
-    showToast('✨ Avatar equipment updated!');
+    showToast('Avatar equipment updated!');
   }
 
   // 3D Parallax Tilt Handler
@@ -3154,6 +3181,241 @@ export default function GamificationPage() {
     return `${masked} (${letterCount} letters)`;
   }, [activeLevelData]);
 
+  const handleBackNavigation = () => {
+    setShowSettingsMenu(false);
+    if (screen === 'boutique') setScreen('saga-map');
+    else if (screen === 'puzzle-play') setScreen('saga-map');
+    else if (screen === 'saga-map') setScreen('categories');
+    else if (screen === 'categories') window.location.href = '/';
+  };
+
+  const studentName = activeUser.displayName || activeUser.email.split('@')[0];
+
+  const renderRulesCircleButton = (compact = false) => (
+    <button
+      type="button"
+      onClick={() => setShowTutorial(true)}
+      title="How to Play / Rules"
+      aria-label="Rules"
+      className="game-icon-circle"
+      style={{
+        width: compact ? '34px' : '40px',
+        height: compact ? '34px' : '40px',
+        borderRadius: '50%',
+        background: 'rgba(22, 19, 11, 0.92)',
+        border: '1px solid rgba(198, 164, 92, 0.7)',
+        color: '#F3EBDD',
+        padding: 0,
+        cursor: 'pointer',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexShrink: 0,
+      }}
+    >
+      <svg width={compact ? 15 : 18} height={compact ? 15 : 18} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 5.5C9.9 4.2 7.1 3.7 4 4.1A1 1 0 0 0 3 5.1v13a1 1 0 0 0 1.1 1c2.9-.3 5.5.2 7.4 1.3V5.5Zm1 14.9c1.9-1.1 4.5-1.6 7.4-1.3a1 1 0 0 0 1.1-1v-13a1 1 0 0 0-1-1c-3.1-.4-5.9.1-7.5 1.4v14.9Z" />
+      </svg>
+    </button>
+  );
+
+  const renderCoinsBadge = (compact = false) => (
+    <div
+      className="game-coins-pill"
+      title={`${coins} Coins`}
+      aria-label={`${coins} Coins`}
+      style={{
+        height: compact ? '34px' : '40px',
+        minWidth: compact ? '34px' : '40px',
+        borderRadius: '9999px',
+        background: 'rgba(22, 19, 11, 0.92)',
+        border: '1px solid rgba(198, 164, 92, 0.7)',
+        padding: compact ? '0 0.5rem' : '0 0.7rem',
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '0.28rem',
+        fontWeight: 700,
+        color: '#D8BC7A',
+        fontSize: compact ? '0.74rem' : '0.84rem',
+        whiteSpace: 'nowrap',
+        flexShrink: 0,
+      }}
+    >
+      <span aria-hidden="true">🪙</span>
+      <span>{coins}</span>
+    </div>
+  );
+
+  const renderSettingsMenu = (compact = false) => (
+    <span
+      data-settings-menu="true"
+      style={{
+        position: 'relative',
+        display: 'inline-flex',
+        alignItems: 'center',
+        flexShrink: 0,
+      }}
+    >
+      <button
+        type="button"
+        aria-label="Settings"
+        title="Settings"
+        aria-haspopup="menu"
+        aria-expanded={showSettingsMenu}
+        className="game-icon-circle"
+        onClick={() => setShowSettingsMenu((prev) => !prev)}
+        style={{
+          width: compact ? '34px' : '40px',
+          height: compact ? '34px' : '40px',
+          borderRadius: '50%',
+          background: showSettingsMenu ? 'rgba(198, 164, 92, 0.2)' : 'rgba(22, 19, 11, 0.92)',
+          border: '1px solid rgba(198, 164, 92, 0.7)',
+          color: '#F3EBDD',
+          padding: 0,
+          cursor: 'pointer',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <svg width={compact ? 15 : 18} height={compact ? 15 : 18} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.15 7.15 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.4 1.05.71 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.58-.23 1.13-.54 1.63-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z" />
+        </svg>
+      </button>
+
+      {showSettingsMenu && (
+        <ul
+          role="menu"
+          aria-label="Game Settings"
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 0.45rem)',
+            right: 0,
+            width: '260px',
+            maxWidth: 'calc(100vw - 1.5rem)',
+            background: '#16130B',
+            border: '1px solid rgba(198, 164, 92, 0.42)',
+            borderRadius: '12px',
+            padding: '0.4rem',
+            margin: 0,
+            listStyle: 'none',
+            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.88)',
+            zIndex: 1300,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.25rem',
+          }}
+        >
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setShowProfileModal(true);
+                setShowSettingsMenu(false);
+              }}
+              style={{
+                width: '100%',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(198, 164, 92, 0.14)',
+                borderRadius: '8px',
+                padding: '0.55rem 0.7rem',
+                color: '#F3EBDD',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.12rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#D8BC7A' }}>Profile</span>
+                <span style={{ fontSize: '0.72rem', color: '#A9A092', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {studentName} • {completedLevels.length}/100 Solved
+                </span>
+              </span>
+              <span style={{ fontSize: '0.72rem', color: '#C6A45C', fontWeight: 600, flexShrink: 0 }}>View</span>
+            </button>
+          </li>
+
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => setSoundEnabled((prev) => !prev)}
+              style={{
+                width: '100%',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(198, 164, 92, 0.14)',
+                borderRadius: '8px',
+                padding: '0.55rem 0.7rem',
+                color: '#F3EBDD',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.12rem' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#D8BC7A' }}>Sound</span>
+                <span style={{ fontSize: '0.72rem', color: '#A9A092' }}>Sound effects</span>
+              </span>
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  padding: '0.15rem 0.5rem',
+                  borderRadius: '999px',
+                  border: soundEnabled ? '1px solid rgba(16, 185, 129, 0.5)' : '1px solid rgba(255, 255, 255, 0.18)',
+                  background: soundEnabled ? 'rgba(16, 185, 129, 0.14)' : 'rgba(255, 255, 255, 0.05)',
+                  color: soundEnabled ? '#6EE7B7' : '#A9A092',
+                  flexShrink: 0,
+                }}
+              >
+                {soundEnabled ? 'On' : 'Off'}
+              </span>
+            </button>
+          </li>
+
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setScreen('boutique');
+                setShowSettingsMenu(false);
+              }}
+              style={{
+                width: '100%',
+                background: 'rgba(255, 255, 255, 0.03)',
+                border: '1px solid rgba(198, 164, 92, 0.14)',
+                borderRadius: '8px',
+                padding: '0.55rem 0.7rem',
+                color: '#F3EBDD',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.12rem' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#D8BC7A' }}>Shop</span>
+                <span style={{ fontSize: '0.72rem', color: '#A9A092' }}>Rewards & items ({coins} Coins)</span>
+              </span>
+              <span style={{ fontSize: '0.72rem', color: '#C6A45C', fontWeight: 600, flexShrink: 0 }}>Open</span>
+            </button>
+          </li>
+        </ul>
+      )}
+    </span>
+  );
+
   return (
     <div
       className="game-page-root"
@@ -3174,424 +3436,121 @@ export default function GamificationPage() {
           position: 'sticky',
           top: 0,
           zIndex: 1000,
-          background: 'rgba(18, 16, 12, 0.96)',
-          backdropFilter: 'blur(12px)',
-          borderBottom: '1px solid rgba(198, 164, 92, 0.35)',
-          padding: '0.75rem 1.25rem',
-          boxShadow: '0 4px 24px rgba(0,0,0,0.7)',
+          background: 'rgba(18, 16, 12, 0.92)',
+          backdropFilter: 'blur(10px)',
+          borderBottom: 'none',
+          padding: '0.45rem 1.25rem 0.15rem',
         }}
       >
         {/* DESKTOP HEADER (Screens > 768px) */}
-        <div className="game-header-desktop" style={{ width: '100%', justifyContent: 'space-between', alignItems: 'center' }}>
-          {/* Left: Exit + Title */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', minWidth: 0, flex: '1 1 auto', marginRight: '1rem' }}>
+        <div className="game-header-desktop" style={{ width: '100%', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem' }}>
+          {/* Left: Back Arrow + Non-hub Page Name */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0, flex: '1 1 auto' }}>
             <button
-              onClick={() => {
-                if (screen === 'boutique') setScreen('saga-map');
-                else if (screen === 'puzzle-play') setScreen('saga-map');
-                else if (screen === 'saga-map') setScreen('categories');
-                else if (screen === 'categories') window.location.href = '/';
-              }}
+              type="button"
+              aria-label="Back"
+              title="Back"
+              onClick={handleBackNavigation}
               style={{
-                background: '#C6A45C',
-                color: '#12100C',
-                fontWeight: 700,
-                fontSize: '0.85rem',
-                letterSpacing: '0.05em',
-                padding: '0.45rem 1rem',
-                borderRadius: '6px',
+                background: 'transparent',
+                color: '#C6A45C',
+                fontWeight: 600,
+                fontSize: '1.35rem',
+                lineHeight: 1,
+                padding: '0.25rem 0.4rem',
                 border: 'none',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.4rem',
+                justifyContent: 'center',
                 flexShrink: 0,
-                transition: 'transform 0.15s ease',
-                whiteSpace: 'nowrap',
               }}
             >
-              ← EXIT
+              ←
             </button>
 
-            <span
-              className="game-header-title"
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: 'clamp(0.95rem, 1.3vw, 1.15rem)',
-                fontWeight: 700,
-                color: '#D8BC7A',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                minWidth: 0,
-              }}
-            >
-              {screen === 'categories' && 'VEDIC CHRONICLES: SELECT YOUR REALM'}
-              {screen === 'saga-map' && `${activeCategoryData.name} SAGA MAP`}
-              {screen === 'puzzle-play' && `L${selectedLevelId}: ${activeCategoryData.name} CHALLENGE`}
-              {screen === 'boutique' && `${activeCategoryData.name}'S DIVINE BOUTIQUE`}
-            </span>
-          </div>
-
-          {/* Right: Seeker Capsule, Switch User, Rules, Sound, Coins, Shop */}
-          <div className="game-header-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexShrink: 0, flexWrap: 'nowrap' }}>
-            {/* Seeker Profile Capsule */}
-            <button
-              onClick={() => setShowProfileModal(true)}
-              title="View your Seeker Saga Progress"
-              style={{
-                background: 'rgba(198, 164, 92, 0.15)',
-                border: '1px solid rgba(198, 164, 92, 0.45)',
-                padding: '0.35rem 0.85rem',
-                borderRadius: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                color: '#D8BC7A',
-                cursor: 'pointer',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-              }}
-            >
-              <span>🧘</span>
-              <span>{activeUser.displayName || activeUser.email.split('@')[0]}</span>
+            {screen !== 'categories' && (
               <span
+                className="game-header-title"
                 style={{
-                  background: '#C6A45C',
-                  color: '#12100C',
-                  borderRadius: '10px',
-                  padding: '1px 6px',
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
+                  fontFamily: 'var(--font-serif, serif)',
+                  fontSize: 'clamp(0.98rem, 1.3vw, 1.15rem)',
+                  fontWeight: 700,
+                  color: '#D8BC7A',
+                  letterSpacing: '0.03em',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  minWidth: 0,
                 }}
               >
-                {completedLevels.length}/100
+                {screen === 'saga-map' && formatRealmTitle(activeCategoryData.name)}
+                {screen === 'puzzle-play' && `L${selectedLevelId}: ${formatRealmTitle(activeCategoryData.name)}`}
+                {screen === 'boutique' && 'Shop'}
               </span>
-            </button>
+            )}
+          </div>
 
-            {/* Switch Seeker / Logout */}
-            <button
-              onClick={() => {
-                if (window.confirm('Switch seeker or log out of current chronicle?')) {
-                  logout();
-                  showToast('Seeker logged out. Sanctum locked.');
-                }
-              }}
-              title="Switch Seeker / Logout"
-              style={{
-                background: 'rgba(239, 68, 68, 0.12)',
-                border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: '#FCA5A5',
-                padding: '0.4rem 0.65rem',
-                borderRadius: '8px',
-                fontSize: '0.78rem',
-                fontWeight: 600,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.3rem',
-              }}
-            >
-              🚪 Switch
-            </button>
-
-            {/* Rules/Info Button */}
-            <button
-              onClick={() => setShowTutorial(true)}
-              title="How to Play / Rules"
-              style={{
-                background: 'rgba(198, 164, 92, 0.12)',
-                border: '1px solid rgba(198, 164, 92, 0.35)',
-                color: '#D8BC7A',
-                padding: '0.45rem 0.75rem',
-                borderRadius: '8px',
-                fontSize: '0.85rem',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-              }}
-            >
-              📜 Rules
-            </button>
-
-            {/* Sound Mute/Unmute */}
-            <button
-              onClick={() => setSoundEnabled(!soundEnabled)}
-              title={soundEnabled ? 'Mute Sounds' : 'Unmute Sounds'}
-              style={{
-                background: 'rgba(255, 255, 255, 0.05)',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: '#F3EBDD',
-                padding: '0.45rem 0.65rem',
-                borderRadius: '8px',
-                cursor: 'pointer',
-              }}
-            >
-              {soundEnabled ? '🔊' : '🔇'}
-            </button>
-
-            {/* Coins Pill */}
-            <div
-              style={{
-                background: 'rgba(198, 164, 92, 0.15)',
-                border: '1px solid #C6A45C',
-                padding: '0.45rem 1rem',
-                borderRadius: '20px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                fontWeight: 700,
-                color: '#D8BC7A',
-                boxShadow: '0 0 12px rgba(198, 164, 92, 0.2)',
-              }}
-            >
-              <span style={{ fontSize: '1.1rem' }}>🪙</span>
-              <span>{coins}</span>
-            </div>
-
-            {/* Shop Button */}
-            <button
-              onClick={() => setScreen('boutique')}
-              style={{
-                background: '#C6A45C',
-                color: '#12100C',
-                fontWeight: 700,
-                fontSize: '0.9rem',
-                letterSpacing: '0.04em',
-                padding: '0.45rem 1.1rem',
-                borderRadius: '6px',
-                border: 'none',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                boxShadow: '0 2px 10px rgba(198, 164, 92, 0.4)',
-              }}
-            >
-              🛍️ SHOP
-            </button>
+          {/* Right: Circular Rules, Coins, Settings */}
+          <div className="game-header-actions" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '0.6rem', flex: '0 0 auto', flexWrap: 'nowrap', minWidth: 0 }}>
+            {renderRulesCircleButton(false)}
+            {renderCoinsBadge(false)}
+            {renderSettingsMenu(false)}
           </div>
         </div>
 
         {/* MOBILE HEADER (Screens <= 768px) */}
-        <div className="game-header-mobile" style={{ width: '100%' }}>
-          {/* Row 1: Exit on Left | Title in Center | Rules on Right */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', marginBottom: '0.45rem', gap: '0.5rem' }}>
+        <div className="game-header-mobile" style={{ width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: '0.35rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', minWidth: 0, flex: '1 1 auto' }}>
             <button
-              onClick={() => {
-                if (screen === 'boutique') setScreen('saga-map');
-                else if (screen === 'puzzle-play') setScreen('saga-map');
-                else if (screen === 'saga-map') setScreen('categories');
-                else if (screen === 'categories') window.location.href = '/';
-              }}
-              className="game-exit-btn"
+              type="button"
+              aria-label="Back"
+              title="Back"
+              onClick={handleBackNavigation}
               style={{
-                background: '#C6A45C',
-                color: '#12100C',
-                fontWeight: 700,
-                fontSize: 'clamp(0.68rem, 2.2vw, 0.76rem)',
-                letterSpacing: '0.03em',
-                padding: '0.28rem 0.55rem',
-                borderRadius: '5px',
+                background: 'transparent',
+                color: '#C6A45C',
+                fontWeight: 600,
+                fontSize: '1.25rem',
+                lineHeight: 1,
+                padding: '0.2rem 0.3rem',
                 border: 'none',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.2rem',
-                whiteSpace: 'nowrap',
+                justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              ← EXIT
+              ←
             </button>
 
-            <span
-              className="game-realm-pill"
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: 'clamp(0.68rem, 2.3vw, 0.8rem)',
-                fontWeight: 700,
-                color: '#D8BC7A',
-                letterSpacing: '0.04em',
-                textTransform: 'uppercase',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-                textAlign: 'center',
-                flex: '1 1 auto',
-                minWidth: 0,
-              }}
-            >
-              {screen === 'categories' && 'VEDIC CHRONICLES'}
-              {screen === 'saga-map' && `${activeCategoryData.name} SAGA`}
-              {screen === 'puzzle-play' && `L${selectedLevelId}: ${activeCategoryData.name}`}
-              {screen === 'boutique' && 'DIVINE BOUTIQUE'}
-            </span>
-
-            {/* Rules Button */}
-            <button
-              onClick={() => setShowTutorial(true)}
-              title="How to Play / Rules"
-              className="game-rules-btn"
-              style={{
-                background: 'rgba(198, 164, 92, 0.16)',
-                border: '1px solid #C6A45C',
-                color: '#D8BC7A',
-                padding: '0.26rem 0.55rem',
-                borderRadius: '6px',
-                fontSize: 'clamp(0.68rem, 2.2vw, 0.76rem)',
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.25rem',
-                whiteSpace: 'nowrap',
-                boxShadow: '0 0 8px rgba(198, 164, 92, 0.25)',
-                flexShrink: 0,
-              }}
-            >
-              <span style={{ fontSize: '0.8rem' }}>📜</span>
-              <span>Rules</span>
-            </button>
+            {screen !== 'categories' && (
+              <span
+                className="game-realm-pill"
+                style={{
+                  fontFamily: 'var(--font-serif, serif)',
+                  fontSize: 'clamp(0.82rem, 2.5vw, 0.95rem)',
+                  fontWeight: 700,
+                  color: '#D8BC7A',
+                  letterSpacing: '0.02em',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  minWidth: 0,
+                }}
+              >
+                {screen === 'saga-map' && formatRealmTitle(activeCategoryData.name)}
+                {screen === 'puzzle-play' && `L${selectedLevelId}: ${formatRealmTitle(activeCategoryData.name)}`}
+                {screen === 'boutique' && 'Shop'}
+              </span>
+            )}
           </div>
 
-          {/* Row 2: Seeker Capsule & Switch on Left | Sound, Coins, Shop on Right */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '0.35rem' }}>
-            {/* Left Controls: Seeker & Switch */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0 }}>
-              {/* Seeker Profile Capsule */}
-              <button
-                onClick={() => setShowProfileModal(true)}
-                title="View your Seeker Saga Progress"
-                style={{
-                  background: 'rgba(198, 164, 92, 0.15)',
-                  border: '1px solid rgba(198, 164, 92, 0.45)',
-                  padding: '0.28rem 0.5rem',
-                  borderRadius: '16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  color: '#D8BC7A',
-                  cursor: 'pointer',
-                  fontSize: '0.72rem',
-                  fontWeight: 600,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span>🧘</span>
-                <span
-                  style={{
-                    background: '#C6A45C',
-                    color: '#12100C',
-                    borderRadius: '10px',
-                    padding: '1px 5px',
-                    fontSize: '0.68rem',
-                    fontWeight: 800,
-                  }}
-                >
-                  {completedLevels.length}/100
-                </span>
-              </button>
-
-              {/* Switch Seeker */}
-              <button
-                onClick={() => {
-                  if (window.confirm('Switch seeker or log out of current chronicle?')) {
-                    logout();
-                    showToast('Seeker logged out. Sanctum locked.');
-                  }
-                }}
-                title="Switch Seeker / Logout"
-                style={{
-                  background: 'rgba(239, 68, 68, 0.12)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  color: '#FCA5A5',
-                  padding: '0.28rem 0.45rem',
-                  borderRadius: '6px',
-                  fontSize: '0.72rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.2rem',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span>🚪</span>
-                <span className="game-btn-text">Switch</span>
-              </button>
-            </div>
-
-            {/* Right Controls Group */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', flexShrink: 0 }}>
-              {/* Sound Mute/Unmute */}
-              <button
-                onClick={() => setSoundEnabled(!soundEnabled)}
-                title={soundEnabled ? 'Mute Sounds' : 'Unmute Sounds'}
-                style={{
-                  background: 'rgba(255, 255, 255, 0.05)',
-                  border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#F3EBDD',
-                  padding: '0.28rem 0.45rem',
-                  borderRadius: '6px',
-                  cursor: 'pointer',
-                  fontSize: '0.8rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                {soundEnabled ? '🔊' : '🔇'}
-              </button>
-
-              {/* Coins Pill */}
-              <div
-                style={{
-                  background: 'rgba(198, 164, 92, 0.15)',
-                  border: '1px solid #C6A45C',
-                  padding: '0.28rem 0.55rem',
-                  borderRadius: '16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.3rem',
-                  fontWeight: 700,
-                  color: '#D8BC7A',
-                  fontSize: '0.75rem',
-                  boxShadow: '0 0 10px rgba(198, 164, 92, 0.2)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span style={{ fontSize: '0.85rem' }}>🪙</span>
-                <span>{coins}</span>
-              </div>
-
-              {/* Shop Button */}
-              <button
-                onClick={() => setScreen('boutique')}
-                style={{
-                  background: '#C6A45C',
-                  color: '#12100C',
-                  fontWeight: 700,
-                  fontSize: '0.74rem',
-                  letterSpacing: '0.03em',
-                  padding: '0.28rem 0.55rem',
-                  borderRadius: '6px',
-                  border: 'none',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.2rem',
-                  boxShadow: '0 2px 8px rgba(198, 164, 92, 0.35)',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <span>🛍️</span>
-                <span className="game-btn-text">Shop</span>
-              </button>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexShrink: 0 }}>
+            {renderRulesCircleButton(true)}
+            {renderCoinsBadge(true)}
+            {renderSettingsMenu(true)}
           </div>
         </div>
       </header>
@@ -3636,16 +3595,13 @@ export default function GamificationPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem', marginBottom: '0.9rem', flexShrink: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
-                <span style={{ fontSize: '1.65rem', flexShrink: 0 }}>🧘</span>
-                <div style={{ minWidth: 0 }}>
-                  <h3 style={{ margin: 0, fontFamily: 'var(--font-serif, serif)', color: '#D8BC7A', fontSize: '1.2rem', lineHeight: 1.25, wordBreak: 'break-word' }}>
-                    {activeUser.displayName || activeUser.email}
-                  </h3>
-                  <span style={{ display: 'block', fontSize: '0.74rem', color: '#A9A092', wordBreak: 'break-word' }}>
-                    Seeker ID: {activeUser.id} • {activeUser.email}
-                  </span>
-                </div>
+              <div style={{ minWidth: 0 }}>
+                <h3 style={{ margin: 0, fontFamily: 'var(--font-serif, serif)', color: '#D8BC7A', fontSize: '1.2rem', lineHeight: 1.25, wordBreak: 'break-word' }}>
+                  {activeUser.displayName || activeUser.email}
+                </h3>
+                <span style={{ display: 'block', fontSize: '0.74rem', color: '#A9A092', wordBreak: 'break-word' }}>
+                  ID: {activeUser.id} • {activeUser.email}
+                </span>
               </div>
               <button
                 type="button"
@@ -3698,9 +3654,9 @@ export default function GamificationPage() {
                     textAlign: 'center',
                   }}
                 >
-                  <div style={{ fontSize: '0.72rem', color: '#A9A092', textTransform: 'uppercase' }}>Divine Vault</div>
+                  <div style={{ fontSize: '0.72rem', color: '#A9A092', textTransform: 'uppercase' }}>Coins</div>
                   <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#D8BC7A' }}>
-                    🪙 {coins}
+                    {coins}
                   </div>
                 </div>
               </div>
@@ -3735,7 +3691,7 @@ export default function GamificationPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem', marginBottom: '0.3rem', fontSize: '0.82rem' }}>
                         <span style={{ fontWeight: 600, color: '#F3EBDD' }}>
-                          {cat.icon} {cat.name}
+                          {formatRealmTitle(cat.name)}
                         </span>
                         <span style={{ color: '#D8BC7A', whiteSpace: 'nowrap' }}>
                           {count}/20 Solved ({unlocked} Unlocked)
@@ -3787,43 +3743,34 @@ export default function GamificationPage() {
       {/* SCREEN 1: CATEGORY SELECTION (Matches User Image 4) */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'categories' && (
-        <main className="game-categories-main" style={{ maxWidth: '1100px', margin: '0 auto', padding: '3.5rem 1.5rem' }}>
-          <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
-            <div
-              style={{
-                display: 'inline-block',
-                background: 'rgba(198, 164, 92, 0.12)',
-                border: '1px solid rgba(198, 164, 92, 0.3)',
-                padding: '0.35rem 1.1rem',
-                borderRadius: '20px',
-                fontSize: '0.85rem',
-                color: '#D8BC7A',
-                marginBottom: '0.85rem',
-              }}
-            >
-              🧘 Seeker: <strong>{activeUser.displayName || activeUser.email}</strong> • {completedLevels.length} of 100 Levels Conquered
-            </div>
+        <main className="game-categories-main" style={{ maxWidth: '1040px', margin: '0 auto', padding: '0 1.25rem 1.75rem' }}>
+          <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
             <h1
               style={{
                 fontFamily: 'var(--font-serif, serif)',
-                fontSize: 'clamp(1.75rem, 5vw, 2.5rem)',
+                fontSize: 'clamp(1.95rem, 4.2vw, 3.05rem)',
+                fontWeight: 700,
                 color: '#C6A45C',
-                letterSpacing: '0.04em',
-                marginBottom: '0.5rem',
+                letterSpacing: '0.02em',
+                lineHeight: 1.12,
+                margin: '0 0 0.3rem 0',
               }}
             >
-              Choose Your Sacred Chronicle
+              Choose Your Game
             </h1>
-            <p style={{ color: '#A9A092', fontSize: '1.05rem', maxWidth: '640px', margin: '0 auto' }}>
-              Embark on a multi-level sliding jigsaw odyssey through ancient epics, ayurvedic healing, and architectural wonders.
+            <p style={{ color: '#D6CEC0', fontSize: '0.96rem', maxWidth: '640px', margin: '0 auto' }}>
+              Explore stories and knowledge through fun puzzles.
             </p>
           </div>
 
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '1.8rem',
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              gap: '1.1rem',
+              maxWidth: '920px',
+              margin: '0 auto',
             }}
           >
             {CATEGORIES.map((cat) => {
@@ -3839,44 +3786,47 @@ export default function GamificationPage() {
                     triggerSound('slide');
                   }}
                   style={{
+                    width: '100%',
+                    maxWidth: '285px',
+                    flex: '1 1 250px',
                     background: 'rgba(25, 22, 15, 0.9)',
-                    border: '1px solid rgba(198, 164, 92, 0.3)',
-                    borderRadius: '16px',
-                    padding: '2.5rem 1.5rem',
+                    border: '1px solid rgba(198, 164, 92, 0.42)',
+                    borderRadius: '14px',
+                    padding: '1.15rem 1.1rem 1rem',
                     textAlign: 'center',
                     cursor: 'pointer',
                     transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                    boxShadow: '0 8px 28px rgba(0,0,0,0.45)',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-6px)';
+                    e.currentTarget.style.transform = 'translateY(-4px)';
                     e.currentTarget.style.borderColor = '#C6A45C';
-                    e.currentTarget.style.boxShadow = '0 12px 36px rgba(198, 164, 92, 0.25)';
+                    e.currentTarget.style.boxShadow = '0 10px 30px rgba(198, 164, 92, 0.22)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.transform = 'none';
-                    e.currentTarget.style.borderColor = 'rgba(198, 164, 92, 0.3)';
-                    e.currentTarget.style.boxShadow = '0 8px 32px rgba(0,0,0,0.5)';
+                    e.currentTarget.style.borderColor = 'rgba(198, 164, 92, 0.42)';
+                    e.currentTarget.style.boxShadow = '0 8px 28px rgba(0,0,0,0.45)';
                   }}
                 >
-                  <div style={{ fontSize: '3.2rem', marginBottom: '1.25rem' }}>{cat.icon}</div>
+                  <div style={{ fontSize: '2.1rem', lineHeight: 1.1, marginBottom: '0.45rem' }}>{cat.icon}</div>
                   <h3
                     style={{
                       fontFamily: 'var(--font-serif, serif)',
-                      fontSize: '1.45rem',
+                      fontSize: '1.12rem',
                       color: '#D8BC7A',
                       letterSpacing: '0.05em',
-                      marginBottom: '0.4rem',
+                      margin: '0 0 0.2rem 0',
                     }}
                   >
                     {cat.name}
                   </h3>
-                  <p style={{ color: '#A9A092', fontSize: '0.9rem', marginBottom: '1.1rem' }}>
+                  <p style={{ color: '#A9A092', fontSize: '0.78rem', margin: '0 0 0.7rem 0' }}>
                     {cat.subtitle}
                   </p>
 
                   {/* Progress Bar */}
-                  <div style={{ width: '85%', margin: '0 auto 0.85rem', background: 'rgba(0,0,0,0.6)', height: '6px', borderRadius: '3px', overflow: 'hidden' }}>
+                  <div style={{ width: '82%', margin: '0 auto 0.6rem', background: 'rgba(0,0,0,0.6)', height: '5px', borderRadius: '3px', overflow: 'hidden' }}>
                     <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #C6A45C, #10B981)', borderRadius: '3px' }} />
                   </div>
 
@@ -3885,15 +3835,15 @@ export default function GamificationPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '0.4rem',
-                      background: 'rgba(198, 164, 92, 0.12)',
-                      border: '1px solid rgba(198, 164, 92, 0.25)',
-                      padding: '0.35rem 0.85rem',
+                      background: 'rgba(198, 164, 92, 0.1)',
+                      border: '1px solid rgba(198, 164, 92, 0.3)',
+                      padding: '0.24rem 0.8rem',
                       borderRadius: '20px',
-                      fontSize: '0.8rem',
+                      fontSize: '0.75rem',
                       color: '#F3EBDD',
                     }}
                   >
-                    <span>⚡ L{activeLvl} / 20</span>
+                    <span>{activeLvl} / 20</span>
                     <span style={{ color: '#C6A45C' }}>•</span>
                     <span style={{ color: '#A7F3D0' }}>{solvedCount} Solved</span>
                   </div>
@@ -3922,73 +3872,66 @@ export default function GamificationPage() {
         >
           {/* Header indicator & View Mode Controls */}
           <div style={{ textAlign: 'center', marginBottom: '1.25rem', zIndex: 10, width: '100%', maxWidth: '800px', margin: '0 auto 1.25rem' }}>
-            <span
+            <h1
               style={{
                 fontFamily: 'var(--font-serif, serif)',
-                fontSize: 'clamp(1.2rem, 3.5vw, 1.85rem)',
+                fontSize: 'clamp(1.35rem, 3.5vw, 1.9rem)',
                 color: '#C6A45C',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                display: 'block',
+                letterSpacing: '0.02em',
+                margin: 0,
                 fontWeight: 700,
               }}
             >
-              {activeCategoryData.icon} {activeCategoryData.name} SAGA MAP
-            </span>
-            <p style={{ color: '#A9A092', fontSize: '0.82rem', marginTop: '0.35rem', lineHeight: 1.4 }}>
-              Seeker <strong style={{ color: '#F3EBDD' }}>{activeUser.displayName || activeUser.email}</strong>: {completedLevels.filter((k) => k.startsWith(`${selectedCategory}-`)).length} of 20 Challenges Mastered
-            </p>
+              {formatRealmTitle(activeCategoryData.name)}
+            </h1>
 
-            {/* View Mode Toggle (Map vs Grid) */}
-            <div style={{ marginTop: '0.75rem', display: 'inline-flex', background: 'rgba(198, 164, 92, 0.12)', padding: '3px', borderRadius: '10px', border: '1px solid rgba(198, 164, 92, 0.3)', gap: '4px' }}>
+            {/* View Mode Toggle (Map vs Level Grid) */}
+            <div
+              style={{
+                marginTop: '0.8rem',
+                display: 'inline-flex',
+                background: 'rgba(243, 235, 221, 0.04)',
+                padding: '4px',
+                borderRadius: '10px',
+                border: '1px solid rgba(198, 164, 92, 0.25)',
+                gap: '4px',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => setSagaViewMode('map')}
                 style={{
-                  background: sagaViewMode === 'map' ? '#C6A45C' : 'transparent',
-                  color: sagaViewMode === 'map' ? '#12100C' : '#F3EBDD',
-                  border: 'none',
+                  background: sagaViewMode === 'map' ? 'rgba(243, 235, 221, 0.12)' : 'transparent',
+                  color: sagaViewMode === 'map' ? '#F3EBDD' : '#A9A092',
+                  border: sagaViewMode === 'map' ? '1px solid rgba(216, 188, 122, 0.45)' : '1px solid transparent',
                   borderRadius: '8px',
-                  padding: '6px 14px',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
+                  padding: '6px 16px',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
-                  letterSpacing: '0.03em',
                 }}
               >
-                🗺️ SAGA MAP
+                Map
               </button>
               <button
                 type="button"
                 onClick={() => setSagaViewMode('grid')}
                 style={{
-                  background: sagaViewMode === 'grid' ? '#C6A45C' : 'transparent',
-                  color: sagaViewMode === 'grid' ? '#12100C' : '#F3EBDD',
-                  border: 'none',
+                  background: sagaViewMode === 'grid' ? 'rgba(243, 235, 221, 0.12)' : 'transparent',
+                  color: sagaViewMode === 'grid' ? '#F3EBDD' : '#A9A092',
+                  border: sagaViewMode === 'grid' ? '1px solid rgba(216, 188, 122, 0.45)' : '1px solid transparent',
                   borderRadius: '8px',
-                  padding: '6px 14px',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
+                  padding: '6px 16px',
+                  fontSize: '0.82rem',
+                  fontWeight: 600,
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
-                  letterSpacing: '0.03em',
                 }}
               >
-                📜 LEVEL GRID
+                Level Grid
               </button>
             </div>
-
-            {sagaViewMode === 'map' && (
-              <div style={{ marginTop: '0.6rem', color: '#A9A092', fontSize: '0.75rem' }}>
-                <span className="saga-map-desktop-container">
-                  ✨ Click any unlocked quest along the sacred path to challenge the trial
-                </span>
-                <span className="saga-map-mobile-container">
-                  👇 Scroll vertically to journey through 20 sacred quests • Tap to play
-                </span>
-              </div>
-            )}
           </div>
 
           {sagaViewMode === 'map' ? (
@@ -4094,7 +4037,7 @@ export default function GamificationPage() {
                           key={lvlNum}
                           onClick={() => {
                             if (!isLocked) startLevel(lvlNum);
-                            else showToast(`🔒 Complete L${lvlNum - 1} to unlock this quest!`);
+                            else showToast(`Complete L${lvlNum - 1} to unlock this quest!`);
                           }}
                           onTouchStart={() => {
                             const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
@@ -4158,7 +4101,7 @@ export default function GamificationPage() {
                                 color: isCompleted ? '#12100C' : isCurrent ? '#D8BC7A' : '#A9A092',
                               }}
                             >
-                              {isCompleted ? '✓' : isLocked ? '🔒' : lvlNum}
+                              {isCompleted ? '✓' : isLocked ? '-' : lvlNum}
                             </span>
                           </div>
 
@@ -4202,7 +4145,7 @@ export default function GamificationPage() {
                   }}
                 >
                   <div style={{ fontSize: '0.72rem', letterSpacing: '0.08em', color: '#C6A45C', fontWeight: 800 }}>
-                    🪷 AYODHYA • THE JOURNEY BEGINS
+                    AYODHYA • THE JOURNEY BEGINS
                   </div>
                   <div style={{ fontSize: '0.64rem', color: '#A9A092', marginTop: '2px' }}>
                     Conquer each sacred quest in order to reveal the divine epic
@@ -4306,7 +4249,7 @@ export default function GamificationPage() {
                           key={lvlNum}
                           onClick={() => {
                             if (!isLocked) startLevel(lvlNum);
-                            else showToast(`🔒 Complete L${lvlNum - 1} to unlock this quest!`);
+                            else showToast(`Complete L${lvlNum - 1} to unlock this quest!`);
                           }}
                           onTouchStart={() => {
                             const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
@@ -4362,7 +4305,7 @@ export default function GamificationPage() {
                                 color: isCompleted ? '#12100C' : isCurrent ? '#D8BC7A' : '#A9A092',
                               }}
                             >
-                              {isCompleted ? '✓' : isLocked ? '🔒' : lvlNum}
+                              {isCompleted ? '✓' : isLocked ? '-' : lvlNum}
                             </span>
                           </div>
 
@@ -4411,7 +4354,6 @@ export default function GamificationPage() {
                     boxShadow: '0 6px 20px rgba(0,0,0,0.7)',
                   }}
                 >
-                  <div style={{ fontSize: '1.15rem' }}>👑</div>
                   <div
                     style={{
                       fontFamily: 'var(--font-serif, serif)',
@@ -4454,7 +4396,7 @@ export default function GamificationPage() {
                     key={lvlNum}
                     onClick={() => {
                       if (!isLocked) startLevel(lvlNum);
-                      else showToast(`🔒 Complete L${lvlNum - 1} to unlock this quest!`);
+                      else showToast(`Complete L${lvlNum - 1} to unlock this quest!`);
                     }}
                     onMouseEnter={() => {
                       const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
@@ -4500,7 +4442,7 @@ export default function GamificationPage() {
                         margin: '0 auto 0.5rem',
                       }}
                     >
-                      {isCompleted ? '✓' : isLocked ? '🔒' : lvlNum}
+                      {isCompleted ? '✓' : isLocked ? '-' : lvlNum}
                     </div>
                     <div style={{ fontSize: '0.75rem', fontWeight: 700, color: isCurrent ? '#D8BC7A' : '#F3EBDD' }}>
                       L{lvlNum}
@@ -4570,7 +4512,7 @@ export default function GamificationPage() {
                   touchAction: 'manipulation',
                 }}
               >
-                {swapMode ? '🧩 Swap Mode (Easy)' : '⚡ Slide Mode (Original)'}
+                {swapMode ? 'Swap Mode (Easy)' : 'Slide Mode (Original)'}
               </button>
 
               <button
@@ -4591,7 +4533,7 @@ export default function GamificationPage() {
                   touchAction: 'manipulation',
                 }}
               >
-                🔄 Reshuffle
+                Reshuffle
               </button>
             </div>
           </div>
@@ -4771,7 +4713,7 @@ export default function GamificationPage() {
                 marginBottom: '0.85rem',
               }}
             >
-              <span>✨ Divine Hints (Fixed to correct piece positions):</span>
+              <span>Divine Hints (Fixed to correct piece positions):</span>
             </div>
 
             {revealedHints.length === 0 ? (
@@ -4794,7 +4736,7 @@ export default function GamificationPage() {
                     }}
                   >
                     <strong style={{ color: '#D8BC7A', marginRight: '0.4rem' }}>
-                      🪷 Hint:
+                      Hint:
                     </strong>
                     {hint.text}
                   </div>
@@ -4827,7 +4769,7 @@ export default function GamificationPage() {
               GUESS THE NAME
             </h3>
             <p style={{ fontSize: '0.85rem', color: '#A9A092', marginBottom: '1.25rem' }}>
-              Current Guess Reward: <span style={{ color: '#D8BC7A', fontWeight: 700 }}>{currentGuessPoints} 🪙</span>
+              Current Guess Reward: <span style={{ color: '#D8BC7A', fontWeight: 700 }}>{currentGuessPoints} Coins</span>
             </p>
 
             {guessSuccess ? (
@@ -4842,7 +4784,7 @@ export default function GamificationPage() {
                 }}
               >
                 <h4 style={{ fontSize: '1.05rem', margin: 0 }}>
-                  {guessFeedback || `✅ Correct Answer!`}
+                  {guessFeedback || 'Correct Answer!'}
                 </h4>
               </div>
             ) : (
@@ -4915,7 +4857,7 @@ export default function GamificationPage() {
                       touchAction: 'manipulation',
                     }}
                   >
-                    💡 {showClue ? 'Hide Clue' : 'Need Clue?'}
+                    {showClue ? 'Hide Clue' : 'Need Clue?'}
                   </button>
                 </div>
 
@@ -4974,7 +4916,6 @@ export default function GamificationPage() {
                     marginBottom: '1rem',
                   }}
                 >
-                  <div style={{ fontSize: '1.5rem', marginBottom: '0.3rem' }}>🎉</div>
                   <h4 style={{ fontSize: '1.2rem', margin: 0 }}>
                     Congratulations! Level Completed!
                   </h4>
@@ -5097,25 +5038,25 @@ export default function GamificationPage() {
                   }}
                 >
                   {/* Top: Crown / Feather / Halo */}
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
                     {inventory.find((i) => i.id === 'gold-crown' && i.equipped) && (
-                      <span style={{ fontSize: '2.5rem', filter: 'drop-shadow(0 0 10px #D8BC7A)' }}>👑</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#D8BC7A', background: 'rgba(18,16,12,0.82)', border: '1px solid rgba(198,164,92,0.6)', padding: '0.2rem 0.55rem', borderRadius: '999px' }}>Crown</span>
                     )}
                     {inventory.find((i) => i.id === 'peacock-feather' && i.equipped) && (
-                      <span style={{ fontSize: '2.2rem', filter: 'drop-shadow(0 0 8px #38BDF8)' }}>🪶</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#93C5FD', background: 'rgba(18,16,12,0.82)', border: '1px solid rgba(56,189,248,0.5)', padding: '0.2rem 0.55rem', borderRadius: '999px' }}>Feather</span>
                     )}
                   </div>
 
                   {/* Bottom: Relics */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.35rem', flexWrap: 'wrap' }}>
                     {inventory.find((i) => i.id === 'royal-bow' && i.equipped) && (
-                      <span style={{ fontSize: '2rem' }}>🏹</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#F3EBDD', background: 'rgba(18,16,12,0.82)', border: '1px solid rgba(198,164,92,0.45)', padding: '0.2rem 0.55rem', borderRadius: '999px' }}>Divine Bow</span>
                     )}
                     {inventory.find((i) => i.id === 'herbal-pot' && i.equipped) && (
-                      <span style={{ fontSize: '2rem' }}>🏺</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#F3EBDD', background: 'rgba(18,16,12,0.82)', border: '1px solid rgba(198,164,92,0.45)', padding: '0.2rem 0.55rem', borderRadius: '999px' }}>Amrita Urn</span>
                     )}
                     {inventory.find((i) => i.id === 'floral-garland' && i.equipped) && (
-                      <span style={{ fontSize: '2rem' }}>📿</span>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#F3EBDD', background: 'rgba(18,16,12,0.82)', border: '1px solid rgba(198,164,92,0.45)', padding: '0.2rem 0.55rem', borderRadius: '999px' }}>Japa Mala</span>
                     )}
                   </div>
                 </div>
@@ -5143,7 +5084,7 @@ export default function GamificationPage() {
                   Boutique Catalog
                 </h3>
                 <div style={{ color: '#D8BC7A', fontWeight: 700, fontSize: '0.95rem' }}>
-                  Vault: {coins} 🪙
+                  {coins} Coins
                 </div>
               </div>
 
@@ -5167,7 +5108,6 @@ export default function GamificationPage() {
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                        <span style={{ fontSize: '2.2rem' }}>{item.icon}</span>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                             <span style={{ fontWeight: 700, color: '#F3EBDD', fontSize: '1rem' }}>
@@ -5201,14 +5141,14 @@ export default function GamificationPage() {
                             {item.description}
                           </p>
                           <div style={{ color: '#C4B5FD', fontSize: '0.75rem', fontStyle: 'italic' }}>
-                            ✨ {item.benefit}
+                            {item.benefit}
                           </div>
                         </div>
                       </div>
 
                       <div style={{ textAlign: 'right', flexShrink: 0 }}>
                         <div style={{ color: '#D8BC7A', fontWeight: 700, marginBottom: '0.4rem', fontSize: '0.95rem' }}>
-                          {owned ? '✓ OWNED' : `${item.price} 🪙`}
+                          {owned ? '✓ OWNED' : `${item.price} Coins`}
                         </div>
 
                         {owned ? (
@@ -5266,26 +5206,29 @@ export default function GamificationPage() {
             background: 'rgba(0, 0, 0, 0.82)',
             backdropFilter: 'blur(6px)',
             display: 'flex',
-            alignItems: 'flex-start',
+            alignItems: 'center',
             justifyContent: 'center',
-            paddingTop: '2.5rem',
-            paddingLeft: '1rem',
-            paddingRight: '1rem',
-            paddingBottom: '1rem',
+            padding: '1rem',
+            overflowY: 'auto',
           }}
           onClick={() => setShowTutorial(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="How to Play Rules"
             onClick={(e) => e.stopPropagation()}
             style={{
               position: 'relative',
               width: '100%',
-              maxWidth: '350px',
-              background: '#1A160E',
-              border: '1.5px solid #C6A45C',
-              borderRadius: '12px',
-              padding: '1rem 1.15rem',
-              boxShadow: '0 16px 48px rgba(0, 0, 0, 0.95)',
+              maxWidth: '370px',
+              maxHeight: 'calc(100dvh - 2rem)',
+              overflowY: 'auto',
+              background: '#16130B',
+              border: '1px solid rgba(198, 164, 92, 0.35)',
+              borderRadius: '14px',
+              padding: '1.15rem 1.25rem',
+              boxShadow: '0 16px 48px rgba(0, 0, 0, 0.92)',
               textAlign: 'center',
             }}
           >
@@ -5309,8 +5252,6 @@ export default function GamificationPage() {
               ✕
             </button>
 
-            {/* Scroll Icon Header */}
-            <div style={{ fontSize: '1.5rem', marginBottom: '0.1rem' }}>📜</div>
             <h2
               style={{
                 fontFamily: 'var(--font-serif, serif)',
@@ -5348,7 +5289,7 @@ export default function GamificationPage() {
                   gap: '0.65rem',
                 }}
               >
-                <span style={{ fontSize: '1.15rem' }}>🧩</span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#D8BC7A', width: '1.35rem', height: '1.35rem', borderRadius: '50%', border: '1px solid rgba(198, 164, 92, 0.4)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>1</span>
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     SLIDE PIECES
@@ -5371,7 +5312,7 @@ export default function GamificationPage() {
                   gap: '0.65rem',
                 }}
               >
-                <span style={{ fontSize: '1.15rem' }}>💡</span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#D8BC7A', width: '1.35rem', height: '1.35rem', borderRadius: '50%', border: '1px solid rgba(198, 164, 92, 0.4)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>2</span>
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     UNLOCK HINTS
@@ -5394,13 +5335,13 @@ export default function GamificationPage() {
                   gap: '0.65rem',
                 }}
               >
-                <span style={{ fontSize: '1.15rem' }}>🤔</span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#D8BC7A', width: '1.35rem', height: '1.35rem', borderRadius: '50%', border: '1px solid rgba(198, 164, 92, 0.4)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>3</span>
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     GUESS THE NAME
                   </h4>
                   <p style={{ margin: '0.1rem 0 0 0', fontSize: '0.68rem', color: '#A9A092', lineHeight: 1.25 }}>
-                    Use hints to guess the answer! Earlier guesses earn more 🪙 coins.
+                    Use hints to guess the answer! Earlier guesses earn more coins.
                   </p>
                 </div>
               </div>
@@ -5417,7 +5358,7 @@ export default function GamificationPage() {
                   gap: '0.65rem',
                 }}
               >
-                <span style={{ fontSize: '1.15rem' }}>🏆</span>
+                <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#D8BC7A', width: '1.35rem', height: '1.35rem', borderRadius: '50%', border: '1px solid rgba(198, 164, 92, 0.4)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>4</span>
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.78rem', color: '#D8BC7A', fontWeight: 700 }}>
                     COMPLETE & EARN
@@ -5431,26 +5372,26 @@ export default function GamificationPage() {
 
             {/* Start Button */}
             <button
+              type="button"
               onClick={() => setShowTutorial(false)}
               style={{
                 width: '100%',
-                background: '#C6A45C',
-                color: '#12100C',
-                fontWeight: 700,
-                fontSize: '0.82rem',
+                background: 'rgba(198, 164, 92, 0.12)',
+                color: '#D8BC7A',
+                fontWeight: 600,
+                fontSize: '0.84rem',
                 letterSpacing: '0.04em',
-                padding: '0.55rem 1rem',
-                borderRadius: '7px',
-                border: 'none',
+                padding: '0.6rem 1rem',
+                borderRadius: '8px',
+                border: '1px solid rgba(198, 164, 92, 0.4)',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.35rem',
-                boxShadow: '0 4px 14px rgba(198, 164, 92, 0.3)',
               }}
             >
-              START JOURNEY ✨
+              START JOURNEY
             </button>
           </div>
         </div>
@@ -5499,7 +5440,6 @@ export default function GamificationPage() {
             >
               ✕
             </button>
-            <div style={{ fontSize: '2.2rem', marginBottom: '0.4rem' }}>💡</div>
             <h3
               style={{
                 fontFamily: 'var(--font-serif, serif)',
