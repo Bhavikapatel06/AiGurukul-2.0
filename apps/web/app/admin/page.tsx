@@ -384,8 +384,9 @@ export default function AdminDashboardPage() {
           marginBottom: '1rem',
           padding: '0.75rem 1rem',
           borderRadius: '10px',
-          background: 'rgba(18, 15, 11, 0.92)',
-          border: '1px solid rgba(198, 164, 92, 0.25)',
+          background: 'var(--surface-glass-strong)',
+          backdropFilter: 'blur(14px)',
+          border: '1px solid var(--border-subtle)',
         }}
       >
         <div style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', fontSize: '1rem' }}>

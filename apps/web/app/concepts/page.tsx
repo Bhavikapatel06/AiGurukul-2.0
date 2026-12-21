@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '../../hooks/useAuth';
 import { trackActivity } from '../../lib/activity';
+import { useThemeMode } from '../../lib/theme';
 
 // =========================================================================
 // DATA STRUCTURES
@@ -41,6 +42,7 @@ interface AncientBook {
   title: string;
   sanskritTitle: string;
   heroImage: string;
+  lightImage: string;
   heroHighlights: [string, string, string];
   heroQuote: string;
   heroQuoteSource: string;
@@ -68,6 +70,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     title: 'Bhagavad Gita',
     sanskritTitle: 'श्रीमद्भगवद्गीता',
     heroImage: '/images/library/gita.webp',
+    lightImage: '/images/library-light/gita.jpg',
     heroHighlights: ['18 Chapters', '700 Shlokas', 'Timeless Wisdom'],
     heroQuote: 'Whenever there is a decline in righteousness and a rise in unrighteousness, I manifest Myself.',
     heroQuoteSource: 'Bhagavad Gita (4.7)',
@@ -540,6 +543,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     title: 'Valmiki Ramayana',
     sanskritTitle: 'श्रीमद्वाल्मीकिरामायणम्',
     heroImage: '/images/library/ramayana.webp',
+    lightImage: '/images/library-light/ramayana.jpg',
     heroHighlights: ['7 Kandas', '24,000 Shlokas', 'Adi Kavya Epic'],
     heroQuote: 'Truthfulness alone triumphs; steadfast Dharma upholds the cosmos and guards all righteous beings.',
     heroQuoteSource: 'Valmiki Ramayana · Ayodhya Kanda',
@@ -725,6 +729,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     title: 'Mahabharata',
     sanskritTitle: 'श्रीमन्महाभारतम्',
     heroImage: '/images/library/mahabharata.webp',
+    lightImage: '/images/library-light/mahabharata.jpg',
     heroHighlights: ['18 Parvas', '100,000 Shlokas', 'Fifth Veda Epic'],
     heroQuote: 'Where there is Dharma and truthful conduct, there alone dwells lasting victory and peace.',
     heroQuoteSource: 'Mahabharata · Bhishma & Svargarohana Parva',
@@ -1163,6 +1168,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     title: 'Panchatantra',
     sanskritTitle: 'पञ्चतन्त्रम्',
     heroImage: '/images/library/panchatantra.webp',
+    lightImage: '/images/library-light/panchatantra.jpg',
     heroHighlights: ['5 Tantras', 'Neeti Sutras', 'Applied Wisdom'],
     heroQuote: 'True intelligence discerns alliance from deception, turning adversity into clarity and lasting wisdom.',
     heroQuoteSource: 'Panchatantra · Mitrabheda',
@@ -1302,6 +1308,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     title: 'Charaka Samhita',
     sanskritTitle: 'चरकसंहिता',
     heroImage: '/images/library/charaka.webp',
+    lightImage: '/images/library-light/charaka.jpg',
     heroHighlights: ['8 Sthanas', '120 Adhyayas', 'Holistic Ayurveda'],
     heroQuote: 'When diet is aligned, medicine is of no need; when diet is wrong, medicine is of no use.',
     heroQuoteSource: 'Charaka Samhita · Sutra Sthana',
@@ -1395,6 +1402,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     title: 'Arthashastra',
     sanskritTitle: 'कौटिलीय अर्थशास्त्रम्',
     heroImage: '/images/library/arthashastra.webp',
+    lightImage: '/images/library-light/arthashastra.jpg',
     heroHighlights: ['15 Adhikaranas', 'Statecraft & Wealth', 'Strategic Dharma'],
     heroQuote: 'In the happiness of the people lies the leader’s happiness; in their welfare rests true prosperity.',
     heroQuoteSource: 'Arthashastra (1.19.34)',
@@ -1465,6 +1473,7 @@ const ANCIENT_BOOKS: AncientBook[] = [
     title: 'Patanjali Yoga Sutras',
     sanskritTitle: 'पातञ्जलयोगसूत्राणि',
     heroImage: '/images/library/yogasutras.webp',
+    lightImage: '/images/library-light/yogasutras.jpg',
     heroHighlights: ['4 Padas', '196 Sutras', 'Raja Yoga Mastery'],
     heroQuote: 'Yoga is the stilling of the changing fluctuations of the mind, revealing one’s luminous inner nature.',
     heroQuoteSource: 'Yoga Sutras (1.2–1.3)',
@@ -1534,6 +1543,8 @@ const ANCIENT_BOOKS: AncientBook[] = [
 
 export default function AncientKnowledgePage() {
   const { user, isAuthenticated } = useAuth();
+  const [theme] = useThemeMode();
+  const isDark = theme === 'dark';
   const [authPromptOpen, setAuthPromptOpen] = useState<boolean>(false);
 
   const [selectedBookId, setSelectedBookId] = useState<string>('gita');
@@ -1557,18 +1568,18 @@ export default function AncientKnowledgePage() {
   const currentBook =
     ANCIENT_BOOKS.find((b) => b.id === selectedBookId) || ANCIENT_BOOKS[0];
 
-  // Quietly preload all 7 tiny WebP hero artworks (~24 KB each) for instant tab switching
+  // Quietly preload hero artworks for active theme for instant tab switching
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const preload = () => {
       ANCIENT_BOOKS.forEach((book) => {
         const img = new window.Image();
-        img.src = book.heroImage;
+        img.src = isDark ? book.heroImage : (book.lightImage || book.heroImage);
       });
     };
     const timer = window.setTimeout(preload, 250);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [isDark]);
 
   // Load persistence scoped strictly to the authenticated seeker (or clear for guest)
   useEffect(() => {
@@ -1785,8 +1796,8 @@ export default function AncientKnowledgePage() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#12100C',
-        color: '#F3EBDD',
+        background: 'transparent',
+        color: 'var(--text-vellum)',
         paddingBottom: '5rem',
       }}
     >
@@ -1795,8 +1806,10 @@ export default function AncientKnowledgePage() {
           __html: `
             /* Unified Library Top Bar */
             .ag-lib-topbar {
-              border-bottom: 1px solid rgba(198, 164, 92, 0.22);
-              background: linear-gradient(180deg, rgba(16, 12, 8, 0.98) 0%, rgba(12, 9, 6, 0.98) 100%);
+              border-bottom: 1px solid var(--border-subtle);
+              background: var(--surface-subbar);
+              backdrop-filter: blur(14px) saturate(135%);
+              -webkit-backdrop-filter: blur(14px) saturate(135%);
               position: relative;
               z-index: 45;
               width: 100%;
@@ -1814,7 +1827,7 @@ export default function AncientKnowledgePage() {
             }
 
             .ag-lib-back {
-              color: #D8CFC0;
+              color: var(--text-dust);
               text-decoration: none;
               display: inline-flex;
               align-items: center;
@@ -1826,7 +1839,7 @@ export default function AncientKnowledgePage() {
             }
 
             .ag-lib-back:hover {
-              color: #F0D48D;
+              color: var(--gold-radiance);
             }
 
             .ag-lib-tabs {
@@ -1853,7 +1866,7 @@ export default function AncientKnowledgePage() {
               border: 1px solid transparent;
               border-radius: 999px;
               padding: 0.4rem 0.78rem;
-              color: #CFC6B6;
+              color: var(--text-dust);
               font-size: 0.82rem;
               font-weight: 500;
               white-space: nowrap;
@@ -1863,17 +1876,17 @@ export default function AncientKnowledgePage() {
             }
 
             .ag-lib-tab:hover {
-              color: #F3EBDD;
-              background: rgba(198, 164, 92, 0.06);
-              border-color: rgba(198, 164, 92, 0.24);
+              color: var(--text-vellum);
+              background: var(--surface-hover-soft);
+              border-color: var(--border-subtle);
             }
 
             .ag-lib-tab.active {
-              color: #F2D78E;
-              font-weight: 600;
-              border: 1px solid rgba(216, 188, 122, 0.72);
-              background: radial-gradient(circle at 50% 50%, rgba(198, 164, 92, 0.16) 0%, rgba(198, 164, 92, 0.06) 100%);
-              box-shadow: 0 0 14px rgba(198, 164, 92, 0.16), inset 0 0 8px rgba(198, 164, 92, 0.1);
+              color: var(--text-vellum);
+              font-weight: 700;
+              border: 1px solid var(--border-strong);
+              background: linear-gradient(135deg, rgba(229, 188, 100, 0.32) 0%, rgba(200, 150, 62, 0.22) 100%);
+              box-shadow: 0 2px 10px rgba(184, 144, 72, 0.16);
             }
 
             .ag-lib-rightlinks {
@@ -1886,13 +1899,13 @@ export default function AncientKnowledgePage() {
             }
 
             .ag-lib-rightlinks a {
-              color: #D8CFC0;
+              color: var(--text-dust);
               text-decoration: none;
               transition: color 0.15s ease;
             }
 
             .ag-lib-rightlinks a:hover {
-              color: #F0D48D;
+              color: var(--gold-radiance);
             }
 
             .ag-lib-rightlinks-sep {
@@ -1937,11 +1950,11 @@ export default function AncientKnowledgePage() {
               position: relative !important;
               padding: 0 !important;
               border-radius: 14px !important;
-              border: 1px solid rgba(198, 164, 92, 0.38) !important;
-              background: linear-gradient(110deg, #0F0B07 0%, #14100A 65%, #100C07 100%) !important;
-              box-shadow:
-                0 10px 36px rgba(0, 0, 0, 0.65),
-                inset 0 0 0 1px rgba(198, 164, 92, 0.12) !important;
+              border: 1px solid var(--border-subtle) !important;
+              background: var(--surface-glass-strong) !important;
+              backdrop-filter: blur(14px) saturate(135%) !important;
+              -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
+              box-shadow: var(--shadow-card) !important;
               margin-top: 1.25rem !important;
               margin-bottom: 1.35rem !important;
             }
@@ -1952,7 +1965,7 @@ export default function AncientKnowledgePage() {
               height: 46px;
               pointer-events: none;
               z-index: 4;
-              color: rgba(216, 188, 122, 0.55);
+              color: rgba(168, 121, 40, 0.55);
             }
 
             .ag-lib-corner-tl { top: 6px; left: 6px; }
@@ -1971,7 +1984,7 @@ export default function AncientKnowledgePage() {
               position: relative;
               min-height: 292px;
               overflow: hidden;
-              background: #0F0B07;
+              background: var(--surface-inset);
             }
 
             .library-hero-artwork {
@@ -1985,8 +1998,14 @@ export default function AncientKnowledgePage() {
               inset: 0;
               pointer-events: none;
               background:
-                linear-gradient(90deg, rgba(15, 11, 7, 0.12) 0%, rgba(15, 11, 7, 0.08) 54%, rgba(18, 14, 9, 0.84) 86%, #130F09 100%),
-                linear-gradient(180deg, rgba(15, 11, 7, 0.25) 0%, transparent 18%, transparent 80%, rgba(15, 11, 7, 0.45) 100%);
+                linear-gradient(90deg, rgba(245, 238, 224, 0) 0%, rgba(245, 238, 224, 0) 70%, rgba(245, 238, 224, 0.42) 86%, rgba(245, 238, 224, 0.94) 100%),
+                linear-gradient(180deg, rgba(245, 238, 224, 0.04) 0%, transparent 16%, transparent 86%, rgba(245, 238, 224, 0.14) 100%);
+            }
+
+            html[data-theme='dark'] .library-hero-fade {
+              background:
+                linear-gradient(90deg, rgba(255, 252, 245, 0.04) 0%, var(--hero-gradient-soft) 54%, var(--hero-gradient-mid) 86%, var(--hero-gradient-edge) 100%),
+                linear-gradient(180deg, var(--hero-gradient-soft) 0%, transparent 18%, transparent 80%, rgba(184, 144, 72, 0.08) 100%);
             }
 
             .library-hero-content {
@@ -1997,6 +2016,49 @@ export default function AncientKnowledgePage() {
               justify-content: center;
               padding: 1.65rem 2.25rem 1.55rem 0.65rem;
               min-width: 0;
+            }
+
+            .ag-lib-hero-badge {
+              display: inline-block;
+              padding: 0.18rem 0.72rem;
+              border-radius: 999px;
+              border: 1px solid rgba(138, 94, 27, 0.38);
+              background: rgba(212, 168, 83, 0.16);
+              color: #4E3411;
+              font-size: 0.72rem;
+              font-weight: 600;
+              letter-spacing: 0.03em;
+            }
+
+            html[data-theme='dark'] .ag-lib-hero-badge {
+              border-color: rgba(198, 164, 92, 0.34);
+              background: rgba(198, 164, 92, 0.08);
+              color: #D8BC7A;
+              font-weight: 500;
+            }
+
+            .library-hero-title {
+              color: #3B240A;
+            }
+
+            html[data-theme='dark'] .library-hero-title {
+              color: #E7C981;
+            }
+
+            .library-hero-sanskrit {
+              color: #593910;
+            }
+
+            html[data-theme='dark'] .library-hero-sanskrit {
+              color: var(--gold-sacred);
+            }
+
+            .library-hero-desc {
+              color: #382819;
+            }
+
+            html[data-theme='dark'] .library-hero-desc {
+              color: var(--text-dust);
             }
 
             .ag-lib-highlights {
@@ -2012,8 +2074,20 @@ export default function AncientKnowledgePage() {
               align-items: center;
               gap: 0.48rem;
               font-size: 0.84rem;
-              font-weight: 500;
-              color: #E8DFCE;
+              font-weight: 600;
+              color: #2B1D0E;
+            }
+
+            html[data-theme='dark'] .ag-lib-highlight-item {
+              color: var(--text-vellum);
+            }
+
+            .ag-lib-highlight-icon {
+              color: #7A5218;
+            }
+
+            html[data-theme='dark'] .ag-lib-highlight-icon {
+              color: #C6A45C;
             }
 
             .ag-lib-hero-pills {
@@ -2032,20 +2106,25 @@ export default function AncientKnowledgePage() {
               min-height: 40px;
               padding: 0.55rem 1.35rem;
               border-radius: 999px;
-              border: 1px solid rgba(198, 164, 92, 0.45);
-              background: rgba(20, 16, 10, 0.85);
-              color: #E7C981;
+              border: 1px solid var(--border-strong);
+              background: var(--surface-pill);
+              color: #3D270D;
               font-size: 0.86rem;
-              font-weight: 600;
+              font-weight: 700;
               cursor: pointer;
               transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
               white-space: nowrap;
             }
 
+            html[data-theme='dark'] .ag-lib-pill-primary {
+              color: var(--gold-radiance);
+              font-weight: 600;
+            }
+
             .ag-lib-pill-primary:hover {
-              border-color: #D8BC7A;
-              background: rgba(198, 164, 92, 0.12);
-              color: #F3EBDD;
+              border-color: var(--border-strong);
+              background: rgba(229, 188, 100, 0.22);
+              color: var(--text-vellum);
             }
 
             .ag-lib-pill-secondary {
@@ -2056,21 +2135,34 @@ export default function AncientKnowledgePage() {
               min-height: 40px;
               padding: 0.55rem 1.25rem;
               border-radius: 999px;
-              border: 1px solid rgba(198, 164, 92, 0.34);
-              background: rgba(20, 16, 10, 0.85);
-              color: #F3EBDD;
+              border: 1px solid var(--border-subtle);
+              background: var(--surface-pill);
+              color: #2B1D0E;
               font-size: 0.85rem;
-              font-weight: 500;
+              font-weight: 600;
               text-decoration: none;
               cursor: pointer;
               transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
               white-space: nowrap;
             }
 
+            html[data-theme='dark'] .ag-lib-pill-secondary {
+              color: var(--text-vellum);
+              font-weight: 500;
+            }
+
+            .ag-lib-pill-icon {
+              color: #6E4710;
+            }
+
+            html[data-theme='dark'] .ag-lib-pill-icon {
+              color: #D8BC7A;
+            }
+
             .ag-lib-pill-secondary:hover {
-              border-color: #D8BC7A;
-              background: rgba(198, 164, 92, 0.12);
-              color: #E7C981;
+              border-color: var(--border-strong);
+              background: var(--surface-hover-soft);
+              color: var(--gold-radiance);
             }
 
             .ag-lib-hero-utility {
@@ -2080,12 +2172,41 @@ export default function AncientKnowledgePage() {
               gap: 0.5rem 1rem;
               margin-top: 0.85rem;
               font-size: 0.77rem;
-              color: #9E9382;
+              color: #433221;
+            }
+
+            html[data-theme='dark'] .ag-lib-hero-utility {
+              color: var(--text-dust);
+            }
+
+            .ag-lib-read-btn {
+              flex: 1;
+              min-height: 34px;
+              padding: 0.4rem 0.65rem;
+              border-radius: 6px;
+              border: 1px solid rgba(138, 94, 27, 0.36);
+              background: rgba(212, 168, 83, 0.14);
+              color: #593910;
+              font-size: 0.73rem;
+              font-weight: 600;
+              letter-spacing: 0.03em;
+              cursor: pointer;
+              display: inline-flex;
+              align-items: center;
+              justify-content: center;
+              gap: 0.3rem;
+              white-space: nowrap;
+            }
+
+            html[data-theme='dark'] .ag-lib-read-btn {
+              border-color: rgba(198, 164, 92, 0.36);
+              background: rgba(198, 164, 92, 0.1);
+              color: #E7C981;
             }
 
             .ag-lib-hero-utility a,
             .ag-lib-hero-utility button {
-              color: #A9A092;
+              color: var(--text-dust);
               background: none;
               border: none;
               padding: 0;
@@ -2097,7 +2218,7 @@ export default function AncientKnowledgePage() {
 
             .ag-lib-hero-utility a:hover,
             .ag-lib-hero-utility button:hover {
-              color: #E7C981;
+              color: var(--gold-radiance);
             }
 
             /* Two-Column Progress & Sacred Quote Banner */
@@ -2107,13 +2228,15 @@ export default function AncientKnowledgePage() {
               grid-template-columns: minmax(260px, 0.95fr) 1px minmax(0, 1.35fr);
               align-items: center;
               gap: 1.5rem;
-              background: linear-gradient(95deg, rgba(24, 19, 12, 0.95) 0%, rgba(16, 12, 8, 0.96) 100%);
-              border: 1px solid rgba(198, 164, 92, 0.28);
+              background: var(--surface-glass);
+              backdrop-filter: blur(14px) saturate(135%);
+              -webkit-backdrop-filter: blur(14px) saturate(135%);
+              border: 1px solid var(--border-subtle);
               border-radius: 12px;
               padding: 1rem 1.5rem;
               margin-bottom: 2rem;
               overflow: hidden;
-              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+              box-shadow: var(--shadow-card);
             }
 
             .ag-lib-progress-left {
@@ -2205,9 +2328,9 @@ export default function AncientKnowledgePage() {
             .ag-lib-history-pill {
               padding: 0.26rem 0.75rem;
               border-radius: 999px;
-              border: 1px solid transparent;
-              background: transparent;
-              color: #A9A092;
+              border: 1px solid var(--border-soft);
+              background: var(--surface-glass-soft);
+              color: var(--text-dust);
               font-size: 0.78rem;
               font-weight: 500;
               cursor: pointer;
@@ -2216,13 +2339,15 @@ export default function AncientKnowledgePage() {
             }
 
             .ag-lib-history-pill:hover {
-              color: #F3EBDD;
+              color: var(--text-vellum);
+              border-color: var(--border-strong);
             }
 
             .ag-lib-history-pill.active {
-              border-color: rgba(198, 164, 92, 0.35);
-              background: rgba(198, 164, 92, 0.14);
-              color: #F3EBDD;
+              border-color: var(--border-strong);
+              background: linear-gradient(135deg, #E5BC64 0%, #C8963E 100%);
+              color: #2B1D0E;
+              font-weight: 700;
             }
 
             .ag-lib-search-right {
@@ -2244,30 +2369,33 @@ export default function AncientKnowledgePage() {
               display: flex;
               flex-direction: column;
               justify-content: space-between;
-              background: linear-gradient(160deg, rgba(24, 19, 12, 0.94) 0%, rgba(15, 12, 8, 0.98) 100%);
-              border: 1px solid rgba(198, 164, 92, 0.24);
-              border-radius: 12px;
+              background: var(--surface-glass);
+              backdrop-filter: blur(14px) saturate(135%);
+              -webkit-backdrop-filter: blur(14px) saturate(135%);
+              border: 1px solid var(--border-subtle);
+              border-radius: 14px;
               padding: 1rem 1rem 0.95rem;
               cursor: pointer;
-              transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+              transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+              box-shadow: var(--shadow-card);
               min-width: 0;
             }
 
             .ag-lib-card:hover {
-              transform: translateY(-3px);
-              border-color: rgba(216, 188, 122, 0.52);
-              box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(198, 164, 92, 0.12);
+              transform: translateY(-2px);
+              background: var(--surface-glass-hover);
+              border-color: var(--border-strong);
+              box-shadow: 0 12px 34px rgba(92, 67, 28, 0.14);
             }
 
             .ag-lib-card.completed {
-              border-color: rgba(94, 234, 212, 0.36);
+              border-color: rgba(15, 118, 110, 0.42);
             }
 
             .ag-lib-card-summary {
               font-size: 0.79rem;
               line-height: 1.5;
-              color: rgba(224, 216, 202, 0.8);
+              color: var(--text-dust);
               margin: 0 0 0.85rem;
               display: -webkit-box;
               -webkit-line-clamp: 4;
@@ -2298,8 +2426,14 @@ export default function AncientKnowledgePage() {
 
               .library-hero-fade {
                 background:
-                  linear-gradient(180deg, rgba(15, 11, 7, 0.08) 0%, rgba(15, 11, 7, 0.14) 48%, rgba(16, 12, 8, 0.84) 84%, #110D08 100%),
-                  linear-gradient(90deg, rgba(15, 11, 7, 0.25) 0%, transparent 18%, transparent 82%, rgba(15, 11, 7, 0.35) 100%);
+                  linear-gradient(180deg, rgba(245, 238, 224, 0) 0%, rgba(245, 238, 224, 0) 68%, rgba(245, 238, 224, 0.45) 86%, rgba(245, 238, 224, 0.95) 100%),
+                  linear-gradient(90deg, rgba(245, 238, 224, 0.08) 0%, transparent 14%, transparent 86%, rgba(245, 238, 224, 0.08) 100%);
+              }
+
+              html[data-theme='dark'] .library-hero-fade {
+                background:
+                  linear-gradient(180deg, rgba(255, 252, 245, 0.04) 0%, var(--hero-gradient-soft) 48%, var(--hero-gradient-mid) 84%, var(--hero-gradient-edge) 100%),
+                  linear-gradient(90deg, var(--hero-gradient-soft) 0%, transparent 18%, transparent 82%, var(--hero-gradient-soft) 100%);
               }
 
               .library-hero-content {
@@ -2385,9 +2519,8 @@ export default function AncientKnowledgePage() {
           =================================================================== */}
       <header className="ag-lib-topbar">
         <div className="ag-lib-topbar-inner">
-          <Link href="/" className="ag-lib-back">
-            <span style={{ fontSize: '0.95rem', lineHeight: 1 }}>←</span>
-            <span>Back</span>
+          <Link href="/" className="ag-lib-back" aria-label="Back" title="Back">
+            <span style={{ fontSize: '1.15rem', lineHeight: 1 }} aria-hidden="true">←</span>
           </Link>
 
           <nav className="ag-lib-tabs" aria-label="Scripture Selection" role="tablist">
@@ -2482,8 +2615,8 @@ export default function AncientKnowledgePage() {
           style={{
             position: 'relative',
             borderRadius: '14px',
-            border: '1px solid rgba(198, 164, 92, 0.38)',
-            background: '#100D09',
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--surface-glass-strong)',
             boxSizing: 'border-box',
             overflow: 'hidden',
           }}
@@ -2510,8 +2643,8 @@ export default function AncientKnowledgePage() {
             {/* Left / Top Scripture Artwork Showcase */}
             <div className="library-hero-visual">
               <Image
-                key={currentBook.id}
-                src={currentBook.heroImage}
+                key={`${currentBook.id}-${isDark ? 'dark' : 'light'}`}
+                src={isDark ? currentBook.heroImage : (currentBook.lightImage || currentBook.heroImage)}
                 alt={`${currentBook.title} illustration`}
                 fill
                 sizes="(max-width: 960px) 100vw, 425px"
@@ -2525,19 +2658,7 @@ export default function AncientKnowledgePage() {
             {/* Right / Bottom Scripture Details & Actions */}
             <div className="library-hero-content">
               <div style={{ marginBottom: '0.5rem' }}>
-                <span
-                  style={{
-                    display: 'inline-block',
-                    padding: '0.18rem 0.72rem',
-                    borderRadius: '999px',
-                    border: '1px solid rgba(198, 164, 92, 0.34)',
-                    background: 'rgba(198, 164, 92, 0.08)',
-                    color: '#D8BC7A',
-                    fontSize: '0.72rem',
-                    fontWeight: 500,
-                    letterSpacing: '0.03em',
-                  }}
-                >
+                <span className="ag-lib-hero-badge">
                   Sacred Text
                 </span>
               </div>
@@ -2559,7 +2680,6 @@ export default function AncientKnowledgePage() {
                     fontFamily: 'var(--font-serif)',
                     fontSize: 'clamp(1.7rem, 3.3vw, 2.35rem)',
                     margin: 0,
-                    color: '#E7C981',
                     letterSpacing: '0.015em',
                     lineHeight: 1.15,
                     fontWeight: 600,
@@ -2575,7 +2695,6 @@ export default function AncientKnowledgePage() {
                   style={{
                     fontFamily: 'var(--font-serif)',
                     fontSize: 'clamp(1.1rem, 2vw, 1.48rem)',
-                    color: '#B89B5B',
                     fontWeight: 400,
                     letterSpacing: '0.02em',
                     wordBreak: 'break-word',
@@ -2590,26 +2709,26 @@ export default function AncientKnowledgePage() {
               {/* 3 Icon-Backed Highlights (Matching Reference Mockup) */}
               <div className="ag-lib-highlights">
                 <span className="ag-lib-highlight-item">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A45C" strokeWidth="1.7" aria-hidden="true">
+                  <svg className="ag-lib-highlight-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
                     <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
                   </svg>
                   <span>{currentBook.heroHighlights[0]}</span>
                 </span>
 
-                <span style={{ color: 'rgba(198, 164, 92, 0.25)' }} aria-hidden="true">|</span>
+                <span style={{ color: 'rgba(138, 94, 27, 0.3)' }} aria-hidden="true">|</span>
 
                 <span className="ag-lib-highlight-item">
-                  <svg width="17" height="16" viewBox="0 0 24 24" fill="#C6A45C" aria-hidden="true">
+                  <svg className="ag-lib-highlight-icon" width="17" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 3c-2.2 4-2.2 8 0 11 2.2-3 2.2-7 0-11ZM6.5 6.5c-.6 3.6 1 6.7 4.4 8.5-.7-3.4-2.1-6.4-4.4-8.5Zm11 0c-2.3 2.1-3.7 5.1-4.4 8.5 3.4-1.8 5-4.9 4.4-8.5ZM3 12.5c2.2 3 5.5 4.4 8.8 4.2-2.7-1.9-5.8-3.4-8.8-4.2Zm18 0c-3 .8-6.1 2.3-8.8 4.2 3.3.2 6.6-1.2 8.8-4.2Z" />
                   </svg>
                   <span>{currentBook.heroHighlights[1]}</span>
                 </span>
 
-                <span style={{ color: 'rgba(198, 164, 92, 0.25)' }} aria-hidden="true">|</span>
+                <span style={{ color: 'rgba(138, 94, 27, 0.3)' }} aria-hidden="true">|</span>
 
                 <span className="ag-lib-highlight-item">
-                  <svg width="15" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A45C" strokeWidth="1.7" aria-hidden="true">
+                  <svg className="ag-lib-highlight-icon" width="15" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <path d="M6 2h12M6 22h12M7 2v4c0 2.5 5 5.5 5 6s-5 3.5-5 6v4M17 2v4c0 2.5-5 5.5-5 6s5 3.5 5 6v4" />
                   </svg>
                   <span>{currentBook.heroHighlights[2]}</span>
@@ -2624,7 +2743,6 @@ export default function AncientKnowledgePage() {
                   fontSize: '0.9rem',
                   lineHeight: 1.6,
                   fontWeight: 400,
-                  color: 'rgba(232, 224, 210, 0.86)',
                   margin: '0 0 1.05rem',
                 }}
               >
@@ -2648,7 +2766,7 @@ export default function AncientKnowledgePage() {
                 </button>
 
                 <a href="#chapter-explorer" className="ag-lib-pill-secondary">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D8BC7A" strokeWidth="1.7" aria-hidden="true">
+                  <svg className="ag-lib-pill-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
                     <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
                   </svg>
@@ -2656,7 +2774,7 @@ export default function AncientKnowledgePage() {
                 </a>
 
                 <Link href="/quizzes" className="ag-lib-pill-secondary">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#D8BC7A" strokeWidth="1.7" aria-hidden="true">
+                  <svg className="ag-lib-pill-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                     <path d="M8 21h8M12 17v4M6 4h12v4a6 6 0 0 1-12 0V4Z" />
                     <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3" />
                   </svg>
@@ -2677,7 +2795,7 @@ export default function AncientKnowledgePage() {
                 <button
                   type="button"
                   onClick={handleToggleDrone}
-                  style={{ color: isDronePlaying ? '#E7C981' : undefined }}
+                  style={{ color: isDronePlaying ? (isDark ? '#E7C981' : '#593910') : undefined, fontWeight: isDronePlaying ? 600 : undefined }}
                   title="Toggle 136.1Hz Sacred Om Frequency Drone"
                 >
                   {isDronePlaying ? 'Om Drone Playing' : 'Meditative Drone'}
@@ -2707,7 +2825,7 @@ export default function AncientKnowledgePage() {
               }}
               aria-hidden="true"
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D8BC7A" strokeWidth="1.65">
+              <svg className="ag-lib-pill-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65">
                 <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
                 <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
                 <path d="M5.5 7.5h3M5.5 11h3M15.5 7.5h3M15.5 11h3" />
@@ -2724,13 +2842,13 @@ export default function AncientKnowledgePage() {
                   marginBottom: '0.15rem',
                 }}
               >
-                <span style={{ fontSize: '0.78rem', color: '#A9A092' }}>Personal Progress</span>
-                <span style={{ fontSize: '0.74rem', color: '#9E9382' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-dust)' }}>Personal Progress</span>
+                <span style={{ fontSize: '0.74rem', color: 'var(--text-dust)' }}>
                   {isAuthenticated ? `${completedCount}/${totalChapters} Read` : `Ch ${continueChapter.number} Ready`}
                 </span>
               </div>
 
-              <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#F3EBDD', marginBottom: '0.48rem' }}>
+              <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-vellum)', marginBottom: '0.48rem' }}>
                 {isAuthenticated ? `${progressPercent}% Complete` : '0% Complete'}
               </div>
 
@@ -2739,8 +2857,8 @@ export default function AncientKnowledgePage() {
                   width: '100%',
                   height: '6px',
                   borderRadius: '999px',
-                  background: '#221A10',
-                  border: '1px solid rgba(198, 164, 92, 0.2)',
+                  background: 'rgba(184, 144, 72, 0.18)',
+                  border: '1px solid rgba(184, 144, 72, 0.28)',
                   overflow: 'hidden',
                 }}
               >
@@ -2771,13 +2889,13 @@ export default function AncientKnowledgePage() {
                   fontStyle: 'italic',
                   fontSize: '0.9rem',
                   lineHeight: 1.5,
-                  color: '#E6D9BE',
+                  color: 'var(--text-vellum)',
                   margin: '0 0 0.3rem',
                 }}
               >
                 &ldquo;{currentBook.heroQuote}&rdquo;
               </p>
-              <div style={{ fontSize: '0.76rem', color: '#B59E6E', letterSpacing: '0.02em' }}>
+              <div style={{ fontSize: '0.76rem', color: 'var(--gold-radiance)', fontWeight: 600, letterSpacing: '0.02em' }}>
                 — {currentBook.heroQuoteSource}
               </div>
             </div>
@@ -2814,17 +2932,18 @@ export default function AncientKnowledgePage() {
                   fontFamily: 'var(--font-serif)',
                   fontSize: 'clamp(1.4rem, 2.5vw, 1.85rem)',
                   margin: 0,
-                  color: '#E7C981',
-                  fontWeight: 600,
+                  color: 'var(--gold-radiance)',
+                  fontWeight: 700,
                   whiteSpace: 'nowrap',
+                  textShadow: 'var(--text-shadow-hero)',
                 }}
               >
                 Chapter-wise Learning
               </h2>
-              <span style={{ color: '#C6A45C', fontSize: '0.78rem' }} aria-hidden="true">❖</span>
+              <span style={{ color: 'var(--gold-sacred)', fontSize: '0.78rem' }} aria-hidden="true">❖</span>
               <span className="ag-lib-ornate-line ag-lib-ornate-line-right" aria-hidden="true" />
             </div>
-            <p style={{ margin: '0.28rem 0 0', fontSize: '0.84rem', color: '#A9A092' }}>
+            <p style={{ margin: '0.28rem 0 0', fontSize: '0.84rem', color: 'var(--text-dust)', fontWeight: 500 }}>
               Explore all {totalChapters} chapters of the {currentBook.title}
             </p>
           </div>
@@ -2833,7 +2952,7 @@ export default function AncientKnowledgePage() {
             <div className="ag-lib-filters-col">
               {/* Reading History Filter Pills */}
               <div className="ag-lib-filter-row">
-                <span style={{ fontSize: '0.76rem', color: '#C6B8A3', fontWeight: 500, flexShrink: 0 }}>
+                <span style={{ fontSize: '0.76rem', color: 'var(--text-dust)', fontWeight: 600, flexShrink: 0 }}>
                   Reading History:
                 </span>
                 <button
@@ -2863,7 +2982,7 @@ export default function AncientKnowledgePage() {
               <div className="ag-lib-filter-row">
                 <label
                   htmlFor="thematic-filter-select"
-                  style={{ fontSize: '0.76rem', color: '#C6B8A3', fontWeight: 500, flexShrink: 0 }}
+                  style={{ fontSize: '0.76rem', color: 'var(--text-dust)', fontWeight: 600, flexShrink: 0 }}
                 >
                   Thematic Filter:
                 </label>
@@ -2877,20 +2996,20 @@ export default function AncientKnowledgePage() {
                       padding: '0.36rem 2rem 0.36rem 0.85rem',
                       fontSize: '0.8rem',
                       borderRadius: '999px',
-                      background: 'rgba(20, 16, 10, 0.95)',
-                      border: '1px solid rgba(198, 164, 92, 0.3)',
-                      color: selectedTag === 'all' ? '#F3EBDD' : '#E7C981',
+                      background: 'var(--surface-input)',
+                      border: '1px solid var(--border-subtle)',
+                      color: selectedTag === 'all' ? 'var(--text-vellum)' : 'var(--gold-radiance)',
                       cursor: 'pointer',
                       appearance: 'none',
                       WebkitAppearance: 'none',
                       outline: 'none',
                     }}
                   >
-                    <option value="all" style={{ background: '#14110b', color: '#F3EBDD' }}>
+                    <option value="all" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>
                       All Themes ({currentBook.chapters.length})
                     </option>
                     {allBookTags.map((tag) => (
-                      <option key={tag} value={tag} style={{ background: '#14110b', color: '#F3EBDD' }}>
+                      <option key={tag} value={tag} style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>
                         {tag}
                       </option>
                     ))}
@@ -2903,7 +3022,7 @@ export default function AncientKnowledgePage() {
                       transform: 'translateY(-50%)',
                       pointerEvents: 'none',
                       fontSize: '0.62rem',
-                      color: '#D8BC7A',
+                      color: 'var(--gold-sacred)',
                     }}
                   >
                     ▼
@@ -2916,7 +3035,7 @@ export default function AncientKnowledgePage() {
                     style={{
                       background: 'transparent',
                       border: 'none',
-                      color: '#A9A092',
+                      color: 'var(--text-dust)',
                       fontSize: '0.75rem',
                       cursor: 'pointer',
                       padding: '0.2rem 0.35rem',
@@ -2957,9 +3076,9 @@ export default function AncientKnowledgePage() {
                     fontSize: '0.82rem',
                     width: '100%',
                     boxSizing: 'border-box',
-                    background: 'rgba(18, 14, 9, 0.95)',
-                    border: '1px solid rgba(198, 164, 92, 0.28)',
-                    color: '#F3EBDD',
+                    background: 'var(--surface-input)',
+                    border: '1px solid var(--border-subtle)',
+                    color: 'var(--text-vellum)',
                     outline: 'none',
                   }}
                 />
@@ -2974,7 +3093,7 @@ export default function AncientKnowledgePage() {
                       transform: 'translateY(-50%)',
                       background: 'transparent',
                       border: 'none',
-                      color: '#D8BC7A',
+                      color: 'var(--gold-radiance)',
                       cursor: 'pointer',
                       fontSize: '0.82rem',
                     }}
@@ -2993,11 +3112,11 @@ export default function AncientKnowledgePage() {
                     padding: '0.35rem 0.5rem',
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: viewMode === 'grid' ? '2px solid #D8BC7A' : '2px solid transparent',
-                    color: viewMode === 'grid' ? '#E7C981' : '#A9A092',
+                    borderBottom: viewMode === 'grid' ? '2px solid var(--gold-sacred)' : '2px solid transparent',
+                    color: viewMode === 'grid' ? 'var(--gold-radiance)' : 'var(--text-dust)',
                     cursor: 'pointer',
                     fontSize: '0.78rem',
-                    fontWeight: viewMode === 'grid' ? 600 : 400,
+                    fontWeight: viewMode === 'grid' ? 700 : 500,
                   }}
                 >
                   Grid
@@ -3009,11 +3128,11 @@ export default function AncientKnowledgePage() {
                     padding: '0.35rem 0.5rem',
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: viewMode === 'compact' ? '2px solid #D8BC7A' : '2px solid transparent',
-                    color: viewMode === 'compact' ? '#E7C981' : '#A9A092',
+                    borderBottom: viewMode === 'compact' ? '2px solid var(--gold-sacred)' : '2px solid transparent',
+                    color: viewMode === 'compact' ? 'var(--gold-radiance)' : 'var(--text-dust)',
                     cursor: 'pointer',
                     fontSize: '0.78rem',
-                    fontWeight: viewMode === 'compact' ? 600 : 400,
+                    fontWeight: viewMode === 'compact' ? 700 : 500,
                   }}
                 >
                   List
@@ -3051,7 +3170,7 @@ export default function AncientKnowledgePage() {
                             fontSize: '0.68rem',
                             letterSpacing: '0.07em',
                             textTransform: 'uppercase',
-                            color: '#A9A092',
+                            color: 'var(--text-dust)',
                             fontWeight: 600,
                           }}
                         >
@@ -3064,9 +3183,9 @@ export default function AncientKnowledgePage() {
                               fontSize: '0.68rem',
                               padding: '0.14rem 0.5rem',
                               borderRadius: '999px',
-                              background: 'rgba(94, 234, 212, 0.14)',
-                              border: '1px solid rgba(94, 234, 212, 0.35)',
-                              color: '#5eead4',
+                              background: 'rgba(15, 118, 110, 0.14)',
+                              border: '1px solid rgba(15, 118, 110, 0.35)',
+                              color: '#0F766E',
                               fontWeight: 600,
                               whiteSpace: 'nowrap',
                             }}
@@ -3079,9 +3198,9 @@ export default function AncientKnowledgePage() {
                               fontSize: '0.68rem',
                               padding: '0.14rem 0.5rem',
                               borderRadius: '999px',
-                              background: 'rgba(198, 164, 92, 0.1)',
-                              border: '1px solid rgba(198, 164, 92, 0.28)',
-                              color: '#D8BC7A',
+                              background: 'rgba(229, 188, 100, 0.2)',
+                              border: '1px solid var(--border-subtle)',
+                              color: 'var(--gold-radiance)',
                               fontWeight: 500,
                               display: 'inline-flex',
                               alignItems: 'center',
@@ -3100,10 +3219,10 @@ export default function AncientKnowledgePage() {
                         style={{
                           fontFamily: 'var(--font-serif)',
                           fontSize: '1.16rem',
-                          color: '#D8BC7A',
+                          color: 'var(--gold-radiance)',
                           margin: '0 0 0.2rem',
                           lineHeight: 1.3,
-                          fontWeight: 600,
+                          fontWeight: 700,
                         }}
                       >
                         {chapter.sanskritTitle}
@@ -3114,7 +3233,7 @@ export default function AncientKnowledgePage() {
                         style={{
                           fontSize: '0.78rem',
                           fontStyle: 'italic',
-                          color: '#9E9382',
+                          color: 'var(--text-dust)',
                           marginBottom: '0.42rem',
                         }}
                       >
@@ -3125,7 +3244,7 @@ export default function AncientKnowledgePage() {
                       <h4
                         style={{
                           fontSize: '0.88rem',
-                          color: '#F3EBDD',
+                          color: 'var(--text-vellum)',
                           margin: '0 0 0.45rem',
                           fontWeight: 600,
                           lineHeight: 1.35,
@@ -3148,9 +3267,9 @@ export default function AncientKnowledgePage() {
                               fontSize: '0.67rem',
                               padding: '0.16rem 0.45rem',
                               borderRadius: '4px',
-                              background: 'rgba(26, 21, 13, 0.9)',
-                              border: '1px solid rgba(198, 164, 92, 0.26)',
-                              color: '#D8BC7A',
+                              background: 'rgba(229, 188, 100, 0.18)',
+                              border: '1px solid var(--border-subtle)',
+                              color: 'var(--gold-radiance)',
                               fontWeight: 500,
                             }}
                           >
@@ -3167,24 +3286,7 @@ export default function AncientKnowledgePage() {
                             e.stopPropagation();
                             handleOpenChapter(chapter);
                           }}
-                          style={{
-                            flex: 1,
-                            minHeight: '34px',
-                            padding: '0.4rem 0.65rem',
-                            borderRadius: '6px',
-                            border: '1px solid rgba(198, 164, 92, 0.36)',
-                            background: 'rgba(198, 164, 92, 0.1)',
-                            color: '#E7C981',
-                            fontSize: '0.73rem',
-                            fontWeight: 600,
-                            letterSpacing: '0.03em',
-                            cursor: 'pointer',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '0.3rem',
-                            whiteSpace: 'nowrap',
-                          }}
+                          className="ag-lib-read-btn"
                         >
                           <span>READ SHLOKA</span>
                           <span style={{ fontSize: '0.7rem' }}>⌄</span>
@@ -3201,10 +3303,10 @@ export default function AncientKnowledgePage() {
                             padding: '0.4rem 0.65rem',
                             borderRadius: '6px',
                             border: isCompleted
-                              ? '1px solid rgba(94, 234, 212, 0.45)'
-                              : '1px solid rgba(198, 164, 92, 0.22)',
-                            background: isCompleted ? 'rgba(94, 234, 212, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                            color: isCompleted ? '#5eead4' : '#B8AE9E',
+                              ? '1px solid rgba(15, 118, 110, 0.38)'
+                              : '1px solid rgba(184, 144, 72, 0.32)',
+                            background: isCompleted ? 'rgba(15, 118, 110, 0.14)' : 'var(--surface-glass-soft)',
+                            color: isCompleted ? '#0F766E' : 'var(--text-dust)',
                             fontSize: '0.74rem',
                             fontWeight: 500,
                             cursor: 'pointer',
@@ -3227,8 +3329,8 @@ export default function AncientKnowledgePage() {
           {viewMode === 'compact' && (
             <div
               style={{
-                background: 'rgba(20, 17, 11, 0.75)',
-                border: '1px solid rgba(198, 164, 92, 0.18)',
+                background: 'var(--surface-glass)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: '10px',
                 overflow: 'hidden',
               }}
@@ -3265,7 +3367,7 @@ export default function AncientKnowledgePage() {
                         style={{
                           fontSize: '0.82rem',
                           fontWeight: 600,
-                          color: isCompleted ? '#5eead4' : 'var(--gold-radiance)',
+                          color: isCompleted ? '#0F766E' : 'var(--gold-radiance)',
                           minWidth: '2.2rem',
                         }}
                       >
@@ -3273,10 +3375,10 @@ export default function AncientKnowledgePage() {
                       </span>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', flexWrap: 'wrap' }}>
-                          <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, color: '#F3EBDD' }}>
+                          <span style={{ fontFamily: 'var(--font-serif)', fontWeight: 600, color: 'var(--text-vellum)' }}>
                             {chapter.sanskritTitle}
                           </span>
-                          <span style={{ fontSize: '0.8rem', color: '#A9A092', fontStyle: 'italic', fontWeight: 400 }}>
+                          <span style={{ fontSize: '0.8rem', color: 'var(--text-dust)', fontStyle: 'italic', fontWeight: 400 }}>
                             ({chapter.transliteration})
                           </span>
                         </div>
@@ -3295,9 +3397,9 @@ export default function AncientKnowledgePage() {
                               fontSize: '0.7rem',
                               padding: '0.12rem 0.45rem',
                               borderRadius: '4px',
-                              background: 'rgba(198, 164, 92, 0.06)',
-                              border: '1px solid rgba(198, 164, 92, 0.15)',
-                              color: '#A9A092',
+                              background: 'rgba(229, 188, 100, 0.16)',
+                              border: '1px solid var(--border-subtle)',
+                              color: 'var(--gold-radiance)',
                               fontWeight: 500,
                             }}
                           >
@@ -3313,10 +3415,10 @@ export default function AncientKnowledgePage() {
                             fontSize: '0.7rem',
                             padding: '0.15rem 0.5rem',
                             borderRadius: '9999px',
-                            background: 'rgba(94, 234, 212, 0.15)',
-                            border: '1px solid rgba(94, 234, 212, 0.35)',
-                            color: '#5eead4',
-                            fontWeight: 500,
+                            background: 'rgba(15, 118, 110, 0.14)',
+                            border: '1px solid rgba(15, 118, 110, 0.35)',
+                            color: '#0F766E',
+                            fontWeight: 600,
                           }}
                         >
                           ✓ Read
@@ -3327,9 +3429,9 @@ export default function AncientKnowledgePage() {
                             fontSize: '0.7rem',
                             padding: '0.15rem 0.5rem',
                             borderRadius: '9999px',
-                            background: 'rgba(245, 158, 11, 0.1)',
-                            border: '1px solid rgba(245, 158, 11, 0.25)',
-                            color: '#fcd34d',
+                            background: 'rgba(229, 188, 100, 0.2)',
+                            border: '1px solid var(--border-subtle)',
+                            color: 'var(--gold-radiance)',
                             fontWeight: 500,
                           }}
                         >
@@ -3344,9 +3446,9 @@ export default function AncientKnowledgePage() {
                         }}
                         style={{
                           background: 'transparent',
-                          border: isCompleted ? '1px solid rgba(94, 234, 212, 0.35)' : '1px solid rgba(198, 164, 92, 0.2)',
+                          border: isCompleted ? '1px solid rgba(15, 118, 110, 0.38)' : '1px solid var(--border-subtle)',
                           borderRadius: '5px',
-                          color: isCompleted ? '#5eead4' : '#A9A092',
+                          color: isCompleted ? '#0F766E' : 'var(--text-dust)',
                           fontSize: '0.76rem',
                           padding: '0.22rem 0.55rem',
                           cursor: 'pointer',
@@ -3391,7 +3493,7 @@ export default function AncientKnowledgePage() {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.88)',
+            background: 'rgba(43, 33, 24, 0.34)',
             backdropFilter: 'blur(12px)',
             WebkitBackdropFilter: 'blur(12px)',
             zIndex: 1000,
@@ -3409,14 +3511,15 @@ export default function AncientKnowledgePage() {
           <div
             className="library-modal-dialog"
             style={{
-              background: '#120F0A',
-              border: '1px solid rgba(198, 164, 92, 0.4)',
+              background: 'var(--surface-modal)',
+              backdropFilter: 'blur(18px)',
+              border: '1px solid var(--border-strong)',
               borderRadius: '16px',
               maxWidth: '920px',
               width: '100%',
               maxHeight: 'calc(100vh - 2.5rem)',
               height: '100%',
-              boxShadow: '0 24px 64px rgba(0, 0, 0, 0.9)',
+              boxShadow: 'var(--shadow-elevated)',
               position: 'relative',
               margin: 'auto',
               display: 'flex',
@@ -3435,10 +3538,10 @@ export default function AncientKnowledgePage() {
                 position: 'relative',
                 top: 0,
                 zIndex: 20,
-                background: 'rgba(18, 15, 10, 0.98)',
+                background: 'var(--surface-modal-header)',
                 backdropFilter: 'blur(16px)',
                 WebkitBackdropFilter: 'blur(16px)',
-                borderBottom: '1px solid rgba(198, 164, 92, 0.25)',
+                borderBottom: '1px solid var(--border-subtle)',
                 padding: '0.85rem 1.35rem',
                 display: 'flex',
                 flexDirection: 'column',
@@ -3460,8 +3563,8 @@ export default function AncientKnowledgePage() {
               >
                 {/* Left: Breadcrumb & Chapter Status (Text Only) */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', flexWrap: 'wrap' }}>
-                  <span style={{ color: '#A9A092', fontWeight: 500 }}>{currentBook.title}</span>
-                  <span style={{ color: 'rgba(198, 164, 92, 0.4)' }}>›</span>
+                  <span style={{ color: 'var(--text-dust)', fontWeight: 500 }}>{currentBook.title}</span>
+                  <span style={{ color: 'rgba(168, 121, 40, 0.5)' }}>›</span>
                   <span style={{ color: 'var(--gold-radiance)', fontWeight: 600 }}>
                     Chapter {activeModalChapter.number} of {totalChapters}
                   </span>
@@ -3472,9 +3575,9 @@ export default function AncientKnowledgePage() {
                           fontSize: '0.7rem',
                           padding: '0.15rem 0.5rem',
                           borderRadius: '9999px',
-                          background: 'rgba(94, 234, 212, 0.15)',
-                          border: '1px solid rgba(94, 234, 212, 0.4)',
-                          color: '#5eead4',
+                          background: 'rgba(15, 118, 110, 0.12)',
+                          border: '1px solid rgba(15, 118, 110, 0.35)',
+                          color: '#0F766E',
                           fontWeight: 600,
                         }}
                       >
@@ -3486,9 +3589,9 @@ export default function AncientKnowledgePage() {
                           fontSize: '0.7rem',
                           padding: '0.15rem 0.5rem',
                           borderRadius: '9999px',
-                          background: 'rgba(245, 158, 11, 0.12)',
-                          border: '1px solid rgba(245, 158, 11, 0.35)',
-                          color: '#fcd34d',
+                          background: 'rgba(229, 188, 100, 0.22)',
+                          border: '1px solid var(--border-subtle)',
+                          color: 'var(--gold-radiance)',
                           fontWeight: 600,
                         }}
                       >
@@ -3505,8 +3608,8 @@ export default function AncientKnowledgePage() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      background: 'rgba(255, 255, 255, 0.04)',
-                      border: '1px solid rgba(198, 164, 92, 0.25)',
+                      background: 'var(--surface-inset)',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '6px',
                       overflow: 'hidden',
                     }}
@@ -3520,7 +3623,7 @@ export default function AncientKnowledgePage() {
                         padding: '0.3rem 0.55rem',
                         background: 'transparent',
                         border: 'none',
-                        color: fontSizeScale <= 0.8 ? 'rgba(169, 160, 146, 0.4)' : '#D8BC7A',
+                        color: fontSizeScale <= 0.8 ? 'var(--text-muted)' : 'var(--gold-radiance)',
                         fontSize: '0.78rem',
                         fontWeight: 600,
                         cursor: fontSizeScale <= 0.8 ? 'not-allowed' : 'pointer',
@@ -3538,11 +3641,11 @@ export default function AncientKnowledgePage() {
                         padding: '0.3rem 0.55rem',
                         background: 'transparent',
                         border: 'none',
-                        color: fontSizeScale >= 1.4 ? 'rgba(169, 160, 146, 0.4)' : '#D8BC7A',
+                        color: fontSizeScale >= 1.4 ? 'var(--text-muted)' : 'var(--gold-radiance)',
                         fontSize: '0.78rem',
                         fontWeight: 600,
                         cursor: fontSizeScale >= 1.4 ? 'not-allowed' : 'pointer',
-                        borderLeft: '1px solid rgba(198, 164, 92, 0.2)',
+                        borderLeft: '1px solid var(--border-soft)',
                       }}
                       title="Larger Text"
                     >
@@ -3558,9 +3661,9 @@ export default function AncientKnowledgePage() {
                     style={{
                       padding: '0.3rem 0.55rem',
                       borderRadius: '6px',
-                      background: isReciting ? 'rgba(198, 164, 92, 0.22)' : 'rgba(255, 255, 255, 0.04)',
-                      border: isReciting ? '1px solid rgba(216, 188, 122, 0.65)' : '1px solid rgba(198, 164, 92, 0.3)',
-                      color: isReciting ? 'var(--gold-radiance)' : '#F3EBDD',
+                      background: isReciting ? 'rgba(229, 188, 100, 0.28)' : 'var(--surface-inset)',
+                      border: isReciting ? '1px solid var(--border-strong)' : '1px solid var(--border-subtle)',
+                      color: isReciting ? 'var(--gold-radiance)' : 'var(--text-vellum)',
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
@@ -3597,7 +3700,7 @@ export default function AncientKnowledgePage() {
                       border: isAuthenticated && bookCompletedList.includes(activeModalChapter.id)
                         ? '1px solid rgba(94, 234, 212, 0.45)'
                         : '1px solid rgba(198, 164, 92, 0.3)',
-                      color: isAuthenticated && bookCompletedList.includes(activeModalChapter.id) ? '#5eead4' : '#F3EBDD',
+                      color: isAuthenticated && bookCompletedList.includes(activeModalChapter.id) ? '#0F766E' : 'var(--text-vellum)',
                       fontSize: '0.78rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -3677,9 +3780,9 @@ export default function AncientKnowledgePage() {
                     if (ch) handleOpenChapter(ch);
                   }}
                   style={{
-                    background: 'rgba(26, 22, 14, 0.95)',
-                    border: '1px solid rgba(198, 164, 92, 0.3)',
-                    color: '#F3EBDD',
+                    background: 'var(--surface-input)',
+                    border: '1px solid var(--border-subtle)',
+                    color: 'var(--text-vellum)',
                     fontSize: '0.82rem',
                     borderRadius: '6px',
                     padding: '0.3rem 0.65rem',
@@ -3690,7 +3793,7 @@ export default function AncientKnowledgePage() {
                   }}
                 >
                   {currentBook.chapters.map((c) => (
-                    <option key={c.id} value={c.id} style={{ background: '#120F0A', color: '#F3EBDD' }}>
+                    <option key={c.id} value={c.id} style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>
                       Chapter {c.number}: {c.englishTitle}
                     </option>
                   ))}
@@ -3768,7 +3871,7 @@ export default function AncientKnowledgePage() {
                   style={{
                     fontSize: '1rem',
                     fontStyle: 'italic',
-                    color: '#A9A092',
+                    color: '#5A4A3A',
                     marginBottom: '0.75rem',
                   }}
                 >
@@ -3778,7 +3881,7 @@ export default function AncientKnowledgePage() {
                 <div
                   style={{
                     fontSize: '1.25rem',
-                    color: '#F3EBDD',
+                    color: '#2B2118',
                     fontWeight: 600,
                     letterSpacing: '0.02em',
                     textTransform: 'uppercase',
@@ -3823,7 +3926,7 @@ export default function AncientKnowledgePage() {
                       fontSize: '0.78rem',
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: '#A9A092',
+                      color: '#5A4A3A',
                       fontWeight: 700,
                     }}
                   >
@@ -3834,18 +3937,18 @@ export default function AncientKnowledgePage() {
                 <div
                   className="library-shloka-box"
                   style={{
-                    background: 'rgba(26, 22, 14, 0.85)',
-                    border: '1px solid rgba(198, 164, 92, 0.25)',
-                    borderRadius: '10px',
+                    background: 'var(--surface-inset)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: '12px',
                     padding: '1.75rem',
-                    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.4)',
+                    boxShadow: 'var(--shadow-card)',
                   }}
                 >
                   {activeModalChapter.keyShloka.speaker && (
                     <div
                       style={{
                         fontFamily: 'var(--font-serif)',
-                        color: '#A9A092',
+                        color: 'var(--text-dust)',
                         fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
                         marginBottom: '0.65rem',
                         fontWeight: 600,
@@ -3874,7 +3977,7 @@ export default function AncientKnowledgePage() {
                       fontFamily: 'monospace',
                       fontSize: 'calc(0.92rem * var(--lib-font-scale, 1))',
                       fontStyle: 'italic',
-                      color: '#d4ccb8',
+                      color: 'var(--text-dust)',
                       whiteSpace: 'pre-line',
                       marginBottom: '1.25rem',
                     }}
@@ -3887,8 +3990,8 @@ export default function AncientKnowledgePage() {
                     style={{
                       fontSize: 'calc(1.02rem * var(--lib-font-scale, 1))',
                       lineHeight: 1.65,
-                      color: '#F3EBDD',
-                      borderTop: '1px solid rgba(198, 164, 92, 0.15)',
+                      color: 'var(--text-vellum)',
+                      borderTop: '1px solid var(--border-soft)',
                       paddingTop: '1rem',
                       fontStyle: 'italic',
                     }}
@@ -3902,13 +4005,13 @@ export default function AncientKnowledgePage() {
                       style={{
                         marginTop: '1.25rem',
                         paddingTop: '1rem',
-                        borderTop: '1px solid rgba(198, 164, 92, 0.12)',
+                        borderTop: '1px solid var(--border-soft)',
                       }}
                     >
                       <div
                         style={{
                           fontSize: '0.72rem',
-                          color: '#A9A092',
+                          color: 'var(--text-dust)',
                           textTransform: 'uppercase',
                           letterSpacing: '0.08em',
                           marginBottom: '0.5rem',
@@ -3922,10 +4025,11 @@ export default function AncientKnowledgePage() {
                             key={i}
                             style={{
                               fontSize: 'calc(0.8rem * var(--lib-font-scale, 1))',
-                              background: 'rgba(18, 16, 12, 0.8)',
+                              background: 'var(--surface-pill)',
                               padding: '0.3rem 0.6rem',
                               borderRadius: '4px',
-                              border: '1px solid rgba(198, 164, 92, 0.2)',
+                              border: '1px solid var(--border-subtle)',
+                              color: 'var(--text-vellum)',
                             }}
                           >
                             <strong style={{ color: 'var(--gold-radiance)' }}>{w.sanskrit}</strong>: {w.meaning}
@@ -3944,7 +4048,7 @@ export default function AncientKnowledgePage() {
                     fontSize: '0.78rem',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
-                    color: '#A9A092',
+                    color: 'var(--text-dust)',
                     fontWeight: 700,
                     marginBottom: '0.65rem',
                   }}
@@ -3954,9 +4058,9 @@ export default function AncientKnowledgePage() {
 
                 <div
                   style={{
-                    background: 'rgba(198, 164, 92, 0.08)',
-                    border: '1px solid rgba(198, 164, 92, 0.35)',
-                    borderLeft: '5px solid #C6A45C',
+                    background: 'rgba(229, 188, 100, 0.16)',
+                    border: '1px solid var(--border-subtle)',
+                    borderLeft: '5px solid var(--gold-antique)',
                     borderRadius: '8px',
                     padding: '1.4rem 1.6rem',
                     fontSize: 'calc(1.1rem * var(--lib-font-scale, 1))',
@@ -3976,7 +4080,7 @@ export default function AncientKnowledgePage() {
                     fontSize: '0.78rem',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
-                    color: '#A9A092',
+                    color: 'var(--text-dust)',
                     fontWeight: 700,
                     marginBottom: '0.65rem',
                   }}
@@ -3988,7 +4092,7 @@ export default function AncientKnowledgePage() {
                   style={{
                     fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
                     lineHeight: 1.7,
-                    color: 'rgba(237, 232, 213, 0.9)',
+                    color: 'var(--text-vellum)',
                     margin: 0,
                   }}
                 >
@@ -4017,8 +4121,8 @@ export default function AncientKnowledgePage() {
                     padding: '0.7rem 1.3rem',
                     borderRadius: '6px',
                     background: 'transparent',
-                    border: '1px solid rgba(94, 234, 212, 0.45)',
-                    color: '#5eead4',
+                    border: '1px solid rgba(15, 118, 110, 0.4)',
+                    color: '#0F766E',
                     fontSize: '0.88rem',
                     fontWeight: 600,
                     textDecoration: 'none',
@@ -4073,7 +4177,7 @@ export default function AncientKnowledgePage() {
             left: 0,
             right: 0,
             bottom: 0,
-            background: 'rgba(0, 0, 0, 0.82)',
+            background: 'rgba(43, 33, 24, 0.34)',
             backdropFilter: 'blur(8px)',
             zIndex: 9999,
             display: 'flex',
@@ -4086,13 +4190,14 @@ export default function AncientKnowledgePage() {
           <div
             className="library-auth-prompt-card"
             style={{
-              background: 'linear-gradient(135deg, rgba(33, 29, 18, 0.98) 0%, rgba(18, 15, 10, 0.98) 100%)',
-              border: '1px solid rgba(198, 164, 92, 0.45)',
+              background: 'var(--surface-modal)',
+              backdropFilter: 'blur(18px)',
+              border: '1px solid var(--border-strong)',
               borderRadius: '16px',
               padding: '2.25rem',
               maxWidth: '460px',
               width: '100%',
-              boxShadow: '0 12px 48px rgba(0, 0, 0, 0.8), 0 0 30px rgba(198, 164, 92, 0.2)',
+              boxShadow: 'var(--shadow-elevated)',
               textAlign: 'center',
               boxSizing: 'border-box',
             }}
@@ -4114,7 +4219,7 @@ export default function AncientKnowledgePage() {
               style={{
                 fontSize: '0.92rem',
                 lineHeight: 1.6,
-                color: 'rgba(237, 232, 213, 0.85)',
+                color: 'var(--text-dust)',
                 marginBottom: '1.75rem',
               }}
             >

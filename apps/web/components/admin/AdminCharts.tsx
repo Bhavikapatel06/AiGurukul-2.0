@@ -6,7 +6,7 @@ export function AdminStatCard({
   label,
   value,
   sublabel,
-  accent = '#D8BC7A',
+  accent = 'var(--gold-sacred)',
 }: {
   label: string;
   value: string | number;
@@ -28,7 +28,7 @@ export function AdminStatCard({
           fontSize: '0.72rem',
           textTransform: 'uppercase',
           letterSpacing: '0.08em',
-          color: '#A9A092',
+          color: 'var(--text-dust)',
           fontWeight: 600,
         }}
       >
@@ -139,7 +139,7 @@ export function HorizontalBarList({
                       width: `${pct}%`,
                       height: '100%',
                       borderRadius: '999px',
-                      background: '#C6A45C',
+                      background: '#A87928',
                     }}
                   />
                 </div>
@@ -312,7 +312,7 @@ export function DailyTrendChart({
           display: 'flex',
           justifyContent: 'space-between',
           fontSize: '0.72rem',
-          color: '#A9A092',
+          color: 'var(--text-dust)',
           marginTop: '0.35rem',
         }}
       >

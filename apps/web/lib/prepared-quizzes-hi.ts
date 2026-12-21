@@ -1168,17 +1168,38 @@ for (const quiz of CANONICAL_SEED_QUIZZES) {
   }
 }
 
+export function cleanQuizDisplayTitle(rawTitle: string, isUserCreated = false): string {
+  let cleaned = (rawTitle || '')
+    .replace(/^(?:Quiz|क्विज़)\s*\d+\s*[–—:\-]\s*/i, '')
+    .replace(/^(?:Dynamic\s+Quiz|Quiz|क्विज़)\s*[:–—\-]\s*/i, '')
+    .trim();
+
+  if (isUserCreated) {
+    cleaned = cleaned
+      .replace(/\s*\((?:EASY|MEDIUM|HARD|BEGINNER|INTERMEDIATE|ADVANCED|सरल|मध्यम|कठिन)\)\s*$/i, '')
+      .trim();
+  }
+
+  return cleaned || rawTitle;
+}
+
 export function localizeQuizSummaryText(
   title: string,
   description: string | undefined,
-  lang: QuizLanguage
+  lang: QuizLanguage,
+  isUserCreated = false
 ): { title: string; description?: string } {
-  if (lang !== 'hi') return { title, description };
+  if (lang !== 'hi') {
+    return { title: cleanQuizDisplayTitle(title, isUserCreated), description };
+  }
   const hiMeta = CANONICAL_QUIZ_META_HI[title];
   if (hiMeta) {
-    return { title: hiMeta.title, description: hiMeta.description };
+    return {
+      title: cleanQuizDisplayTitle(hiMeta.title, isUserCreated),
+      description: hiMeta.description,
+    };
   }
-  return { title, description };
+  return { title: cleanQuizDisplayTitle(title, isUserCreated), description };
 }
 
 export function lookupQuestionTranslationHi(

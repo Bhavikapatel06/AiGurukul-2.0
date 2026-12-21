@@ -4,11 +4,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../hooks/useAuth';
+import { useThemeMode } from '../lib/theme';
 
 export function GlobalNavbar() {
   const pathname = usePathname() || '/';
   const router = useRouter();
   const { user, logout } = useAuth();
+  const [theme] = useThemeMode();
+  const isDark = theme === 'dark';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileAccountExpanded, setMobileAccountExpanded] = useState(false);
@@ -76,14 +79,16 @@ export function GlobalNavbar() {
     <header
       className={`global-navbar-header ${isGraphPage ? 'navbar-graph-page' : ''}`}
       style={{
-        borderBottom: '1px solid #3A3020',
-        background: 'rgba(18, 16, 12, 0.94)',
-        backdropFilter: mobileMenuOpen ? 'none' : 'blur(20px) saturate(160%)',
-        WebkitBackdropFilter: mobileMenuOpen ? 'none' : 'blur(20px) saturate(160%)',
+        borderBottom: isDark ? '1px solid rgba(198, 164, 92, 0.22)' : '1px solid rgba(184, 144, 72, 0.3)',
+        background: isDark ? 'rgba(18, 16, 12, 0.88)' : 'rgba(243, 236, 221, 0.88)',
+        backdropFilter: mobileMenuOpen ? 'none' : 'blur(16px) saturate(135%)',
+        WebkitBackdropFilter: mobileMenuOpen ? 'none' : 'blur(16px) saturate(135%)',
         position: 'sticky',
         top: 0,
         zIndex: 1000,
-        boxShadow: '0 4px 28px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(198, 164, 92, 0.15)',
+        boxShadow: isDark
+          ? '0 4px 20px rgba(0, 0, 0, 0.45)'
+          : '0 4px 20px rgba(92, 67, 28, 0.06), inset 0 1px 0 rgba(252, 246, 234, 0.6)',
       }}
     >
       {/* Top Sacred Gold Accent Beam */}
@@ -91,9 +96,7 @@ export function GlobalNavbar() {
         style={{
           height: '2px',
           width: '100%',
-          background:
-            '#3A3020',
-          opacity: 0.85,
+          background: 'linear-gradient(90deg, rgba(200, 150, 62, 0.25), rgba(184, 144, 72, 0.65), rgba(200, 150, 62, 0.25))',
         }}
       />
 
@@ -158,7 +161,7 @@ export function GlobalNavbar() {
               style={{
                 fontSize: '0.62rem',
                 letterSpacing: '0.14em',
-                color: '#A9A092',
+                color: isDark ? '#A9A092' : '#5A4A3A',
                 textTransform: 'uppercase',
                 fontWeight: 600,
               }}
@@ -195,13 +198,13 @@ export function GlobalNavbar() {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  fontSize: '13px',
-                  fontWeight: isActive ? 500 : 400,
-                  color: isActive ? 'var(--gold-sacred)' : '#F3EBDD',
+                  fontSize: '13.5px',
+                  fontWeight: isActive ? 700 : 500,
+                  color: isActive ? (isDark ? '#D8BC7A' : '#6E4710') : (isDark ? '#F3EBDD' : '#2B2118'),
                   background: 'transparent',
                   border: 'none',
-                  borderBottom: isActive ? '1.5px solid rgba(198, 164, 92, 0.82)' : '1.5px solid transparent',
-                  padding: '0.32rem 0.6rem',
+                  borderBottom: isActive ? (isDark ? '2px solid #D8BC7A' : '2px solid #A87928') : '2px solid transparent',
+                  padding: '0.35rem 0.55rem',
                   borderRadius: 0,
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',
@@ -211,12 +214,12 @@ export function GlobalNavbar() {
                 }}
                 onMouseEnter={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.color = 'var(--gold-radiance)';
+                    e.currentTarget.style.color = isDark ? '#D8BC7A' : '#6E4710';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.color = '#F3EBDD';
+                    e.currentTarget.style.color = isDark ? '#F3EBDD' : '#2B2118';
                   }
                 }}
               >
@@ -243,8 +246,8 @@ export function GlobalNavbar() {
                   gap: '0.5rem',
                   padding: '0.26rem 0.7rem 0.26rem 0.3rem',
                   borderRadius: '999px',
-                  background: accountMenuOpen ? 'rgba(198, 164, 92, 0.16)' : 'rgba(198, 164, 92, 0.08)',
-                  border: '1px solid #3A3020',
+                  background: accountMenuOpen ? 'rgba(229, 188, 100, 0.28)' : 'var(--surface-pill)',
+                  border: '1px solid var(--border-subtle)',
                   cursor: 'pointer',
                   transition: 'all 0.2s ease',
                 }}
@@ -255,10 +258,9 @@ export function GlobalNavbar() {
                     width: '26px',
                     height: '26px',
                     borderRadius: '50%',
-                    background:
-                      '#211D15',
-                    border: '1px solid #3A3020',
-                    color: 'var(--gold-sacred)',
+                    background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                    border: '1px solid rgba(184, 144, 72, 0.5)',
+                    color: '#2B1D0E',
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -305,10 +307,12 @@ export function GlobalNavbar() {
                     top: 'calc(100% + 0.55rem)',
                     right: 0,
                     width: '280px',
-                    borderRadius: '12px',
-                    background: '#1C1912',
-                    border: '1px solid #3A3020',
-                    boxShadow: '0 16px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(198, 164, 92, 0.08)',
+                    borderRadius: '14px',
+                    background: 'var(--surface-modal)',
+                    backdropFilter: 'blur(18px) saturate(140%)',
+                    WebkitBackdropFilter: 'blur(18px) saturate(140%)',
+                    border: '1px solid var(--border-strong)',
+                    boxShadow: 'var(--shadow-elevated)',
                     padding: '1rem',
                     zIndex: 1100,
                     display: 'flex',
@@ -317,13 +321,13 @@ export function GlobalNavbar() {
                   }}
                 >
                   {/* Full Name & Email */}
-                  <div style={{ borderBottom: '1px solid #3A3020', paddingBottom: '0.7rem' }}>
+                  <div style={{ borderBottom: '1px solid rgba(184, 144, 72, 0.28)', paddingBottom: '0.7rem' }}>
                     <div
                       style={{
                         fontFamily: 'var(--font-serif)',
                         fontSize: '0.96rem',
                         fontWeight: 700,
-                        color: 'var(--gold-sacred)',
+                        color: 'var(--gold-radiance)',
                         wordBreak: 'break-word',
                       }}
                     >
@@ -332,7 +336,7 @@ export function GlobalNavbar() {
                     <div
                       style={{
                         fontSize: '0.78rem',
-                        color: 'var(--text-dust)',
+                        color: isDark ? '#A9A092' : '#5A4A3A',
                         marginTop: '0.2rem',
                         wordBreak: 'break-all',
                       }}
@@ -348,9 +352,9 @@ export function GlobalNavbar() {
                       flexDirection: 'column',
                       gap: '0.32rem',
                       fontSize: '0.76rem',
-                      color: '#A9A092',
-                      background: 'rgba(198, 164, 92, 0.05)',
-                      border: '1px solid #3A3020',
+                      color: isDark ? '#A9A092' : '#5A4A3A',
+                      background: 'rgba(229, 188, 100, 0.14)',
+                      border: '1px solid rgba(184, 144, 72, 0.28)',
                       borderRadius: '8px',
                       padding: '0.6rem 0.7rem',
                     }}
@@ -363,7 +367,7 @@ export function GlobalNavbar() {
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>Status</span>
-                      <strong style={{ color: '#86EFAC', textTransform: 'capitalize' }}>
+                      <strong style={{ color: isDark ? '#4ADE80' : '#15803D', textTransform: 'capitalize' }}>
                         {user.status || 'active'}
                       </strong>
                     </div>
@@ -443,6 +447,18 @@ export function GlobalNavbar() {
               >
                 Login
               </Link>
+              <Link
+                href="/register"
+                className="btn-sacred"
+                style={{
+                  padding: '0.36rem 0.9rem',
+                  fontSize: '0.82rem',
+                  textDecoration: 'none',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Enroll
+              </Link>
             </div>
           )}
 
@@ -454,9 +470,9 @@ export function GlobalNavbar() {
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             style={{
-              background: mobileMenuOpen ? 'rgba(198, 164, 92, 0.22)' : 'rgba(198, 164, 92, 0.08)',
-              border: '1px solid #3A3020',
-              color: 'var(--gold-sacred)',
+              background: mobileMenuOpen ? 'rgba(229, 188, 100, 0.28)' : 'var(--surface-pill)',
+              border: '1px solid var(--border-subtle)',
+              color: 'var(--gold-radiance)',
               padding: '0.45rem',
               borderRadius: '8px',
               cursor: 'pointer',
@@ -539,7 +555,7 @@ export function GlobalNavbar() {
             width: '100%',
             height: 'calc(100dvh - 3.6rem)',
             maxHeight: 'calc(100vh - 3.6rem)',
-            background: 'rgba(10, 8, 6, 0.96)',
+            background: isDark ? 'rgba(18, 16, 12, 0.96)' : 'rgba(244, 238, 224, 0.96)',
             backdropFilter: 'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
             zIndex: 9999,
@@ -548,7 +564,7 @@ export function GlobalNavbar() {
             overflowY: 'auto',
             WebkitOverflowScrolling: 'touch',
             padding: '1.25rem 1.25rem 3.5rem',
-            borderTop: '1px solid #3A3020',
+            borderTop: '1px solid rgba(184, 144, 72, 0.28)',
             boxSizing: 'border-box',
           }}
         >
@@ -559,7 +575,7 @@ export function GlobalNavbar() {
               justifyContent: 'space-between',
               marginBottom: '1.25rem',
               paddingBottom: '0.85rem',
-              borderBottom: '1px solid #3A3020',
+              borderBottom: '1px solid rgba(184, 144, 72, 0.25)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -568,7 +584,7 @@ export function GlobalNavbar() {
                 style={{
                   fontFamily: 'var(--font-serif)',
                   fontSize: '0.95rem',
-                  color: 'var(--gold-sacred)',
+                  color: 'var(--gold-radiance)',
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
                   fontWeight: 700,
@@ -582,10 +598,10 @@ export function GlobalNavbar() {
               suppressHydrationWarning
               onClick={() => setMobileMenuOpen(false)}
               style={{
-                background: 'rgba(198, 164, 92, 0.1)',
-                border: '1px solid #3A3020',
+                background: 'rgba(229, 188, 100, 0.2)',
+                border: '1px solid var(--border-subtle)',
                 borderRadius: '6px',
-                color: 'var(--gold-sacred)',
+                color: 'var(--gold-radiance)',
                 fontSize: '0.85rem',
                 cursor: 'pointer',
                 padding: '0.35rem 0.65rem',
@@ -609,13 +625,13 @@ export function GlobalNavbar() {
                     alignItems: 'center',
                     padding: '0.65rem 0.95rem',
                     borderRadius: '6px',
-                    color: isActive ? 'var(--gold-sacred)' : '#F3EBDD',
+                    color: isActive ? (isDark ? '#D8BC7A' : '#6E4710') : (isDark ? '#F3EBDD' : '#2B2118'),
                     background: 'transparent',
                     border: 'none',
-                    borderBottom: isActive ? '1.5px solid rgba(198, 164, 92, 0.82)' : '1.5px solid transparent',
+                    borderBottom: isActive ? (isDark ? '2px solid #D8BC7A' : '2px solid #A87928') : '2px solid transparent',
                     textDecoration: 'none',
                     fontSize: '0.92rem',
-                    fontWeight: isActive ? 500 : 400,
+                    fontWeight: isActive ? 700 : 500,
                     minHeight: '42px',
                     boxShadow: 'none',
                     transition: 'all 0.15s ease',
@@ -631,7 +647,7 @@ export function GlobalNavbar() {
             style={{
               marginTop: '1.75rem',
               paddingTop: '1.25rem',
-              borderTop: '1px solid #3A3020',
+              borderTop: '1px solid rgba(184, 144, 72, 0.28)',
               display: 'flex',
               flexDirection: 'column',
               gap: '0.85rem',
@@ -640,7 +656,7 @@ export function GlobalNavbar() {
             <div
               style={{
                 fontSize: '0.75rem',
-                color: '#A9A092',
+                color: isDark ? '#A9A092' : '#5A4A3A',
                 textTransform: 'uppercase',
                 letterSpacing: '0.1em',
                 fontWeight: 600,
@@ -661,8 +677,8 @@ export function GlobalNavbar() {
                     width: '100%',
                     padding: '0.75rem 1rem',
                     borderRadius: '10px',
-                    background: 'rgba(198, 164, 92, 0.08)',
-                    border: '1px solid #3A3020',
+                    background: 'var(--surface-glass)',
+                    border: '1px solid var(--border-subtle)',
                     cursor: 'pointer',
                   }}
                 >
@@ -672,10 +688,9 @@ export function GlobalNavbar() {
                         width: '30px',
                         height: '30px',
                         borderRadius: '50%',
-                        background:
-                          '#211D15',
-                        border: '1px solid #3A3020',
-                        color: 'var(--gold-sacred)',
+                        background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                        border: '1px solid rgba(184, 144, 72, 0.5)',
+                        color: '#2B1D0E',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -703,21 +718,21 @@ export function GlobalNavbar() {
                       gap: '0.65rem',
                       padding: '0.85rem 1rem',
                       borderRadius: '10px',
-                      background: 'rgba(18, 15, 11, 0.95)',
-                      border: '1px solid #3A3020',
+                      background: 'var(--surface-glass-strong)',
+                      border: '1px solid var(--border-subtle)',
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, color: 'var(--gold-sacred)', fontSize: '0.92rem' }}>
+                      <div style={{ fontWeight: 700, color: 'var(--gold-radiance)', fontSize: '0.92rem' }}>
                         {user.displayName}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-dust)', wordBreak: 'break-all' }}>
                         {user.email}
                       </div>
                     </div>
-                    <div style={{ fontSize: '0.76rem', color: '#A9A092', display: 'flex', justifyContent: 'space-between' }}>
+                    <div style={{ fontSize: '0.76rem', color: 'var(--text-dust)', display: 'flex', justifyContent: 'space-between' }}>
                       <span>Role: <strong style={{ color: 'var(--text-vellum)', textTransform: 'capitalize' }}>{user.role || 'learner'}</strong></span>
-                      <span>Status: <strong style={{ color: '#86EFAC' }}>{user.status || 'active'}</strong></span>
+                      <span>Status: <strong style={{ color: isDark ? '#4ADE80' : '#15803D' }}>{user.status || 'active'}</strong></span>
                       <span>Logins: <strong style={{ color: 'var(--text-vellum)' }}>{user.loginCount ?? 1}</strong></span>
                     </div>
                     <Link
@@ -788,7 +803,7 @@ export function GlobalNavbar() {
             <div
               style={{
                 fontSize: '0.75rem',
-                color: '#A9A092',
+                color: isDark ? '#A9A092' : '#5A4A3A',
                 textTransform: 'uppercase',
                 letterSpacing: '0.1em',
                 fontWeight: 600,
@@ -801,7 +816,7 @@ export function GlobalNavbar() {
               href="/"
               onClick={() => setMobileMenuOpen(false)}
               style={{
-                color: '#F3EBDD',
+                color: 'var(--text-vellum)',
                 fontSize: '0.95rem',
                 textDecoration: 'none',
                 display: 'flex',
@@ -809,8 +824,8 @@ export function GlobalNavbar() {
                 gap: '0.65rem',
                 padding: '0.65rem 1rem',
                 borderRadius: '8px',
-                background: 'rgba(198, 164, 92, 0.05)',
-                border: '1px solid #3A3020',
+                background: 'var(--surface-glass)',
+                border: '1px solid var(--border-subtle)',
               }}
             >
               <span>🏛️</span>

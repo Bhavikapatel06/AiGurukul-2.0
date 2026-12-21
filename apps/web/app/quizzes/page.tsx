@@ -1475,18 +1475,21 @@ export default function QuizzesPage() {
               <div className="quiz-back-wrap">
                 <Link
                   href="/"
+                  aria-label="Back"
+                  title="Back"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.35rem',
                     color: 'var(--text-dust)',
                     textDecoration: 'none',
-                    fontSize: '0.8rem',
+                    fontSize: '1.05rem',
+                    lineHeight: 1,
                     fontWeight: 500,
-                    padding: '0.25rem 0.65rem',
+                    padding: '0.28rem 0.55rem',
                     borderRadius: '6px',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(198, 164, 92, 0.18)',
+                    background: 'var(--surface-pill)',
+                    border: '1px solid var(--border-subtle)',
                     transition: 'all 0.2s ease',
                   }}
                 >
@@ -1592,7 +1595,7 @@ export default function QuizzesPage() {
               }`,
               color: errorMsg.toLowerCase().includes('knowledge base') || errorMsg.toLowerCase().includes('passages')
                 ? '#fbd38d'
-                : '#fc8181',
+                : '#991B1B',
               padding: '1.25rem 1.5rem',
               borderRadius: '10px',
               marginBottom: '2rem',
@@ -1601,11 +1604,11 @@ export default function QuizzesPage() {
               display: 'flex',
               alignItems: 'flex-start',
               gap: '1rem',
-              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+              boxShadow: '0 6px 24px rgba(92, 67, 28, 0.1)',
             }}
           >
             <div style={{ flex: 1, fontSize: '0.92rem', lineHeight: 1.5 }}>
-              <div style={{ fontWeight: 700, marginBottom: '0.25rem', color: '#fff' }}>
+              <div style={{ fontWeight: 700, marginBottom: '0.25rem', color: 'var(--text-vellum)' }}>
                 {errorMsg.toLowerCase().includes('knowledge base') || errorMsg.toLowerCase().includes('passages')
                   ? 'RAG Knowledge Grounding Advisory'
                   : 'Assessment System Advisory'}
@@ -1633,10 +1636,13 @@ export default function QuizzesPage() {
             STATE 1: RESULTS VIEW
         ========================================================================== */}
         {attemptResult && (() => {
+          const isAttemptDynamic =
+            attemptResult.domain === 'custom' || /^Dynamic Quiz:/i.test(attemptResult.quizTitle);
           const localizedAttemptMeta = localizeQuizSummaryText(
             attemptResult.quizTitle,
             undefined,
-            quizLang
+            quizLang,
+            isAttemptDynamic
           );
           return (
           <div
@@ -1694,7 +1700,7 @@ export default function QuizzesPage() {
                 style={{
                   fontFamily: 'var(--font-serif)',
                   fontSize: 'clamp(1.2rem, 3.8vw, 1.85rem)',
-                  color: attemptResult.passed ? '#68d391' : 'var(--text-vellum)',
+                  color: attemptResult.passed ? '#047857' : 'var(--text-vellum)',
                   marginBottom: '0.35rem',
                   lineHeight: 1.25,
                   wordBreak: 'break-word',
@@ -1851,8 +1857,8 @@ export default function QuizzesPage() {
                           <span
                             key={idx}
                             style={{
-                              background: 'rgba(18, 16, 12, 0.6)',
-                              border: '1px solid rgba(196, 107, 58, 0.4)',
+                              background: 'var(--surface-inset)',
+                              border: '1px solid var(--border-subtle)',
                               color: 'var(--text-vellum)',
                               fontSize: 'clamp(0.76rem, 1.8vw, 0.85rem)',
                               padding: '0.25rem 0.65rem',
@@ -1900,7 +1906,7 @@ export default function QuizzesPage() {
                               style={{
                                 fontSize: '0.85rem',
                                 fontWeight: 700,
-                                color: a.isCorrect ? '#48bb78' : '#e53e3e',
+                                color: a.isCorrect ? '#047857' : '#B91C1C',
                               }}
                             >
                               {a.isCorrect ? t.correctLabel : t.incorrectLabel} • {t.questionLabel} {idx + 1}
@@ -1932,22 +1938,22 @@ export default function QuizzesPage() {
                               marginBottom: '0.85rem',
                               padding: '0.6rem 0.85rem',
                               borderRadius: '8px',
-                              background: 'rgba(18, 16, 12, 0.55)',
-                              border: '1px solid rgba(198, 164, 92, 0.15)',
+                              background: 'var(--surface-inset)',
+                              border: '1px solid var(--border-soft)',
                               fontSize: '0.85rem',
                             }}
                           >
                             <div>
-                              <strong style={{ color: a.isCorrect ? '#68d391' : '#fc8181' }}>
+                              <strong style={{ color: a.isCorrect ? 'var(--accent-green-text)' : 'var(--accent-red-title)' }}>
                                 {t.yourAnswerLabel}{' '}
                               </strong>
-                              <span style={{ color: hasChosen ? 'var(--text-vellum)' : '#fc8181' }}>
+                              <span style={{ color: hasChosen ? 'var(--text-vellum)' : 'var(--accent-red-title)' }}>
                                 {selectedText}
                               </span>
                             </div>
                             <div>
-                              <strong style={{ color: '#68d391' }}>{t.correctAnswerLabel} </strong>
-                              <span style={{ color: '#68d391' }}>{correctText}</span>
+                              <strong style={{ color: 'var(--accent-green-text)' }}>{t.correctAnswerLabel} </strong>
+                              <span style={{ color: 'var(--accent-green-text)' }}>{correctText}</span>
                             </div>
                           </div>
 
@@ -1962,18 +1968,18 @@ export default function QuizzesPage() {
                             {a.options.map((opt, oIdx) => {
                               const isChosen = a.selectedIndex === oIdx;
                               const isAnswer = a.correctIndex === oIdx;
-                              let bg = 'rgba(255, 255, 255, 0.02)';
-                              let border = 'rgba(198, 164, 92, 0.1)';
+                              let bg = 'var(--surface-glass-soft)';
+                              let border = 'var(--border-soft)';
                               let color = 'var(--text-vellum)';
 
                               if (isAnswer) {
-                                bg = 'rgba(72, 187, 120, 0.15)';
-                                border = '#48bb78';
-                                color = '#68d391';
+                                bg = 'rgba(16, 185, 129, 0.14)';
+                                border = '#059669';
+                                color = 'var(--accent-green-text)';
                               } else if (isChosen && !isAnswer) {
-                                bg = 'rgba(229, 62, 62, 0.15)';
-                                border = '#e53e3e';
-                                color = '#fc8181';
+                                bg = 'rgba(220, 38, 38, 0.12)';
+                                border = '#DC2626';
+                                color = 'var(--accent-red-title)';
                               }
 
                               return (
@@ -2071,14 +2077,18 @@ export default function QuizzesPage() {
                   loadQuizzes();
                 }}
                 className="quiz-result-btn"
+                aria-label="Back"
+                title="Back"
                 style={{
                   background: 'transparent',
-                  border: '1px solid rgba(255, 255, 255, 0.25)',
+                  border: '1px solid var(--border-subtle)',
                   color: 'var(--text-vellum)',
-                  padding: '0.75rem 1.75rem',
+                  padding: '0.6rem 1.25rem',
                   borderRadius: '24px',
                   cursor: 'pointer',
                   fontWeight: 600,
+                  fontSize: '1.1rem',
+                  lineHeight: 1,
                 }}
               >
                 {t.backCatalogBtn}
@@ -2092,7 +2102,13 @@ export default function QuizzesPage() {
             STATE 2: ACTIVE QUIZ IN PROGRESS (Compact & Fit on Screen)
         ========================================================================== */}
         {activeQuiz && !attemptResult && (() => {
-          const activeMetaLoc = localizeQuizSummaryText(activeQuiz.title, activeQuiz.description, quizLang);
+          const isActiveDynamic = Boolean(activeQuiz.isDynamic || activeQuiz.domain === 'custom');
+          const activeMetaLoc = localizeQuizSummaryText(
+            activeQuiz.title,
+            activeQuiz.description,
+            quizLang,
+            isActiveDynamic
+          );
           const rawQ = activeQuiz.questions[currentQuestionIdx];
           const activeQ = rawQ ? localizeQuestionForView(rawQ, quizLang) : null;
           const activeDomainMeta = domainLabels[activeQuiz.domain] || domainLabels.general;
@@ -2199,7 +2215,7 @@ export default function QuizzesPage() {
                   style={{
                     height: '100%',
                     width: `${((currentQuestionIdx + 1) / activeQuiz.totalQuestions) * 100}%`,
-                    background: '#C6A45C',
+                    background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
                     transition: 'width 0.3s ease',
                   }}
                 />
@@ -2249,8 +2265,8 @@ export default function QuizzesPage() {
                           cursor: isLocked ? 'not-allowed' : 'pointer',
                           opacity: isLocked && !isSelected ? 0.65 : 1,
                           background: isSelected
-                            ? 'rgba(198, 164, 92, 0.18)'
-                            : 'rgba(18, 16, 12, 0.65)',
+                            ? 'rgba(229, 188, 100, 0.22)'
+                            : 'var(--surface-glass)',
                           border: `1px solid ${isSelected ? 'var(--gold-sacred)' : 'rgba(198, 164, 92, 0.2)'}`,
                           boxShadow: isSelected ? '0 0 12px rgba(198, 164, 92, 0.2)' : 'none',
                         }}
@@ -2449,7 +2465,7 @@ export default function QuizzesPage() {
                     suppressHydrationWarning
                   >
                     {['all', 'beginner', 'intermediate', 'advanced'].map((diff) => (
-                      <option key={diff} value={diff} style={{ background: '#14110b', color: '#F3EBDD' }}>
+                      <option key={diff} value={diff} style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>
                         {difficultyLabels[diff] || diff}
                       </option>
                     ))}
@@ -2535,30 +2551,40 @@ export default function QuizzesPage() {
               </div>
             ) : (
               <div className="quiz-catalog-grid">
-                {quizzes.map((quiz) => {
+                {quizzes.map((quiz, cardIndex) => {
                   const domainMeta = domainLabels[quiz.domain] || domainLabels.general;
-                  const localizedSummary = localizeQuizSummaryText(quiz.title, quiz.description, quizLang);
+                  const isUserCreated = Boolean(
+                    quiz.isDynamic ||
+                      quiz.domain === 'custom' ||
+                      quiz.tags?.includes('user-created') ||
+                      quiz.tags?.includes('custom') ||
+                      quiz.tags?.includes('your-quiz')
+                  );
+                  const localizedSummary = localizeQuizSummaryText(
+                    quiz.title,
+                    quiz.description,
+                    quizLang,
+                    isUserCreated
+                  );
                   const isCompletedByUser = Boolean(
                     userQuizStats &&
                       (userQuizStats.completedQuizIds.includes(quiz.id) ||
                         userQuizStats.completedQuizTitles.includes(quiz.title))
                   );
-                  const isUserCreated =
-                    quiz.isDynamic ||
-                    quiz.domain === 'custom' ||
-                    quiz.tags?.includes('user-created') ||
-                    quiz.tags?.includes('custom') ||
-                    quiz.tags?.includes('your-quiz');
+                  const leftPastelBorder = isUserCreated
+                    ? '#F5B7D2'
+                    : domainMeta.pastelBorder || '#E5CE95';
 
                   return (
                     <div
                       key={quiz.id}
                       className="temple-card temple-card-interactive quiz-catalog-card"
                       style={{
-                        borderTop: isUserCreated ? '3px solid #ec4899' : `3px solid ${domainMeta.color}`,
-                        boxShadow: isUserCreated
-                          ? '0 10px 32px -4px rgba(0, 0, 0, 0.65), 0 0 20px rgba(236, 72, 153, 0.2)'
-                          : `0 10px 32px -4px rgba(0, 0, 0, 0.65), 0 0 20px ${domainMeta.color}15`,
+                        borderTop: '1px solid var(--border-subtle)',
+                        borderRight: '1px solid var(--border-subtle)',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        borderLeft: `4px solid ${leftPastelBorder}`,
+                        boxShadow: 'var(--shadow-card)',
                       }}
                       onClick={() => handleStartQuiz(quiz.id, false, quiz.title)}
                     >
@@ -2569,36 +2595,25 @@ export default function QuizzesPage() {
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'center',
-                            marginBottom: '1.25rem',
+                            marginBottom: '0.65rem',
                             flexWrap: 'wrap',
-                            gap: '0.4rem',
+                            gap: '0.35rem',
                           }}
                         >
-                          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                            {isUserCreated && (
-                              <span
-                                className="badge"
-                                style={{
-                                  background: 'rgba(236, 72, 153, 0.15)',
-                                  color: '#f472b6',
-                                  borderColor: 'rgba(236, 72, 153, 0.45)',
-                                  fontSize: '0.75rem',
-                                  fontWeight: 700,
-                                  boxShadow: '0 0 10px rgba(236, 72, 153, 0.2)',
-                                }}
-                              >
-                                <span>{t.yourQuizBadge}</span>
-                              </span>
-                            )}
+                          <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
                             <span
-                              className="badge"
+                              className="badge quiz-domain-badge"
                               style={{
-                                background: `${domainMeta.color}14`,
-                                color: domainMeta.color,
-                                borderColor: `${domainMeta.color}45`,
-                                fontSize: '0.78rem',
+                                '--badge-bg': domainMeta.pastelBg,
+                                '--badge-border': leftPastelBorder,
+                                '--badge-accent': domainMeta.color,
+                                '--badge-bg-dark': `${domainMeta.darkColor}12`,
+                                '--badge-border-dark': `${domainMeta.darkColor}38`,
+                                '--badge-accent-dark': domainMeta.pastelBorder || '#E5CE95',
+                                fontSize: '0.71rem',
                                 fontWeight: 700,
-                              }}
+                                padding: '0.12rem 0.52rem',
+                              } as React.CSSProperties}
                             >
                               {domainMeta.icon && <span>{domainMeta.icon}</span>}
                               <span>{domainMeta.label}</span>
@@ -2606,21 +2621,15 @@ export default function QuizzesPage() {
                           </div>
 
                           <span
+                            className="quiz-difficulty-badge"
+                            data-difficulty={quiz.difficulty}
                             style={{
-                              fontSize: '0.74rem',
+                              fontSize: '0.66rem',
                               textTransform: 'uppercase',
-                              color:
-                                quiz.difficulty === 'advanced'
-                                  ? '#fc8181'
-                                  : quiz.difficulty === 'intermediate'
-                                    ? 'var(--gold-radiance)'
-                                    : '#68d391',
                               fontWeight: 700,
-                              letterSpacing: '0.06em',
-                              background: 'rgba(0, 0, 0, 0.3)',
-                              padding: '0.15rem 0.55rem',
+                              letterSpacing: '0.05em',
+                              padding: '0.12rem 0.46rem',
                               borderRadius: '9999px',
-                              border: '1px solid rgba(255, 255, 255, 0.1)',
                             }}
                           >
                             {difficultyLabels[quiz.difficulty] || quiz.difficulty}
@@ -2638,41 +2647,13 @@ export default function QuizzesPage() {
                             className="quiz-card-desc"
                             style={{
                               display: '-webkit-box',
-                              WebkitLineClamp: 3,
+                              WebkitLineClamp: 2,
                               WebkitBoxOrient: 'vertical',
                               overflow: 'hidden',
                             }}
                           >
                             {localizedSummary.description}
                           </p>
-                        )}
-
-                        {/* Tags */}
-                        {quiz.tags && quiz.tags.length > 0 && (
-                          <div
-                            style={{
-                              display: 'flex',
-                              flexWrap: 'wrap',
-                              gap: '0.35rem',
-                              marginBottom: '1.5rem',
-                            }}
-                          >
-                            {quiz.tags.slice(0, 4).map((tag, tIdx) => (
-                              <span
-                                key={tIdx}
-                                style={{
-                                  fontSize: '0.72rem',
-                                  background: 'rgba(198, 164, 92, 0.08)',
-                                  color: 'var(--gold-radiance)',
-                                  padding: '0.18rem 0.55rem',
-                                  borderRadius: '6px',
-                                  border: '1px solid rgba(198, 164, 92, 0.18)',
-                                }}
-                              >
-                                #{tag}
-                              </span>
-                            ))}
-                          </div>
                         )}
                       </div>
 
@@ -2682,26 +2663,24 @@ export default function QuizzesPage() {
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          borderTop: '1px solid rgba(198, 164, 92, 0.15)',
-                          paddingTop: '1.15rem',
-                          marginTop: '0.5rem',
+                          borderTop: '1px solid rgba(184, 144, 72, 0.18)',
+                          paddingTop: '0.6rem',
+                          marginTop: '0.25rem',
                           flexWrap: 'wrap',
-                          gap: '0.5rem',
+                          gap: '0.4rem',
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>
-                            {quiz.questionCount} {t.questionsSuffix}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                          <span className="quiz-card-number" style={{ fontSize: '0.76rem', color: 'var(--text-dust)', fontWeight: 700 }}>
+                            {t.quizNumberLabel(cardIndex + 1)}
                           </span>
                           {isCompletedByUser && (
                             <span
+                              className="quiz-completed-badge"
                               style={{
-                                fontSize: '0.72rem',
+                                fontSize: '0.66rem',
                                 fontWeight: 700,
-                                color: '#68d391',
-                                background: 'rgba(72, 187, 120, 0.14)',
-                                border: '1px solid rgba(72, 187, 120, 0.35)',
-                                padding: '0.12rem 0.48rem',
+                                padding: '0.1rem 0.44rem',
                                 borderRadius: '9999px',
                               }}
                             >
@@ -2716,15 +2695,18 @@ export default function QuizzesPage() {
                             e.stopPropagation();
                             handleStartQuiz(quiz.id, false, quiz.title);
                           }}
-                          className="btn-outline-sacred card-action-link"
+                          className="btn-outline-sacred card-action-link quiz-start-btn"
                           style={{
-                            padding: '0.45rem 1.15rem',
-                            fontSize: '0.84rem',
+                            padding: '0.32rem 0.82rem',
+                            fontSize: '0.76rem',
                             fontWeight: 700,
-                            borderColor: domainMeta.color,
-                            color: domainMeta.color,
-                            background: `${domainMeta.color}10`,
-                          }}
+                            '--badge-bg': domainMeta.pastelBg,
+                            '--badge-border': leftPastelBorder,
+                            '--badge-accent': domainMeta.color,
+                            '--badge-bg-dark': `${domainMeta.darkColor}10`,
+                            '--badge-border-dark': leftPastelBorder,
+                            '--badge-accent-dark': domainMeta.pastelBorder || '#E5CE95',
+                          } as React.CSSProperties}
                         >
                           <span>{isCompletedByUser ? t.retakeBtn : t.startBtn}</span>
                         </button>
@@ -2748,7 +2730,7 @@ export default function QuizzesPage() {
               left: 0,
               right: 0,
               bottom: 0,
-              background: 'rgba(0, 0, 0, 0.85)',
+              background: 'rgba(43, 33, 24, 0.32)',
               backdropFilter: 'blur(8px)',
               zIndex: 100,
               display: 'flex',
@@ -2825,8 +2807,8 @@ export default function QuizzesPage() {
                       }}
                       style={{
                         width: '100%',
-                        background: 'rgba(18, 16, 12, 0.85)',
-                        border: '1px solid rgba(198, 164, 92, 0.35)',
+                        background: 'var(--surface-input)',
+                        border: '1px solid var(--border-subtle)',
                         color: 'var(--text-vellum)',
                         padding: '0.52rem 0.7rem',
                         borderRadius: '8px',
@@ -2913,8 +2895,8 @@ export default function QuizzesPage() {
                       onChange={(e) => setGenDifficulty(e.target.value as 'beginner' | 'intermediate')}
                       style={{
                         width: '100%',
-                        background: 'rgba(18, 16, 12, 0.85)',
-                        border: '1px solid rgba(198, 164, 92, 0.35)',
+                        background: 'var(--surface-input)',
+                        border: '1px solid var(--border-subtle)',
                         color: 'var(--text-vellum)',
                         padding: '0.52rem 0.7rem',
                         borderRadius: '8px',
@@ -3022,7 +3004,7 @@ export default function QuizzesPage() {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(0, 0, 0, 0.82)',
+              background: 'rgba(43, 33, 24, 0.32)',
               backdropFilter: 'blur(6px)',
               zIndex: 10000,
               display: 'flex',
@@ -3037,11 +3019,12 @@ export default function QuizzesPage() {
               style={{
                 maxWidth: '420px',
                 width: '100%',
-                background: '#16130B',
-                border: '1.5px solid #C6A45C',
+                background: 'var(--surface-modal)',
+                backdropFilter: 'blur(18px)',
+                border: '1px solid var(--border-strong)',
                 borderRadius: '16px',
                 padding: '1.5rem',
-                boxShadow: '0 18px 50px rgba(0, 0, 0, 0.9)',
+                boxShadow: 'var(--shadow-elevated)',
               }}
               onClick={(e) => e.stopPropagation()}
             >
