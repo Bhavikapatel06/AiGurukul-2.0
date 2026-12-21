@@ -30,7 +30,7 @@ export function AyurvedaSection({ data }: { data: any }) {
         data={data.dailyTrend || []}
         series={[
           { key: 'ayurveda', label: 'Ayurveda', color: '#3A9B8C' },
-          { key: 'graph', label: 'Knowledge Graph', color: '#D8BC7A' },
+          { key: 'graph', label: 'Knowledge Graph', color: 'var(--gold-sacred)' },
         ]}
       />
 
@@ -71,7 +71,7 @@ export function QuizzesSection({ data }: { data: any }) {
       <DailyTrendChart
         title="Daily Quiz Completions"
         data={data.dailyTrend || []}
-        series={[{ key: 'attempts', label: 'Attempts', color: '#D8BC7A' }]}
+        series={[{ key: 'attempts', label: 'Attempts', color: 'var(--gold-sacred)' }]}
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
@@ -103,7 +103,7 @@ export function QuizzesSection({ data }: { data: any }) {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: 'var(--text-dust)' }}>
                   <th style={{ padding: '0.5rem' }}>Learner</th>
                   <th style={{ padding: '0.5rem' }}>Quiz</th>
                   <th style={{ padding: '0.5rem' }}>Domain</th>
@@ -120,7 +120,7 @@ export function QuizzesSection({ data }: { data: any }) {
                     <td style={{ padding: '0.5rem', textTransform: 'capitalize', color: 'var(--gold-radiance)' }}>{a.domain}</td>
                     <td style={{ padding: '0.5rem', fontVariantNumeric: 'tabular-nums' }}>{a.percentage}% ({a.score}/{a.totalQuestions})</td>
                     <td style={{ padding: '0.5rem', color: a.passed ? '#86EFAC' : '#F87171' }}>{a.passed ? 'Passed' : 'Needs Review'}</td>
-                    <td style={{ padding: '0.5rem', color: '#A9A092' }}>{formatTimestamp(a.completedAt)}</td>
+                    <td style={{ padding: '0.5rem', color: 'var(--text-dust)' }}>{formatTimestamp(a.completedAt)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -174,7 +174,7 @@ export function GamificationSection({ data }: { data: any }) {
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: 'var(--text-dust)' }}>
                   <th style={{ padding: '0.5rem' }}>#</th>
                   <th style={{ padding: '0.5rem' }}>Learner</th>
                   <th style={{ padding: '0.5rem' }}>Level</th>
@@ -290,7 +290,7 @@ export function FeedbackSection({
                       {fb.userName} ({fb.userEmail}) • {fb.category} • {fb.pagePath || '/'} {fb.rating ? `• ★ ${fb.rating}/5` : ''}
                     </div>
                   </div>
-                  <span style={{ fontSize: '0.75rem', color: '#A9A092' }}>{formatTimestamp(fb.createdAt)}</span>
+                  <span style={{ fontSize: '0.75rem', color: 'var(--text-dust)' }}>{formatTimestamp(fb.createdAt)}</span>
                 </div>
                 <p style={{ color: 'var(--text-vellum)', fontSize: '0.88rem', lineHeight: 1.5, margin: '0.5rem 0 0.85rem' }}>
                   {fb.message}
@@ -377,7 +377,7 @@ export function AdminLogsSection({
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
+                <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: 'var(--text-dust)' }}>
                   <th style={{ padding: '0.5rem' }}>Admin</th>
                   <th style={{ padding: '0.5rem' }}>Action</th>
                   <th style={{ padding: '0.5rem' }}>Target</th>
@@ -392,7 +392,7 @@ export function AdminLogsSection({
                     <td style={{ padding: '0.5rem', color: 'var(--gold-radiance)' }}>{log.action}</td>
                     <td style={{ padding: '0.5rem', color: 'var(--text-dust)' }}>{log.targetEmail || log.targetId || log.targetType}</td>
                     <td style={{ padding: '0.5rem', color: 'var(--text-dust)' }}>{JSON.stringify(log.details || {})}</td>
-                    <td style={{ padding: '0.5rem', color: '#A9A092', whiteSpace: 'nowrap' }}>{formatTimestamp(log.timestamp)}</td>
+                    <td style={{ padding: '0.5rem', color: 'var(--text-dust)', whiteSpace: 'nowrap' }}>{formatTimestamp(log.timestamp)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -445,7 +445,7 @@ export function SettingsSection({
           background: 'rgba(198, 164, 92, 0.06)',
         }}
       >
-        <strong style={{ color: '#C6A45C', fontSize: '0.92rem' }}>Security & Prototype Notice</strong>
+        <strong style={{ color: '#A87928', fontSize: '0.92rem' }}>Security & Prototype Notice</strong>
         <p style={{ margin: '0.45rem 0 0', fontSize: '0.86rem', color: 'var(--text-vellum)', lineHeight: 1.55 }}>
           {sec.authNotice}
         </p>
@@ -494,7 +494,7 @@ export function SettingsSection({
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.83rem' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: '#A9A092' }}>
+              <tr style={{ borderBottom: '1px solid rgba(198, 164, 92,0.2)', textAlign: 'left', color: 'var(--text-dust)' }}>
                 <th style={{ padding: '0.5rem' }}>Admin Email</th>
                 <th style={{ padding: '0.5rem' }}>Name</th>
                 <th style={{ padding: '0.5rem' }}>Added By</th>
@@ -513,7 +513,7 @@ export function SettingsSection({
                     </td>
                     <td style={{ padding: '0.55rem 0.5rem', color: 'var(--text-dust)' }}>{adm.fullName || '—'}</td>
                     <td style={{ padding: '0.55rem 0.5rem', color: 'var(--text-dust)' }}>{adm.addedBy || 'system'}</td>
-                    <td style={{ padding: '0.55rem 0.5rem', color: '#A9A092', whiteSpace: 'nowrap' }}>
+                    <td style={{ padding: '0.55rem 0.5rem', color: 'var(--text-dust)', whiteSpace: 'nowrap' }}>
                       {formatTimestamp(adm.createdAt)}
                     </td>
                     <td style={{ padding: '0.55rem 0.5rem' }}>

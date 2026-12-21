@@ -1,21 +1,34 @@
 import type { Metadata, Viewport } from 'next';
-import { Cinzel, Plus_Jakarta_Sans } from 'next/font/google';
+import { Cinzel, Mulish, Alegreya_Sans, Open_Sans } from 'next/font/google';
 import '../styles/globals.css';
 import { GlobalNavbar } from '../components/GlobalNavbar';
 import { GlobalFooter } from '../components/GlobalFooter';
 import { AppTelemetryAndFeedback } from '../components/AppTelemetryAndFeedback';
 import { AuthGate } from '../components/AuthGate';
+import { SunlitBackground } from '../components/SunlitBackground';
 
 const cinzel = Cinzel({
   subsets: ['latin'],
-  weight: ['500', '700'],
-  variable: '--font-serif',
+  weight: ['600', '700'],
+  variable: '--font-cinzel',
 });
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const mulish = Mulish({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
+  variable: '--font-mulish',
+});
+
+const alegreyaSans = Alegreya_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  variable: '--font-alegreya-sans',
+});
+
+const openSans = Open_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-open-sans',
 });
 
 export const metadata: Metadata = {
@@ -32,13 +45,25 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
-  themeColor: '#12100C',
+  themeColor: '#FAF6EC',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${plusJakartaSans.variable}`} suppressHydrationWarning>
-      <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%', maxWidth: '100vw', overflowX: 'hidden' }} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${cinzel.variable} ${mulish.variable} ${alegreyaSans.variable} ${openSans.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('aigurukul_theme_v1')==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}`,
+          }}
+        />
+      </head>
+      <body style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%', maxWidth: '100vw', overflowX: 'hidden', position: 'relative' }} suppressHydrationWarning>
+        <SunlitBackground />
         <GlobalNavbar />
         <main style={{ flex: 1, width: '100%', overflowX: 'hidden' }}>
           <AuthGate>{children}</AuthGate>

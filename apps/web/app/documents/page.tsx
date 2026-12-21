@@ -430,7 +430,7 @@ export default function DocumentsRAGPage() {
               Corpus Tokens
             </div>
             <div
-              style={{ fontSize: '2rem', fontWeight: 700, color: '#5eead4', marginTop: '0.25rem' }}
+              style={{ fontSize: '2rem', fontWeight: 700, color: '#0F766E', marginTop: '0.25rem' }}
             >
               {statsLoading ? '...' : (stats?.totalTokens ?? 0).toLocaleString()}
             </div>
@@ -1149,8 +1149,8 @@ export default function DocumentsRAGPage() {
                             className="temple-card"
                             style={{
                               padding: '1.25rem 1.5rem',
-                              borderLeft: '4px solid #10b981',
-                              background: 'rgba(18, 16, 12, 0.75)',
+                              borderLeft: '4px solid #059669',
+                              background: 'var(--surface-glass)',
                             }}
                           >
                             <div
@@ -1206,7 +1206,7 @@ export default function DocumentsRAGPage() {
                                 fontSize: '0.95rem',
                                 color: 'var(--text-vellum)',
                                 lineHeight: '1.6',
-                                background: 'rgba(0,0,0,0.3)',
+                                background: 'rgba(229, 188, 100, 0.14)',
                                 padding: '0.85rem',
                                 borderRadius: '6px',
                               }}
@@ -1261,12 +1261,12 @@ export default function DocumentsRAGPage() {
                         margin: 0,
                         padding: '1rem',
                         borderRadius: '6px',
-                        background: 'rgba(0, 0, 0, 0.5)',
+                        background: 'var(--surface-inset)',
                         color: 'var(--text-dust)',
                         fontSize: '0.82rem',
                         whiteSpace: 'pre-wrap',
                         lineHeight: '1.5',
-                        border: '1px solid rgba(198, 164, 92, 0.15)',
+                        border: '1px solid var(--border-subtle)',
                       }}
                     >
                       {ragResult.synthesizedContext}
@@ -1288,9 +1288,10 @@ export default function DocumentsRAGPage() {
               bottom: 0,
               width: '100%',
               maxWidth: '560px',
-              background: 'var(--surface-sanctum)',
-              borderLeft: '1px solid rgba(198, 164, 92, 0.3)',
-              boxShadow: '-10px 0 30px rgba(0,0,0,0.8)',
+              background: 'var(--surface-modal)',
+              backdropFilter: 'blur(18px)',
+              borderLeft: '1px solid var(--border-strong)',
+              boxShadow: 'var(--shadow-elevated)',
               zIndex: 100,
               display: 'flex',
               flexDirection: 'column',
@@ -1369,8 +1370,8 @@ export default function DocumentsRAGPage() {
                   <div
                     key={chunk.id}
                     style={{
-                      background: 'rgba(18, 16, 12, 0.8)',
-                      border: '1px solid rgba(198, 164, 92, 0.2)',
+                      background: 'var(--surface-inset)',
+                      border: '1px solid var(--border-subtle)',
                       borderRadius: '8px',
                       padding: '1rem',
                     }}

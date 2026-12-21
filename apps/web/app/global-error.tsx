@@ -14,8 +14,8 @@ export default function GlobalError({
       <body
         style={{
           margin: 0,
-          background: '#12100C',
-          color: '#F4E8D1',
+          background: 'var(--bg-obsidian, #FAF6EC)',
+          color: 'var(--text-vellum, #2B2118)',
           fontFamily: 'system-ui, sans-serif',
           minHeight: '100vh',
           display: 'flex',
@@ -27,19 +27,19 @@ export default function GlobalError({
         }}
       >
         <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>🕉️</div>
-        <h1 style={{ color: '#C6A45C', margin: '0 0 1rem' }}>AI Gurukul Global Boundary</h1>
-        <p style={{ color: '#A39987', maxWidth: '500px', lineHeight: 1.6, marginBottom: '2rem' }}>
+        <h1 style={{ color: '#6E4710', margin: '0 0 1rem' }}>AI Gurukul Global Boundary</h1>
+        <p style={{ color: '#5A4A3A', maxWidth: '500px', lineHeight: 1.6, marginBottom: '2rem' }}>
           {error.message || 'An unhandled exception occurred in the root layout.'}
         </p>
         <button
           onClick={() => reset()}
           style={{
-            background: '#C6A45C',
-            color: '#12100C',
+            background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+            color: '#2B1D0E',
             fontWeight: 700,
-            border: 'none',
+            border: '1px solid rgba(184, 144, 72, 0.45)',
             padding: '0.85rem 2rem',
-            borderRadius: '6px',
+            borderRadius: '8px',
             cursor: 'pointer',
           }}
         >

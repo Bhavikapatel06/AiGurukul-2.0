@@ -663,8 +663,8 @@ Format the response strictly as valid JSON array of objects without markdown bac
     const diffLabelHi = difficulty === 'beginner' ? 'सरल' : 'मध्यम';
 
     const title = isHindi
-      ? `क्विज़: ${topicName} (${diffLabelHi})`
-      : `Dynamic Quiz: ${topicName} (${diffLabel})`;
+      ? `${topicName} (${diffLabelHi})`
+      : `${topicName} (${diffLabel})`;
     const description = isHindi
       ? `"${topicName}" विषय पर आधारित संक्षिप्त वैदिक प्रश्नोत्तरी (${diffLabelHi} स्तर)।`
       : `Interactive custom assessment created from topic "${topic}", testing understanding of ${domain.toUpperCase()} concepts, verses, and practical wisdom.`;

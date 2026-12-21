@@ -103,8 +103,8 @@ export default function AyurvedaPage() {
       className="ayurveda-page-root"
       style={{
         minHeight: '100vh',
-        background: '#12100C',
-        color: '#F3EBDD',
+        background: 'transparent',
+        color: 'var(--text-vellum)',
         paddingBottom: '4rem',
       }}
     >
@@ -116,22 +116,22 @@ export default function AyurvedaPage() {
             }
 
             .ag-ayu-card {
-              border-top: 1px solid #3A3020;
-              border-right: 1px solid #3A3020;
-              border-bottom: 1px solid #3A3020;
+              border-top: 1px solid var(--border-subtle);
+              border-right: 1px solid var(--border-subtle);
+              border-bottom: 1px solid var(--border-subtle);
               border-radius: 14px;
               padding: 1.5rem;
               height: 100%;
               display: flex;
               flex-direction: column;
               justify-content: space-between;
-              box-shadow: 0 10px 28px -4px rgba(0, 0, 0, 0.55);
+              box-shadow: var(--shadow-card);
               cursor: pointer;
               box-sizing: border-box;
             }
 
             .ag-ayu-card-desc {
-              color: var(--text-dust, #A9A092);
+              color: var(--text-dust);
               font-size: 0.92rem;
               line-height: 1.6;
               margin: 0;
@@ -146,12 +146,14 @@ export default function AyurvedaPage() {
               width: 100%;
               max-height: 90vh;
               overflow-y: auto;
-              background: linear-gradient(160deg, rgba(24, 20, 13, 0.99) 0%, rgba(14, 11, 8, 0.99) 100%);
-              border: 1px solid rgba(198, 164, 92, 0.34);
-              border-radius: 14px;
+              background: var(--surface-modal);
+              backdrop-filter: blur(18px) saturate(135%);
+              -webkit-backdrop-filter: blur(18px) saturate(135%);
+              border: 1px solid var(--border-strong);
+              border-radius: 16px;
               padding: 1.75rem 1.65rem 1.45rem;
               position: relative;
-              box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
+              box-shadow: var(--shadow-elevated);
               box-sizing: border-box;
             }
 
@@ -291,12 +293,13 @@ export default function AyurvedaPage() {
 
           <p
             style={{
-              color: '#A9A092',
+              color: 'var(--text-vellum)',
               maxWidth: '680px',
               margin: '0 auto',
               fontSize: '0.92rem',
               lineHeight: 1.6,
-              fontWeight: 400,
+              fontWeight: 500,
+              textShadow: 'var(--text-shadow-hero)',
             }}
           >
             Explore medicinal plants from Ayurveda, their health benefits, traditional uses, and how they help maintain
@@ -310,9 +313,12 @@ export default function AyurvedaPage() {
           style={{
             marginBottom: '1.35rem',
             padding: '0.85rem 1rem',
-            background: 'rgba(18, 15, 10, 0.9)',
-            border: '1px solid rgba(198, 164, 92, 0.16)',
-            borderRadius: '10px',
+            background: 'var(--surface-glass)',
+            backdropFilter: 'blur(14px) saturate(135%)',
+            WebkitBackdropFilter: 'blur(14px) saturate(135%)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '12px',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           {/* Row 1: Full-width Search Input */}
@@ -321,14 +327,14 @@ export default function AyurvedaPage() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                background: 'rgba(18, 16, 12, 0.85)',
-                border: '1px solid rgba(198, 164, 92, 0.22)',
-                borderRadius: '6px',
+                background: 'var(--surface-input)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: '8px',
                 padding: '0.42rem 0.8rem',
                 gap: '0.5rem',
               }}
             >
-              <span style={{ fontSize: '0.9rem', color: 'rgba(198, 164, 92, 0.65)', flexShrink: 0 }}>⌕</span>
+              <span style={{ fontSize: '0.9rem', color: 'var(--gold-sacred)', flexShrink: 0 }}>⌕</span>
               <input
                 type="text"
                 value={searchQuery}
@@ -339,7 +345,7 @@ export default function AyurvedaPage() {
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
-                  color: '#F3EBDD',
+                  color: 'var(--text-vellum)',
                   fontSize: '0.85rem',
                   fontFamily: 'inherit',
                 }}
@@ -350,7 +356,7 @@ export default function AyurvedaPage() {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#A9A092',
+                    color: 'var(--text-dust)',
                     cursor: 'pointer',
                     fontSize: '0.85rem',
                     padding: '0.1rem',
@@ -389,7 +395,7 @@ export default function AyurvedaPage() {
                         borderBottom: isActive
                           ? '2px solid var(--gold-sacred)'
                           : '2px solid transparent',
-                        color: isActive ? 'var(--gold-sacred)' : '#A9A092',
+                        color: isActive ? 'var(--gold-radiance)' : 'var(--text-dust)',
                         padding: '0.22rem 0.45rem',
                         borderRadius: 0,
                         fontSize: '0.78rem',
@@ -427,9 +433,9 @@ export default function AyurvedaPage() {
                     padding: '0.32rem 1.85rem 0.32rem 0.65rem',
                     fontSize: '0.8rem',
                     borderRadius: '6px',
-                    background: 'rgba(20, 17, 11, 0.95)',
-                    border: '1px solid rgba(198, 164, 92, 0.25)',
-                    color: selectedCategory === 'all' ? '#F3EBDD' : 'var(--gold-sacred)',
+                    background: 'var(--surface-input)',
+                    border: '1px solid var(--border-subtle)',
+                    color: selectedCategory === 'all' ? 'var(--text-vellum)' : 'var(--gold-radiance)',
                     cursor: 'pointer',
                     appearance: 'none',
                     WebkitAppearance: 'none',
@@ -439,14 +445,14 @@ export default function AyurvedaPage() {
                     fontFamily: 'inherit',
                   }}
                 >
-                  <option value="all" style={{ background: '#14110b', color: '#F3EBDD' }}>All Target Systems</option>
-                  <option value="vitality" style={{ background: '#14110b', color: '#F3EBDD' }}>Vitality</option>
-                  <option value="brain" style={{ background: '#14110b', color: '#F3EBDD' }}>Mind &amp; Focus</option>
-                  <option value="immunity" style={{ background: '#14110b', color: '#F3EBDD' }}>Immunity</option>
-                  <option value="digestion" style={{ background: '#14110b', color: '#F3EBDD' }}>Digestion</option>
-                  <option value="skin" style={{ background: '#14110b', color: '#F3EBDD' }}>Skin Detox</option>
-                  <option value="joints" style={{ background: '#14110b', color: '#F3EBDD' }}>Joints</option>
-                  <option value="heart" style={{ background: '#14110b', color: '#F3EBDD' }}>Heart</option>
+                  <option value="all" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>All Target Systems</option>
+                  <option value="vitality" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Vitality</option>
+                  <option value="brain" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Mind &amp; Focus</option>
+                  <option value="immunity" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Immunity</option>
+                  <option value="digestion" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Digestion</option>
+                  <option value="skin" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Skin Detox</option>
+                  <option value="joints" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Joints</option>
+                  <option value="heart" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Heart</option>
                 </select>
                 <span
                   style={{
@@ -455,7 +461,7 @@ export default function AyurvedaPage() {
                     top: '50%',
                     transform: 'translateY(-50%)',
                     pointerEvents: 'none',
-                    color: 'rgba(198, 164, 92, 0.6)',
+                    color: 'var(--gold-sacred)',
                     fontSize: '0.65rem',
                   }}
                 >
@@ -466,8 +472,8 @@ export default function AyurvedaPage() {
 
             {/* Count + Reset */}
             <div className="ayurveda-filter-meta">
-              <span style={{ color: '#A9A092', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
-                Showing <strong style={{ color: '#F3EBDD', fontWeight: 500 }}>{filteredPlants.length}</strong> of{' '}
+              <span style={{ color: 'var(--text-dust)', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
+                Showing <strong style={{ color: 'var(--text-vellum)', fontWeight: 600 }}>{filteredPlants.length}</strong> of{' '}
                 {AYURVEDIC_PLANTS.length} medicinal plants
               </span>
               {(searchQuery || selectedDosha !== 'all' || selectedCategory !== 'all') && (
@@ -498,14 +504,15 @@ export default function AyurvedaPage() {
             style={{
               textAlign: 'center',
               padding: '3.5rem 2rem',
-              color: '#A9A092',
-              border: '1px solid rgba(198, 164, 92, 0.12)',
-              borderRadius: '10px',
-              background: 'rgba(18, 15, 10, 0.6)',
+              color: 'var(--text-dust)',
+              border: '1px solid var(--border-subtle)',
+              borderRadius: '12px',
+              background: 'var(--surface-glass)',
+              backdropFilter: 'blur(14px)',
             }}
           >
             <div style={{ fontSize: '2rem', marginBottom: '1rem', opacity: 0.6 }}>⌕</div>
-            <h3 style={{ fontFamily: 'var(--font-serif)', color: '#F3EBDD', marginBottom: '0.5rem', fontWeight: 500 }}>
+            <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--text-vellum)', marginBottom: '0.5rem', fontWeight: 600 }}>
               No Plants Found
             </h3>
             <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem' }}>
@@ -515,9 +522,9 @@ export default function AyurvedaPage() {
               onClick={resetFilters}
               style={{
                 padding: '0.55rem 1.25rem',
-                background: 'rgba(79, 209, 197, 0.12)',
-                border: '1px solid rgba(79, 209, 197, 0.35)',
-                color: '#81e6d9',
+                background: 'rgba(15, 118, 110, 0.12)',
+                border: '1px solid rgba(15, 118, 110, 0.35)',
+                color: '#0F766E',
                 borderRadius: '6px',
                 cursor: 'pointer',
                 fontSize: '0.85rem',
@@ -539,9 +546,9 @@ export default function AyurvedaPage() {
                   onClick={() => openPlantModal(plant)}
                   className="temple-card temple-card-interactive ayurveda-plant-card ag-ayu-card"
                   style={{
-                    borderTop: '1px solid #3A3020',
-                    borderRight: '1px solid #3A3020',
-                    borderBottom: '1px solid #3A3020',
+                    borderTop: '1px solid var(--border-subtle)',
+                    borderRight: '1px solid var(--border-subtle)',
+                    borderBottom: '1px solid var(--border-subtle)',
                     borderLeft: `4px solid ${accentColor}`,
                   }}
                 >
@@ -620,9 +627,9 @@ export default function AyurvedaPage() {
                         gap: '0.45rem',
                         padding: '0.55rem 1.15rem',
                         fontSize: '0.85rem',
-                        borderColor: 'rgba(198, 164, 92, 0.35)',
-                        color: 'var(--gold-sacred)',
-                        background: 'rgba(198, 164, 92, 0.05)',
+                        borderColor: 'var(--border-strong)',
+                        color: 'var(--gold-radiance)',
+                        background: 'rgba(229, 188, 100, 0.16)',
                       }}
                     >
                       <span>Explore Remedy</span>
@@ -640,9 +647,12 @@ export default function AyurvedaPage() {
           style={{
             marginTop: '3.5rem',
             padding: '2.25rem 1.75rem',
-            background: 'rgba(18, 15, 10, 0.9)',
-            border: '1px solid rgba(198, 164, 92, 0.15)',
-            borderRadius: '10px',
+            background: 'var(--surface-glass)',
+            backdropFilter: 'blur(14px) saturate(135%)',
+            WebkitBackdropFilter: 'blur(14px) saturate(135%)',
+            border: '1px solid var(--border-subtle)',
+            borderRadius: '14px',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
@@ -651,7 +661,7 @@ export default function AyurvedaPage() {
                 fontSize: '0.65rem',
                 textTransform: 'uppercase',
                 letterSpacing: '0.14em',
-                color: 'rgba(198, 164, 92, 0.65)',
+                color: 'var(--gold-sacred)',
                 fontWeight: 600,
                 marginBottom: '0.5rem',
               }}
@@ -671,7 +681,7 @@ export default function AyurvedaPage() {
             </h2>
             <p
               style={{
-                color: '#A9A092',
+                color: 'var(--text-dust)',
                 maxWidth: '680px',
                 margin: '0 auto',
                 fontSize: '0.9rem',
@@ -709,10 +719,10 @@ export default function AyurvedaPage() {
               <div
                 key={pillar.label}
                 style={{
-                  background: 'rgba(18, 16, 12, 0.6)',
+                  background: 'var(--surface-inset)',
                   padding: '1.1rem',
-                  borderRadius: '8px',
-                  border: '1px solid rgba(198, 164, 92, 0.12)',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-soft)',
                 }}
               >
                 <div
@@ -720,7 +730,7 @@ export default function AyurvedaPage() {
                     fontSize: '0.65rem',
                     textTransform: 'uppercase',
                     letterSpacing: '0.12em',
-                    color: 'rgba(198, 164, 92, 0.6)',
+                    color: 'var(--gold-sacred)',
                     fontWeight: 600,
                     marginBottom: '0.2rem',
                   }}
@@ -738,7 +748,7 @@ export default function AyurvedaPage() {
                 >
                   {pillar.label}
                 </h4>
-                <p style={{ color: '#A9A092', fontSize: '0.84rem', lineHeight: 1.55, margin: 0, fontWeight: 400 }}>
+                <p style={{ color: 'var(--text-dust)', fontSize: '0.84rem', lineHeight: 1.55, margin: 0, fontWeight: 400 }}>
                   {pillar.body}
                 </p>
               </div>
@@ -756,7 +766,7 @@ export default function AyurvedaPage() {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(5, 4, 3, 0.86)',
+            background: 'var(--surface-overlay)',
             backdropFilter: 'blur(8px)',
             zIndex: 1000,
             display: 'flex',
@@ -778,9 +788,9 @@ export default function AyurvedaPage() {
                 position: 'absolute',
                 top: '1rem',
                 right: '1rem',
-                background: 'rgba(18, 16, 12, 0.7)',
-                border: '1px solid rgba(198, 164, 92, 0.25)',
-                color: '#F3EBDD',
+                background: 'var(--surface-pill)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-vellum)',
                 width: '34px',
                 height: '34px',
                 borderRadius: '50%',
@@ -821,7 +831,7 @@ export default function AyurvedaPage() {
                 {activeModalPlant.icon}
               </div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: '0.78rem', color: '#81e6d9', fontWeight: 500, marginBottom: '0.18rem' }}>
+                <div style={{ fontSize: '0.78rem', color: '#0F766E', fontWeight: 600, marginBottom: '0.18rem' }}>
                   {activeModalPlant.sanskritName} · <em>{activeModalPlant.botanicalName}</em>
                 </div>
                 <h2
@@ -846,10 +856,10 @@ export default function AyurvedaPage() {
                 {activeModalPlant.classicalCitation.verse && activeModalPlant.classicalCitation.source && (
                   <div
                     style={{
-                      background: 'rgba(18, 16, 12, 0.8)',
+                      background: 'var(--surface-inset)',
                       padding: '0.95rem 1.05rem',
                       borderRadius: '10px',
-                      border: '1px solid rgba(198, 164, 92, 0.22)',
+                      border: '1px solid var(--border-subtle)',
                     }}
                   >
                     <div
@@ -876,7 +886,7 @@ export default function AyurvedaPage() {
                     >
                       &ldquo;{activeModalPlant.classicalCitation.verse}&rdquo;
                     </div>
-                    <div style={{ fontSize: '0.83rem', color: '#B6AC9A', lineHeight: 1.5 }}>
+                    <div style={{ fontSize: '0.83rem', color: 'var(--text-dust)', lineHeight: 1.5 }}>
                       {activeModalPlant.classicalCitation.translation}
                     </div>
                   </div>
@@ -885,8 +895,8 @@ export default function AyurvedaPage() {
                 {/* 2. Combined Classical Preparation & Dosage Card */}
                 <div
                   style={{
-                    background: 'rgba(79, 209, 197, 0.05)',
-                    border: '1px solid rgba(79, 209, 197, 0.24)',
+                    background: 'rgba(15, 118, 110, 0.06)',
+                    border: '1px solid rgba(15, 118, 110, 0.25)',
                     borderRadius: '10px',
                     padding: '0.95rem 1.05rem',
                   }}
@@ -896,7 +906,7 @@ export default function AyurvedaPage() {
                       fontSize: '0.66rem',
                       textTransform: 'uppercase',
                       letterSpacing: '0.1em',
-                      color: '#81e6d9',
+                      color: 'var(--accent-teal-text)',
                       fontWeight: 700,
                       marginBottom: '0.35rem',
                     }}
@@ -922,7 +932,7 @@ export default function AyurvedaPage() {
                       flexDirection: 'column',
                       gap: '0.45rem',
                       fontSize: '0.85rem',
-                      color: '#F3EBDD',
+                      color: 'var(--text-vellum)',
                       lineHeight: 1.5,
                     }}
                   >
@@ -933,9 +943,9 @@ export default function AyurvedaPage() {
                   <div
                     style={{
                       fontSize: '0.78rem',
-                      color: '#81e6d9',
+                      color: 'var(--accent-teal-text)',
                       paddingTop: '0.5rem',
-                      borderTop: '1px solid rgba(79, 209, 197, 0.16)',
+                      borderTop: '1px solid rgba(15, 118, 110, 0.18)',
                     }}
                   >
                     {activeModalPlant.preparationRecipe.note}
@@ -946,8 +956,8 @@ export default function AyurvedaPage() {
                 <div
                   className="ag-ayu-modal-stretch"
                   style={{
-                    background: 'rgba(239, 68, 68, 0.08)',
-                    border: '1px solid rgba(239, 68, 68, 0.28)',
+                    background: 'rgba(220, 38, 38, 0.08)',
+                    border: '1px solid rgba(220, 38, 38, 0.25)',
                     padding: '0.95rem 1.05rem',
                     borderRadius: '10px',
                   }}
@@ -957,14 +967,14 @@ export default function AyurvedaPage() {
                       fontSize: '0.68rem',
                       textTransform: 'uppercase',
                       letterSpacing: '0.1em',
-                      color: '#fca5a5',
+                      color: 'var(--accent-red-title)',
                       fontWeight: 700,
                       marginBottom: '0.4rem',
                     }}
                   >
                     Precautions &amp; Contraindications
                   </div>
-                  <p style={{ margin: 0, fontSize: '0.83rem', color: '#fed7d7', lineHeight: 1.55 }}>
+                  <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--accent-red-text)', lineHeight: 1.55 }}>
                     {activeModalPlant.preparationRecipe.precautions}
                   </p>
                 </div>
@@ -977,8 +987,8 @@ export default function AyurvedaPage() {
                   style={{
                     padding: '0.9rem 1rem',
                     borderRadius: '10px',
-                    border: '1px solid rgba(198, 164, 92, 0.22)',
-                    background: 'rgba(18, 16, 12, 0.72)',
+                    border: '1px solid var(--border-subtle)',
+                    background: 'var(--surface-inset)',
                   }}
                 >
                   <div
@@ -993,7 +1003,7 @@ export default function AyurvedaPage() {
                   >
                     Tri-Dosha Action
                   </div>
-                  <p style={{ margin: '0 0 0.6rem', fontSize: '0.82rem', color: '#CFC6B6', lineHeight: 1.45 }}>
+                  <p style={{ margin: '0 0 0.6rem', fontSize: '0.82rem', color: 'var(--text-dust)', lineHeight: 1.45 }}>
                     {activeModalPlant.doshaMatrix.summary}
                   </p>
                   <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
@@ -1007,22 +1017,22 @@ export default function AyurvedaPage() {
                       const badgeStyle =
                         d.status === 'reduces'
                           ? {
-                              background: 'rgba(79, 209, 197, 0.12)',
-                              border: '1px solid rgba(79, 209, 197, 0.35)',
-                              color: '#81e6d9',
+                              background: 'rgba(15, 118, 110, 0.14)',
+                              border: '1px solid rgba(15, 118, 110, 0.34)',
+                              color: 'var(--accent-teal-text)',
                               label: '↓ Pacifies',
                             }
                           : d.status === 'increases'
                           ? {
-                              background: 'rgba(248, 113, 113, 0.12)',
-                              border: '1px solid rgba(248, 113, 113, 0.35)',
-                              color: '#fca5a5',
+                              background: 'rgba(220, 38, 38, 0.12)',
+                              border: '1px solid rgba(220, 38, 38, 0.32)',
+                              color: 'var(--accent-red-title)',
                               label: '↑ Increases',
                             }
                           : {
-                              background: 'rgba(198, 164, 92, 0.08)',
-                              border: '1px solid rgba(198, 164, 92, 0.22)',
-                              color: '#B6AC9A',
+                              background: 'rgba(229, 188, 100, 0.18)',
+                              border: '1px solid var(--border-subtle)',
+                              color: 'var(--gold-radiance)',
                               label: '= Neutral',
                             };
                       return (
@@ -1048,8 +1058,8 @@ export default function AyurvedaPage() {
                 {/* 2. Health Benefits Dropdown (Open by default) */}
                 <div
                   style={{
-                    background: 'rgba(18, 16, 12, 0.7)',
-                    border: '1px solid rgba(198, 164, 92, 0.22)',
+                    background: 'var(--surface-inset)',
+                    border: '1px solid var(--border-subtle)',
                     borderRadius: '10px',
                     overflow: 'hidden',
                   }}
@@ -1101,14 +1111,14 @@ export default function AyurvedaPage() {
                           key={idx}
                           style={{
                             fontSize: '0.84rem',
-                            color: '#F3EBDD',
+                            color: 'var(--text-vellum)',
                             display: 'flex',
                             alignItems: 'flex-start',
                             gap: '0.5rem',
                             lineHeight: 1.48,
                           }}
                         >
-                          <span style={{ color: '#81e6d9', flexShrink: 0, fontSize: '0.78rem', marginTop: '0.12em' }}>✓</span>
+                          <span style={{ color: 'var(--accent-teal-text)', flexShrink: 0, fontSize: '0.78rem', marginTop: '0.12em' }}>✓</span>
                           <span>{b}</span>
                         </li>
                       ))}
@@ -1119,8 +1129,8 @@ export default function AyurvedaPage() {
                 {/* 3. Timing & Application Dropdown (Closed by default) */}
                 <div
                   style={{
-                    background: 'rgba(18, 16, 12, 0.7)',
-                    border: '1px solid rgba(198, 164, 92, 0.22)',
+                    background: 'var(--surface-inset)',
+                    border: '1px solid var(--border-subtle)',
                     borderRadius: '10px',
                     overflow: 'hidden',
                   }}
@@ -1164,20 +1174,20 @@ export default function AyurvedaPage() {
                         flexDirection: 'column',
                         gap: '0.38rem',
                         fontSize: '0.83rem',
-                        color: '#F3EBDD',
+                        color: 'var(--text-vellum)',
                         lineHeight: 1.5,
                       }}
                     >
                       <div>
-                        <strong style={{ color: '#D8BC7A', fontWeight: 600 }}>When:</strong>{' '}
+                        <strong style={{ color: 'var(--gold-radiance)', fontWeight: 600 }}>When:</strong>{' '}
                         {activeModalPlant.whereAndWhen.whenToUse}
                       </div>
                       <div>
-                        <strong style={{ color: '#D8BC7A', fontWeight: 600 }}>Season:</strong>{' '}
+                        <strong style={{ color: 'var(--gold-radiance)', fontWeight: 600 }}>Season:</strong>{' '}
                         {activeModalPlant.whereAndWhen.seasonalRitucharya}
                       </div>
                       <div>
-                        <strong style={{ color: '#D8BC7A', fontWeight: 600 }}>Body Areas:</strong>{' '}
+                        <strong style={{ color: 'var(--gold-radiance)', fontWeight: 600 }}>Body Areas:</strong>{' '}
                         {activeModalPlant.whereAndWhen.whereToUse}
                       </div>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem', marginTop: '0.3rem' }}>
@@ -1188,9 +1198,9 @@ export default function AyurvedaPage() {
                               fontSize: '0.71rem',
                               padding: '0.16rem 0.5rem',
                               borderRadius: '999px',
-                              background: 'rgba(79, 209, 197, 0.08)',
-                              border: '1px solid rgba(79, 209, 197, 0.25)',
-                              color: '#81e6d9',
+                              background: 'rgba(15, 118, 110, 0.12)',
+                              border: '1px solid rgba(15, 118, 110, 0.3)',
+                              color: 'var(--accent-teal-text)',
                             }}
                           >
                             {symptom}
@@ -1205,10 +1215,10 @@ export default function AyurvedaPage() {
                 <div
                   className="ag-ayu-modal-stretch"
                   style={{
-                    background: 'rgba(18, 16, 12, 0.72)',
+                    background: 'var(--surface-inset)',
                     padding: '0.95rem 1.05rem',
                     borderRadius: '10px',
-                    border: '1px solid rgba(79, 209, 197, 0.22)',
+                    border: '1px solid rgba(15, 118, 110, 0.25)',
                     gap: '0.65rem',
                   }}
                 >
@@ -1217,7 +1227,7 @@ export default function AyurvedaPage() {
                       fontSize: '0.68rem',
                       textTransform: 'uppercase',
                       letterSpacing: '0.09em',
-                      color: '#81e6d9',
+                      color: 'var(--accent-teal-text)',
                       fontWeight: 700,
                     }}
                   >
@@ -1233,22 +1243,22 @@ export default function AyurvedaPage() {
                     }}
                   >
                     <div>
-                      <div style={{ color: 'rgba(198, 164, 92, 0.78)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
+                      <div style={{ color: 'var(--gold-sacred)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
                         Rasa (Taste)
                       </div>
-                      <div style={{ color: '#F3EBDD' }}>{activeModalPlant.rasaGuna.rasa}</div>
+                      <div style={{ color: 'var(--text-vellum)' }}>{activeModalPlant.rasaGuna.rasa}</div>
                     </div>
                     <div>
-                      <div style={{ color: 'rgba(198, 164, 92, 0.78)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
+                      <div style={{ color: 'var(--gold-sacred)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
                         Virya (Thermal Potency)
                       </div>
-                      <div style={{ color: '#F3EBDD' }}>{activeModalPlant.rasaGuna.virya}</div>
+                      <div style={{ color: 'var(--text-vellum)' }}>{activeModalPlant.rasaGuna.virya}</div>
                     </div>
                     <div>
-                      <div style={{ color: 'rgba(198, 164, 92, 0.78)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
+                      <div style={{ color: 'var(--gold-sacred)', fontSize: '0.66rem', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem', fontWeight: 600 }}>
                         Vipaka (Post-Digestive)
                       </div>
-                      <div style={{ color: '#F3EBDD' }}>{activeModalPlant.rasaGuna.vipaka}</div>
+                      <div style={{ color: 'var(--text-vellum)' }}>{activeModalPlant.rasaGuna.vipaka}</div>
                     </div>
                   </div>
                 </div>
@@ -1265,11 +1275,11 @@ export default function AyurvedaPage() {
                 gap: '0.75rem',
                 marginTop: '1.2rem',
                 paddingTop: '0.9rem',
-                borderTop: '1px solid rgba(198, 164, 92, 0.16)',
+                borderTop: '1px solid var(--border-soft)',
               }}
             >
-              <div style={{ fontSize: '0.73rem', color: '#9E9382', lineHeight: 1.4 }}>
-                <strong style={{ color: '#B6AC9A', fontWeight: 600 }}>Sources:</strong>{' '}
+              <div style={{ fontSize: '0.73rem', color: 'var(--text-dust)', lineHeight: 1.4 }}>
+                <strong style={{ color: 'var(--text-vellum)', fontWeight: 600 }}>Sources:</strong>{' '}
                 {activeModalPlant.sources.join(' · ')}
               </div>
               <button
@@ -1277,15 +1287,16 @@ export default function AyurvedaPage() {
                 onClick={() => setActiveModalPlant(null)}
                 style={{
                   padding: '0.55rem 1.45rem',
-                  background: 'rgba(198, 164, 92, 0.14)',
-                  border: '1px solid rgba(198, 164, 92, 0.42)',
-                  color: 'var(--gold-radiance)',
+                  background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                  border: '1px solid rgba(184, 144, 72, 0.45)',
+                  color: '#2B1D0E',
                   borderRadius: '8px',
                   cursor: 'pointer',
-                  fontWeight: 600,
+                  fontWeight: 700,
                   fontSize: '0.86rem',
                   fontFamily: 'inherit',
                   flexShrink: 0,
+                  boxShadow: '0 4px 12px rgba(200, 150, 62, 0.25)',
                 }}
               >
                 Done
