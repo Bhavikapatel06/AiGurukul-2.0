@@ -181,9 +181,9 @@ export default function KnowledgeGraphD3Layer({
         .attr('fill', fill);
     };
 
-    appendArrowMarker('arrowhead-default', 8, 6, 7, 'rgba(198, 164, 92, 0.45)');
-    appendArrowMarker('arrowhead-outgoing', 10, 8, 9, '#D8BC7A');
-    appendArrowMarker('arrowhead-incoming', 10, 8, 9, '#4fd1c5');
+    appendArrowMarker('arrowhead-default', 8, 6, 7, 'rgba(168, 121, 40, 0.55)');
+    appendArrowMarker('arrowhead-outgoing', 10, 8, 9, '#A87928');
+    appendArrowMarker('arrowhead-incoming', 10, 8, 9, '#0F766E');
 
     const g = svg.append('g').attr('class', 'graph-viewport');
 
@@ -290,7 +290,7 @@ export default function KnowledgeGraphD3Layer({
         .attr('width', pillWidth)
         .attr('height', 18)
         .attr('rx', 9)
-        .attr('fill', 'rgba(18, 16, 12, 0.92)')
+        .attr('fill', 'var(--surface-modal)')
         .attr('stroke-width', 1);
       const pillText = pill
         .append('text')
@@ -380,8 +380,8 @@ export default function KnowledgeGraphD3Layer({
         .append('circle')
         .attr('class', 'node-active-halo')
         .attr('r', d.radius + 10)
-        .attr('fill', 'rgba(245, 158, 11, 0.14)')
-        .attr('stroke', '#F59E0B')
+        .attr('fill', 'rgba(200, 150, 62, 0.2)')
+        .attr('stroke', '#A87928')
         .attr('stroke-width', 2.5)
         .attr('stroke-dasharray', '4,3')
         .attr('opacity', 0.95)
@@ -420,10 +420,10 @@ export default function KnowledgeGraphD3Layer({
         .style('user-select', 'none')
         .style('pointer-events', 'none')
         .style('paint-order', 'stroke fill')
-        .style('stroke', 'rgba(18, 16, 12, 0.96)')
+        .style('stroke', 'var(--surface-modal)')
         .style('stroke-width', '4px')
         .style('stroke-linejoin', 'round')
-        .style('text-shadow', '0 1px 4px rgba(0,0,0,0.95)')
+        .style('text-shadow', 'none')
         .text(d.name);
 
       let sanskritLabelEl: SVGTextElement | null = null;
@@ -438,10 +438,10 @@ export default function KnowledgeGraphD3Layer({
           .style('user-select', 'none')
           .style('pointer-events', 'none')
           .style('paint-order', 'stroke fill')
-          .style('stroke', 'rgba(18, 16, 12, 0.96)')
+          .style('stroke', 'var(--surface-modal)')
           .style('stroke-width', '3px')
           .style('stroke-linejoin', 'round')
-          .style('text-shadow', '0 1px 3px rgba(0,0,0,0.9)')
+          .style('text-shadow', 'none')
           .text(d.sanskritName);
         sanskritLabelEl = skt.node();
       }
@@ -532,24 +532,24 @@ export default function KnowledgeGraphD3Layer({
         const isConnected = isOutgoing || isIncoming;
         const bothVisible = vSlugs.has(d.sourceSlug) && vSlugs.has(d.targetSlug);
 
-        let strokeColor = 'rgba(198, 164, 92, 0.24)';
-        let strokeWidth = '1.3';
+        let strokeColor = 'rgba(168, 121, 40, 0.35)';
+        let strokeWidth = '1.4';
         let markerId = 'url(#arrowhead-default)';
-        let edgeOpacity = bothVisible ? '0.85' : '0.1';
+        let edgeOpacity = bothVisible ? '0.9' : '0.12';
 
         if (activeSlug) {
           if (isOutgoing) {
-            strokeColor = '#D8BC7A';
-            strokeWidth = '2.4';
+            strokeColor = '#A87928';
+            strokeWidth = '2.5';
             markerId = 'url(#arrowhead-outgoing)';
             edgeOpacity = '1';
           } else if (isIncoming) {
-            strokeColor = '#4fd1c5';
-            strokeWidth = '2.4';
+            strokeColor = '#0F766E';
+            strokeWidth = '2.5';
             markerId = 'url(#arrowhead-incoming)';
             edgeOpacity = '1';
           } else {
-            edgeOpacity = '0.08';
+            edgeOpacity = '0.1';
           }
         }
 
@@ -562,9 +562,9 @@ export default function KnowledgeGraphD3Layer({
           refs.pillEl.style.display = 'inline';
           refs.pillRectEl.setAttribute(
             'stroke',
-            isOutgoing ? 'rgba(216, 188, 122, 0.65)' : 'rgba(79, 209, 197, 0.65)'
+            isOutgoing ? 'rgba(168, 121, 40, 0.65)' : 'rgba(15, 118, 110, 0.65)'
           );
-          refs.pillTextEl.setAttribute('fill', isOutgoing ? '#D8BC7A' : '#4fd1c5');
+          refs.pillTextEl.setAttribute('fill', isOutgoing ? 'var(--gold-radiance)' : 'var(--accent-teal-text)');
         } else {
           refs.pillEl.style.display = 'none';
         }
@@ -580,25 +580,34 @@ export default function KnowledgeGraphD3Layer({
         return rank(a) - rank(b);
       });
 
+      const pastelFillMap: Record<string, string> = {
+        concept: '#EDE9FE',
+        text: '#FCEFC7',
+        tradition: '#FCE8DE',
+        author: '#FEE2E2',
+        practice: '#CCFBF1',
+      };
+
       for (let i = 0; i < nodeItemsList.length; i++) {
         const { data: d, refs } = nodeItemsList[i];
         const cfg = TYPE_CONFIG[d.entityType] || TYPE_CONFIG.concept;
+        const pastelFill = pastelFillMap[d.entityType] || '#FAF6EC';
         const isVisible = vSlugs.has(d.slug);
         const isSelected = activeSlug === d.slug;
         const isOutTarget = outSlugs.has(d.slug);
         const isInSource = inSlugs.has(d.slug);
         const isNeighbor = isOutTarget || isInSource;
-        const neighborRingColor = isOutTarget && !isInSource ? '#D8BC7A' : '#4fd1c5';
+        const neighborRingColor = isOutTarget && !isInSource ? '#A87928' : '#0F766E';
 
         let opacity = '1';
         if (activeSlug) {
           if (isSelected || isNeighbor) {
             opacity = '1';
           } else {
-            opacity = isVisible ? '0.22' : '0.12';
+            opacity = isVisible ? '0.26' : '0.14';
           }
         } else if (!isVisible) {
-          opacity = '0.14';
+          opacity = '0.16';
         }
 
         refs.groupEl.setAttribute('opacity', opacity);
@@ -606,27 +615,27 @@ export default function KnowledgeGraphD3Layer({
         refs.neighborRingEl.setAttribute('stroke', neighborRingColor);
         refs.activeHaloEl.style.display = isSelected ? 'inline' : 'none';
 
-        refs.mainCircleEl.setAttribute('fill', isSelected ? cfg.color : '#16130E');
+        refs.mainCircleEl.setAttribute('fill', isSelected ? '#F5D689' : pastelFill);
         refs.mainCircleEl.setAttribute(
           'stroke',
-          isSelected ? '#D8BC7A' : isNeighbor ? neighborRingColor : cfg.color
+          isSelected ? '#A87928' : isNeighbor ? neighborRingColor : cfg.color
         );
         refs.mainCircleEl.setAttribute('stroke-width', isSelected ? '3.5' : isNeighbor ? '2.5' : '2');
         refs.mainCircleEl.setAttribute(
           'filter',
-          isSelected ? 'url(#selected-node-glow)' : 'drop-shadow(0 2px 8px rgba(0,0,0,0.7))'
+          isSelected ? 'url(#selected-node-glow)' : 'drop-shadow(0 2px 6px rgba(92, 67, 28, 0.16))'
         );
 
         refs.nameLabelEl.setAttribute(
           'fill',
-          isSelected ? '#D8BC7A' : isNeighbor ? '#FFFFFF' : 'var(--text-vellum)'
+          isSelected ? 'var(--gold-radiance)' : isNeighbor ? 'var(--text-vellum)' : 'var(--text-vellum)'
         );
-        refs.nameLabelEl.setAttribute('font-weight', isSelected ? '700' : isNeighbor ? '600' : '500');
+        refs.nameLabelEl.setAttribute('font-weight', isSelected ? '700' : isNeighbor ? '600' : '600');
 
         if (refs.sanskritLabelEl) {
           refs.sanskritLabelEl.setAttribute(
             'fill',
-            isSelected ? '#D8BC7A' : isNeighbor ? 'rgba(216, 188, 122, 0.9)' : 'rgba(198, 164, 92, 0.72)'
+            isSelected ? 'var(--gold-radiance)' : isNeighbor ? 'var(--text-dust)' : 'var(--text-dust)'
           );
         }
       }

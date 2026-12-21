@@ -4,33 +4,33 @@ export const QUIZ_LANGUAGE_STORAGE_KEY = 'aigurukul_quiz_language_v1';
 
 export const DOMAIN_LABELS_I18N: Record<
   QuizLanguage,
-  Record<string, { label: string; icon: string; color: string }>
+  Record<string, { label: string; icon: string; color: string; darkColor: string; pastelBg: string; pastelBorder: string }>
 > = {
   en: {
-    all: { label: 'All Traditions', icon: '', color: '#C6A45C' },
-    custom: { label: 'My Quizzes', icon: '', color: '#ec4899' },
-    gita: { label: 'Bhagavad Gita', icon: '', color: '#7B68EE' },
-    chanakya: { label: 'Chanakya Neeti', icon: '', color: '#C46B3A' },
-    upanishads: { label: 'Upanishads', icon: '', color: '#4fd1c5' },
-    ayurveda: { label: 'Ayurveda', icon: '', color: '#3A9B8C' },
-    mahabharata: { label: 'Mahabharata', icon: '', color: '#e53e3e' },
-    ramayana: { label: 'Ramayana', icon: '', color: '#ed8936' },
-    panchatantra: { label: 'Panchatantra', icon: '', color: '#ecc94b' },
-    yoga: { label: 'Yoga Sutras', icon: '', color: '#9f7aea' },
-    general: { label: 'Universal Vedic', icon: '', color: '#63b3ed' },
+    all: { label: 'All Traditions', icon: '', color: '#7D602B', darkColor: '#8A5E1B', pastelBg: 'rgba(229, 206, 149, 0.28)', pastelBorder: '#E5CE95' },
+    custom: { label: 'My Quizzes', icon: '', color: '#8F4363', darkColor: '#BE185D', pastelBg: 'rgba(245, 183, 210, 0.28)', pastelBorder: '#F5B7D2' },
+    gita: { label: 'Bhagavad Gita', icon: '', color: '#564E8A', darkColor: '#5B4BC4', pastelBg: 'rgba(197, 189, 245, 0.28)', pastelBorder: '#C5BDF5' },
+    chanakya: { label: 'Chanakya Neeti', icon: '', color: '#8A5236', darkColor: '#A95023', pastelBg: 'rgba(235, 194, 170, 0.3)', pastelBorder: '#EBC2AA' },
+    upanishads: { label: 'Upanishads', icon: '', color: '#356D68', darkColor: '#0F766E', pastelBg: 'rgba(167, 228, 221, 0.3)', pastelBorder: '#A7E4DD' },
+    ayurveda: { label: 'Ayurveda', icon: '', color: '#3A6E65', darkColor: '#1F7A6C', pastelBg: 'rgba(169, 218, 209, 0.32)', pastelBorder: '#A9DAD1' },
+    mahabharata: { label: 'Mahabharata', icon: '', color: '#8F4848', darkColor: '#B91C1C', pastelBg: 'rgba(243, 183, 183, 0.3)', pastelBorder: '#F3B7B7' },
+    ramayana: { label: 'Ramayana', icon: '', color: '#8E5634', darkColor: '#C2410C', pastelBg: 'rgba(246, 204, 164, 0.32)', pastelBorder: '#F6CCA4' },
+    panchatantra: { label: 'Panchatantra', icon: '', color: '#7D612B', darkColor: '#9A6B2F', pastelBg: 'rgba(239, 224, 158, 0.32)', pastelBorder: '#EFE09E' },
+    yoga: { label: 'Yoga Sutras', icon: '', color: '#644C8D', darkColor: '#6D28D9', pastelBg: 'rgba(209, 191, 244, 0.3)', pastelBorder: '#D1BFF4' },
+    general: { label: 'Universal Vedic', icon: '', color: '#426389', darkColor: '#1D4ED8', pastelBg: 'rgba(178, 216, 245, 0.3)', pastelBorder: '#B2D8F5' },
   },
   hi: {
-    all: { label: 'सभी परंपराएँ', icon: '', color: '#C6A45C' },
-    custom: { label: 'मेरे क्विज़', icon: '', color: '#ec4899' },
-    gita: { label: 'भगवद् गीता', icon: '', color: '#7B68EE' },
-    chanakya: { label: 'चाणक्य नीति', icon: '', color: '#C46B3A' },
-    upanishads: { label: 'उपनिषद', icon: '', color: '#4fd1c5' },
-    ayurveda: { label: 'आयुर्वेद', icon: '', color: '#3A9B8C' },
-    mahabharata: { label: 'महाभारत', icon: '', color: '#e53e3e' },
-    ramayana: { label: 'रामायण', icon: '', color: '#ed8936' },
-    panchatantra: { label: 'पंचतंत्र', icon: '', color: '#ecc94b' },
-    yoga: { label: 'योग सूत्र', icon: '', color: '#9f7aea' },
-    general: { label: 'सामान्य वैदिक', icon: '', color: '#63b3ed' },
+    all: { label: 'सभी परंपराएँ', icon: '', color: '#7D602B', darkColor: '#8A5E1B', pastelBg: 'rgba(229, 206, 149, 0.28)', pastelBorder: '#E5CE95' },
+    custom: { label: 'मेरे क्विज़', icon: '', color: '#8F4363', darkColor: '#BE185D', pastelBg: 'rgba(245, 183, 210, 0.28)', pastelBorder: '#F5B7D2' },
+    gita: { label: 'भगवद् गीता', icon: '', color: '#564E8A', darkColor: '#5B4BC4', pastelBg: 'rgba(197, 189, 245, 0.28)', pastelBorder: '#C5BDF5' },
+    chanakya: { label: 'चाणक्य नीति', icon: '', color: '#8A5236', darkColor: '#A95023', pastelBg: 'rgba(235, 194, 170, 0.3)', pastelBorder: '#EBC2AA' },
+    upanishads: { label: 'उपनिषद', icon: '', color: '#356D68', darkColor: '#0F766E', pastelBg: 'rgba(167, 228, 221, 0.3)', pastelBorder: '#A7E4DD' },
+    ayurveda: { label: 'आयुर्वेद', icon: '', color: '#3A6E65', darkColor: '#1F7A6C', pastelBg: 'rgba(169, 218, 209, 0.32)', pastelBorder: '#A9DAD1' },
+    mahabharata: { label: 'महाभारत', icon: '', color: '#8F4848', darkColor: '#B91C1C', pastelBg: 'rgba(243, 183, 183, 0.3)', pastelBorder: '#F3B7B7' },
+    ramayana: { label: 'रामायण', icon: '', color: '#8E5634', darkColor: '#C2410C', pastelBg: 'rgba(246, 204, 164, 0.32)', pastelBorder: '#F6CCA4' },
+    panchatantra: { label: 'पंचतंत्र', icon: '', color: '#7D612B', darkColor: '#9A6B2F', pastelBg: 'rgba(239, 224, 158, 0.32)', pastelBorder: '#EFE09E' },
+    yoga: { label: 'योग सूत्र', icon: '', color: '#644C8D', darkColor: '#6D28D9', pastelBg: 'rgba(209, 191, 244, 0.3)', pastelBorder: '#D1BFF4' },
+    general: { label: 'सामान्य वैदिक', icon: '', color: '#426389', darkColor: '#1D4ED8', pastelBg: 'rgba(178, 216, 245, 0.3)', pastelBorder: '#B2D8F5' },
   },
 };
 
@@ -51,7 +51,7 @@ export const DIFFICULTY_LABELS_I18N: Record<QuizLanguage, Record<string, string>
 
 export const QUIZ_UI_STRINGS = {
   en: {
-    back: '← Back',
+    back: '←',
     badgeTitle: 'वैदिक परीक्षा • Vedic Discernment Engine',
     pageTitle: 'Vedic Quizzes & Dynamic Assessments',
     pageDesc:
@@ -75,6 +75,7 @@ export const QUIZ_UI_STRINGS = {
     startBtn: 'Start →',
     retakeBtn: 'Retake →',
     completedTag: 'Completed',
+    quizNumberLabel: (num: number) => `Quiz ${num}`,
     questionsSuffix: 'Questions',
     questionOf: (curr: number, total: number) => `Question ${curr} of ${total}`,
     percentComplete: (pct: number) => `${pct}% Complete`,
@@ -118,7 +119,7 @@ export const QUIZ_UI_STRINGS = {
     retryNewBtn: 'Retry with New Questions',
     synthesizing: 'Creating...',
     retakeSameBtn: 'Retake Same Quiz',
-    backCatalogBtn: '← Back to Quiz Catalog',
+    backCatalogBtn: '←',
     // Generate Modal
     modalTitle: 'Create Your Own Quiz',
     modalSubtitle: '',
@@ -139,7 +140,7 @@ export const QUIZ_UI_STRINGS = {
     synthesizingCount: (count: number) => `Creating ${count} questions...`,
   },
   hi: {
-    back: '← वापस',
+    back: '←',
     badgeTitle: 'वैदिक परीक्षा • भारतीय ज्ञान मूल्यांकन',
     pageTitle: 'वैदिक प्रश्नोत्तरी एवं गतिशील परीक्षा',
     pageDesc:
@@ -163,6 +164,7 @@ export const QUIZ_UI_STRINGS = {
     startBtn: 'शुरू करें →',
     retakeBtn: 'पुनः दें →',
     completedTag: 'पूर्ण',
+    quizNumberLabel: (num: number) => `क्विज़ ${num}`,
     questionsSuffix: 'प्रश्न',
     questionOf: (curr: number, total: number) => `प्रश्न ${curr} / ${total}`,
     percentComplete: (pct: number) => `${pct}% पूर्ण`,
@@ -206,7 +208,7 @@ export const QUIZ_UI_STRINGS = {
     retryNewBtn: 'नए प्रश्नों के साथ पुनः प्रयास करें',
     synthesizing: 'निर्माण हो रहा है...',
     retakeSameBtn: 'यही क्विज़ दोबारा दें',
-    backCatalogBtn: '← क्विज़ सूची पर वापस जाएँ',
+    backCatalogBtn: '←',
     // Generate Modal
     modalTitle: 'अपना क्विज़ बनाएँ',
     modalSubtitle: '',

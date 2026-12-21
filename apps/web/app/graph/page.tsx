@@ -41,25 +41,25 @@ const GraphStatsBar = React.memo(function GraphStatsBar({ statistics }: GraphSta
         <div className="graph-stat-lbl">Philosophical Nodes</div>
       </div>
       <div className="temple-card graph-stat-card">
-        <div className="graph-stat-val" style={{ color: '#4fd1c5' }}>
+        <div className="graph-stat-val" style={{ color: '#0F766E' }}>
           {statistics ? statistics.totalEdges : '—'}
         </div>
         <div className="graph-stat-lbl">Semantic Edges</div>
       </div>
       <div className="temple-card graph-stat-card">
-        <div className="graph-stat-val" style={{ color: '#C46B3A' }}>
+        <div className="graph-stat-val" style={{ color: '#A95023' }}>
           {statistics ? statistics.entityTypeCounts.tradition || 0 : '—'}
         </div>
         <div className="graph-stat-lbl">Darshanas (Schools)</div>
       </div>
       <div className="temple-card graph-stat-card">
-        <div className="graph-stat-val" style={{ color: '#7B68EE' }}>
+        <div className="graph-stat-val" style={{ color: '#5B4BC4' }}>
           {statistics ? statistics.entityTypeCounts.concept || 0 : '—'}
         </div>
         <div className="graph-stat-lbl">Doctrines (Tattvas)</div>
       </div>
       <div className="temple-card graph-stat-card">
-        <div className="graph-stat-val" style={{ color: '#C6A45C' }}>
+        <div className="graph-stat-val" style={{ color: 'var(--gold-sacred)' }}>
           {statistics ? statistics.entityTypeCounts.text || 0 : '—'}
         </div>
         <div className="graph-stat-lbl">Canonical Texts</div>
@@ -100,7 +100,8 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
       >
         <div>
           <span
-            className="badge"
+            className="badge graph-drawer-badge"
+            data-category={activeNode.entityType}
             style={{
               borderColor: cfg?.color || 'var(--gold-sacred)',
               color: cfg?.color || 'var(--gold-radiance)',
@@ -227,12 +228,13 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
               <span
                 key={src}
                 style={{
-                  background: 'rgba(18, 16, 12, 0.6)',
-                  border: '1px solid rgba(198, 164, 92, 0.3)',
+                  background: 'rgba(229, 188, 100, 0.2)',
+                  border: '1px solid var(--border-subtle)',
                   color: 'var(--gold-radiance)',
                   padding: '0.25rem 0.55rem',
-                  borderRadius: '4px',
+                  borderRadius: '6px',
                   fontSize: '0.78rem',
+                  fontWeight: 500,
                 }}
               >
                 📖 {src}
@@ -276,11 +278,11 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
                     justifyContent: 'space-between',
                     gap: '0.5rem',
                     padding: '0.45rem 0.65rem',
-                    background: 'rgba(18, 16, 12, 0.45)',
-                    borderRadius: '4px',
+                    background: 'var(--surface-glass-soft)',
+                    borderRadius: '6px',
                     marginBottom: '0.35rem',
                     cursor: 'pointer',
-                    border: '1px solid rgba(198, 164, 92, 0.14)',
+                    border: '1px solid var(--border-soft)',
                     textAlign: 'left',
                   }}
                 >
@@ -324,11 +326,11 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
                     justifyContent: 'space-between',
                     gap: '0.5rem',
                     padding: '0.45rem 0.65rem',
-                    background: 'rgba(18, 16, 12, 0.45)',
-                    borderRadius: '4px',
+                    background: 'var(--surface-glass-soft)',
+                    borderRadius: '6px',
                     marginBottom: '0.35rem',
                     cursor: 'pointer',
-                    border: '1px solid rgba(79, 209, 197, 0.16)',
+                    border: '1px solid rgba(15, 118, 110, 0.24)',
                     textAlign: 'left',
                   }}
                 >
@@ -338,7 +340,7 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
                   <span
                     style={{
                       fontSize: '0.7rem',
-                      color: '#4fd1c5',
+                      color: 'var(--accent-teal-text)',
                       textTransform: 'uppercase',
                       fontWeight: 600,
                       whiteSpace: 'nowrap',
@@ -543,14 +545,14 @@ export default function KnowledgeGraphPage() {
             padding: '0.85rem 1.25rem',
             borderRadius: '6px',
             background: errorMsg.includes('offline mode') || errorMsg.includes('cached')
-              ? 'rgba(198, 164, 92, 0.1)'
-              : 'rgba(239, 68, 68, 0.15)',
+              ? 'rgba(229, 188, 100, 0.2)'
+              : 'rgba(220, 38, 38, 0.1)',
             border: `1px solid ${
               errorMsg.includes('offline mode') || errorMsg.includes('cached')
-                ? 'rgba(198, 164, 92, 0.35)'
-                : 'rgba(239, 68, 68, 0.3)'
+                ? 'rgba(184, 144, 72, 0.4)'
+                : 'rgba(220, 38, 38, 0.3)'
             }`,
-            color: errorMsg.includes('offline mode') || errorMsg.includes('cached') ? 'var(--gold-radiance)' : '#fca5a5',
+            color: errorMsg.includes('offline mode') || errorMsg.includes('cached') ? '#6E4710' : '#991B1B',
             marginBottom: '1.5rem',
             fontSize: '0.88rem',
             display: 'flex',
@@ -565,9 +567,10 @@ export default function KnowledgeGraphPage() {
               type="button"
               onClick={() => void loadGraphData(true)}
               style={{
-                background: 'rgba(198, 164, 92, 0.15)',
-                border: '1px solid rgba(198, 164, 92, 0.35)',
-                color: 'var(--gold-radiance)',
+                background: 'rgba(229, 188, 100, 0.28)',
+                border: '1px solid rgba(184, 144, 72, 0.42)',
+                color: '#2B1D0E',
+                fontWeight: 600,
                 borderRadius: '4px',
                 padding: '0.25rem 0.65rem',
                 fontSize: '0.78rem',
@@ -605,29 +608,50 @@ export default function KnowledgeGraphPage() {
             onClick={() => setSelectedType('all')}
             className={`graph-filter-pill ${selectedType === 'all' ? 'active' : ''}`}
             style={{
-              borderColor: selectedType === 'all' ? 'rgba(216, 188, 122, 0.4)' : 'rgba(198, 164, 92, 0.16)',
-              background: selectedType === 'all' ? 'rgba(216, 188, 122, 0.12)' : 'rgba(18, 16, 12, 0.45)',
-              color: selectedType === 'all' ? '#D8BC7A' : 'var(--text-vellum)',
-            }}
+              borderColor: selectedType === 'all' ? 'rgba(184, 144, 72, 0.65)' : 'var(--border-subtle)',
+              background: selectedType === 'all'
+                ? 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)'
+                : 'var(--surface-glass)',
+              color: selectedType === 'all' ? '#2B1D0E' : 'var(--text-vellum)',
+              '--pill-hover-bg': 'rgba(254, 240, 199, 0.92)',
+              '--pill-hover-border': 'rgba(184, 144, 72, 0.55)',
+              '--pill-hover-color': '#2B1D0E',
+            } as React.CSSProperties}
           >
             <span>All Entities ({nodes.length || 35})</span>
           </button>
           {ENTITY_TYPES.map((t) => {
             const isSelected = selectedType === t;
             const cfg = TYPE_CONFIG[t];
+            const hoverPastels: Record<string, { bg: string; border: string; text: string }> = {
+              concept: { bg: 'rgba(221, 214, 254, 0.88)', border: 'rgba(91, 75, 196, 0.5)', text: '#3730A3' },
+              text: { bg: 'rgba(253, 230, 138, 0.8)', border: 'rgba(168, 121, 40, 0.55)', text: '#6E4710' },
+              tradition: { bg: 'rgba(254, 215, 170, 0.86)', border: 'rgba(196, 107, 58, 0.5)', text: '#8C3E18' },
+              author: { bg: 'rgba(254, 205, 211, 0.86)', border: 'rgba(184, 74, 74, 0.5)', text: '#991B1B' },
+              practice: { bg: 'rgba(167, 243, 208, 0.82)', border: 'rgba(31, 122, 108, 0.5)', text: '#115E59' },
+            };
+            const hoverStyle = hoverPastels[t] || {
+              bg: 'rgba(254, 240, 199, 0.88)',
+              border: 'rgba(184, 144, 72, 0.55)',
+              text: '#2B2118',
+            };
             return (
               <button
                 key={t}
                 type="button"
+                data-category={t}
                 onClick={() => setSelectedType(t)}
                 className={`graph-filter-pill ${isSelected ? 'active' : ''}`}
                 style={{
-                  borderColor: isSelected ? cfg.softBorder : 'rgba(198, 164, 92, 0.16)',
-                  background: isSelected ? cfg.bg : 'rgba(18, 16, 12, 0.45)',
+                  borderColor: isSelected ? cfg.softBorder : 'var(--border-subtle)',
+                  background: isSelected ? cfg.bg : 'var(--surface-glass)',
                   color: isSelected ? cfg.softText : 'var(--text-vellum)',
-                }}
+                  '--pill-hover-bg': hoverStyle.bg,
+                  '--pill-hover-border': hoverStyle.border,
+                  '--pill-hover-color': hoverStyle.text,
+                } as React.CSSProperties}
               >
-                <span>{cfg.icon}</span> <span>{cfg.label}</span>
+                <span>{cfg.label}</span>
               </button>
             );
           })}
@@ -647,7 +671,7 @@ export default function KnowledgeGraphPage() {
               const cfg = TYPE_CONFIG[t];
               return (
                 <option key={t} value={t} className="graph-dropdown-option">
-                  {cfg.icon} {cfg.label}
+                  {cfg.label}
                 </option>
               );
             })}
@@ -725,7 +749,7 @@ export default function KnowledgeGraphPage() {
                   justifyContent: 'center',
                   pointerEvents: 'none',
                   zIndex: 4,
-                  background: 'radial-gradient(circle at center, rgba(26,22,16,0.75) 0%, rgba(18, 16, 12,0.45) 100%)',
+                  background: 'radial-gradient(circle at center, var(--surface-glass-strong) 0%, var(--surface-glass-soft) 100%)',
                 }}
               >
                 <span style={{ fontSize: '2.2rem', marginBottom: '0.5rem' }}>🕸️</span>
@@ -793,10 +817,10 @@ export default function KnowledgeGraphPage() {
               ))}
               {activeNode && (
                 <>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#D8BC7A', fontWeight: 600 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--gold-sacred)', fontWeight: 600 }}>
                     <span>→ Outgoing</span>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: '#4fd1c5', fontWeight: 600 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--accent-teal-text)', fontWeight: 600 }}>
                     <span>← Incoming</span>
                   </div>
                 </>

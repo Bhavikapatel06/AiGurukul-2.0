@@ -17,15 +17,15 @@ export function GlobalFooter() {
           margin-top: auto;
           width: 100%;
           padding: 0 !important;
-          background:
-            radial-gradient(circle at 12% 38%, rgba(198, 164, 92, 0.045) 0%, transparent 28%),
-            radial-gradient(circle at 88% 48%, rgba(198, 164, 92, 0.055) 0%, transparent 32%),
-            #12100C;
-          border-top: 1px solid #3A3020;
+          background: rgba(243, 236, 221, 0.88);
+          backdrop-filter: blur(16px) saturate(135%);
+          -webkit-backdrop-filter: blur(16px) saturate(135%);
+          border-top: 1px solid rgba(184, 144, 72, 0.32);
+          box-shadow: inset 0 1px 0 rgba(252, 246, 234, 0.65);
           font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
           box-sizing: border-box;
           overflow: hidden;
-          color: #F3EBDD;
+          color: #2B2118;
         }
 
         .ag-footer-card {
@@ -34,7 +34,7 @@ export function GlobalFooter() {
           background: transparent;
           border: none;
           border-radius: 0;
-          color: #F3EBDD;
+          color: #2B2118;
         }
 
         .ag-footer-top {
@@ -63,10 +63,10 @@ export function GlobalFooter() {
           align-self: center;
           background: linear-gradient(
             180deg,
-            rgba(58, 48, 32, 0) 0%,
-            #3A3020 20%,
-            #3A3020 80%,
-            rgba(58, 48, 32, 0) 100%
+            rgba(184, 144, 72, 0) 0%,
+            rgba(184, 144, 72, 0.35) 20%,
+            rgba(184, 144, 72, 0.35) 80%,
+            rgba(184, 144, 72, 0) 100%
           );
         }
 
@@ -83,7 +83,7 @@ export function GlobalFooter() {
           font-size: 1.72rem;
           font-weight: 600;
           letter-spacing: 0.015em;
-          color: #C6A45C;
+          color: #6E4710;
           line-height: 1.15;
           margin-top: 0.25rem;
         }
@@ -92,13 +92,13 @@ export function GlobalFooter() {
           font-family: var(--font-serif, Georgia, serif);
           font-style: italic;
           font-size: 0.84rem;
-          color: #C6A45C;
+          color: #8A5E1B;
           margin-top: 0.22rem;
         }
 
         .ag-footer-brand-desc {
           font-size: 0.81rem;
-          color: #A9A092;
+          color: #5A4A3A;
           line-height: 1.42;
           margin-top: 0.78rem;
           max-width: 230px;
@@ -108,7 +108,7 @@ export function GlobalFooter() {
           font-family: var(--font-serif, Georgia, serif);
           font-size: 0.96rem;
           font-weight: 600;
-          color: #C6A45C;
+          color: #6E4710;
           margin: 0 0 0.82rem 0;
           letter-spacing: 0.015em;
         }
@@ -126,8 +126,8 @@ export function GlobalFooter() {
           background: none;
           border: none;
           padding: 0;
-          color: #DED7CA;
-          opacity: 0.9;
+          color: #2B2118;
+          opacity: 0.88;
           font-size: 0.85rem;
           font-family: inherit;
           text-decoration: none;
@@ -138,7 +138,7 @@ export function GlobalFooter() {
         }
 
         .ag-footer-link:hover {
-          color: #D8BC7A;
+          color: #8A5E1B;
           opacity: 1;
         }
 
@@ -159,9 +159,9 @@ export function GlobalFooter() {
           width: 38px;
           height: 38px;
           border-radius: 50%;
-          border: 1px solid rgba(198, 164, 92, 0.36);
-          background: rgba(18, 14, 8, 0.7);
-          color: #D8BC7A;
+          border: 1px solid rgba(184, 144, 72, 0.38);
+          background: rgba(245, 238, 223, 0.84);
+          color: #6E4710;
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -171,9 +171,9 @@ export function GlobalFooter() {
         }
 
         .ag-footer-social-btn:hover {
-          border-color: #C6A45C;
-          background: rgba(198, 164, 92, 0.14);
-          color: #F3EBDD;
+          border-color: rgba(184, 144, 72, 0.7);
+          background: rgba(229, 188, 100, 0.22);
+          color: #2B2118;
           transform: translateY(-1px);
         }
 
@@ -186,9 +186,9 @@ export function GlobalFooter() {
           gap: 0.38rem;
           padding: 0 0.85rem;
           border-radius: 999px;
-          border: 1px solid rgba(198, 164, 92, 0.36);
-          background: rgba(18, 14, 8, 0.55);
-          color: #DFD8CB;
+          border: 1px solid rgba(184, 144, 72, 0.38);
+          background: rgba(245, 238, 223, 0.84);
+          color: #2B2118;
           font-size: 0.79rem;
           white-space: nowrap;
         }
@@ -214,8 +214,9 @@ export function GlobalFooter() {
           object-fit: contain;
           object-position: right bottom;
           display: block;
-          mix-blend-mode: lighten;
-          opacity: 0.92;
+          filter: invert(0.92) sepia(0.38) saturate(1.15);
+          mix-blend-mode: multiply;
+          opacity: 0.22;
           -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 32%);
           mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 14%, #000 32%);
           user-select: none;
@@ -224,7 +225,7 @@ export function GlobalFooter() {
         .ag-footer-bottom {
           position: relative;
           z-index: 2;
-          border-top: 1px solid #3A3020;
+          border-top: 1px solid rgba(184, 144, 72, 0.24);
           padding: 0.82rem 24px 0.88rem;
           display: flex;
           align-items: center;
@@ -232,14 +233,14 @@ export function GlobalFooter() {
           flex-wrap: wrap;
           gap: 0.55rem 1.05rem;
           font-size: 0.78rem;
-          color: #A9A092;
+          color: #5A4A3A;
           text-align: center;
-          background: #12100C;
+          background: rgba(238, 229, 210, 0.76);
         }
 
         .ag-footer-bottom-sep {
-          color: #A98743;
-          opacity: 0.6;
+          color: #8A5E1B;
+          opacity: 0.5;
           user-select: none;
         }
 
@@ -247,7 +248,7 @@ export function GlobalFooter() {
           background: none;
           border: none;
           padding: 0;
-          color: #A9A092;
+          color: #5A4A3A;
           font-size: 0.78rem;
           font-family: inherit;
           cursor: pointer;
@@ -255,7 +256,7 @@ export function GlobalFooter() {
         }
 
         .ag-footer-legal-btn:hover {
-          color: #D8BC7A;
+          color: #8A5E1B;
         }
 
         @media (max-width: 1259px) {
@@ -305,7 +306,7 @@ export function GlobalFooter() {
           .ag-footer-brand {
             grid-column: 1 / -1;
             padding-bottom: 0.9rem;
-            border-bottom: 1px solid rgba(58, 48, 32, 0.45);
+            border-bottom: 1px solid rgba(184, 144, 72, 0.28);
           }
 
           .ag-footer-follow {
@@ -705,8 +706,8 @@ export function GlobalFooter() {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.75)',
-            backdropFilter: 'blur(5px)',
+            background: 'rgba(43, 33, 24, 0.35)',
+            backdropFilter: 'blur(6px)',
             zIndex: 9999,
             display: 'flex',
             alignItems: 'center',
@@ -717,27 +718,29 @@ export function GlobalFooter() {
           <div
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#12100C',
-              border: '1px solid #3A3020',
+              background: 'var(--surface-modal)',
+              backdropFilter: 'blur(18px) saturate(135%)',
+              WebkitBackdropFilter: 'blur(18px) saturate(135%)',
+              border: '1px solid var(--border-strong)',
               borderRadius: '16px',
               maxWidth: '560px',
               width: '100%',
               padding: '2rem',
-              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.8)',
-              color: '#F3EBDD',
+              boxShadow: 'var(--shadow-elevated)',
+              color: 'var(--text-vellum)',
               maxHeight: '85vh',
               overflowY: 'auto',
             }}
           >
             {activeModal === 'about' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: 'var(--gold-radiance)', margin: '0 0 1rem 0' }}>
                   About AiGurukul
                 </h3>
-                <p style={{ fontSize: '0.9rem', color: '#A9A092', lineHeight: 1.6 }}>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-dust)', lineHeight: 1.6 }}>
                   AiGurukul is an educational and cultural learning platform created to bring India&apos;s timeless knowledge and classical scriptures into everyday modern learning.
                 </p>
-                <p style={{ fontSize: '0.9rem', color: '#A9A092', lineHeight: 1.6 }}>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-dust)', lineHeight: 1.6 }}>
                   We combine authentic traditions—such as the Ramayan, Mahabharat, Ayurveda, sacred temples, and Indian culture—with interactive games, quizzes, a knowledge graph, and an AI assistant.
                 </p>
               </div>
@@ -745,10 +748,10 @@ export function GlobalFooter() {
 
             {activeModal === 'howItWorks' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: 'var(--gold-radiance)', margin: '0 0 1rem 0' }}>
                   How It Works
                 </h3>
-                <ul style={{ paddingLeft: '1.2rem', fontSize: '0.88rem', color: '#A9A092', lineHeight: 1.7 }}>
+                <ul style={{ paddingLeft: '1.2rem', fontSize: '0.88rem', color: 'var(--text-dust)', lineHeight: 1.7 }}>
                   <li><strong>Games:</strong> Solve progressive sliding puzzles across Ramayan, Mahabharat, Ayurveda, Temples, and Indian Culture.</li>
                   <li><strong>Quiz Generator:</strong> Test and strengthen your knowledge with topic-based interactive quizzes.</li>
                   <li><strong>Knowledge Graph:</strong> Explore visual connections across ancient texts, concepts, sages, and traditions.</li>
@@ -759,17 +762,17 @@ export function GlobalFooter() {
 
             {activeModal === 'faq' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: 'var(--gold-radiance)', margin: '0 0 1rem 0' }}>
                   Frequently Asked Questions
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', fontSize: '0.88rem' }}>
                   <div>
-                    <strong style={{ color: '#C6A45C' }}>Q: Is AiGurukul free to use?</strong>
-                    <p style={{ margin: '0.25rem 0 0', color: '#A9A092' }}>Yes! All learning tools, games, quizzes, and knowledge explorers are free for learners.</p>
+                    <strong style={{ color: 'var(--gold-radiance)' }}>Q: Is AiGurukul free to use?</strong>
+                    <p style={{ margin: '0.25rem 0 0', color: 'var(--text-dust)' }}>Yes! All learning tools, games, quizzes, and knowledge explorers are free for learners.</p>
                   </div>
                   <div>
-                    <strong style={{ color: '#C6A45C' }}>Q: How are puzzle levels structured?</strong>
-                    <p style={{ margin: '0.25rem 0 0', color: '#A9A092' }}>Each realm has 20 progressive levels that scale from 3×3 to 4×4 and 5×5 grids with position-locked hints.</p>
+                    <strong style={{ color: 'var(--gold-radiance)' }}>Q: How are puzzle levels structured?</strong>
+                    <p style={{ margin: '0.25rem 0 0', color: 'var(--text-dust)' }}>Each realm has 20 progressive levels that scale from 3×3 to 4×4 and 5×5 grids with position-locked hints.</p>
                   </div>
                 </div>
               </div>
@@ -777,20 +780,20 @@ export function GlobalFooter() {
 
             {activeModal === 'contact' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: 'var(--gold-radiance)', margin: '0 0 1rem 0' }}>
                   Contact Us &amp; Support
                 </h3>
-                <p style={{ fontSize: '0.9rem', color: '#A9A092', lineHeight: 1.6 }}>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-dust)', lineHeight: 1.6 }}>
                   We welcome suggestions, feedback, and support inquiries from students, educators, and learners.
                 </p>
                 <div style={{ marginTop: '1rem', display: 'flex', flexDirection: 'column', gap: '0.65rem', fontSize: '0.88rem' }}>
-                  <div style={{ padding: '0.75rem', background: 'rgba(198, 164, 92, 0.08)', borderRadius: '8px' }}>
-                    <strong style={{ color: '#C6A45C' }}>Email:</strong>{' '}
-                    <span style={{ color: '#F3EBDD' }}>contact@aigurukul.org</span>
+                  <div style={{ padding: '0.75rem', background: 'rgba(229, 188, 100, 0.14)', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
+                    <strong style={{ color: 'var(--gold-radiance)' }}>Email:</strong>{' '}
+                    <span style={{ color: 'var(--text-vellum)' }}>contact@aigurukul.org</span>
                   </div>
-                  <div style={{ padding: '0.75rem', background: 'rgba(198, 164, 92, 0.08)', borderRadius: '8px' }}>
-                    <strong style={{ color: '#C6A45C' }}>Location:</strong>{' '}
-                    <span style={{ color: '#F3EBDD' }}>India</span>
+                  <div style={{ padding: '0.75rem', background: 'rgba(229, 188, 100, 0.14)', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
+                    <strong style={{ color: 'var(--gold-radiance)' }}>Location:</strong>{' '}
+                    <span style={{ color: 'var(--text-vellum)' }}>India</span>
                   </div>
                 </div>
               </div>
@@ -798,10 +801,10 @@ export function GlobalFooter() {
 
             {activeModal === 'privacy' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: 'var(--gold-radiance)', margin: '0 0 1rem 0' }}>
                   Privacy Policy
                 </h3>
-                <p style={{ fontSize: '0.88rem', color: '#A9A092', lineHeight: 1.6 }}>
+                <p style={{ fontSize: '0.88rem', color: 'var(--text-dust)', lineHeight: 1.6 }}>
                   AiGurukul Technologies respects your privacy. We do not sell or share personal learner information with third parties.
                 </p>
               </div>
@@ -809,10 +812,10 @@ export function GlobalFooter() {
 
             {activeModal === 'terms' && (
               <div>
-                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: '#C6A45C', margin: '0 0 1rem 0' }}>
+                <h3 style={{ fontFamily: 'var(--font-serif, serif)', color: 'var(--gold-radiance)', margin: '0 0 1rem 0' }}>
                   Terms of Service
                 </h3>
-                <p style={{ fontSize: '0.88rem', color: '#A9A092', lineHeight: 1.6 }}>
+                <p style={{ fontSize: '0.88rem', color: 'var(--text-dust)', lineHeight: 1.6 }}>
                   All educational content, games, and Ayurvedic guidance on AiGurukul are provided for cultural and educational enrichment only and do not substitute for professional medical advice.
                 </p>
               </div>
@@ -825,9 +828,9 @@ export function GlobalFooter() {
               style={{
                 marginTop: '1.5rem',
                 width: '100%',
-                background: '#C6A45C',
-                color: '#12100C',
-                border: 'none',
+                background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                color: '#2B1D0E',
+                border: '1px solid rgba(184, 144, 72, 0.5)',
                 borderRadius: '8px',
                 padding: '0.65rem',
                 fontSize: '0.9rem',

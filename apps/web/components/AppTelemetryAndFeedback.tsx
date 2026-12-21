@@ -162,6 +162,7 @@ export function AppTelemetryAndFeedback() {
         type="button"
         onClick={() => setModalOpen(true)}
         aria-label="Send Feedback or Report an Issue"
+        className="ag-feedback-fab"
         style={{
           position: 'fixed',
           right: '1.15rem',
@@ -172,13 +173,13 @@ export function AppTelemetryAndFeedback() {
           gap: '0.45rem',
           padding: '0.55rem 0.95rem',
           borderRadius: '999px',
-          background: 'rgba(18, 15, 11, 0.92)',
-          border: '1px solid rgba(198, 164, 92, 0.45)',
-          color: 'var(--gold-radiance, #D8BC7A)',
+          background: 'var(--surface-glass-strong)',
+          border: '1px solid var(--border-subtle)',
+          color: 'var(--text-vellum)',
           fontSize: '0.8rem',
           fontWeight: 600,
           cursor: 'pointer',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+          boxShadow: 'var(--shadow-card)',
           backdropFilter: 'blur(12px)',
         }}
       >
@@ -195,7 +196,7 @@ export function AppTelemetryAndFeedback() {
             position: 'fixed',
             inset: 0,
             zIndex: 1200,
-            background: 'rgba(6, 5, 4, 0.78)',
+            background: 'var(--surface-overlay)',
             backdropFilter: 'blur(8px)',
             display: 'flex',
             alignItems: 'center',
@@ -256,7 +257,7 @@ export function AppTelemetryAndFeedback() {
                   borderRadius: '6px',
                   background: 'rgba(239, 68, 68, 0.12)',
                   border: '1px solid rgba(239, 68, 68, 0.35)',
-                  color: '#F87171',
+                  color: '#B91C1C',
                   fontSize: '0.85rem',
                   marginBottom: '1rem',
                 }}

@@ -161,7 +161,7 @@ function formatInlineText(text: string): React.ReactNode[] {
     const matchedStr = match[0];
     if (matchedStr.startsWith('**') && matchedStr.endsWith('**')) {
       tokens.push(
-        <strong key={`b-${lastIndex}`} style={{ color: 'var(--gold-radiance, #ffd700)' }}>
+        <strong key={`b-${lastIndex}`} style={{ color: 'var(--gold-radiance, #8A5E1B)' }}>
           {matchedStr.slice(2, -2)}
         </strong>
       );
@@ -253,10 +253,10 @@ function SafeMessageContent({
                 gap: '0.25rem',
                 margin: '0 0.25rem',
                 padding: '0.15rem 0.45rem',
-                background: 'rgba(198, 164, 92, 0.18)',
-                border: '1px solid var(--gold-antique, #C6A45C)',
+                background: 'rgba(229, 188, 100, 0.22)',
+                border: '1px solid var(--gold-antique, rgba(184, 144, 72, 0.5))',
                 borderRadius: '4px',
-                color: 'var(--gold-radiance, #ffd700)',
+                color: 'var(--gold-radiance, #6E4710)',
                 fontSize: '0.82rem',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -697,10 +697,10 @@ export default function WisdomChatPage() {
                 borderRadius: '20px',
                 border: isSelected
                   ? `1.5px solid ${p.color}`
-                  : '1px solid rgba(198, 164, 92, 0.2)',
+                  : '1px solid rgba(184, 144, 72, 0.28)',
                 background: isSelected
-                  ? `linear-gradient(135deg, ${p.color}28 0%, rgba(18, 16, 12, 0.95) 100%)`
-                  : 'rgba(255, 255, 255, 0.03)',
+                  ? `linear-gradient(135deg, ${p.color}22 0%, var(--surface-elevated) 100%)`
+                  : 'var(--surface-glass-soft)',
                 color: isSelected ? 'var(--text-vellum)' : 'var(--text-dust)',
                 cursor: 'pointer',
                 whiteSpace: 'nowrap',
@@ -724,15 +724,16 @@ export default function WisdomChatPage() {
         <div
           className="wisdom-mobile-history-panel"
           style={{
-            background: 'var(--surface-wood)',
-            border: '1px solid rgba(198, 164, 92, 0.3)',
+            background: 'var(--surface-modal)',
+            backdropFilter: 'blur(14px)',
+            border: '1px solid var(--border-subtle)',
             borderRadius: '8px',
             padding: '0.85rem',
             marginBottom: '0.5rem',
             maxHeight: '220px',
             overflowY: 'auto',
             flexShrink: 0,
-            boxShadow: '0 6px 20px rgba(0, 0, 0, 0.6)',
+            boxShadow: 'var(--shadow-card)',
           }}
         >
           <div
@@ -794,11 +795,11 @@ export default function WisdomChatPage() {
                       padding: '0.5rem 0.65rem',
                       borderRadius: '6px',
                       background: isCurrent
-                        ? 'rgba(198, 164, 92, 0.16)'
-                        : 'rgba(18, 16, 12, 0.5)',
+                        ? 'rgba(229, 188, 100, 0.24)'
+                        : 'var(--surface-glass-soft)',
                       border: isCurrent
                         ? '1px solid var(--gold-sacred)'
-                        : '1px solid rgba(198, 164, 92, 0.12)',
+                        : '1px solid var(--border-soft)',
                       color: 'var(--text-vellum)',
                       fontSize: '0.8rem',
                       textAlign: 'left',
@@ -818,7 +819,7 @@ export default function WisdomChatPage() {
                       <span style={{ fontWeight: 600, color: pMeta?.color || 'var(--gold-sacred)', marginRight: '0.35rem' }}>
                         {pMeta?.name?.split(' ')[0] || 'Sage'}:
                       </span>
-                      <span style={{ color: isCurrent ? '#fff' : 'var(--text-vellum)' }}>{c.title}</span>
+                      <span style={{ color: isCurrent ? 'var(--gold-radiance)' : 'var(--text-vellum)', fontWeight: isCurrent ? 700 : 500 }}>{c.title}</span>
                     </div>
                   </button>
                 );
@@ -885,10 +886,10 @@ export default function WisdomChatPage() {
                       borderRadius: '8px',
                       border: isSelected
                         ? `2px solid ${p.color}`
-                        : '1px solid rgba(198, 164, 92, 0.15)',
+                        : '1px solid var(--border-subtle)',
                       background: isSelected
-                        ? `linear-gradient(135deg, ${p.color}22 0%, rgba(18, 16, 12, 0.85) 100%)`
-                        : 'rgba(255, 255, 255, 0.02)',
+                        ? `linear-gradient(135deg, ${p.color}20 0%, var(--surface-elevated) 100%)`
+                        : 'var(--surface-glass-soft)',
                       color: isSelected ? 'var(--text-vellum)' : 'var(--text-dust)',
                       cursor: 'pointer',
                       textAlign: 'left',
@@ -963,11 +964,11 @@ export default function WisdomChatPage() {
                         padding: '0.6rem 0.75rem',
                         borderRadius: '6px',
                         background: isCurrent
-                          ? 'rgba(198, 164, 92, 0.16)'
-                          : 'rgba(18, 16, 12, 0.4)',
+                          ? 'rgba(229, 188, 100, 0.24)'
+                          : 'var(--surface-glass-soft)',
                         border: isCurrent
                           ? '1px solid var(--gold-sacred)'
-                          : '1px solid rgba(198, 164, 92, 0.12)',
+                          : '1px solid var(--border-soft)',
                         color: 'var(--text-vellum)',
                         fontSize: '0.82rem',
                         textAlign: 'left',
@@ -989,7 +990,7 @@ export default function WisdomChatPage() {
                         <span style={{ fontWeight: 600, color: pMeta?.color || 'var(--gold-sacred)', marginRight: '0.35rem' }}>
                           {pMeta?.name?.split(' ')[0] || 'Sage'}:
                         </span>
-                        <span style={{ color: isCurrent ? '#fff' : 'var(--text-vellum)' }}>{c.title}</span>
+                        <span style={{ color: isCurrent ? 'var(--gold-radiance)' : 'var(--text-vellum)', fontWeight: isCurrent ? 700 : 500 }}>{c.title}</span>
                       </div>
                     </button>
                   );
@@ -1141,8 +1142,8 @@ export default function WisdomChatPage() {
                       className="wisdom-suggested-btn"
                       style={{
                         padding: '0.55rem 0.85rem',
-                        background: 'rgba(18, 16, 12, 0.6)',
-                        border: '1px solid rgba(198, 164, 92, 0.2)',
+                        background: 'var(--surface-glass-strong)',
+                        border: '1px solid var(--border-subtle)',
                         borderRadius: '6px',
                         color: 'var(--text-vellum)',
                         fontSize: 'clamp(0.82rem, 1.9vw, 0.88rem)',
@@ -1197,7 +1198,7 @@ export default function WisdomChatPage() {
                   <div
                     className="wisdom-msg-text"
                     style={{
-                      background: isUser ? 'rgba(198, 164, 92, 0.12)' : 'var(--surface-wood)',
+                      background: isUser ? 'rgba(229, 188, 100, 0.22)' : 'var(--surface-glass-strong)',
                       border: isUser
                         ? '1px solid rgba(198, 164, 92, 0.3)'
                         : `1px solid rgba(198, 164, 92, 0.15)`,
@@ -1366,8 +1367,8 @@ export default function WisdomChatPage() {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0, 0, 0, 0.75)',
-            backdropFilter: 'blur(4px)',
+            background: 'rgba(43, 33, 24, 0.32)',
+            backdropFilter: 'blur(6px)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -1383,8 +1384,9 @@ export default function WisdomChatPage() {
               width: '100%',
               maxHeight: '90vh',
               overflowY: 'auto',
-              background: 'var(--surface-wood)',
-              border: '1px solid var(--gold-sacred)',
+              background: 'var(--surface-modal)',
+              backdropFilter: 'blur(18px)',
+              border: '1px solid var(--border-strong)',
               padding: '1.5rem',
             }}
             onClick={(e) => e.stopPropagation()}
@@ -1421,7 +1423,7 @@ export default function WisdomChatPage() {
             <div
               style={{
                 padding: '0.85rem 1rem',
-                background: 'rgba(18, 16, 12, 0.6)',
+                background: 'rgba(229, 188, 100, 0.14)',
                 borderRadius: '6px',
                 borderLeft: '3px solid var(--gold-sacred)',
                 marginBottom: '1rem',
