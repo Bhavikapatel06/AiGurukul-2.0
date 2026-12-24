@@ -4,6 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../hooks/useAuth';
 import { trackActivity } from '../../lib/activity';
+import { useLanguage } from '../../lib/language';
+import { SITE_I18N } from '../../lib/i18n';
+import { LotusLogo } from '../../components/LotusLogo';
 import {
   ConversationDTO,
   MessageCitation,
@@ -317,6 +320,8 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
 
 export default function WisdomChatPage() {
   const { user, loading: authLoading } = useAuth();
+  const { lang } = useLanguage();
+  const w = SITE_I18N[lang].wisdom;
 
   const [personas, setPersonas] = useState<PersonaInfo[]>(DEFAULT_PERSONAS);
   const [selectedPersona, setSelectedPersona] = useState<WisdomPersona>('krishna');
@@ -627,7 +632,7 @@ export default function WisdomChatPage() {
             }}
             className="gold-gradient-text wisdom-header-title"
           >
-            Vedic Wisdom Dialogue
+            {w.title}
           </h1>
         </div>
 
@@ -639,7 +644,7 @@ export default function WisdomChatPage() {
                 className="btn-outline-sacred"
                 style={{ padding: '0.3rem 0.75rem', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
               >
-                Sign In to Save History
+                {w.signInSave}
               </Link>
             </div>
           )}
@@ -663,7 +668,7 @@ export default function WisdomChatPage() {
               whiteSpace: 'nowrap',
             }}
           >
-            📜 History {conversations.length > 0 && `(${conversations.length})`}
+            📜 {w.history} {conversations.length > 0 && `(${conversations.length})`}
           </button>
         </div>
       </div>
@@ -1090,7 +1095,9 @@ export default function WisdomChatPage() {
                     lineHeight: 1,
                   }}
                 >
-                  {currentPersonaInfo?.avatarIcon || '🕉️'}
+                  {currentPersonaInfo?.avatarIcon || (
+                    <LotusLogo size={34} style={{ margin: '0 auto' }} />
+                  )}
                 </div>
                 <h3
                   className="wisdom-consult-title"

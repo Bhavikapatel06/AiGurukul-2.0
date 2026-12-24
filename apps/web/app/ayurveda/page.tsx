@@ -3,6 +3,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { AYURVEDIC_PLANTS, AyurvedicPlant } from '../../lib/ayurvedic-plants';
+import { useLanguage } from '../../lib/language';
+import { SITE_I18N } from '../../lib/i18n';
 
 const HOMEPAGE_ACCENTS = [
   '#8FAF9B', // Soft Sage (Lord Krishna)
@@ -12,7 +14,22 @@ const HOMEPAGE_ACCENTS = [
   '#A79EC9', // Soft Lavender (Sage Patanjali)
 ];
 
+function getAyurvedaDarkBorder(plant: AyurvedicPlant): { accent: string; hover: string } {
+  if (plant.doshaMatrix.pitta === 'reduces' && plant.doshaMatrix.vata !== 'reduces') {
+    return { accent: 'rgba(164, 96, 68, 0.50)', hover: 'rgba(186, 112, 82, 0.68)' };
+  }
+  if (
+    plant.doshaMatrix.vata === 'reduces' &&
+    (plant.doshaMatrix.kapha !== 'reduces' || plant.categoryKey === 'brain')
+  ) {
+    return { accent: 'rgba(110, 126, 152, 0.50)', hover: 'rgba(130, 148, 178, 0.68)' };
+  }
+  return { accent: 'rgba(92, 134, 104, 0.50)', hover: 'rgba(110, 156, 124, 0.68)' };
+}
+
 export default function AyurvedaPage() {
+  const { lang } = useLanguage();
+  const a = SITE_I18N[lang].ayurveda;
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDosha, setSelectedDosha] = useState<'all' | 'vata' | 'pitta' | 'kapha' | 'tridosha'>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -285,7 +302,7 @@ export default function AyurvedaPage() {
                 textAlign: 'center',
               }}
             >
-              Ayurveda &amp; Sacred Plant Matrix
+              {a.title}
             </h1>
 
             <span aria-hidden="true" />
@@ -302,8 +319,7 @@ export default function AyurvedaPage() {
               textShadow: 'var(--text-shadow-hero)',
             }}
           >
-            Explore medicinal plants from Ayurveda, their health benefits, traditional uses, and how they help maintain
-            balance in the body.
+            {a.subtitle}
           </p>
         </section>
 
@@ -339,7 +355,7 @@ export default function AyurvedaPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by plant name, Sanskrit, symptom, benefit..."
+                placeholder={a.searchPlaceholder}
                 style={{
                   width: '100%',
                   background: 'transparent',
@@ -374,14 +390,14 @@ export default function AyurvedaPage() {
           <div className="ayurveda-compact-controls">
             {/* Dosha Action */}
             <div className="ayurveda-filter-group ayurveda-dosha-group">
-              <span className="ayurveda-filter-label">Dosha Action</span>
+              <span className="ayurveda-filter-label">{a.doshaAction}</span>
               <div className="ayurveda-filter-chips">
                 {[
-                  { id: 'all', label: 'All Plants' },
-                  { id: 'vata', label: 'Vata' },
-                  { id: 'pitta', label: 'Pitta' },
-                  { id: 'kapha', label: 'Kapha' },
-                  { id: 'tridosha', label: 'Tridoshic' },
+                  { id: 'all', label: a.allPlants },
+                  { id: 'vata', label: a.vata },
+                  { id: 'pitta', label: a.pitta },
+                  { id: 'kapha', label: a.kapha },
+                  { id: 'tridosha', label: a.tridosha },
                 ].map((tab) => {
                   const isActive = selectedDosha === tab.id;
                   return (
@@ -420,7 +436,7 @@ export default function AyurvedaPage() {
                 htmlFor="target-system-select"
                 className="ayurveda-filter-label"
               >
-                Target System
+                {a.targetSystem}
               </label>
               <div className="ayurveda-system-select-wrap" style={{ position: 'relative' }}>
                 <select
@@ -445,14 +461,14 @@ export default function AyurvedaPage() {
                     fontFamily: 'inherit',
                   }}
                 >
-                  <option value="all" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>All Target Systems</option>
-                  <option value="vitality" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Vitality</option>
-                  <option value="brain" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Mind &amp; Focus</option>
-                  <option value="immunity" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Immunity</option>
-                  <option value="digestion" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Digestion</option>
-                  <option value="skin" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Skin Detox</option>
-                  <option value="joints" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Joints</option>
-                  <option value="heart" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>Heart</option>
+                  <option value="all" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.allTargetSystems}</option>
+                  <option value="vitality" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.systems.vitality}</option>
+                  <option value="brain" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.systems.brain}</option>
+                  <option value="immunity" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.systems.immunity}</option>
+                  <option value="digestion" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.systems.digestion}</option>
+                  <option value="skin" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.systems.skin}</option>
+                  <option value="joints" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.systems.joints}</option>
+                  <option value="heart" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>{a.systems.heart}</option>
                 </select>
                 <span
                   style={{
@@ -473,8 +489,8 @@ export default function AyurvedaPage() {
             {/* Count + Reset */}
             <div className="ayurveda-filter-meta">
               <span style={{ color: 'var(--text-dust)', fontSize: '0.76rem', whiteSpace: 'nowrap' }}>
-                Showing <strong style={{ color: 'var(--text-vellum)', fontWeight: 600 }}>{filteredPlants.length}</strong> of{' '}
-                {AYURVEDIC_PLANTS.length} medicinal plants
+                {a.showing} <strong style={{ color: 'var(--text-vellum)', fontWeight: 600 }}>{filteredPlants.length}</strong> {a.of}{' '}
+                {AYURVEDIC_PLANTS.length} {a.medicinalPlants}
               </span>
               {(searchQuery || selectedDosha !== 'all' || selectedCategory !== 'all') && (
                 <button
@@ -491,7 +507,7 @@ export default function AyurvedaPage() {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  Reset filters
+                  {a.resetFilters}
                 </button>
               )}
             </div>
@@ -513,7 +529,7 @@ export default function AyurvedaPage() {
           >
             <div style={{ fontSize: '2rem', marginBottom: '1rem', opacity: 0.6 }}>⌕</div>
             <h3 style={{ fontFamily: 'var(--font-serif)', color: 'var(--text-vellum)', marginBottom: '0.5rem', fontWeight: 600 }}>
-              No Plants Found
+              {a.noPlantsFound}
             </h3>
             <p style={{ fontSize: '0.9rem', marginBottom: '1.25rem' }}>
               No herbs matched &ldquo;{searchQuery}&rdquo; with the current filters.
@@ -531,13 +547,14 @@ export default function AyurvedaPage() {
                 fontWeight: 500,
               }}
             >
-              Show all {AYURVEDIC_PLANTS.length} plants
+              {a.showAll}
             </button>
           </div>
         ) : (
           <div className="ayurveda-plant-grid ag-ayu-cards-grid">
             {filteredPlants.map((plant, index) => {
               const accentColor = HOMEPAGE_ACCENTS[index % HOMEPAGE_ACCENTS.length];
+              const darkBorder = getAyurvedaDarkBorder(plant);
               const shortCategory = plant.category.split('(')[0].trim();
               const shortSanskrit = plant.sanskritName.split('(')[0].trim();
               return (
@@ -550,7 +567,9 @@ export default function AyurvedaPage() {
                     borderRight: '1px solid var(--border-subtle)',
                     borderBottom: '1px solid var(--border-subtle)',
                     borderLeft: `4px solid ${accentColor}`,
-                  }}
+                    '--ayu-left-accent-dark': darkBorder.accent,
+                    '--ayu-left-accent-hover-dark': darkBorder.hover,
+                  } as React.CSSProperties}
                 >
                   <div>
                     <div
@@ -564,6 +583,7 @@ export default function AyurvedaPage() {
                       }}
                     >
                       <span
+                        className="ag-ayu-category-badge"
                         style={{
                           color: 'var(--gold-sacred)',
                           fontSize: '0.74rem',
@@ -632,7 +652,7 @@ export default function AyurvedaPage() {
                         background: 'rgba(229, 188, 100, 0.16)',
                       }}
                     >
-                      <span>Explore Remedy</span>
+                      <span>{a.exploreRemedy}</span>
                       <span className="action-arrow">→</span>
                     </button>
                   </div>
@@ -677,7 +697,7 @@ export default function AyurvedaPage() {
                 marginBottom: '0.5rem',
               }}
             >
-              Why Formulations, Anupanas &amp; Timings Matter
+              {a.primerTitle}
             </h2>
             <p
               style={{
@@ -689,7 +709,7 @@ export default function AyurvedaPage() {
                 fontWeight: 400,
               }}
             >
-              In the Charaka Samhita, a plant acts dynamically through four classical energetic dimensions:
+              {a.primerSubtitle}
             </p>
           </div>
 
@@ -1038,6 +1058,8 @@ export default function AyurvedaPage() {
                       return (
                         <span
                           key={d.name}
+                          className="ag-ayu-dosha-badge"
+                          data-status={d.status}
                           style={{
                             fontSize: '0.73rem',
                             padding: '0.22rem 0.6rem',

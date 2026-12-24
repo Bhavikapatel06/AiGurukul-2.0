@@ -179,7 +179,7 @@ export interface GenerateDynamicQuizInput {
   topic?: string;
   difficulty?: QuizDifficulty;
   questionCount?: number;
-  language?: 'en' | 'hi' | 'sa';
+  language?: 'en' | 'hi' | 'gu' | 'sa';
   guru?: string;
   excludeQuestionTexts?: string[];
 }

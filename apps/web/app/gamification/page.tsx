@@ -1,8 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import Image from 'next/image';
+import { RotateCcw, Pause, Play, Settings } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { apiClient } from '../../lib/api';
+import { useLanguage } from '../../lib/language';
+import { SITE_I18N } from '../../lib/i18n';
 
 // ---------------------------------------------------------------------------
 // TYPES & DATA DEFINITIONS
@@ -33,6 +37,14 @@ interface ShopItem {
   description: string;
   benefit: string;
 }
+
+const GAME_CATEGORY_ICONS: Record<GameCategory, string> = {
+  ramayana: '/icons/game-ramayana.png',
+  mahabharata: '/icons/game-mahabharata.png',
+  ayurveda: '/icons/game-ayurveda.png',
+  temples: '/icons/game-temples.png',
+  culture: '/icons/game-culture.png',
+};
 
 const CATEGORIES: { id: GameCategory; name: string; subtitle: string; icon: string; bannerColor: string }[] = [
   { id: 'ramayana', name: 'RAMAYANA', subtitle: 'The Journey of Rama', icon: '🏹', bannerColor: '#C6A45C' },
@@ -2440,11 +2452,11 @@ function getMobileBezierPath(points: { x: number; y: number }[]) {
   return d;
 }
 
-// Desktop Widescreen S-Curve Path: 20 points, viewBox 0 0 1100 480
+// Desktop Widescreen S-Curve Path: 20 points, viewBox 0 0 1080 380
 const DESKTOP_MAP_POINTS = Array.from({ length: 20 }, (_, i) => {
   const t = i / 19;
-  const x = 60 + t * 980;
-  const y = 240 + Math.sin(t * Math.PI * 2) * 155;
+  const x = 48 + t * 984;
+  const y = 170 + Math.sin(t * Math.PI * 2) * 112;
   return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
 });
 
@@ -2469,6 +2481,12 @@ function getDesktopBezierPath(points: { x: number; y: number }[]) {
 
 export default function GamificationPage() {
   const { user, loading: authLoading, logout } = useAuth();
+  const { lang } = useLanguage();
+  const g = SITE_I18N[lang].games;
+  const getCatI18n = (catId: string, fallbackName: string, fallbackSub: string) => {
+    const key = catId === 'ramayana' ? 'ramayan' : catId === 'mahabharata' ? 'mahabharat' : catId;
+    return g.categories[key] || { name: fallbackName, subtitle: fallbackSub };
+  };
   const guestUser = useMemo(
     () => ({
       id: 'guest_seeker',
@@ -2509,8 +2527,41 @@ export default function GamificationPage() {
   const [showProfileModal, setShowProfileModal] = useState<boolean>(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState<boolean>(false);
 
-  // Audio / Sound toggle
+  // Audio / Sound & Music toggles + Pause state
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [musicEnabled, setMusicEnabled] = useState<boolean>(false);
+  const [isPaused, setIsPaused] = useState<boolean>(false);
+  const musicAudioCtxRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    if (!musicEnabled || isPaused) {
+      if (musicAudioCtxRef.current) {
+        musicAudioCtxRef.current.close().catch(() => {});
+        musicAudioCtxRef.current = null;
+      }
+      return;
+    }
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 136.1; // Calm Om/tanpura drone frequency
+      gain.gain.value = 0.015;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      musicAudioCtxRef.current = ctx;
+      return () => {
+        ctx.close().catch(() => {});
+        if (musicAudioCtxRef.current === ctx) musicAudioCtxRef.current = null;
+      };
+    } catch {
+      // Ignore Web Audio errors when autoplay is blocked
+    }
+  }, [musicEnabled, isPaused]);
 
   useEffect(() => {
     if (!showSettingsMenu) return;
@@ -2884,6 +2935,7 @@ export default function GamificationPage() {
     setPuzzleWon(false);
     setShowClue(false);
     setSelectedPieceIdx(null);
+    setIsPaused(false);
     setSwapMode(true);
     setScreen('puzzle-play');
     scrollViewportToTop();
@@ -2894,9 +2946,30 @@ export default function GamificationPage() {
     }
   }
 
+  function restartCurrentLevel() {
+    const nextGridSize = getGridSizeForLevel(selectedLevelId);
+    setBoardState(generateSolvableBoard(nextGridSize));
+    unlockedHintIndicesRef.current = new Set();
+    setRevealedHints([]);
+    if (hintModalTimeoutRef.current) {
+      clearTimeout(hintModalTimeoutRef.current);
+      hintModalTimeoutRef.current = null;
+    }
+    setActiveHintModal(null);
+    setCurrentGuessPoints(100);
+    setGuessInput('');
+    setGuessSuccess(false);
+    setGuessStatus('idle');
+    setGuessFeedback(null);
+    setPuzzleWon(false);
+    setShowClue(false);
+    setSelectedPieceIdx(null);
+    setIsPaused(false);
+  }
+
   // Handle Sliding or Swapping
   function handlePieceClick(index: number) {
-    if (puzzleWon) return;
+    if (puzzleWon || isPaused) return;
 
     const gridSize = Math.round(Math.sqrt(boardState.length)) || activeGridSize;
 
@@ -3246,7 +3319,25 @@ export default function GamificationPage() {
         flexShrink: 0,
       }}
     >
-      <span aria-hidden="true">🪙</span>
+      <svg
+        width={compact ? 15 : 17}
+        height={compact ? 15 : 17}
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        style={{ flexShrink: 0 }}
+      >
+        <defs>
+          <linearGradient id="gameCoinGrad" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FFF0A8" />
+            <stop offset="50%" stopColor="#E5B94E" />
+            <stop offset="100%" stopColor="#A6741D" />
+          </linearGradient>
+        </defs>
+        <circle cx="12" cy="12" r="9.5" fill="url(#gameCoinGrad)" stroke="#7A5012" strokeWidth="1.4" />
+        <circle cx="12" cy="12" r="6.4" stroke="#8C5D18" strokeWidth="1" strokeDasharray="2 1.2" opacity="0.85" />
+        <path d="M12 8.2v7.6M9.6 10.6c0-1 1.1-1.7 2.4-1.7s2.4.7 2.4 1.6c0 .9-1.1 1.3-2.4 1.5-1.3.2-2.4.6-2.4 1.5 0 1 1.1 1.7 2.4 1.7s2.4-.7 2.4-1.7" stroke="#6E440C" strokeWidth="1.35" strokeLinecap="round" />
+      </svg>
       <span>{coins}</span>
     </div>
   );
@@ -3270,8 +3361,8 @@ export default function GamificationPage() {
         className="game-icon-circle"
         onClick={() => setShowSettingsMenu((prev) => !prev)}
         style={{
-          width: compact ? '34px' : '40px',
-          height: compact ? '34px' : '40px',
+          width: compact ? '34px' : '38px',
+          height: compact ? '34px' : '38px',
           borderRadius: '50%',
           background: showSettingsMenu ? 'rgba(229, 188, 100, 0.28)' : 'var(--surface-pill)',
           backdropFilter: 'blur(12px)',
@@ -3285,9 +3376,7 @@ export default function GamificationPage() {
           justifyContent: 'center',
         }}
       >
-        <svg width={compact ? 15 : 18} height={compact ? 15 : 18} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.15 7.15 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.49-.42h-3.84a.5.5 0 0 0-.49.42l-.36 2.54c-.58.23-1.13.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.31.61.22l2.39-.96c.5.4 1.05.71 1.63.94l.36 2.54c.04.24.25.42.49.42h3.84c.24 0 .45-.18.49-.42l.36-2.54c.58-.23 1.13-.54 1.63-.94l2.39.96c.22.09.48 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2Z" />
-        </svg>
+        <Settings size={compact ? 15 : 17} strokeWidth={1.75} aria-hidden="true" />
       </button>
 
       {showSettingsMenu && (
@@ -3298,53 +3387,104 @@ export default function GamificationPage() {
             position: 'absolute',
             top: 'calc(100% + 0.45rem)',
             right: 0,
-            width: '260px',
+            width: '272px',
             maxWidth: 'calc(100vw - 1.5rem)',
             background: 'var(--surface-modal)',
             backdropFilter: 'blur(16px)',
             border: '1px solid var(--border-strong)',
-            borderRadius: '12px',
-            padding: '0.4rem',
+            borderRadius: '14px',
+            padding: '0.5rem',
             margin: 0,
             listStyle: 'none',
             boxShadow: 'var(--shadow-elevated)',
-            zIndex: 1300,
+            isolation: 'isolate',
+            zIndex: 9999,
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.25rem',
+            gap: '0.35rem',
           }}
         >
+          {/* Segmented Game Mode Switch: Slide Mode | Swap Mode */}
           <li role="none">
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setShowProfileModal(true);
-                setShowSettingsMenu(false);
-              }}
+            <div
               style={{
-                width: '100%',
-                background: 'rgba(229, 188, 100, 0.12)',
+                background: 'rgba(229, 188, 100, 0.1)',
                 border: '1px solid var(--border-soft)',
-                borderRadius: '8px',
-                padding: '0.55rem 0.7rem',
-                color: 'var(--text-vellum)',
-                cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                gap: '0.5rem',
-                textAlign: 'left',
+                borderRadius: '10px',
+                padding: '0.55rem 0.65rem',
               }}
             >
-              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.12rem', minWidth: 0 }}>
-                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>Profile</span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-dust)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {studentName} • {completedLevels.length}/100 Solved
-                </span>
-              </span>
-              <span style={{ fontSize: '0.72rem', color: 'var(--gold-sacred)', fontWeight: 600, flexShrink: 0 }}>View</span>
-            </button>
+              <div
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  color: 'var(--gold-radiance)',
+                  marginBottom: '0.4rem',
+                }}
+              >
+                {g.gameMode}
+              </div>
+              <div
+                role="group"
+                aria-label={g.gameMode}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: '4px',
+                  padding: '3px',
+                  borderRadius: '8px',
+                  background: 'var(--surface-inset)',
+                  border: '1px solid var(--border-soft)',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSwapMode(false);
+                    setSelectedPieceIdx(null);
+                  }}
+                  style={{
+                    borderRadius: '6px',
+                    padding: '0.36rem 0.45rem',
+                    fontSize: '0.76rem',
+                    fontWeight: !swapMode ? 700 : 500,
+                    cursor: 'pointer',
+                    border: !swapMode ? '1px solid rgba(184, 144, 72, 0.55)' : '1px solid transparent',
+                    background: !swapMode
+                      ? 'linear-gradient(135deg, rgba(229, 188, 100, 0.92), rgba(200, 150, 62, 0.92))'
+                      : 'transparent',
+                    color: !swapMode ? '#2B1D0E' : 'var(--text-dust)',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {g.slideMode}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSwapMode(true);
+                    setSelectedPieceIdx(null);
+                  }}
+                  style={{
+                    borderRadius: '6px',
+                    padding: '0.36rem 0.45rem',
+                    fontSize: '0.76rem',
+                    fontWeight: swapMode ? 700 : 500,
+                    cursor: 'pointer',
+                    border: swapMode ? '1px solid rgba(184, 144, 72, 0.55)' : '1px solid transparent',
+                    background: swapMode
+                      ? 'linear-gradient(135deg, rgba(229, 188, 100, 0.92), rgba(200, 150, 62, 0.92))'
+                      : 'transparent',
+                    color: swapMode ? '#2B1D0E' : 'var(--text-dust)',
+                    transition: 'all 0.15s ease',
+                  }}
+                >
+                  {g.swapMode}
+                </button>
+              </div>
+            </div>
           </li>
 
           <li role="none">
@@ -3354,10 +3494,10 @@ export default function GamificationPage() {
               onClick={() => setSoundEnabled((prev) => !prev)}
               style={{
                 width: '100%',
-                background: 'rgba(229, 188, 100, 0.12)',
+                background: 'rgba(229, 188, 100, 0.1)',
                 border: '1px solid var(--border-soft)',
-                borderRadius: '8px',
-                padding: '0.55rem 0.7rem',
+                borderRadius: '9px',
+                padding: '0.5rem 0.65rem',
                 color: 'var(--text-vellum)',
                 cursor: 'pointer',
                 display: 'flex',
@@ -3367,9 +3507,9 @@ export default function GamificationPage() {
                 textAlign: 'left',
               }}
             >
-              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.12rem' }}>
-                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>Sound</span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-dust)' }}>Sound effects</span>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>{g.sound}</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-dust)' }}>{g.soundEffects}</span>
               </span>
               <span
                 style={{
@@ -3383,8 +3523,113 @@ export default function GamificationPage() {
                   flexShrink: 0,
                 }}
               >
-                {soundEnabled ? 'On' : 'Off'}
+                {soundEnabled ? g.on : g.off}
               </span>
+            </button>
+          </li>
+
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => setMusicEnabled((prev) => !prev)}
+              style={{
+                width: '100%',
+                background: 'rgba(229, 188, 100, 0.1)',
+                border: '1px solid var(--border-soft)',
+                borderRadius: '9px',
+                padding: '0.5rem 0.65rem',
+                color: 'var(--text-vellum)',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>{g.music}</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-dust)' }}>{g.ambientMusic}</span>
+              </span>
+              <span
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 700,
+                  padding: '0.15rem 0.5rem',
+                  borderRadius: '999px',
+                  border: musicEnabled ? '1px solid rgba(16, 185, 129, 0.45)' : '1px solid var(--border-soft)',
+                  background: musicEnabled ? 'rgba(16, 185, 129, 0.15)' : 'rgba(184, 144, 72, 0.1)',
+                  color: musicEnabled ? 'var(--accent-green-text)' : 'var(--text-dust)',
+                  flexShrink: 0,
+                }}
+              >
+                {musicEnabled ? g.on : g.off}
+              </span>
+            </button>
+          </li>
+
+          {screen === 'puzzle-play' && (
+            <li role="none">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  restartCurrentLevel();
+                  setShowSettingsMenu(false);
+                }}
+                style={{
+                  width: '100%',
+                  background: 'rgba(229, 188, 100, 0.1)',
+                  border: '1px solid var(--border-soft)',
+                  borderRadius: '9px',
+                  padding: '0.5rem 0.65rem',
+                  color: 'var(--gold-radiance)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  textAlign: 'left',
+                }}
+              >
+                <span>{g.restartLevel}</span>
+                <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+            </li>
+          )}
+
+          <li role="none">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setShowProfileModal(true);
+                setShowSettingsMenu(false);
+              }}
+              style={{
+                width: '100%',
+                background: 'rgba(229, 188, 100, 0.1)',
+                border: '1px solid var(--border-soft)',
+                borderRadius: '9px',
+                padding: '0.5rem 0.65rem',
+                color: 'var(--text-vellum)',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: '0.5rem',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem', minWidth: 0 }}>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>{g.profile}</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-dust)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {studentName} • {completedLevels.length}/100 {g.solved}
+                </span>
+              </span>
+              <span style={{ fontSize: '0.72rem', color: 'var(--gold-sacred)', fontWeight: 600, flexShrink: 0 }}>View</span>
             </button>
           </li>
 
@@ -3398,10 +3643,10 @@ export default function GamificationPage() {
               }}
               style={{
                 width: '100%',
-                background: 'rgba(229, 188, 100, 0.12)',
+                background: 'rgba(229, 188, 100, 0.1)',
                 border: '1px solid var(--border-soft)',
-                borderRadius: '8px',
-                padding: '0.55rem 0.7rem',
+                borderRadius: '9px',
+                padding: '0.5rem 0.65rem',
                 color: 'var(--text-vellum)',
                 cursor: 'pointer',
                 display: 'flex',
@@ -3411,9 +3656,9 @@ export default function GamificationPage() {
                 textAlign: 'left',
               }}
             >
-              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.12rem' }}>
-                <span style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>Shop</span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-dust)' }}>Rewards & items ({coins} Coins)</span>
+              <span style={{ display: 'flex', flexDirection: 'column', gap: '0.1rem' }}>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--gold-radiance)' }}>{g.shop}</span>
+                <span style={{ fontSize: '0.7rem', color: 'var(--text-dust)' }}>Rewards &amp; items ({coins} {g.coins})</span>
               </span>
               <span style={{ fontSize: '0.72rem', color: 'var(--gold-sacred)', fontWeight: 600, flexShrink: 0 }}>Open</span>
             </button>
@@ -3425,42 +3670,79 @@ export default function GamificationPage() {
 
   const renderInlineGameControls = (maxWidth = '100%') => (
     <div
-      className="game-inline-controls"
+      className={screen === 'puzzle-play' ? 'game-inline-controls game-unified-topbar' : 'game-inline-controls'}
       style={{
         width: '100%',
         maxWidth,
-        margin: '0 auto 0.65rem',
+        margin: screen === 'puzzle-play' ? '0 auto 1.15rem' : '0 auto 0.65rem',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
         gap: '0.65rem',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0, flex: '1 1 auto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0, flex: '1 1 auto' }}>
         <button
           type="button"
-          aria-label="Back"
-          title="Back"
+          aria-label={screen === 'saga-map' ? g.gamesBack : 'Back'}
+          title={screen === 'saga-map' ? g.gamesBack : 'Back'}
           onClick={handleBackNavigation}
-          style={{
-            background: 'transparent',
-            color: 'var(--gold-sacred)',
-            fontWeight: 600,
-            fontSize: '1.35rem',
-            lineHeight: 1,
-            padding: '0.2rem 0.35rem',
-            border: 'none',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
+          className={screen === 'saga-map' ? 'game-map-back-pill' : undefined}
+          style={
+            screen === 'saga-map'
+              ? {
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.35rem',
+                  padding: '0.34rem 0.85rem',
+                  borderRadius: '9999px',
+                  background: 'var(--surface-pill)',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--gold-radiance)',
+                  fontSize: '0.84rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  boxShadow: 'var(--shadow-card)',
+                }
+              : {
+                  background: 'transparent',
+                  color: 'var(--gold-sacred)',
+                  fontWeight: 600,
+                  fontSize: '1.35rem',
+                  lineHeight: 1,
+                  padding: '0.2rem 0.35rem',
+                  border: 'none',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }
+          }
         >
-          ←
+          <span>←</span>
+          {screen === 'saga-map' && <span>{g.gamesBack}</span>}
         </button>
 
-        {screen !== 'categories' && (
+        {screen === 'puzzle-play' && (
+          <span
+            className="game-header-title"
+            style={{
+              fontFamily: 'var(--font-serif, serif)',
+              fontSize: 'clamp(0.95rem, 1.45vw, 1.16rem)',
+              fontWeight: 700,
+              color: 'var(--gold-radiance)',
+              letterSpacing: '0.02em',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+              minWidth: 0,
+            }}
+          >
+            {`${g.level} ${selectedLevelId}: ${activeLevelData.title}`}
+          </span>
+        )}
+        {screen === 'boutique' && (
           <span
             className="game-header-title"
             style={{
@@ -3469,15 +3751,9 @@ export default function GamificationPage() {
               fontWeight: 700,
               color: 'var(--gold-radiance)',
               letterSpacing: '0.03em',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              minWidth: 0,
             }}
           >
-            {screen === 'saga-map' && formatRealmTitle(activeCategoryData.name)}
-            {screen === 'puzzle-play' && `L${selectedLevelId}: ${formatRealmTitle(activeCategoryData.name)}`}
-            {screen === 'boutique' && 'Shop'}
+            {g.shop}
           </span>
         )}
       </div>
@@ -3488,15 +3764,83 @@ export default function GamificationPage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'flex-end',
-          gap: '0.55rem',
+          gap: '0.5rem',
           flex: '0 0 auto',
           flexWrap: 'nowrap',
           minWidth: 0,
         }}
       >
-        {renderRulesCircleButton(false)}
-        {renderCoinsBadge(false)}
-        {renderSettingsMenu(false)}
+        {screen === 'puzzle-play' ? (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                setBoardState(generateSolvableBoard(activeGridSize));
+                setSelectedPieceIdx(null);
+                setIsPaused(false);
+                triggerSound('slide');
+              }}
+              title={g.reshuffle}
+              aria-label={g.reshuffle}
+              className="game-icon-circle"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '50%',
+                background: 'var(--surface-pill)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-vellum)',
+                boxShadow: 'var(--shadow-card)',
+                padding: 0,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            {renderCoinsBadge(false)}
+            <button
+              type="button"
+              onClick={() => setIsPaused((prev) => !prev)}
+              title={isPaused ? g.resume : g.pause}
+              aria-label={isPaused ? g.resume : g.pause}
+              className="game-icon-circle"
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '50%',
+                background: isPaused ? 'rgba(229, 188, 100, 0.28)' : 'var(--surface-pill)',
+                backdropFilter: 'blur(12px)',
+                border: '1px solid var(--border-subtle)',
+                color: 'var(--text-vellum)',
+                boxShadow: 'var(--shadow-card)',
+                padding: 0,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              {isPaused ? (
+                <Play size={16} strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
+              )}
+            </button>
+            {renderSettingsMenu(false)}
+          </>
+        ) : (
+          <>
+            {renderRulesCircleButton(false)}
+            {renderCoinsBadge(false)}
+            {renderSettingsMenu(false)}
+          </>
+        )}
       </div>
     </div>
   );
@@ -3505,10 +3849,10 @@ export default function GamificationPage() {
     <div
       className="game-page-root"
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         background: 'transparent',
         color: 'var(--text-vellum)',
-        fontFamily: 'var(--font-sans)',
+        fontFamily: 'var(--font-serif)',
       }}
     >
 
@@ -3536,9 +3880,9 @@ export default function GamificationPage() {
             aria-modal="true"
             aria-label="Seeker Profile Progress"
             style={{
-              maxWidth: '520px',
+              maxWidth: 'min(520px, calc(100vw - 24px))',
               width: '100%',
-              maxHeight: 'calc(100dvh - 2rem)',
+              maxHeight: '88dvh',
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
@@ -3716,20 +4060,22 @@ export default function GamificationPage() {
                 textShadow: 'var(--text-shadow-hero)',
               }}
             >
-              Choose Your Game
+              {g.title}
             </h1>
             <p style={{ color: 'var(--text-vellum)', fontSize: '0.96rem', fontWeight: 500, maxWidth: '640px', margin: '0 auto', textShadow: 'var(--text-shadow-hero)' }}>
-              Explore stories and knowledge through fun puzzles.
+              {g.subtitle}
             </p>
           </div>
 
           <div
+            className="game-categories-grid"
             style={{
               display: 'flex',
               flexWrap: 'wrap',
               justifyContent: 'center',
-              gap: '1.1rem',
-              maxWidth: '920px',
+              alignItems: 'stretch',
+              gap: '1.15rem',
+              maxWidth: '940px',
               margin: '0 auto',
             }}
           >
@@ -3737,9 +4083,11 @@ export default function GamificationPage() {
               const activeLvl = getActiveNodeLevel(cat.id, completedLevels) || 20;
               const solvedCount = completedLevels.filter((k) => k.startsWith(`${cat.id}-`)).length;
               const pct = Math.round((solvedCount / 20) * 100);
+              const catText = getCatI18n(cat.id, cat.name, cat.subtitle);
               return (
                 <div
                   key={cat.id}
+                  className="game-category-card"
                   onClick={() => {
                     setSelectedCategory(cat.id);
                     setScreen('saga-map');
@@ -3747,14 +4095,17 @@ export default function GamificationPage() {
                   }}
                   style={{
                     width: '100%',
-                    maxWidth: '285px',
-                    flex: '1 1 250px',
+                    maxWidth: '292px',
+                    flex: '1 1 255px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
                     background: 'var(--surface-glass)',
                     backdropFilter: 'blur(14px) saturate(135%)',
                     WebkitBackdropFilter: 'blur(14px) saturate(135%)',
                     border: '1px solid var(--border-subtle)',
                     borderRadius: '14px',
-                    padding: '1.15rem 1.1rem 1rem',
+                    padding: '1.5rem 1.35rem 1.35rem',
                     textAlign: 'center',
                     cursor: 'pointer',
                     transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease',
@@ -3773,44 +4124,54 @@ export default function GamificationPage() {
                     e.currentTarget.style.boxShadow = 'var(--shadow-card)';
                   }}
                 >
-                  <div style={{ fontSize: '2.1rem', lineHeight: 1.1, marginBottom: '0.45rem' }}>{cat.icon}</div>
-                  <h3
-                    style={{
-                      fontFamily: 'var(--font-serif, serif)',
-                      fontSize: '1.12rem',
-                      color: 'var(--gold-radiance)',
-                      letterSpacing: '0.05em',
-                      margin: '0 0 0.2rem 0',
-                    }}
-                  >
-                    {cat.name}
-                  </h3>
-                  <p style={{ color: 'var(--text-dust)', fontSize: '0.78rem', margin: '0 0 0.7rem 0' }}>
-                    {cat.subtitle}
-                  </p>
-
-                  {/* Progress Bar */}
-                  <div style={{ width: '82%', margin: '0 auto 0.6rem', background: 'rgba(184, 144, 72, 0.2)', height: '5px', borderRadius: '3px', overflow: 'hidden' }}>
-                    <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #C8963E, #059669)', borderRadius: '3px' }} />
+                  <div>
+                    <Image
+                      src={GAME_CATEGORY_ICONS[cat.id]}
+                      alt={catText.name}
+                      width={58}
+                      height={58}
+                      className="game-category-png-icon"
+                    />
+                    <h3
+                      style={{
+                        fontFamily: 'var(--font-serif, serif)',
+                        fontSize: '1.14rem',
+                        color: 'var(--gold-radiance)',
+                        letterSpacing: '0.05em',
+                        margin: '0 0 0.25rem 0',
+                      }}
+                    >
+                      {catText.name}
+                    </h3>
+                    <p style={{ color: 'var(--text-dust)', fontSize: '0.8rem', margin: '0 0 0.85rem 0' }}>
+                      {catText.subtitle}
+                    </p>
                   </div>
 
-                  <div
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      background: 'rgba(229, 188, 100, 0.2)',
-                      border: '1px solid var(--border-subtle)',
-                      padding: '0.24rem 0.8rem',
-                      borderRadius: '20px',
-                      fontSize: '0.75rem',
-                      color: 'var(--text-vellum)',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <span>{activeLvl} / 20</span>
-                    <span style={{ color: 'var(--gold-sacred)' }}>•</span>
-                    <span style={{ color: 'var(--accent-green-text)' }}>{solvedCount} Solved</span>
+                  <div>
+                    {/* Progress Bar */}
+                    <div style={{ width: '84%', margin: '0 auto 0.65rem', background: 'rgba(184, 144, 72, 0.2)', height: '5px', borderRadius: '3px', overflow: 'hidden' }}>
+                      <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #C8963E, #059669)', borderRadius: '3px' }} />
+                    </div>
+
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        background: 'rgba(229, 188, 100, 0.2)',
+                        border: '1px solid var(--border-subtle)',
+                        padding: '0.26rem 0.85rem',
+                        borderRadius: '20px',
+                        fontSize: '0.76rem',
+                        color: 'var(--text-vellum)',
+                        fontWeight: 600,
+                      }}
+                    >
+                      <span>{activeLvl} / 20</span>
+                      <span style={{ color: 'var(--gold-sacred)' }}>•</span>
+                      <span style={{ color: 'var(--accent-green-text)' }}>{solvedCount} {g.solved}</span>
+                    </div>
                   </div>
                 </div>
               );
@@ -3820,218 +4181,202 @@ export default function GamificationPage() {
       )}
 
       {/* ----------------------------------------------------------------- */}
-      {/* SCREEN 2: SAGA MAP (Responsive Dual-Layout S-Curve & Serpentine)  */}
+      {/* SCREEN 2: SAGA MAP (Centered Vertical & Horizontal Composition)   */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'saga-map' && (
-        <main
-          className="saga-map-main-wrapper"
-          style={{
-            position: 'relative',
-            width: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            padding: '0.85rem 1rem 3.5rem',
-          }}
-        >
-          {renderInlineGameControls('1150px')}
-          {/* Header indicator & View Mode Controls */}
-          <div style={{ textAlign: 'center', marginBottom: '1.25rem', zIndex: 10, width: '100%', maxWidth: '800px', margin: '0 auto 1.25rem' }}>
-            <h1
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: 'clamp(1.35rem, 3.5vw, 1.9rem)',
-                color: 'var(--gold-radiance)',
-                letterSpacing: '0.02em',
-                margin: 0,
-                fontWeight: 700,
-                textShadow: 'var(--text-shadow-hero)',
-              }}
-            >
-              {formatRealmTitle(activeCategoryData.name)}
-            </h1>
+        <main className="saga-map-main-wrapper">
+          {renderInlineGameControls('1080px')}
 
-            {/* View Mode Toggle (Map vs Level Grid) */}
-            <div
-              style={{
-                marginTop: '0.8rem',
-                display: 'inline-flex',
-                background: 'var(--surface-glass)',
-                backdropFilter: 'blur(12px)',
-                padding: '4px',
-                borderRadius: '10px',
-                border: '1px solid var(--border-subtle)',
-                gap: '4px',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setSagaViewMode('map')}
+          <div className="saga-map-centered-stage">
+            {/* Header indicator & View Mode Controls */}
+            <div style={{ textAlign: 'center', zIndex: 10, width: '100%', maxWidth: '760px', margin: '0 auto' }}>
+              <h1
                 style={{
-                  background: sagaViewMode === 'map' ? 'rgba(229, 188, 100, 0.28)' : 'transparent',
-                  color: sagaViewMode === 'map' ? 'var(--gold-radiance)' : 'var(--text-dust)',
-                  border: sagaViewMode === 'map' ? '1px solid var(--border-strong)' : '1px solid transparent',
-                  borderRadius: '8px',
-                  padding: '6px 16px',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
+                  fontFamily: 'var(--font-serif, serif)',
+                  fontSize: 'clamp(1.45rem, 3.5vw, 2rem)',
+                  color: 'var(--gold-radiance)',
+                  letterSpacing: '0.02em',
+                  margin: 0,
+                  fontWeight: 700,
+                  textShadow: 'var(--text-shadow-hero)',
                 }}
               >
-                Map
-              </button>
-              <button
-                type="button"
-                onClick={() => setSagaViewMode('grid')}
+                {getCatI18n(activeCategoryData.id, activeCategoryData.name, activeCategoryData.subtitle).name}
+              </h1>
+
+              {/* View Mode Toggle (Map vs Level Grid) */}
+              <div
                 style={{
-                  background: sagaViewMode === 'grid' ? 'rgba(229, 188, 100, 0.28)' : 'transparent',
-                  color: sagaViewMode === 'grid' ? 'var(--gold-radiance)' : 'var(--text-dust)',
-                  border: sagaViewMode === 'grid' ? '1px solid rgba(184, 144, 72, 0.5)' : '1px solid transparent',
-                  borderRadius: '8px',
-                  padding: '6px 16px',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
+                  marginTop: '0.75rem',
+                  display: 'inline-flex',
+                  background: 'var(--surface-glass)',
+                  backdropFilter: 'blur(12px)',
+                  padding: '4px',
+                  borderRadius: '10px',
+                  border: '1px solid var(--border-subtle)',
+                  gap: '4px',
                 }}
               >
-                Level Grid
-              </button>
-            </div>
-          </div>
-
-          {sagaViewMode === 'map' ? (
-            <div style={{ width: '100%', maxWidth: '1150px', margin: '0 auto' }}>
-              {/* ------------------------------------------------------------- */}
-              {/* DESKTOP WIDESCREEN S-CURVE SAGA MAP (> 768px)                */}
-              {/* ------------------------------------------------------------- */}
-              <div className="saga-map-desktop-container" style={{ width: '100%', position: 'relative' }}>
-                <div
+                <button
+                  type="button"
+                  onClick={() => setSagaViewMode('map')}
                   style={{
-                    position: 'relative',
-                    width: '100%',
-                    maxWidth: '1100px',
-                    aspectRatio: '1100 / 480',
-                    margin: '0 auto',
+                    background: sagaViewMode === 'map' ? 'rgba(229, 188, 100, 0.28)' : 'transparent',
+                    color: sagaViewMode === 'map' ? 'var(--gold-radiance)' : 'var(--text-dust)',
+                    border: sagaViewMode === 'map' ? '1px solid var(--border-strong)' : '1px solid transparent',
+                    borderRadius: '8px',
+                    padding: '6px 16px',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
                   }}
                 >
-                  {/* SVG Path Layer */}
-                  <svg
-                    viewBox="0 0 1100 480"
-                    preserveAspectRatio="xMidYMid meet"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      width: '100%',
-                      height: '100%',
-                      pointerEvents: 'none',
-                      zIndex: 1,
-                    }}
-                  >
-                    <defs>
-                      <linearGradient id="goldGradientDesktop" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#D8BC7A" />
-                        <stop offset="50%" stopColor="#C6A45C" />
-                        <stop offset="100%" stopColor="#A98743" />
-                      </linearGradient>
-                      <filter id="goldGlowDesktop" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur stdDeviation="4" result="blur" />
-                        <feMerge>
-                          <feMergeNode in="blur" />
-                          <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                      </filter>
-                    </defs>
+                  {g.map}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSagaViewMode('grid')}
+                  style={{
+                    background: sagaViewMode === 'grid' ? 'rgba(229, 188, 100, 0.28)' : 'transparent',
+                    color: sagaViewMode === 'grid' ? 'var(--gold-radiance)' : 'var(--text-dust)',
+                    border: sagaViewMode === 'grid' ? '1px solid rgba(184, 144, 72, 0.5)' : '1px solid transparent',
+                    borderRadius: '8px',
+                    padding: '6px 16px',
+                    fontSize: '0.82rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  {g.levelGrid}
+                </button>
+              </div>
+            </div>
 
-                    {/* Under-glow ambient trail */}
-                    <path
-                      d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
-                      stroke="#C6A45C"
-                      strokeWidth="10"
-                      fill="none"
-                      opacity="0.14"
-                      strokeLinecap="round"
-                    />
+            {sagaViewMode === 'map' ? (
+              <div style={{ width: '100%', maxWidth: '1080px', margin: '0 auto' }}>
+                {/* ------------------------------------------------------------- */}
+                {/* DESKTOP WIDESCREEN S-CURVE SAGA MAP (> 768px)                */}
+                {/* ------------------------------------------------------------- */}
+                <div className="saga-map-desktop-container" style={{ width: '100%', position: 'relative' }}>
+                  <div className="saga-map-desktop-canvas">
+                    {/* SVG Path Layer */}
+                    <svg
+                      viewBox="0 0 1080 380"
+                      preserveAspectRatio="none"
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        pointerEvents: 'none',
+                        overflow: 'visible',
+                        zIndex: 1,
+                      }}
+                    >
+                      <defs>
+                        <linearGradient id="goldGradientDesktop" x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#D8BC7A" />
+                          <stop offset="50%" stopColor="#C6A45C" />
+                          <stop offset="100%" stopColor="#A98743" />
+                        </linearGradient>
+                        <filter id="goldGlowDesktop" x="-20%" y="-20%" width="140%" height="140%">
+                          <feGaussianBlur stdDeviation="4" result="blur" />
+                          <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                          </feMerge>
+                        </filter>
+                      </defs>
 
-                    {/* Golden dashed highway path */}
-                    <path
-                      d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
-                      stroke="#C6A45C"
-                      strokeWidth="4"
-                      fill="none"
-                      strokeDasharray="10 8"
-                      opacity="0.45"
-                      strokeLinecap="round"
-                    />
+                      {/* Under-glow ambient trail */}
+                      <path
+                        d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
+                        stroke="#C6A45C"
+                        strokeWidth="10"
+                        fill="none"
+                        opacity="0.14"
+                        strokeLinecap="round"
+                      />
 
-                    {/* Solid illuminated path for completed progression */}
-                    {(() => {
-                      const activeProgressIndex = Math.max(
-                        0,
-                        getHighestContiguousCompleted(selectedCategory, completedLevels) - 1
-                      );
-                      if (activeProgressIndex > 0) {
-                        const activePoints = DESKTOP_MAP_POINTS.slice(0, activeProgressIndex + 1);
-                        return (
-                          <path
-                            d={getDesktopBezierPath(activePoints)}
-                            stroke="url(#goldGradientDesktop)"
-                            strokeWidth="5"
-                            fill="none"
-                            strokeLinecap="round"
-                            filter="url(#goldGlowDesktop)"
-                          />
+                      {/* Golden dashed highway path */}
+                      <path
+                        d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
+                        stroke="#C6A45C"
+                        strokeWidth="4"
+                        fill="none"
+                        strokeDasharray="10 8"
+                        opacity="0.45"
+                        strokeLinecap="round"
+                      />
+
+                      {/* Solid illuminated path for completed progression */}
+                      {(() => {
+                        const activeProgressIndex = Math.max(
+                          0,
+                          getHighestContiguousCompleted(selectedCategory, completedLevels) - 1
                         );
-                      }
-                      return null;
-                    })()}
-                  </svg>
+                        if (activeProgressIndex > 0) {
+                          const activePoints = DESKTOP_MAP_POINTS.slice(0, activeProgressIndex + 1);
+                          return (
+                            <path
+                              d={getDesktopBezierPath(activePoints)}
+                              stroke="url(#goldGradientDesktop)"
+                              strokeWidth="5"
+                              fill="none"
+                              strokeLinecap="round"
+                              filter="url(#goldGlowDesktop)"
+                            />
+                          );
+                        }
+                        return null;
+                      })()}
+                    </svg>
 
-                  {/* 20 Circular Nodes placed along the desktop curve */}
-                  <div style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
-                    {Array.from({ length: 20 }).map((_, i) => {
-                      const lvlNum = i + 1;
-                      const isLocked = false;
-                      const isCompleted = completedLevels.includes(`${selectedCategory}-${lvlNum}`);
-                      const activeLevel = getActiveNodeLevel(selectedCategory, completedLevels);
-                      const isCurrent = !isCompleted && lvlNum === activeLevel;
+                    {/* 20 Circular Nodes placed along the desktop curve */}
+                    <div style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
+                      {Array.from({ length: 20 }).map((_, i) => {
+                        const lvlNum = i + 1;
+                        const isLocked = false;
+                        const isCompleted = completedLevels.includes(`${selectedCategory}-${lvlNum}`);
+                        const activeLevel = getActiveNodeLevel(selectedCategory, completedLevels);
+                        const isCurrent = !isCompleted && lvlNum === activeLevel;
 
-                      const pt = DESKTOP_MAP_POINTS[i];
+                        const pt = DESKTOP_MAP_POINTS[i];
 
-                      return (
-                        <div
-                          key={lvlNum}
-                          onClick={() => {
-                            if (!isLocked) startLevel(lvlNum);
-                            else showToast(`Complete L${lvlNum - 1} to unlock this quest!`);
-                          }}
-                          onTouchStart={() => {
-                            const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
-                            if (!isLocked && lvl?.image) void preloadGameImage(lvl.image);
-                          }}
-                          style={{
-                            position: 'absolute',
-                            left: `${(pt.x / 1100) * 100}%`,
-                            top: `${(pt.y / 480) * 100}%`,
-                            transform: 'translate(-50%, -50%)',
-                            cursor: isLocked ? 'not-allowed' : 'pointer',
-                            textAlign: 'center',
-                            transition: 'transform 0.2s ease',
-                            zIndex: isCurrent ? 5 : 2,
-                          }}
-                          onMouseEnter={(e) => {
-                            if (!isLocked) {
-                              e.currentTarget.style.transform = 'translate(-50%, -50%) scale(1.08)';
+                        return (
+                          <div
+                            key={lvlNum}
+                            onClick={() => {
+                              if (!isLocked) startLevel(lvlNum);
+                              else showToast(`Complete L${lvlNum - 1} to unlock this quest!`);
+                            }}
+                            onTouchStart={() => {
                               const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
-                              if (lvl?.image) void preloadGameImage(lvl.image);
-                            }
-                          }}
-                          onMouseLeave={(e) => {
-                            e.currentTarget.style.transform = 'translate(-50%, -50%)';
-                          }}
-                        >
+                              if (!isLocked && lvl?.image) void preloadGameImage(lvl.image);
+                            }}
+                            style={{
+                              position: 'absolute',
+                              left: `${(pt.x / 1080) * 100}%`,
+                              top: `${(pt.y / 380) * 100}%`,
+                              transform: 'translate(-50%, -50%)',
+                              cursor: isLocked ? 'not-allowed' : 'pointer',
+                              textAlign: 'center',
+                              transition: 'transform 0.2s ease',
+                              zIndex: isCurrent ? 5 : 2,
+                            }}
+                            onMouseEnter={(e) => {
+                              if (!isLocked) {
+                                e.currentTarget.style.transform = 'translate(-50%, -50%) scale(1.08)';
+                                const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
+                                if (lvl?.image) void preloadGameImage(lvl.image);
+                              }
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.style.transform = 'translate(-50%, -50%)';
+                            }}
+                          >
                           {/* Node Circle */}
                           <div
                             className={isCurrent ? 'node-pulse-active' : ''}
@@ -4346,14 +4691,6 @@ export default function GamificationPage() {
             /* Level Grid View (Mobile-First 2-Column Responsive Grid) */
             <div
               className="saga-grid-view"
-              style={{
-                width: '100%',
-                maxWidth: '960px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 130px), 1fr))',
-                gap: '0.85rem',
-                padding: '0.5rem 0.5rem 2rem',
-              }}
             >
               {Array.from({ length: 20 }).map((_, i) => {
                 const lvlNum = i + 1;
@@ -4424,172 +4761,167 @@ export default function GamificationPage() {
               })}
             </div>
           )}
+          </div>
         </main>
       )}
 
       {/* ----------------------------------------------------------------- */}
-      {/* SCREEN 3: PUZZLE PLAY & GUESSING SANCTUM (Matches User Image 3) */}
+      {/* SCREEN 3: PUZZLE PLAY & GUESSING SANCTUM (Centered Single-Column) */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'puzzle-play' && (
-        <main className="game-puzzle-main" style={{ maxWidth: '820px', margin: '0 auto', padding: '0.95rem 1.25rem 4rem' }}>
-          {renderInlineGameControls()}
-          {/* Controls Bar */}
-          <div
-            className="game-puzzle-controls"
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '0.75rem',
-              marginBottom: '1.5rem',
-              background: 'var(--surface-glass)',
-              backdropFilter: 'blur(14px) saturate(135%)',
-              WebkitBackdropFilter: 'blur(14px) saturate(135%)',
-              padding: '0.75rem 1.25rem',
-              borderRadius: '12px',
-              border: '1px solid var(--border-subtle)',
-              boxShadow: 'var(--shadow-card)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', minWidth: 0 }}>
-              <span style={{ fontSize: '0.8rem', color: 'var(--text-dust)', fontWeight: 600, textTransform: 'uppercase' }}>Target Persona: </span>
-              <span style={{ fontWeight: 700, color: 'var(--gold-radiance)' }}>{activeLevelData.title}</span>
-              <span
-                style={{
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  color: 'var(--gold-radiance)',
-                  background: 'rgba(229, 188, 100, 0.22)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: '999px',
-                  padding: '0.15rem 0.55rem',
-                }}
-              >
-                {activeGridSize}×{activeGridSize} • {activeDifficulty.label}
-              </span>
-            </div>
+        <main className="game-puzzle-main" style={{ maxWidth: '1120px', margin: '0 auto', padding: '0.55rem 1.25rem 1.25rem' }}>
+          {renderInlineGameControls('1120px')}
 
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-              {/* Slide Mode vs Free Swap Toggle */}
-              <button
-                type="button"
-                onClick={() => setSwapMode(!swapMode)}
-                title="Toggle sliding puzzle vs free swap mode"
+          {/* Centered Puzzle Board in Frosted Glass Bezel */}
+          <div className="game-puzzle-board-bezel">
+            {(() => {
+              const renderGridSize = Math.round(Math.sqrt(boardState.length)) || activeGridSize;
+              const tileSizeExpr =
+                renderGridSize <= 3
+                  ? 'min(116px, 25.5vw)'
+                  : renderGridSize === 4
+                  ? 'min(74px, 18.5vw)'
+                  : renderGridSize === 5
+                  ? 'min(60px, 15vw)'
+                  : 'min(50px, 12.2vw)';
+              const encodedBgUrl = encodeURI(activeLevelData.image);
+
+              return (
+            <div className="game-puzzle-board-wrap" style={{ display: 'flex', justifyContent: 'center', maxWidth: '100%' }}>
+              <div
+                className="game-puzzle-board"
                 style={{
-                  background: swapMode ? 'rgba(16, 185, 129, 0.16)' : 'var(--surface-pill)',
-                  border: swapMode ? '1px solid #059669' : '1px solid var(--border-subtle)',
-                  color: swapMode ? 'var(--accent-green-text)' : 'var(--text-vellum)',
-                  padding: '0.35rem 0.75rem',
-                  borderRadius: '8px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
+                  position: 'relative',
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${renderGridSize}, ${tileSizeExpr})`,
+                  gridTemplateRows: `repeat(${renderGridSize}, ${tileSizeExpr})`,
+                  gap: renderGridSize >= 5 ? '3px' : '4px',
+                  background: 'var(--surface-glass-strong)',
+                  backdropFilter: 'blur(14px) saturate(135%)',
+                  WebkitBackdropFilter: 'blur(14px) saturate(135%)',
+                  padding: '8px',
+                  borderRadius: '14px',
+                  border: '2px solid var(--border-strong)',
+                  boxShadow: 'var(--shadow-elevated)',
+                  maxWidth: '100%',
+                  boxSizing: 'border-box',
                   touchAction: 'manipulation',
+                  userSelect: 'none',
                 }}
               >
-                {swapMode ? 'Swap Mode (Easy)' : 'Slide Mode (Original)'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setBoardState(generateSolvableBoard(activeGridSize));
-                  setSelectedPieceIdx(null);
-                }}
-                style={{
-                  background: 'var(--surface-pill)',
-                  border: '1px solid var(--border-subtle)',
-                  color: 'var(--text-vellum)',
-                  padding: '0.35rem 0.75rem',
-                  borderRadius: '8px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  touchAction: 'manipulation',
-                }}
-              >
-                Reshuffle
-              </button>
-            </div>
-          </div>
-
-          {/* Dynamic NxN Sliding Jigsaw Board */}
-          {(() => {
-            const renderGridSize = Math.round(Math.sqrt(boardState.length)) || activeGridSize;
-            const tileSizeExpr =
-              renderGridSize <= 3
-                ? 'min(105px, 26vw)'
-                : renderGridSize === 4
-                ? 'min(84px, 19.5vw)'
-                : renderGridSize === 5
-                ? 'min(70px, 15.6vw)'
-                : 'min(60px, 12.8vw)';
-            const encodedBgUrl = encodeURI(activeLevelData.image);
-
-            return (
-          <div className="game-puzzle-board-wrap" style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem', maxWidth: '100%' }}>
-            <div
-              className="game-puzzle-board"
-              style={{
-                position: 'relative',
-                display: 'grid',
-                gridTemplateColumns: `repeat(${renderGridSize}, ${tileSizeExpr})`,
-                gridTemplateRows: `repeat(${renderGridSize}, ${tileSizeExpr})`,
-                gap: renderGridSize >= 5 ? '3px' : '4px',
-                background: 'var(--surface-glass-strong)',
-                backdropFilter: 'blur(14px) saturate(135%)',
-                WebkitBackdropFilter: 'blur(14px) saturate(135%)',
-                padding: '8px',
-                borderRadius: '14px',
-                border: '2px solid var(--border-strong)',
-                boxShadow: 'var(--shadow-elevated)',
-                maxWidth: '100%',
-                boxSizing: 'border-box',
-                touchAction: 'manipulation',
-                userSelect: 'none',
-              }}
-            >
-              {!isPuzzleImageReady && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    zIndex: 10,
-                    background: 'var(--surface-modal)',
-                    backdropFilter: 'blur(8px)',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.6rem',
-                    color: 'var(--gold-radiance)',
-                    fontSize: '0.88rem',
-                    fontWeight: 600,
-                    letterSpacing: '0.03em',
-                  }}
-                >
+                {isPaused && (
                   <div
                     style={{
-                      width: '30px',
-                      height: '30px',
-                      borderRadius: '50%',
-                      border: '2.5px solid rgba(184, 144, 72, 0.28)',
-                      borderTopColor: '#8A5E1B',
-                      animation: 'spin 0.8s linear infinite',
+                      position: 'absolute',
+                      inset: 0,
+                      zIndex: 20,
+                      background: 'var(--surface-modal)',
+                      backdropFilter: 'blur(14px)',
+                      WebkitBackdropFilter: 'blur(14px)',
+                      borderRadius: '12px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      textAlign: 'center',
+                      padding: '1.25rem',
+                      gap: '0.75rem',
                     }}
-                  />
-                  <span>Loading Sacred Portrait...</span>
-                  <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-                </div>
-              )}
-              {boardState.map((pieceId, slotIdx) => {
-                const isCorrect = pieceId === slotIdx && pieceId !== -1;
-                const isEmpty = pieceId === -1;
-                const isSelected = selectedPieceIdx === slotIdx;
+                  >
+                    <h4 style={{ margin: 0, fontFamily: 'var(--font-serif, serif)', fontSize: '1.25rem', color: 'var(--gold-radiance)' }}>
+                      {g.pausedTitle}
+                    </h4>
+                    <p style={{ margin: 0, fontSize: '0.84rem', color: 'var(--text-dust)', maxWidth: '240px' }}>
+                      {g.pausedSubtitle}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsPaused(false)}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.4rem',
+                        background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                        color: '#2B1D0E',
+                        fontWeight: 700,
+                        padding: '0.55rem 1.25rem',
+                        borderRadius: '10px',
+                        border: '1px solid rgba(184, 144, 72, 0.5)',
+                        cursor: 'pointer',
+                        fontSize: '0.86rem',
+                      }}
+                    >
+                      <Play size={14} strokeWidth={2} aria-hidden="true" />
+                      <span>{g.resume}</span>
+                    </button>
+                  </div>
+                )}
+                {!isPuzzleImageReady && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      zIndex: 10,
+                      background: 'var(--surface-modal)',
+                      backdropFilter: 'blur(8px)',
+                      borderRadius: '12px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '0.6rem',
+                      color: 'var(--gold-radiance)',
+                      fontSize: '0.88rem',
+                      fontWeight: 600,
+                      letterSpacing: '0.03em',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '50%',
+                        border: '2.5px solid rgba(184, 144, 72, 0.28)',
+                        borderTopColor: '#8A5E1B',
+                        animation: 'spin 0.8s linear infinite',
+                      }}
+                    />
+                    <span>Loading Sacred Portrait...</span>
+                    <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+                  </div>
+                )}
+                {boardState.map((pieceId, slotIdx) => {
+                  const isCorrect = pieceId === slotIdx && pieceId !== -1;
+                  const isEmpty = pieceId === -1;
+                  const isSelected = selectedPieceIdx === slotIdx;
 
-                if (isEmpty) {
+                  if (isEmpty) {
+                    return (
+                      <div
+                        key={slotIdx}
+                        className="game-puzzle-tile"
+                        onClick={() => handlePieceClick(slotIdx)}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          aspectRatio: '1 / 1',
+                          background: 'rgba(229, 188, 100, 0.14)',
+                          border: '2px dashed rgba(168, 121, 40, 0.45)',
+                          borderRadius: '6px',
+                          cursor: 'pointer',
+                          touchAction: 'manipulation',
+                        }}
+                      />
+                    );
+                  }
+
+                  // Background slice math for NxN grid
+                  const r = Math.floor(pieceId / renderGridSize);
+                  const c = pieceId % renderGridSize;
+                  const denom = Math.max(1, renderGridSize - 1);
+                  const bgX = (c / denom) * 100 + '%';
+                  const bgY = (r / denom) * 100 + '%';
+
                   return (
                     <div
                       key={slotIdx}
@@ -4599,336 +4931,327 @@ export default function GamificationPage() {
                         width: '100%',
                         height: '100%',
                         aspectRatio: '1 / 1',
-                        background: 'rgba(229, 188, 100, 0.14)',
-                        border: '2px dashed rgba(168, 121, 40, 0.45)',
-                        borderRadius: '6px',
+                        backgroundColor: 'var(--surface-inset)',
+                        backgroundImage: `url("${encodedBgUrl}")`,
+                        backgroundSize: `${renderGridSize * 100}% ${renderGridSize * 100}%`,
+                        backgroundPosition: `${bgX} ${bgY}`,
+                        backgroundRepeat: 'no-repeat',
+                        borderRadius: renderGridSize >= 5 ? '4px' : '6px',
                         cursor: 'pointer',
+                        position: 'relative',
+                        border: isSelected
+                          ? '3px solid #FFF'
+                          : isCorrect
+                          ? '2px solid #10B981'
+                          : '1px solid rgba(255, 255, 255, 0.2)',
+                        boxShadow: isCorrect ? '0 0 12px rgba(16, 185, 129, 0.4)' : 'none',
+                        transition: 'transform 0.15s ease',
                         touchAction: 'manipulation',
-                      }}
-                    />
-                  );
-                }
-
-                // Background slice math for NxN grid
-                const r = Math.floor(pieceId / renderGridSize);
-                const c = pieceId % renderGridSize;
-                const denom = Math.max(1, renderGridSize - 1);
-                const bgX = (c / denom) * 100 + '%';
-                const bgY = (r / denom) * 100 + '%';
-
-                return (
-                  <div
-                    key={slotIdx}
-                    className="game-puzzle-tile"
-                    onClick={() => handlePieceClick(slotIdx)}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      aspectRatio: '1 / 1',
-                      backgroundColor: 'var(--surface-inset)',
-                      backgroundImage: `url("${encodedBgUrl}")`,
-                      backgroundSize: `${renderGridSize * 100}% ${renderGridSize * 100}%`,
-                      backgroundPosition: `${bgX} ${bgY}`,
-                      backgroundRepeat: 'no-repeat',
-                      borderRadius: renderGridSize >= 5 ? '4px' : '6px',
-                      cursor: 'pointer',
-                      position: 'relative',
-                      border: isSelected
-                        ? '3px solid #FFF'
-                        : isCorrect
-                        ? '2px solid #10B981'
-                        : '1px solid rgba(255, 255, 255, 0.2)',
-                      boxShadow: isCorrect ? '0 0 12px rgba(16, 185, 129, 0.4)' : 'none',
-                      transition: 'transform 0.15s ease',
-                      touchAction: 'manipulation',
-                      userSelect: 'none',
-                    }}
-                  >
-                    {isCorrect && (
-                      <span
-                        style={{
-                          position: 'absolute',
-                          bottom: '2px',
-                          right: '3px',
-                          background: 'rgba(16, 185, 129, 0.85)',
-                          color: '#FFF',
-                          fontSize: renderGridSize >= 5 ? '0.54rem' : '0.62rem',
-                          fontWeight: 700,
-                          padding: renderGridSize >= 5 ? '0px 3px' : '1px 4px',
-                          borderRadius: '3px',
-                        }}
-                      >
-                        ✓
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-            );
-          })()}
-
-          {/* Divine Hints Container (Fixed per slot placement) */}
-          <div
-            className="game-hints-card"
-            style={{
-              background: 'var(--surface-glass)',
-              backdropFilter: 'blur(14px) saturate(135%)',
-              WebkitBackdropFilter: 'blur(14px) saturate(135%)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '14px',
-              padding: '1.25rem 1.5rem',
-              marginBottom: '2rem',
-              boxShadow: 'var(--shadow-card)',
-            }}
-          >
-            <div
-              style={{
-                color: 'var(--gold-radiance)',
-                fontWeight: 700,
-                fontSize: '0.95rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                marginBottom: '0.85rem',
-              }}
-            >
-              <span>Divine Hints (Fixed to correct piece positions):</span>
-            </div>
-
-            {revealedHints.length === 0 ? (
-              <p style={{ color: 'var(--text-dust)', fontStyle: 'italic', fontSize: '0.85rem', margin: 0 }}>
-                Slide a puzzle piece into its correct position to unveil divine wisdom and shastric clues...
-              </p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-                {revealedHints.map((hint) => (
-                  <div
-                    key={hint.index}
-                    style={{
-                      background: 'rgba(229, 188, 100, 0.16)',
-                      borderLeft: '3px solid var(--gold-antique)',
-                      padding: '0.55rem 0.85rem',
-                      borderRadius: '0 6px 6px 0',
-                      fontSize: '0.88rem',
-                      color: 'var(--text-vellum)',
-                      lineHeight: 1.45,
-                    }}
-                  >
-                    <strong style={{ color: 'var(--gold-radiance)', marginRight: '0.4rem' }}>
-                      Hint:
-                    </strong>
-                    {hint.text}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Guess The Name Box (Matches User Image 3) */}
-          <div
-            className="game-guess-card"
-            style={{
-              background: 'var(--surface-glass)',
-              backdropFilter: 'blur(14px) saturate(135%)',
-              WebkitBackdropFilter: 'blur(14px) saturate(135%)',
-              border: '1px solid var(--border-subtle)',
-              borderRadius: '14px',
-              padding: '1.8rem',
-              textAlign: 'center',
-              boxShadow: 'var(--shadow-card)',
-            }}
-          >
-            <h3
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: '1.35rem',
-                color: 'var(--gold-radiance)',
-                letterSpacing: '0.04em',
-                marginBottom: '0.35rem',
-              }}
-            >
-              GUESS THE NAME
-            </h3>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-dust)', marginBottom: '1.25rem' }}>
-              Current Guess Reward: <span style={{ color: 'var(--gold-sacred)', fontWeight: 700 }}>{currentGuessPoints} Coins</span>
-            </p>
-
-            {guessSuccess ? (
-              <div
-                role="status"
-                style={{
-                  background: 'rgba(16, 185, 129, 0.14)',
-                  border: '1px solid #059669',
-                  borderRadius: '10px',
-                  padding: '1rem 1.25rem',
-                  color: 'var(--accent-green-text)',
-                }}
-              >
-                <h4 style={{ fontSize: '1.05rem', margin: 0 }}>
-                  {guessFeedback || 'Correct Answer!'}
-                </h4>
-              </div>
-            ) : (
-              <div>
-                <div style={{ maxWidth: '420px', margin: '0 auto 1rem' }}>
-                  <input
-                    type="text"
-                    value={guessInput}
-                    onChange={(e) => {
-                      setGuessInput(e.target.value);
-                      if (guessStatus !== 'idle') {
-                        setGuessStatus('idle');
-                        setGuessFeedback(null);
-                      }
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleSubmitGuess();
-                      }
-                    }}
-                    placeholder="Type name here... (e.g. Rama, Sita, Krishna)"
-                    aria-label="Guess character name"
-                    style={{
-                      width: '100%',
-                      boxSizing: 'border-box',
-                      padding: '0.8rem 1rem',
-                      background: 'var(--surface-input)',
-                      border: `1px solid ${guessStatus === 'incorrect' || guessStatus === 'empty' ? '#DC2626' : 'var(--border-subtle)'}`,
-                      borderRadius: '8px',
-                      color: 'var(--text-vellum)',
-                      fontSize: '1rem',
-                      outline: 'none',
-                      textAlign: 'center',
-                    }}
-                  />
-                </div>
-
-                <div className="game-guess-actions" style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={handleSubmitGuess}
-                    style={{
-                      background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
-                      color: '#2B1D0E',
-                      fontWeight: 700,
-                      padding: '0.65rem 1.6rem',
-                      borderRadius: '8px',
-                      border: '1px solid rgba(184, 144, 72, 0.45)',
-                      cursor: 'pointer',
-                      fontSize: '0.92rem',
-                      touchAction: 'manipulation',
-                      boxShadow: '0 4px 12px rgba(200, 150, 62, 0.25)',
-                    }}
-                  >
-                    SUBMIT GUESS
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowClue(!showClue)}
-                    style={{
-                      background: 'rgba(229, 188, 100, 0.2)',
-                      border: '1px solid var(--border-subtle)',
-                      color: 'var(--gold-radiance)',
-                      padding: '0.65rem 1rem',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      fontSize: '0.85rem',
-                      fontWeight: 600,
-                      touchAction: 'manipulation',
-                    }}
-                  >
-                    {showClue ? 'Hide Clue' : 'Need Clue?'}
-                  </button>
-                </div>
-
-                {showClue && (
-                  <div style={{ marginTop: '1rem' }}>
-                    <div
-                      style={{
-                        padding: '0.6rem 0.9rem',
-                        background: 'rgba(229, 188, 100, 0.16)',
-                        borderRadius: '6px',
-                        color: 'var(--gold-radiance)',
-                        fontSize: '0.88rem',
-                        letterSpacing: '0.08em',
+                        userSelect: 'none',
                       }}
                     >
-                      Letter Clue: <strong>{letterClue}</strong>
+                      {isCorrect && (
+                        <span
+                          style={{
+                            position: 'absolute',
+                            bottom: '2px',
+                            right: '3px',
+                            background: 'rgba(16, 185, 129, 0.85)',
+                            color: '#FFF',
+                            fontSize: renderGridSize >= 5 ? '0.54rem' : '0.62rem',
+                            fontWeight: 700,
+                            padding: renderGridSize >= 5 ? '0px 3px' : '1px 4px',
+                            borderRadius: '3px',
+                          }}
+                        >
+                          ✓
+                        </span>
+                      )}
                     </div>
-                  </div>
-                )}
+                  );
+                })}
+              </div>
+            </div>
+              );
+            })()}
+          </div>
 
-                {guessFeedback && !guessSuccess && (
+          {/* Centered Interactive Cards Directly Below the Puzzle Board */}
+          <div className="game-puzzle-below-stack">
+            {/* Divine Hints Card (Top Card) */}
+            <div
+              className="game-hints-card"
+              style={{
+                background: 'var(--surface-glass)',
+                backdropFilter: 'blur(14px) saturate(135%)',
+                WebkitBackdropFilter: 'blur(14px) saturate(135%)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: '14px',
+                padding: '0.85rem 1.1rem',
+                boxShadow: 'var(--shadow-card)',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.65rem',
+                  marginBottom: '0.45rem',
+                }}
+              >
+                <span
+                  style={{
+                    color: 'var(--gold-radiance)',
+                    fontFamily: 'var(--font-serif, serif)',
+                    fontWeight: 700,
+                    fontSize: '0.98rem',
+                  }}
+                >
+                  {g.divineHints}
+                </span>
+                <span
+                  style={{
+                    fontSize: '0.73rem',
+                    fontWeight: 700,
+                    color: 'var(--gold-radiance)',
+                    background: 'rgba(229, 188, 100, 0.2)',
+                    border: '1px solid var(--border-subtle)',
+                    borderRadius: '9999px',
+                    padding: '0.14rem 0.58rem',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {revealedHints.length}/{activeLevelData.hints.length}
+                </span>
+              </div>
+
+              {revealedHints.length === 0 ? (
+                <p style={{ color: 'var(--text-dust)', fontSize: '13.5px', margin: 0, lineHeight: 1.45 }}>
+                  {g.emptyHints}
+                </p>
+              ) : (
+                <div className="game-hints-scroll">
+                  {revealedHints.map((hint) => (
+                    <div
+                      key={hint.index}
+                      style={{
+                        background: 'rgba(229, 188, 100, 0.16)',
+                        borderLeft: '3px solid var(--gold-antique)',
+                        padding: '0.45rem 0.75rem',
+                        borderRadius: '0 6px 6px 0',
+                        fontSize: '13.5px',
+                        color: 'var(--text-vellum)',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      <strong style={{ color: 'var(--gold-radiance)', marginRight: '0.35rem' }}>
+                        Hint:
+                      </strong>
+                      {hint.text}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Guess The Name Card (Bottom Card) */}
+            <div
+              className="game-guess-card"
+              style={{
+                background: 'var(--surface-glass)',
+                backdropFilter: 'blur(14px) saturate(135%)',
+                WebkitBackdropFilter: 'blur(14px) saturate(135%)',
+                border: '1px solid var(--border-subtle)',
+                borderRadius: '14px',
+                padding: '0.9rem 1.1rem',
+                boxShadow: 'var(--shadow-card)',
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.65rem',
+                }}
+              >
+                <h3
+                  style={{
+                    fontFamily: 'var(--font-serif, serif)',
+                    fontSize: '1rem',
+                    color: 'var(--gold-radiance)',
+                    margin: 0,
+                    fontWeight: 700,
+                  }}
+                >
+                  {g.guessTheName}
+                </h3>
+                <span
+                  style={{
+                    fontSize: '0.74rem',
+                    fontWeight: 700,
+                    color: '#2B1D0E',
+                    background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                    border: '1px solid rgba(168, 126, 56, 0.5)',
+                    borderRadius: '9999px',
+                    padding: '0.16rem 0.64rem',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  +{currentGuessPoints} {g.coins}
+                </span>
+              </div>
+
+              {guessSuccess ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.65rem' }}>
                   <div
                     role="status"
                     style={{
-                      color: '#991B1B',
-                      background: 'rgba(220, 38, 38, 0.1)',
-                      border: '1px solid rgba(220, 38, 38, 0.32)',
-                      borderRadius: '8px',
-                      padding: '0.55rem 0.85rem',
-                      fontSize: '0.88rem',
-                      fontWeight: 600,
-                      marginTop: '0.85rem',
+                      background: 'rgba(16, 185, 129, 0.14)',
+                      border: '1px solid #059669',
+                      borderRadius: '10px',
+                      padding: '0.75rem 0.95rem',
+                      color: 'var(--accent-green-text)',
                     }}
                   >
-                    {guessFeedback}
+                    <h4 style={{ fontSize: '0.94rem', margin: 0 }}>
+                      {guessFeedback || g.levelCompleted}
+                    </h4>
                   </div>
-                )}
-              </div>
-            )}
-          </div>
 
-          {/* Level Completion Message & Next Level banner (shown ONLY below Guess the Name after correct guess) */}
-          {guessSuccess && (
-            <div
-              data-testid="level-completion-banner"
-              style={{ marginTop: '1.25rem', textAlign: 'center' }}
-            >
-                <div
-                  role="status"
-                  style={{
-                    background: 'rgba(16, 185, 129, 0.14)',
-                    border: '1px solid #059669',
-                    borderRadius: '10px',
-                    padding: '1rem 1.25rem',
-                    color: '#047857',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  <h4 style={{ fontSize: '1.2rem', margin: 0 }}>
-                    Congratulations! Level Completed!
-                  </h4>
+                  <div data-testid="level-completion-banner" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextId = selectedLevelId + 1;
+                        if (nextId <= 20) {
+                          startLevel(nextId);
+                        } else {
+                          setScreen('saga-map');
+                        }
+                      }}
+                      style={{
+                        background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
+                        color: '#FFF',
+                        fontWeight: 700,
+                        padding: '0.55rem 1.25rem',
+                        borderRadius: '10px',
+                        border: 'none',
+                        fontSize: '0.88rem',
+                        cursor: 'pointer',
+                        boxShadow: '0 4px 14px rgba(16, 185, 129, 0.35)',
+                      }}
+                    >
+                      {g.nextLevel} ➔
+                    </button>
+                  </div>
                 </div>
-                <button
-                  onClick={() => {
-                    const nextId = selectedLevelId + 1;
-                    if (nextId <= 20) {
-                      startLevel(nextId);
-                    } else {
-                      setScreen('saga-map');
-                    }
-                  }}
-                  style={{
-                    background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                    color: '#FFF',
-                    fontWeight: 700,
-                    padding: '0.75rem 2rem',
-                    borderRadius: '8px',
-                    border: 'none',
-                    fontSize: '1rem',
-                    cursor: 'pointer',
-                    boxShadow: '0 4px 15px rgba(16, 185, 129, 0.4)',
-                  }}
-                >
-                NEXT LEVEL ➔
-              </button>
+              ) : (
+                <div>
+                  <div className="game-guess-row">
+                    <input
+                      type="text"
+                      value={guessInput}
+                      onChange={(e) => {
+                        setGuessInput(e.target.value);
+                        if (guessStatus !== 'idle') {
+                          setGuessStatus('idle');
+                          setGuessFeedback(null);
+                        }
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleSubmitGuess();
+                        }
+                      }}
+                      placeholder={g.guessPlaceholder}
+                      aria-label={g.guessTheName}
+                      style={{
+                        flex: 1,
+                        minWidth: 0,
+                        height: '38px',
+                        boxSizing: 'border-box',
+                        padding: '0 0.85rem',
+                        background: 'var(--surface-input)',
+                        border: `1px solid ${guessStatus === 'incorrect' || guessStatus === 'empty' ? '#DC2626' : 'var(--border-subtle)'}`,
+                        borderRadius: '10px',
+                        color: 'var(--text-vellum)',
+                        fontSize: '0.88rem',
+                        outline: 'none',
+                      }}
+                    />
+
+                    <button
+                      type="button"
+                      onClick={handleSubmitGuess}
+                      style={{
+                        height: '38px',
+                        background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                        color: '#2B1D0E',
+                        fontWeight: 700,
+                        padding: '0 1rem',
+                        borderRadius: '10px',
+                        border: '1px solid rgba(184, 144, 72, 0.45)',
+                        cursor: 'pointer',
+                        fontSize: '0.84rem',
+                        touchAction: 'manipulation',
+                        whiteSpace: 'nowrap',
+                        boxShadow: '0 3px 10px rgba(200, 150, 62, 0.22)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {g.submit}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowClue(!showClue)}
+                      className="game-clue-btn"
+                    >
+                      {showClue ? g.hideClue : g.needClue}
+                    </button>
+                  </div>
+
+                  {showClue && (
+                    <div style={{ marginTop: '0.55rem' }}>
+                      <div
+                        style={{
+                          padding: '0.45rem 0.8rem',
+                          background: 'rgba(229, 188, 100, 0.16)',
+                          borderRadius: '8px',
+                          color: 'var(--gold-radiance)',
+                          fontSize: '0.82rem',
+                          letterSpacing: '0.08em',
+                        }}
+                      >
+                        Letter Clue: <strong>{letterClue}</strong>
+                      </div>
+                    </div>
+                  )}
+
+                  {guessFeedback && !guessSuccess && (
+                    <div
+                      role="status"
+                      style={{
+                        color: '#991B1B',
+                        background: 'rgba(220, 38, 38, 0.1)',
+                        border: '1px solid rgba(220, 38, 38, 0.32)',
+                        borderRadius: '8px',
+                        padding: '0.45rem 0.75rem',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        marginTop: '0.6rem',
+                      }}
+                    >
+                      {guessFeedback}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </main>
       )}
 

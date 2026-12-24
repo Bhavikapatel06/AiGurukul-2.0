@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { LotusLogo } from '../components/LotusLogo';
 
 export default function NotFound() {
   return (
@@ -16,12 +17,11 @@ export default function NotFound() {
     >
       <div
         style={{
-          fontSize: '4.5rem',
           marginBottom: '1rem',
-          filter: 'drop-shadow(0 0 20px rgba(198, 164, 92, 0.4))',
+          filter: 'drop-shadow(0 0 20px rgba(198, 164, 92, 0.35))',
         }}
       >
-        🕉️
+        <LotusLogo size={64} />
       </div>
       <div
         className="badge"

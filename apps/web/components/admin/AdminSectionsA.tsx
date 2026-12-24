@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Users, Eye, Clock, Zap, ShieldCheck, ArrowRight } from 'lucide-react';
 import { UserAccountStatus, UserRole } from '@ai-gurukul/types';
 import {
   AdminEmptyState,
@@ -11,41 +12,112 @@ import {
   formatTimestamp,
 } from './AdminCharts';
 
-export function OverviewSection({ data }: { data: any }) {
+export function OverviewSection({
+  data,
+  onNavigate,
+}: {
+  data: any;
+  onNavigate?: (tab: 'feedback' | 'logs') => void;
+}) {
   if (!data) return <AdminEmptyState message="Loading overview metrics..." />;
   const kpis = data.kpis || {};
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))',
-          gap: '0.9rem',
-        }}
-      >
-        <AdminStatCard label="Total Users" value={kpis.totalUsers ?? 0} sublabel={`${kpis.newUsersToday ?? 0} joined today`} />
-        <AdminStatCard label="Active Today" value={kpis.activeUsersToday ?? 0} sublabel={`${kpis.loginsToday ?? 0} logins today`} accent="#86EFAC" />
-        <AdminStatCard label="Active Sessions" value={kpis.activeSessions ?? 0} sublabel={`Avg duration ${formatDuration(kpis.avgSessionDurationSeconds)}`} />
-        <AdminStatCard label="Tracked Events" value={kpis.totalActivities ?? 0} sublabel={`${kpis.adminUsers ?? 0} authorized admins`} />
-        <AdminStatCard label="Open Feedback" value={kpis.openFeedback ?? 0} sublabel={`${kpis.totalFeedback ?? 0} total reports`} accent={kpis.openFeedback > 0 ? '#A87928' : '#047857'} />
-        <AdminStatCard label="Admin Audit Logs" value={kpis.totalAdminLogs ?? 0} sublabel={`${kpis.disabledUsers ?? 0} disabled accounts`} />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+      {/* Row 1: 4 Equal KPI Cards */}
+      <div className="admin-kpi-grid-4">
+        <AdminStatCard
+          label="Total Users"
+          value={kpis.totalUsers ?? 0}
+          sublabel={`${kpis.newUsersToday ?? 0} joined today`}
+          icon={<Users size={17} strokeWidth={1.6} aria-hidden="true" />}
+        />
+        <AdminStatCard
+          label="Active Today"
+          value={kpis.activeUsersToday ?? 0}
+          sublabel={`${kpis.loginsToday ?? 0} logins today`}
+          icon={<Eye size={17} strokeWidth={1.6} aria-hidden="true" />}
+          accent="#6EC28E"
+        />
+        <AdminStatCard
+          label="Active Sessions"
+          value={kpis.activeSessions ?? 0}
+          sublabel={`Avg duration ${formatDuration(kpis.avgSessionDurationSeconds)}`}
+          icon={<Clock size={17} strokeWidth={1.6} aria-hidden="true" />}
+        />
+        <AdminStatCard
+          label="Tracked Events"
+          value={kpis.totalActivities ?? 0}
+          sublabel={`${kpis.adminUsers ?? 0} admins`}
+          icon={<Zap size={17} strokeWidth={1.6} aria-hidden="true" />}
+        />
       </div>
 
-      <DailyTrendChart
-        title="Platform Signups & Activity Trend"
-        data={data.dailyTrend || []}
-        series={[
-          { key: 'activities', label: 'Activities', color: 'var(--gold-sacred)' },
-          { key: 'signups', label: 'New Users', color: '#3A9B8C' },
-        ]}
-      />
+      {/* Row 2: Asymmetric 2:1 Bento Row */}
+      <div className="admin-bento-2-1">
+        <DailyTrendChart
+          title="Platform Activity & Signups"
+          subtitle="Platform Signups & Activity Trend"
+          data={data.dailyTrend || []}
+          series={[
+            { key: 'activities', label: 'Activities', color: '#D9B46B' },
+            { key: 'signups', label: 'New Users', color: '#4EB89B' },
+          ]}
+        />
 
+        <div className="admin-action-stack">
+          <button
+            type="button"
+            className="admin-bento-card admin-action-card"
+            onClick={() => onNavigate?.('feedback')}
+          >
+            <div className="admin-kpi-top">
+              <span className="admin-kpi-label">Open Feedback</span>
+              <span className="admin-amber-badge" title="Open Feedback">
+                <span className="admin-amber-dot" />
+              </span>
+            </div>
+            <div className="admin-kpi-value" style={{ color: '#D9B46B' }}>
+              {Number(kpis.openFeedback ?? 0).toLocaleString()}
+            </div>
+            <div className="admin-action-footer">
+              <span className="admin-kpi-sublabel">
+                {Number(kpis.totalFeedback ?? 0).toLocaleString()} total reports
+              </span>
+              <ArrowRight size={16} strokeWidth={1.75} className="admin-action-arrow" aria-hidden="true" />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            className="admin-bento-card admin-action-card"
+            onClick={() => onNavigate?.('logs')}
+          >
+            <div className="admin-kpi-top">
+              <span className="admin-kpi-label">Admin Audit Logs</span>
+              <span className="admin-icon-badge">
+                <ShieldCheck size={17} strokeWidth={1.6} aria-hidden="true" />
+              </span>
+            </div>
+            <div className="admin-kpi-value">
+              {Number(kpis.totalAdminLogs ?? 0).toLocaleString()}
+            </div>
+            <div className="admin-action-footer">
+              <span className="admin-kpi-sublabel">
+                {Number(kpis.disabledUsers ?? 0).toLocaleString()} disabled accounts
+              </span>
+              <ArrowRight size={16} strokeWidth={1.75} className="admin-action-arrow" aria-hidden="true" />
+            </div>
+          </button>
+        </div>
+      </div>
+
+      {/* Feature Usage & Device Breakdown */}
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: '1rem',
+          gap: '18px',
         }}
       >
         <HorizontalBarList
@@ -64,16 +136,9 @@ export function OverviewSection({ data }: { data: any }) {
         />
       </div>
 
-      <div className="temple-card" style={{ padding: '1.25rem' }}>
-        <h3
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontSize: '1rem',
-            color: 'var(--gold-radiance)',
-            marginTop: 0,
-            marginBottom: '0.9rem',
-          }}
-        >
+      {/* Recent User Activities */}
+      <div className="admin-bento-card" style={{ padding: '20px 22px' }}>
+        <h3 className="admin-card-heading" style={{ marginBottom: '0.9rem' }}>
           Recent User Activities
         </h3>
         {(data.recentActivities || []).length === 0 ? (
@@ -159,7 +224,7 @@ export function UsersSection({
         }}
       >
         <AdminStatCard label="Total Accounts" value={summary.total ?? 0} />
-        <AdminStatCard label="Active" value={summary.active ?? 0} accent="#86EFAC" />
+        <AdminStatCard label="Active" value={summary.active ?? 0} accent="#6EC28E" />
         <AdminStatCard label="Admins" value={summary.admins ?? 0} />
         <AdminStatCard label="Disabled" value={summary.disabled ?? 0} accent="#F87171" />
       </div>
@@ -542,7 +607,7 @@ export function MentorsSection({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.9rem' }}>
         <AdminStatCard label="Total Conversations" value={summary.totalConversations ?? 0} />
         <AdminStatCard label="Total Messages" value={summary.totalMessages ?? 0} />
-        <AdminStatCard label="Wisdom History Q&As" value={summary.totalWisdomHistory ?? 0} accent="#86EFAC" />
+        <AdminStatCard label="Wisdom History Q&As" value={summary.totalWisdomHistory ?? 0} accent="#6EC28E" />
         <AdminStatCard label="Tracked Interactions" value={summary.mentorInteractions ?? 0} />
       </div>
       <DailyTrendChart

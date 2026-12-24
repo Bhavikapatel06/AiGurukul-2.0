@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { useAuth } from '../../hooks/useAuth';
 import { trackActivity } from '../../lib/activity';
 import { useThemeMode } from '../../lib/theme';
+import { useLanguage } from '../../lib/language';
+import { SITE_I18N } from '../../lib/i18n';
 
 // =========================================================================
 // DATA STRUCTURES
@@ -1545,6 +1547,8 @@ export default function AncientKnowledgePage() {
   const { user, isAuthenticated } = useAuth();
   const [theme] = useThemeMode();
   const isDark = theme === 'dark';
+  const { lang } = useLanguage();
+  const lib = SITE_I18N[lang].library;
   const [authPromptOpen, setAuthPromptOpen] = useState<boolean>(false);
 
   const [selectedBookId, setSelectedBookId] = useState<string>('gita');
@@ -2592,16 +2596,16 @@ export default function AncientKnowledgePage() {
                       <path d="M6 18.8H18" stroke="#E6C26E" strokeWidth="1.5" strokeLinecap="round" />
                     </svg>
                   )}
-                  <span>{book.title}</span>
+                  <span>{lib.books[book.id] || book.title}</span>
                 </button>
               );
             })}
           </nav>
 
           <div className="ag-lib-rightlinks">
-            <Link href="/wisdom">Ask Sages</Link>
+            <Link href="/wisdom">{lib.askSages}</Link>
             <span className="ag-lib-rightlinks-sep" aria-hidden="true">|</span>
-            <Link href="/quizzes">Quizzes</Link>
+            <Link href="/quizzes">{lib.quizzes}</Link>
           </div>
         </div>
       </header>
@@ -2659,7 +2663,7 @@ export default function AncientKnowledgePage() {
             <div className="library-hero-content">
               <div style={{ marginBottom: '0.5rem' }}>
                 <span className="ag-lib-hero-badge">
-                  Sacred Text
+                  {lib.sacredText}
                 </span>
               </div>
 
@@ -2761,7 +2765,7 @@ export default function AncientKnowledgePage() {
                     <polygon points="10,8 16,12 10,16" />
                   </svg>
                   <span>
-                    {bookCompletedList.length > 0 ? `Continue Learning (Ch ${continueChapter.number}) →` : 'Continue Learning →'}
+                    {bookCompletedList.length > 0 ? lib.continueChapter(continueChapter.number) : lib.continueLearning}
                   </span>
                 </button>
 
@@ -2770,7 +2774,7 @@ export default function AncientKnowledgePage() {
                     <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
                     <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
                   </svg>
-                  <span>Explore All {currentBook.chapters.length} Chapters</span>
+                  <span>{lib.exploreChapters(currentBook.chapters.length)}</span>
                 </a>
 
                 <Link href="/quizzes" className="ag-lib-pill-secondary">
@@ -2778,7 +2782,7 @@ export default function AncientKnowledgePage() {
                     <path d="M8 21h8M12 17v4M6 4h12v4a6 6 0 0 1-12 0V4Z" />
                     <path d="M6 6H3v2a3 3 0 0 0 3 3M18 6h3v2a3 3 0 0 1-3 3" />
                   </svg>
-                  <span>Test Yourself</span>
+                  <span>{lib.testYourself}</span>
                 </Link>
               </div>
 
@@ -2786,10 +2790,10 @@ export default function AncientKnowledgePage() {
               <div className="ag-lib-hero-utility">
                 <span>{currentBook.author}</span>
                 <span>·</span>
-                <Link href="/wisdom">Consult Sages</Link>
+                <Link href="/wisdom">{lib.consultSages}</Link>
                 <span>·</span>
                 <a href={currentBook.fullOnlineUrl} target="_blank" rel="noopener noreferrer">
-                  Unabridged Text ↗
+                  {lib.unabridgedText}
                 </a>
                 <span>·</span>
                 <button
@@ -2798,7 +2802,7 @@ export default function AncientKnowledgePage() {
                   style={{ color: isDronePlaying ? (isDark ? '#E7C981' : '#593910') : undefined, fontWeight: isDronePlaying ? 600 : undefined }}
                   title="Toggle 136.1Hz Sacred Om Frequency Drone"
                 >
-                  {isDronePlaying ? 'Om Drone Playing' : 'Meditative Drone'}
+                  {isDronePlaying ? lib.omDronePlaying : lib.meditativeDrone}
                 </button>
               </div>
             </div>
@@ -2842,14 +2846,14 @@ export default function AncientKnowledgePage() {
                   marginBottom: '0.15rem',
                 }}
               >
-                <span style={{ fontSize: '0.78rem', color: 'var(--text-dust)' }}>Personal Progress</span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-dust)' }}>{lib.personalProgress}</span>
                 <span style={{ fontSize: '0.74rem', color: 'var(--text-dust)' }}>
-                  {isAuthenticated ? `${completedCount}/${totalChapters} Read` : `Ch ${continueChapter.number} Ready`}
+                  {isAuthenticated ? `${completedCount}/${totalChapters} ${lib.readLabel}` : lib.readyLabel(continueChapter.number)}
                 </span>
               </div>
 
               <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-vellum)', marginBottom: '0.48rem' }}>
-                {isAuthenticated ? `${progressPercent}% Complete` : '0% Complete'}
+                {isAuthenticated ? `${progressPercent}% ${lib.complete}` : `0% ${lib.complete}`}
               </div>
 
               <div
@@ -2938,13 +2942,13 @@ export default function AncientKnowledgePage() {
                   textShadow: 'var(--text-shadow-hero)',
                 }}
               >
-                Chapter-wise Learning
+                {lib.chapterWiseLearning}
               </h2>
               <span style={{ color: 'var(--gold-sacred)', fontSize: '0.78rem' }} aria-hidden="true">❖</span>
               <span className="ag-lib-ornate-line ag-lib-ornate-line-right" aria-hidden="true" />
             </div>
             <p style={{ margin: '0.28rem 0 0', fontSize: '0.84rem', color: 'var(--text-dust)', fontWeight: 500 }}>
-              Explore all {totalChapters} chapters of the {currentBook.title}
+              {lib.exploreBookDesc(totalChapters, lib.books[currentBook.id] || currentBook.title)}
             </p>
           </div>
 
@@ -2953,28 +2957,28 @@ export default function AncientKnowledgePage() {
               {/* Reading History Filter Pills */}
               <div className="ag-lib-filter-row">
                 <span style={{ fontSize: '0.76rem', color: 'var(--text-dust)', fontWeight: 600, flexShrink: 0 }}>
-                  Reading History:
+                  {lib.readingHistory}
                 </span>
                 <button
                   type="button"
                   onClick={() => setReadingStatusFilter('all')}
                   className={`ag-lib-history-pill ${readingStatusFilter === 'all' ? 'active' : ''}`}
                 >
-                  All ({totalChapters})
+                  {lib.all} ({totalChapters})
                 </button>
                 <button
                   type="button"
                   onClick={() => setReadingStatusFilter('read')}
                   className={`ag-lib-history-pill ${readingStatusFilter === 'read' ? 'active' : ''}`}
                 >
-                  Read ({completedCount})
+                  {lib.readFilter} ({completedCount})
                 </button>
                 <button
                   type="button"
                   onClick={() => setReadingStatusFilter('remaining')}
                   className={`ag-lib-history-pill ${readingStatusFilter === 'remaining' ? 'active' : ''}`}
                 >
-                  Remaining ({remainingCount})
+                  {lib.remaining} ({remainingCount})
                 </button>
               </div>
 
@@ -2984,7 +2988,7 @@ export default function AncientKnowledgePage() {
                   htmlFor="thematic-filter-select"
                   style={{ fontSize: '0.76rem', color: 'var(--text-dust)', fontWeight: 600, flexShrink: 0 }}
                 >
-                  Thematic Filter:
+                  {lib.thematicFilter}
                 </label>
                 <div style={{ position: 'relative', display: 'inline-block', minWidth: '215px' }}>
                   <select
@@ -3006,7 +3010,7 @@ export default function AncientKnowledgePage() {
                     }}
                   >
                     <option value="all" style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>
-                      All Themes ({currentBook.chapters.length})
+                      {lib.allThemes} ({currentBook.chapters.length})
                     </option>
                     {allBookTags.map((tag) => (
                       <option key={tag} value={tag} style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}>
@@ -3042,7 +3046,7 @@ export default function AncientKnowledgePage() {
                       textDecoration: 'underline',
                     }}
                   >
-                    Reset
+                    {lib.reset}
                   </button>
                 )}
               </div>
@@ -3068,8 +3072,8 @@ export default function AncientKnowledgePage() {
                   type="text"
                   value={searchFilter}
                   onChange={(e) => setSearchFilter(e.target.value)}
-                  placeholder="Search chapters..."
-                  aria-label="Search chapters"
+                  placeholder={lib.searchPlaceholder}
+                  aria-label={lib.searchPlaceholder}
                   style={{
                     borderRadius: '999px',
                     padding: '0.46rem 2rem 0.46rem 2.35rem',
@@ -3119,7 +3123,7 @@ export default function AncientKnowledgePage() {
                     fontWeight: viewMode === 'grid' ? 700 : 500,
                   }}
                 >
-                  Grid
+                  <span>{lib.grid}</span>
                 </button>
                 <button
                   type="button"
@@ -3135,7 +3139,7 @@ export default function AncientKnowledgePage() {
                     fontWeight: viewMode === 'compact' ? 700 : 500,
                   }}
                 >
-                  List
+                  {lib.list}
                 </button>
               </div>
             </div>
@@ -3174,7 +3178,7 @@ export default function AncientKnowledgePage() {
                             fontWeight: 600,
                           }}
                         >
-                          CHAPTER {chapter.number} OF {totalChapters}
+                          {lib.chapterOf(chapter.number, totalChapters)}
                         </span>
 
                         {isCompleted ? (
@@ -3190,7 +3194,7 @@ export default function AncientKnowledgePage() {
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            ✓ Read
+                            {lib.markedRead}
                           </span>
                         ) : (
                           <span
@@ -3209,7 +3213,7 @@ export default function AncientKnowledgePage() {
                             }}
                           >
                             <span style={{ fontSize: '0.65rem' }}>⏳</span>
-                            <span>Remaining</span>
+                            <span>{lib.remaining}</span>
                           </span>
                         )}
                       </div>
@@ -3288,7 +3292,7 @@ export default function AncientKnowledgePage() {
                           }}
                           className="ag-lib-read-btn"
                         >
-                          <span>READ SHLOKA</span>
+                          <span>{lib.readShloka}</span>
                           <span style={{ fontSize: '0.7rem' }}>⌄</span>
                         </button>
 
@@ -3314,7 +3318,7 @@ export default function AncientKnowledgePage() {
                           }}
                           title={isAuthenticated ? (isCompleted ? 'Mark chapter as unread (remaining)' : 'Mark chapter as read') : 'Sign in to record read chapter'}
                         >
-                          {isCompleted ? '✓ Read' : 'Mark Read'}
+                          {isCompleted ? lib.markedRead : lib.markRead}
                         </button>
                       </div>
                     </div>
@@ -4057,6 +4061,7 @@ export default function AncientKnowledgePage() {
                 </div>
 
                 <div
+                  className="lib-key-lesson-callout"
                   style={{
                     background: 'rgba(229, 188, 100, 0.16)',
                     border: '1px solid var(--border-subtle)',

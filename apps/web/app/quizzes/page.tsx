@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import Link from 'next/link';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { Clock, FileCheck2, Coins, Check, Search, Award, Plus, ChevronDown } from 'lucide-react';
+import { VedicDomainIcon } from '../../components/icons/VedicIcons';
 import { QuizAnswerKeyDTO } from '@ai-gurukul/types';
 import { apiClient } from '../../lib/api';
 import { trackActivity } from '../../lib/activity';
 import { useAuth } from '../../hooks/useAuth';
+import { useLanguage } from '../../lib/language';
 import { clearClientQuizSessionsAndCache } from '../../lib/session-cleanup';
 import {
   getPreparedQuizSummaries,
@@ -15,7 +17,6 @@ import {
 } from '../../lib/prepared-quizzes';
 import {
   QuizLanguage,
-  QUIZ_LANGUAGE_STORAGE_KEY,
   DOMAIN_LABELS_I18N,
   DIFFICULTY_LABELS_I18N,
   QUIZ_UI_STRINGS,
@@ -32,9 +33,60 @@ interface QuizSummary {
   domain: string;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   questionCount: number;
+  durationMinutes?: number;
+  rewardCoins?: number;
   tags: string[];
   isDynamic?: boolean;
 }
+
+function getQuizHeritageAccent(domain: string): string {
+  switch (domain) {
+    case 'ayurveda':
+      return '#5C7C59';
+    case 'gita':
+    case 'mahabharata':
+      return '#B05E3B';
+    case 'ramayana':
+    case 'upanishads':
+    case 'general':
+      return '#B88B3E';
+    default:
+      return '#51607A';
+  }
+}
+
+function getQuizDarkMutedAccent(domain: string): string {
+  switch (domain) {
+    case 'ayurveda':
+      return 'rgba(92, 134, 104, 0.50)';
+    case 'chanakya':
+      return 'rgba(158, 122, 74, 0.50)';
+    case 'gita':
+    case 'mahabharata':
+      return 'rgba(156, 86, 62, 0.50)';
+    case 'upanishads':
+    case 'ramayana':
+    case 'general':
+      return 'rgba(166, 132, 68, 0.48)';
+    case 'panchatantra':
+    case 'yoga':
+    default:
+      return 'rgba(124, 128, 142, 0.45)';
+  }
+}
+
+const QUIZ_CATEGORY_SELECT_KEYS = [
+  'all',
+  'custom',
+  'gita',
+  'chanakya',
+  'upanishads',
+  'ayurveda',
+  'mahabharata',
+  'ramayana',
+  'panchatantra',
+  'yoga',
+] as const;
 
 interface QuestionClient {
   id?: string;
@@ -123,6 +175,12 @@ interface AttemptAnswerResult {
   sourceRef?: string;
 }
 
+interface QuizBestScore {
+  score: number;
+  totalQuestions: number;
+  percentage: number;
+}
+
 interface UserQuizStats {
   totalAttempts: number;
   passedAttempts: number;
@@ -133,6 +191,7 @@ interface UserQuizStats {
   completedQuizIds: string[];
   passedQuizIds: string[];
   completedQuizTitles: string[];
+  bestScoresByQuiz?: Record<string, QuizBestScore>;
 }
 
 interface QuizAttemptResult {
@@ -194,8 +253,8 @@ export default function QuizzesPage() {
   selectedAnswersRef.current = selectedAnswers;
   attemptResultRef.current = attemptResult;
 
-  // Quiz Language State (English / Hindi toggle persisted client-side)
-  const [quizLang, setQuizLang] = useState<QuizLanguage>('en');
+  // Global Language State synced across website
+  const { lang: quizLang, setLang } = useLanguage();
   const t = QUIZ_UI_STRINGS[quizLang];
   const domainLabels = DOMAIN_LABELS_I18N[quizLang];
   const difficultyLabels = DIFFICULTY_LABELS_I18N[quizLang];
@@ -206,35 +265,14 @@ export default function QuizzesPage() {
   const [genGuru, setGenGuru] = useState('');
   const [genTopic, setGenTopic] = useState('');
   const [genDifficulty, setGenDifficulty] = useState<'beginner' | 'intermediate'>('beginner');
-  const [genLanguage, setGenLanguage] = useState<QuizLanguage>('en');
+  const [genLanguage, setGenLanguage] = useState<QuizLanguage>(quizLang);
   const [genCount, setGenCount] = useState(5);
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const saved = localStorage.getItem(QUIZ_LANGUAGE_STORAGE_KEY);
-      if (saved === 'hi' || saved === 'en') {
-        setQuizLang(saved);
-        setGenLanguage(saved);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  const handleLanguageChange = useCallback((nextLang: QuizLanguage) => {
-    setQuizLang(nextLang);
-    setGenLanguage(nextLang);
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(QUIZ_LANGUAGE_STORAGE_KEY, nextLang);
-      } catch {
-        // ignore
-      }
-    }
-  }, []);
+    setGenLanguage(quizLang);
+  }, [quizLang]);
 
   const clearPersistedQuizSession = useCallback(
     (quizId?: string, targetUserId?: string | null) => {
@@ -381,6 +419,7 @@ export default function QuizzesPage() {
       completedTitles: string[];
       chocolateCount: number;
       attemptsCount: number;
+      bestScoresByQuiz: Record<string, QuizBestScore>;
     } => {
       if (typeof window === 'undefined') {
         return {
@@ -389,6 +428,7 @@ export default function QuizzesPage() {
           completedTitles: [],
           chocolateCount: 0,
           attemptsCount: 0,
+          bestScoresByQuiz: {},
         };
       }
       try {
@@ -401,6 +441,7 @@ export default function QuizzesPage() {
             completedTitles: [],
             chocolateCount: 0,
             attemptsCount: 0,
+            bestScoresByQuiz: {},
           };
         }
         const completedIds = Array.from(
@@ -417,6 +458,22 @@ export default function QuizzesPage() {
         const completedTitles = Array.from(
           new Set(parsed.map((p: any) => String(p?.quizTitle || '')).filter(Boolean))
         );
+        const bestScoresByQuiz: Record<string, QuizBestScore> = {};
+        for (const p of parsed) {
+          const pct = Number(p?.percentage);
+          const sc = Number(p?.score);
+          const tot = Number(p?.totalQuestions);
+          if (!Number.isFinite(pct) || !Number.isFinite(sc) || !Number.isFinite(tot) || tot <= 0) {
+            continue;
+          }
+          for (const key of [String(p?.quizId || ''), String(p?.quizTitle || '')]) {
+            if (!key) continue;
+            const prevBest = bestScoresByQuiz[key];
+            if (!prevBest || pct > prevBest.percentage || (pct === prevBest.percentage && sc > prevBest.score)) {
+              bestScoresByQuiz[key] = { score: sc, totalQuestions: tot, percentage: Math.round(pct) };
+            }
+          }
+        }
         const chocolateCount = rewardedIds.length;
         return {
           completedIds,
@@ -424,6 +481,7 @@ export default function QuizzesPage() {
           completedTitles,
           chocolateCount,
           attemptsCount: parsed.length,
+          bestScoresByQuiz,
         };
       } catch {
         return {
@@ -432,6 +490,7 @@ export default function QuizzesPage() {
           completedTitles: [],
           chocolateCount: 0,
           attemptsCount: 0,
+          bestScoresByQuiz: {},
         };
       }
     };
@@ -450,6 +509,7 @@ export default function QuizzesPage() {
         completedQuizIds: offline.completedIds,
         passedQuizIds: offline.completedIds,
         completedQuizTitles: offline.completedTitles,
+        bestScoresByQuiz: offline.bestScoresByQuiz,
       });
       return;
     }
@@ -474,6 +534,7 @@ export default function QuizzesPage() {
             new Set([...(res.data.completedQuizTitles || []), ...offline.completedTitles])
           ),
           chocolateRewards: Math.max(res.data.chocolateRewards || 0, mergedRewardedIds.length),
+          bestScoresByQuiz: offline.bestScoresByQuiz,
         });
       }
     } catch {
@@ -488,6 +549,7 @@ export default function QuizzesPage() {
         completedQuizIds: offline.completedIds,
         passedQuizIds: offline.completedIds,
         completedQuizTitles: offline.completedTitles,
+        bestScoresByQuiz: offline.bestScoresByQuiz,
       });
     }
   }, []);
@@ -548,8 +610,35 @@ export default function QuizzesPage() {
   }, [selectedDomain, selectedDifficulty, searchQuery]);
 
   useEffect(() => {
-    loadQuizzes();
-  }, [loadQuizzes, activeUserId]);
+    const timer = window.setTimeout(() => {
+      void loadQuizzes();
+    }, searchQuery.trim() ? 180 : 0);
+    return () => window.clearTimeout(timer);
+  }, [loadQuizzes, activeUserId, searchQuery]);
+
+  const visibleQuizzes = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return quizzes;
+    return quizzes.filter((quiz) => {
+      const isUserCreated = Boolean(
+        quiz.isDynamic ||
+          quiz.domain === 'custom' ||
+          quiz.tags?.includes('user-created') ||
+          quiz.tags?.includes('custom') ||
+          quiz.tags?.includes('your-quiz')
+      );
+      const loc = localizeQuizSummaryText(quiz.title, quiz.description, quizLang, isUserCreated);
+      const domainLbl = (domainLabels[quiz.domain]?.label || '').toLowerCase();
+      return (
+        quiz.title.toLowerCase().includes(q) ||
+        (quiz.description || '').toLowerCase().includes(q) ||
+        loc.title.toLowerCase().includes(q) ||
+        (loc.description || '').toLowerCase().includes(q) ||
+        domainLbl.includes(q) ||
+        (quiz.tags || []).some((tag) => tag.toLowerCase().includes(q))
+      );
+    });
+  }, [quizzes, searchQuery, quizLang, domainLabels]);
 
   // Sync answer & question navigation edits to user-scoped persisted session (local + backend)
   useEffect(() => {
@@ -703,7 +792,7 @@ export default function QuizzesPage() {
         setReviewExpanded(false);
         setAttemptResult(resultData);
 
-        if (recordOffline && uid && typeof window !== 'undefined') {
+        if (uid && typeof window !== 'undefined') {
           try {
             const raw = localStorage.getItem(getOfflineProgressKey(uid));
             const existing = raw ? JSON.parse(raw) : [];
@@ -718,6 +807,7 @@ export default function QuizzesPage() {
               rewardUnlocked:
                 resultData.score === resultData.totalQuestions && resultData.totalQuestions > 0,
               completedAt: resultData.completedAt,
+              offlineOnly: recordOffline,
             });
             localStorage.setItem(getOfflineProgressKey(uid), JSON.stringify(next));
           } catch {
@@ -1220,7 +1310,7 @@ export default function QuizzesPage() {
 
       if (res.success && res.data) {
         if (genLanguage !== quizLang) {
-          handleLanguageChange(genLanguage);
+          setLang(genLanguage);
         }
         const nowMs = Date.now();
         const freshDeadline = nowMs + QUIZ_TIME_LIMIT_SECONDS * 1000;
@@ -1393,193 +1483,29 @@ export default function QuizzesPage() {
       suppressHydrationWarning
     >
       <div className="temple-container" style={{ width: '100%', maxWidth: '1200px', boxSizing: 'border-box' }}>
-        {/* Compact Navigation when in Active Quiz Mode */}
-        {activeQuiz && !attemptResult && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '0.6rem',
-              padding: '0.2rem 0.5rem',
-              fontSize: '0.82rem',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
-            }}
-          >
-            <button
-              type="button"
-              suppressHydrationWarning
-              onClick={requestExitAssessment}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'var(--gold-radiance)',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.35rem',
-                fontSize: '0.82rem',
-                fontWeight: 600,
-              }}
-            >
-              ← Exit Assessment to Catalog
-            </button>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-              <div
-                role="group"
-                aria-label="Quiz language switcher"
+        {/* Centered Symmetrical Hero Header - Only when NOT in active quiz mode */}
+        {!activeQuiz && !attemptResult && (
+          <section className="quiz-centered-hero">
+            <div className="quiz-banner-badge">
+              <span
                 style={{
-                  display: 'inline-flex',
-                  borderRadius: '9999px',
-                  border: '1px solid rgba(198, 164, 92, 0.35)',
-                  background: 'transparent',
-                  padding: '2px',
-                  overflow: 'hidden',
+                  fontSize: '0.76rem',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.12em',
+                  color: 'var(--gold-sacred)',
+                  fontWeight: 600,
                 }}
               >
-                {(['en', 'hi'] as const).map((langOpt) => {
-                  const active = quizLang === langOpt;
-                  return (
-                    <button
-                      key={langOpt}
-                      type="button"
-                      suppressHydrationWarning
-                      onClick={() => handleLanguageChange(langOpt)}
-                      style={{
-                        border: active ? '1px solid rgba(216, 188, 122, 0.6)' : '1px solid transparent',
-                        borderRadius: '9999px',
-                        padding: '0.2rem 0.65rem',
-                        fontSize: '0.75rem',
-                        fontWeight: active ? 600 : 500,
-                        cursor: 'pointer',
-                        background: active ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
-                        color: active ? 'var(--gold-radiance)' : 'var(--text-dust)',
-                      }}
-                    >
-                      {langOpt === 'en' ? 'English' : 'हिन्दी'}
-                    </button>
-                  );
-                })}
-              </div>
+                {t.badgeTitle}
+              </span>
             </div>
-          </div>
-        )}
-
-        {/* Navigation Breadcrumb & Banner - Only when NOT in active quiz mode */}
-        {!activeQuiz && !attemptResult && (
-          <>
-            {/* Banner Section - Compact hero with left-aligned Back button */}
-            <section className="quiz-banner">
-              {/* Small Single-Word Back Button */}
-              <div className="quiz-back-wrap">
-                <Link
-                  href="/"
-                  aria-label="Back"
-                  title="Back"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem',
-                    color: 'var(--text-dust)',
-                    textDecoration: 'none',
-                    fontSize: '1.05rem',
-                    lineHeight: 1,
-                    fontWeight: 500,
-                    padding: '0.28rem 0.55rem',
-                    borderRadius: '6px',
-                    background: 'var(--surface-pill)',
-                    border: '1px solid var(--border-subtle)',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  {t.back}
-                </Link>
-              </div>
-
-              <div className="quiz-banner-inner">
-                <div className="quiz-banner-badge">
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.12em',
-                      color: 'var(--gold-sacred)',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {t.badgeTitle}
-                  </span>
-                </div>
-                <h1 className="quiz-banner-title gold-gradient-text">
-                  {t.pageTitle}
-                </h1>
-                <p className="quiz-banner-desc">
-                  {t.pageDesc}
-                </p>
-
-                {/* Quick Action Buttons + Language Toggle (Subtle border / light highlight styling) */}
-                <div className="quiz-quick-actions" style={{ alignItems: 'center' }}>
-                  <button
-                    type="button"
-                    suppressHydrationWarning
-                    onClick={() => {
-                      setGenLanguage(quizLang);
-                      setShowGenerateModal(true);
-                    }}
-                    className="quiz-quick-action-btn"
-                    style={{
-                      background: 'transparent',
-                      color: 'var(--gold-sacred)',
-                      border: '1px solid rgba(198, 164, 92, 0.42)',
-                    }}
-                  >
-                    {t.createQuiz}
-                  </button>
-                  <div
-                    role="group"
-                    aria-label="Select quiz language"
-                    data-testid="quiz-language-toggle"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      borderRadius: '9999px',
-                      border: '1px solid rgba(198, 164, 92, 0.35)',
-                      background: 'transparent',
-                      padding: '2px',
-                      gap: '2px',
-                    }}
-                  >
-                    {(['en', 'hi'] as const).map((langOpt) => {
-                      const active = quizLang === langOpt;
-                      return (
-                        <button
-                          key={langOpt}
-                          type="button"
-                          suppressHydrationWarning
-                          onClick={() => handleLanguageChange(langOpt)}
-                          data-testid={`lang-btn-${langOpt}`}
-                          style={{
-                            border: active ? '1px solid rgba(216, 188, 122, 0.6)' : '1px solid transparent',
-                            borderRadius: '9999px',
-                            padding: '0.32rem 0.85rem',
-                            fontSize: '0.82rem',
-                            fontWeight: active ? 600 : 500,
-                            cursor: 'pointer',
-                            background: active ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
-                            color: active ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                            transition: 'all 0.18s ease',
-                          }}
-                        >
-                          {langOpt === 'en' ? 'English' : 'हिन्दी'}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </section>
-          </>
+            <h1 className="quiz-banner-title gold-gradient-text">
+              {t.pageTitle}
+            </h1>
+            <p className="quiz-banner-desc">
+              {t.pageDesc}
+            </p>
+          </section>
         )}
 
         {errorMsg && (
@@ -1653,47 +1579,6 @@ export default function QuizzesPage() {
                 : 'rgba(198, 164, 92, 0.3)',
             }}
           >
-            {/* Top Language Switcher on Result Screen */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.5rem' }}>
-              <div
-                role="group"
-                aria-label="Select result language"
-                style={{
-                  display: 'inline-flex',
-                  borderRadius: '9999px',
-                  border: '1px solid rgba(198, 164, 92, 0.35)',
-                  background: 'transparent',
-                  padding: '2px',
-                  gap: '2px',
-                  overflow: 'hidden',
-                }}
-              >
-                {(['en', 'hi'] as const).map((langOpt) => {
-                  const active = quizLang === langOpt;
-                  return (
-                    <button
-                      key={langOpt}
-                      type="button"
-                      suppressHydrationWarning
-                      onClick={() => handleLanguageChange(langOpt)}
-                      style={{
-                        border: active ? '1px solid rgba(216, 188, 122, 0.6)' : '1px solid transparent',
-                        borderRadius: '9999px',
-                        padding: '0.22rem 0.7rem',
-                        fontSize: '0.76rem',
-                        fontWeight: active ? 600 : 500,
-                        cursor: 'pointer',
-                        background: active ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
-                        color: active ? 'var(--gold-radiance)' : 'var(--text-dust)',
-                      }}
-                    >
-                      {langOpt === 'en' ? 'English' : 'हिन्दी'}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
             {/* Header Result */}
             <div className="quiz-results-header">
               <h2
@@ -2042,12 +1927,27 @@ export default function QuizzesPage() {
               <button
                 type="button"
                 suppressHydrationWarning
-                onClick={handleRetryWithNewQuestions}
-                disabled={isGenerating}
-                className="gold-button quiz-result-btn"
-                style={{ padding: '0.75rem 1.75rem', borderRadius: '24px' }}
+                onClick={() => {
+                  setAttemptResult(null);
+                  setActiveQuiz(null);
+                  loadQuizzes();
+                }}
+                className="quiz-result-btn"
+                aria-label="Go back"
+                title="Go back"
+                style={{
+                  background: 'transparent',
+                  border: '1px solid var(--border-subtle)',
+                  color: 'var(--text-vellum)',
+                  padding: '0.6rem 1.25rem',
+                  borderRadius: '24px',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  fontSize: '1.1rem',
+                  lineHeight: 1,
+                }}
               >
-                {isGenerating ? t.synthesizing : t.retryNewBtn}
+                {t.backCatalogBtn}
               </button>
               <button
                 type="button"
@@ -2056,6 +1956,7 @@ export default function QuizzesPage() {
                   if (activeQuiz) handleStartQuiz(activeQuiz.id, true, activeQuiz.title);
                 }}
                 className="quiz-result-btn"
+                title="Same questions"
                 style={{
                   background: 'rgba(198, 164, 92, 0.15)',
                   border: '1px solid var(--gold-sacred)',
@@ -2071,27 +1972,13 @@ export default function QuizzesPage() {
               <button
                 type="button"
                 suppressHydrationWarning
-                onClick={() => {
-                  setAttemptResult(null);
-                  setActiveQuiz(null);
-                  loadQuizzes();
-                }}
-                className="quiz-result-btn"
-                aria-label="Back"
-                title="Back"
-                style={{
-                  background: 'transparent',
-                  border: '1px solid var(--border-subtle)',
-                  color: 'var(--text-vellum)',
-                  padding: '0.6rem 1.25rem',
-                  borderRadius: '24px',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '1.1rem',
-                  lineHeight: 1,
-                }}
+                onClick={handleRetryWithNewQuestions}
+                disabled={isGenerating}
+                className="gold-button quiz-result-btn"
+                title="New questions"
+                style={{ padding: '0.75rem 1.75rem', borderRadius: '24px' }}
               >
-                {t.backCatalogBtn}
+                {isGenerating ? t.synthesizing : t.retryNewBtn}
               </button>
             </div>
           </div>
@@ -2111,32 +1998,14 @@ export default function QuizzesPage() {
           );
           const rawQ = activeQuiz.questions[currentQuestionIdx];
           const activeQ = rawQ ? localizeQuestionForView(rawQ, quizLang) : null;
-          const activeDomainMeta = domainLabels[activeQuiz.domain] || domainLabels.general;
           return (
           <div
             ref={quizRunnerRef}
             className="temple-card quiz-active-card"
           >
-            {/* Active Quiz Header - Compact */}
+            {/* Active Quiz Header - Decluttered: single title + Clock icon pill */}
             <div className="quiz-active-header">
               <div className="quiz-active-title-group">
-                <span
-                  style={{
-                    fontSize: '0.72rem',
-                    textTransform: 'uppercase',
-                    color: 'var(--gold-sacred)',
-                    letterSpacing: '0.06em',
-                    fontWeight: 700,
-                    background: 'rgba(198, 164, 92, 0.1)',
-                    padding: '0.15rem 0.5rem',
-                    borderRadius: '12px',
-                    border: '1px solid rgba(198, 164, 92, 0.2)',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {activeDomainMeta?.label || activeQuiz.domain.toUpperCase()} •{' '}
-                  {(difficultyLabels[activeQuiz.difficulty] || activeQuiz.difficulty).toUpperCase()}
-                </span>
                 <h2 className="quiz-active-title">
                   {activeMetaLoc.title}
                 </h2>
@@ -2152,7 +2021,7 @@ export default function QuizzesPage() {
                       : undefined,
                   color:
                     remainingSeconds <= 35 && remainingSeconds > 0
-                      ? '#FCD34D'
+                      ? '#B45309'
                       : undefined,
                   background:
                     remainingSeconds <= 35 && remainingSeconds > 0
@@ -2160,7 +2029,8 @@ export default function QuizzesPage() {
                       : undefined,
                 }}
               >
-                ⏱️ {formatTime(remainingSeconds)}
+                <Clock size={14} strokeWidth={1.5} aria-hidden="true" />
+                <span>{formatTime(remainingSeconds)}</span>
               </div>
             </div>
 
@@ -2176,22 +2046,24 @@ export default function QuizzesPage() {
                   textAlign: 'center',
                   background: 'rgba(245, 158, 11, 0.14)',
                   border: '1px solid rgba(245, 158, 11, 0.45)',
-                  color: '#FCD34D',
+                  color: '#B45309',
                 }}
               >
                 {t.timerWarning(formatTime(remainingSeconds))}
               </div>
             )}
 
-            {/* Progress Bar - Compact */}
-            <div style={{ marginBottom: '0.85rem' }}>
+            {/* Slim 4px Progress Bar */}
+            <div style={{ marginBottom: '1rem' }}>
               <div
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  fontSize: 'clamp(0.72rem, 1.8vw, 0.78rem)',
+                  fontSize: 'clamp(0.74rem, 1.8vw, 0.8rem)',
                   color: 'var(--text-dust)',
-                  marginBottom: '0.35rem',
+                  fontFamily: 'var(--font-humanist-sans)',
+                  fontWeight: 600,
+                  marginBottom: '0.4rem',
                   gap: '0.5rem',
                   flexWrap: 'wrap',
                 }}
@@ -2205,9 +2077,9 @@ export default function QuizzesPage() {
               </div>
               <div
                 style={{
-                  height: '5px',
-                  background: 'rgba(255, 255, 255, 0.08)',
-                  borderRadius: '3px',
+                  height: '4px',
+                  background: 'rgba(168, 126, 56, 0.18)',
+                  borderRadius: '9999px',
                   overflow: 'hidden',
                 }}
               >
@@ -2215,28 +2087,19 @@ export default function QuizzesPage() {
                   style={{
                     height: '100%',
                     width: `${((currentQuestionIdx + 1) / activeQuiz.totalQuestions) * 100}%`,
-                    background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                    background: 'linear-gradient(90deg, #9C7232 0%, #4D7352 100%)',
+                    borderRadius: '9999px',
                     transition: 'width 0.3s ease',
                   }}
                 />
               </div>
             </div>
 
-            {/* Current Question & Options */}
+            {/* Current Question & Options (3-Tier Typography Hierarchy) */}
             {activeQ && (
               <div>
                 {activeQ.sourceRef && (
-                  <span
-                    style={{
-                      display: 'inline-block',
-                      background: 'rgba(198, 164, 92, 0.1)',
-                      color: 'var(--gold-sacred)',
-                      fontSize: '0.75rem',
-                      padding: '0.15rem 0.5rem',
-                      borderRadius: '10px',
-                      marginBottom: '0.5rem',
-                    }}
-                  >
+                  <span className="quiz-source-pill">
                     {activeQ.sourceRef}
                   </span>
                 )}
@@ -2249,6 +2112,7 @@ export default function QuizzesPage() {
                   {activeQ.options.map((opt, oIdx) => {
                     const isSelected = selectedAnswers[currentQuestionIdx] === oIdx;
                     const isLocked = remainingSeconds <= 0 || isSubmitting;
+                    const letter = ['A', 'B', 'C', 'D'][oIdx] || String(oIdx + 1);
                     return (
                       <div
                         key={oIdx}
@@ -2260,50 +2124,16 @@ export default function QuizzesPage() {
                           });
                         }}
                         aria-disabled={isLocked}
-                        className="quiz-option-item"
+                        className={`quiz-option-item ${isSelected ? 'selected' : ''}`}
                         style={{
                           cursor: isLocked ? 'not-allowed' : 'pointer',
                           opacity: isLocked && !isSelected ? 0.65 : 1,
-                          background: isSelected
-                            ? 'rgba(229, 188, 100, 0.22)'
-                            : 'var(--surface-glass)',
-                          border: `1px solid ${isSelected ? 'var(--gold-sacred)' : 'rgba(198, 164, 92, 0.2)'}`,
-                          boxShadow: isSelected ? '0 0 12px rgba(198, 164, 92, 0.2)' : 'none',
                         }}
                       >
-                        <div
-                          style={{
-                            width: '18px',
-                            height: '18px',
-                            borderRadius: '50%',
-                            border: `2px solid ${isSelected ? 'var(--gold-sacred)' : 'var(--text-dust)'}`,
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {isSelected && (
-                            <div
-                              style={{
-                                width: '8px',
-                                height: '8px',
-                                borderRadius: '50%',
-                                background: 'var(--gold-sacred)',
-                              }}
-                            />
-                          )}
-                        </div>
-                        <span
-                          className="quiz-option-text"
-                          style={{
-                            color: isSelected ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                            fontWeight: isSelected ? 600 : 400,
-                          }}
-                        >
-                          <strong style={{ marginRight: '0.45rem', color: 'var(--gold-sacred)' }}>
-                            {['A', 'B', 'C', 'D'][oIdx] || `${oIdx + 1}`}.
-                          </strong>
+                        <span className="quiz-option-badge" aria-hidden="true">
+                          {letter}
+                        </span>
+                        <span className="quiz-option-text">
                           {opt}
                         </span>
                       </div>
@@ -2311,26 +2141,23 @@ export default function QuizzesPage() {
                   })}
                 </div>
 
-                {/* Navigation Buttons */}
+                {/* Footer Navigation */}
                 <div className="quiz-nav-bar">
                   <button
                     type="button"
                     suppressHydrationWarning
                     disabled={currentQuestionIdx <= 0}
                     onClick={() => setCurrentQuestionIdx((i) => Math.max(0, i - 1))}
-                    className="quiz-nav-btn"
+                    className="quiz-nav-btn quiz-nav-prev"
                     style={{
-                      background: 'transparent',
-                      border: '1px solid rgba(198, 164, 92, 0.25)',
-                      color: currentQuestionIdx <= 0 ? 'var(--text-dust)' : 'var(--text-vellum)',
                       cursor: currentQuestionIdx <= 0 ? 'not-allowed' : 'pointer',
-                      opacity: currentQuestionIdx <= 0 ? 0.55 : 1,
+                      opacity: currentQuestionIdx <= 0 ? 0.5 : 1,
                     }}
                   >
                     {t.previous}
                   </button>
 
-                  <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
                     <button
                       type="button"
                       suppressHydrationWarning
@@ -2341,7 +2168,8 @@ export default function QuizzesPage() {
                         color: 'var(--text-dust)',
                         cursor: 'pointer',
                         padding: '0.45rem 0.65rem',
-                        fontSize: 'clamp(0.78rem, 2vw, 0.85rem)',
+                        fontSize: '0.84rem',
+                        fontWeight: 500,
                       }}
                     >
                       {t.exit}
@@ -2356,10 +2184,8 @@ export default function QuizzesPage() {
                             Math.min(activeQuiz.totalQuestions - 1, i + 1)
                           )
                         }
-                        className="gold-button quiz-nav-btn"
-                        style={{
-                          padding: '0.55rem 1.4rem',
-                        }}
+                        className="quiz-nav-btn quiz-nav-next"
+                        style={{ cursor: 'pointer' }}
                       >
                         {t.next}
                       </button>
@@ -2369,15 +2195,10 @@ export default function QuizzesPage() {
                         suppressHydrationWarning
                         onClick={handleSubmitQuiz}
                         disabled={isSubmitting}
-                        className="quiz-nav-btn"
+                        className="quiz-nav-btn quiz-nav-next"
                         style={{
-                          background: 'linear-gradient(135deg, #48bb78 0%, #2f855a 100%)',
-                          border: 'none',
-                          color: '#fff',
-                          padding: '0.55rem 1.5rem',
-                          fontWeight: 700,
                           cursor: isSubmitting ? 'wait' : 'pointer',
-                          boxShadow: '0 4px 15px rgba(72, 187, 120, 0.3)',
+                          opacity: isSubmitting ? 0.7 : 1,
                         }}
                       >
                         {isSubmitting ? t.submitting : t.submit}
@@ -2396,72 +2217,51 @@ export default function QuizzesPage() {
         ========================================================================== */}
         {!activeQuiz && !attemptResult && (
           <div>
-            {/* Card Navigation Segmented Tabs */}
-            <div className="quiz-tabs-container">
-              <div
-                className="card-nav-tabs"
-                role="tablist"
-                aria-label="Quiz Categories"
-                onWheel={(e) => {
-                  if (e.deltaY !== 0 && e.currentTarget.scrollWidth > e.currentTarget.clientWidth) {
-                    e.currentTarget.scrollLeft += e.deltaY;
-                  }
-                }}
-              >
-                {Object.entries(domainLabels).map(([domainKey, meta]) => {
-                  const isActive = selectedDomain === domainKey;
-                  return (
-                    <button
-                      key={domainKey}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      suppressHydrationWarning
-                      onClick={(e) => {
-                        setSelectedDomain(domainKey);
-                        (e.currentTarget as HTMLElement)?.scrollIntoView?.({
-                          behavior: 'smooth',
-                          block: 'nearest',
-                          inline: 'nearest',
-                        });
-                      }}
-                      className={`card-nav-tab ${isActive ? 'active' : ''}`}
-                      style={{
-                        padding: '0.45rem 0.95rem',
-                        fontSize: '0.84rem',
-                      }}
-                    >
-                      {meta.icon && <span style={{ fontSize: '1rem' }}>{meta.icon}</span>}
-                      <span>{meta.label}</span>
-                    </button>
-                  );
-                })}
+            {/* Single Unified Toolbar Layout */}
+            <div className="quiz-unified-toolbar">
+              <div className="quiz-search-wrap">
+                <Search size={15} strokeWidth={1.75} className="quiz-search-inline-icon" aria-hidden="true" />
+                <input
+                  type="text"
+                  placeholder={t.searchPlaceholder}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label={t.searchPlaceholder}
+                  className="quiz-search-input"
+                  suppressHydrationWarning
+                />
               </div>
-            </div>
 
-            {/* Compact Controls Panel: Difficulty Dropdown, Compact Search, Rewards */}
-            <div className="quiz-filter-bar">
-              <div className="quiz-filter-top-row">
-                {/* Difficulty dropdown */}
-                <div className="quiz-difficulty-wrapper">
-                  <label
-                    htmlFor="quiz-difficulty-select"
-                    style={{
-                      fontSize: '0.8rem',
-                      color: 'var(--text-dust)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      fontWeight: 600,
-                      whiteSpace: 'nowrap',
-                    }}
+              <div className="quiz-toolbar-middle">
+                <div className="quiz-select-wrap quiz-select-wrap-category">
+                  <select
+                    id="quiz-category-select"
+                    value={selectedDomain}
+                    onChange={(e) => setSelectedDomain(e.target.value)}
+                    aria-label={t.categoryFilterLabel}
+                    className="quiz-control-select quiz-control-select-category"
+                    suppressHydrationWarning
                   >
-                    {t.difficultyLabel}
-                  </label>
+                    {QUIZ_CATEGORY_SELECT_KEYS.map((domainKey) => (
+                      <option
+                        key={domainKey}
+                        value={domainKey}
+                        style={{ background: 'var(--surface-select-option)', color: 'var(--text-vellum)' }}
+                      >
+                        {domainLabels[domainKey]?.label || domainKey}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={14} strokeWidth={1.65} className="quiz-select-chevron" aria-hidden="true" />
+                </div>
+
+                <div className="quiz-select-wrap quiz-select-wrap-difficulty">
                   <select
                     id="quiz-difficulty-select"
                     value={selectedDifficulty}
                     onChange={(e) => setSelectedDifficulty(e.target.value)}
-                    className="quiz-difficulty-select"
+                    aria-label={t.difficultyLabel}
+                    className="quiz-control-select quiz-difficulty-select"
                     suppressHydrationWarning
                   >
                     {['all', 'beginner', 'intermediate', 'advanced'].map((diff) => (
@@ -2470,72 +2270,20 @@ export default function QuizzesPage() {
                       </option>
                     ))}
                   </select>
-                </div>
-
-                {/* Compact Search Bar */}
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    loadQuizzes();
-                  }}
-                  className="quiz-search-form"
-                >
-                  <input
-                    type="text"
-                    placeholder={t.searchPlaceholder}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="quiz-search-input"
-                    suppressHydrationWarning
-                  />
-                  <button
-                    type="submit"
-                    suppressHydrationWarning
-                    className="quiz-search-btn"
-                  >
-                    {t.searchBtn}
-                  </button>
-                </form>
-
-                {/* Rewards */}
-                <div className="quiz-rewards-inline">
-                  <span>{t.chocolateRewards}</span>
-                  <strong style={{ color: 'var(--gold-radiance)' }}>
-                    {userQuizStats?.chocolateRewards || 0}
-                  </strong>
+                  <ChevronDown size={14} strokeWidth={1.65} className="quiz-select-chevron" aria-hidden="true" />
                 </div>
               </div>
-            </div>
 
-            {loading ? (
-              <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text-dust)' }}>
-                {t.loadingQuizzes}
-              </div>
-            ) : quizzes.length === 0 ? (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '3rem 1.5rem',
-                  background: selectedDomain === 'custom' ? 'rgba(236, 72, 153, 0.04)' : 'var(--surface-stone)',
-                  borderRadius: '12px',
-                  border: selectedDomain === 'custom' ? '1px dashed rgba(236, 72, 153, 0.35)' : '1px dashed rgba(198, 164, 92, 0.2)',
-                }}
-              >
-                <h3
-                  style={{
-                    fontFamily: 'var(--font-serif)',
-                    fontSize: '1.35rem',
-                    marginBottom: '0.5rem',
-                    color: selectedDomain === 'custom' ? '#f472b6' : 'var(--text-vellum)',
-                  }}
+              <div className="quiz-toolbar-right">
+                <div
+                  className="quiz-rewards-badge"
+                  title={t.rewardsTitle}
+                  aria-label={`${t.chocolateRewards} ${userQuizStats?.chocolateRewards || 0}`}
                 >
-                  {selectedDomain === 'custom' ? t.noCustomTitle : t.noFilterTitle}
-                </h3>
-                <p
-                  style={{ color: 'var(--text-dust)', fontSize: '0.92rem', marginBottom: '1.5rem', maxWidth: '520px', margin: '0 auto 1.5rem' }}
-                >
-                  {selectedDomain === 'custom' ? t.noCustomDesc : t.noFilterDesc}
-                </p>
+                  <Award size={15} strokeWidth={1.5} aria-hidden="true" />
+                  <strong>{userQuizStats?.chocolateRewards || 0}</strong>
+                </div>
+
                 <button
                   type="button"
                   suppressHydrationWarning
@@ -2543,15 +2291,100 @@ export default function QuizzesPage() {
                     setGenLanguage(quizLang);
                     setShowGenerateModal(true);
                   }}
-                  className="gold-button"
-                  style={{ padding: '0.7rem 1.8rem', borderRadius: '25px', fontWeight: 700 }}
+                  className="quiz-create-cta"
                 >
-                  {t.createNowBtn}
+                  <Plus size={15} strokeWidth={2.2} aria-hidden="true" />
+                  <span>{t.createQuiz}</span>
                 </button>
               </div>
+            </div>
+
+            {loading ? (
+              <div style={{ textAlign: 'center', padding: '3rem 0', color: 'var(--text-dust)' }}>
+                {t.loadingQuizzes}
+              </div>
+            ) : visibleQuizzes.length === 0 ? (
+              selectedDomain === 'custom' ? (
+                <div className="quiz-catalog-grid">
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => {
+                      setGenLanguage(quizLang);
+                      setShowGenerateModal(true);
+                    }}
+                    className="quiz-create-dashed-card"
+                  >
+                    <Plus size={26} strokeWidth={1.75} aria-hidden="true" />
+                    <span style={{ fontFamily: 'var(--font-heading)', fontSize: '1.12rem', fontWeight: 700 }}>
+                      {t.createCustomQuizCard}
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mulish-sans)', fontSize: '0.84rem', color: 'var(--text-dust)', maxWidth: '280px' }}>
+                      {t.createCustomQuizHint}
+                    </span>
+                  </button>
+                </div>
+              ) : (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '3rem 1.5rem',
+                    background: 'var(--surface-stone)',
+                    borderRadius: '12px',
+                    border: '1px dashed rgba(198, 164, 92, 0.28)',
+                  }}
+                >
+                  <h3
+                    style={{
+                      fontFamily: 'var(--font-heading)',
+                      fontSize: '1.35rem',
+                      marginBottom: '0.5rem',
+                      color: 'var(--text-vellum)',
+                    }}
+                  >
+                    {t.noFilterTitle}
+                  </h3>
+                  <p
+                    style={{ color: 'var(--text-dust)', fontSize: '0.92rem', marginBottom: '1.5rem', maxWidth: '520px', margin: '0 auto 1.5rem' }}
+                  >
+                    {t.noFilterDesc}
+                  </p>
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => {
+                      setGenLanguage(quizLang);
+                      setShowGenerateModal(true);
+                    }}
+                    className="quiz-create-cta"
+                    style={{ padding: '0.68rem 1.6rem', borderRadius: '9999px' }}
+                  >
+                    {t.createNowBtn}
+                  </button>
+                </div>
+              )
             ) : (
               <div className="quiz-catalog-grid">
-                {quizzes.map((quiz, cardIndex) => {
+                {selectedDomain === 'custom' && (
+                  <button
+                    type="button"
+                    suppressHydrationWarning
+                    onClick={() => {
+                      setGenLanguage(quizLang);
+                      setShowGenerateModal(true);
+                    }}
+                    className="quiz-create-dashed-card"
+                  >
+                    <Plus size={26} strokeWidth={1.75} aria-hidden="true" />
+                    <span style={{ fontFamily: 'var(--font-heading)', fontSize: '1.12rem', fontWeight: 700 }}>
+                      {t.createCustomQuizCard}
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mulish-sans)', fontSize: '0.84rem', color: 'var(--text-dust)', maxWidth: '280px' }}>
+                      {t.createCustomQuizHint}
+                    </span>
+                  </button>
+                )}
+                {visibleQuizzes.map((quiz, cardIndex) => {
                   const domainMeta = domainLabels[quiz.domain] || domainLabels.general;
                   const isUserCreated = Boolean(
                     quiz.isDynamic ||
@@ -2571,68 +2404,83 @@ export default function QuizzesPage() {
                       (userQuizStats.completedQuizIds.includes(quiz.id) ||
                         userQuizStats.completedQuizTitles.includes(quiz.title))
                   );
-                  const leftPastelBorder = isUserCreated
-                    ? '#F5B7D2'
-                    : domainMeta.pastelBorder || '#E5CE95';
+                  const darkMutedBorder = getQuizDarkMutedAccent(quiz.domain);
+                  const heritageAccent = getQuizHeritageAccent(quiz.domain);
+                  const difficultyDots =
+                    quiz.difficulty === 'advanced'
+                      ? 3
+                      : quiz.difficulty === 'intermediate'
+                        ? 2
+                        : 1;
+                  const diffLabelText =
+                    quiz.difficulty === 'beginner'
+                      ? quizLang !== 'en'
+                        ? difficultyLabels.beginner
+                        : 'Beginner'
+                      : difficultyLabels[quiz.difficulty] || quiz.difficulty;
+                  const qCount = quiz.questionCount || 10;
+                  const durationMins =
+                    quiz.durationMinutes ?? Math.max(5, Math.round(qCount * 0.5));
+                  const rewardCoins = quiz.rewardCoins ?? qCount * 5;
+                  const bestScore =
+                    userQuizStats?.bestScoresByQuiz?.[quiz.id] ||
+                    userQuizStats?.bestScoresByQuiz?.[quiz.title];
+                  const fillPercent = bestScore
+                    ? Math.min(100, Math.max(0, bestScore.percentage))
+                    : isCompletedByUser
+                      ? 100
+                      : 0;
 
                   return (
                     <div
                       key={quiz.id}
-                      className="temple-card temple-card-interactive quiz-catalog-card"
+                      className="temple-card temple-card-interactive ayurveda-plant-card quiz-catalog-card"
                       style={{
-                        borderTop: '1px solid var(--border-subtle)',
-                        borderRight: '1px solid var(--border-subtle)',
-                        borderBottom: '1px solid var(--border-subtle)',
-                        borderLeft: `4px solid ${leftPastelBorder}`,
-                        boxShadow: 'var(--shadow-card)',
-                      }}
+                        '--quiz-left-accent': heritageAccent,
+                        '--quiz-left-accent-dark': darkMutedBorder,
+                      } as React.CSSProperties}
                       onClick={() => handleStartQuiz(quiz.id, false, quiz.title)}
                     >
-                      <div>
-                        {/* Domain Badge & Difficulty */}
+                      <div style={{ flex: 1 }}>
+                        {/* Header Row: Category Pill + 3-Dot Difficulty Meter */}
                         <div
                           style={{
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'center',
-                            marginBottom: '0.65rem',
+                            gap: '8px',
                             flexWrap: 'wrap',
-                            gap: '0.35rem',
                           }}
                         >
-                          <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                            <span
-                              className="badge quiz-domain-badge"
-                              style={{
-                                '--badge-bg': domainMeta.pastelBg,
-                                '--badge-border': leftPastelBorder,
-                                '--badge-accent': domainMeta.color,
-                                '--badge-bg-dark': `${domainMeta.darkColor}12`,
-                                '--badge-border-dark': `${domainMeta.darkColor}38`,
-                                '--badge-accent-dark': domainMeta.pastelBorder || '#E5CE95',
-                                fontSize: '0.71rem',
-                                fontWeight: 700,
-                                padding: '0.12rem 0.52rem',
-                              } as React.CSSProperties}
-                            >
-                              {domainMeta.icon && <span>{domainMeta.icon}</span>}
-                              <span>{domainMeta.label}</span>
-                            </span>
-                          </div>
-
                           <span
-                            className="quiz-difficulty-badge"
-                            data-difficulty={quiz.difficulty}
+                            className="quiz-domain-badge"
                             style={{
-                              fontSize: '0.66rem',
-                              textTransform: 'uppercase',
-                              fontWeight: 700,
-                              letterSpacing: '0.05em',
-                              padding: '0.12rem 0.46rem',
-                              borderRadius: '9999px',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px',
+                              maxWidth: '64%',
+                              whiteSpace: 'nowrap',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
                             }}
+                            title={domainMeta.label}
                           >
-                            {difficultyLabels[quiz.difficulty] || quiz.difficulty}
+                            <VedicDomainIcon domain={quiz.domain} size={13} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {domainMeta.label}
+                            </span>
+                          </span>
+
+                          <span className="quiz-diff-meter" aria-label={`Difficulty: ${diffLabelText}`}>
+                            <span className="quiz-diff-dots" aria-hidden="true">
+                              {[1, 2, 3].map((dotIdx) => (
+                                <span
+                                  key={dotIdx}
+                                  className={`quiz-diff-dot ${dotIdx <= difficultyDots ? 'filled' : 'empty'}`}
+                                />
+                              ))}
+                            </span>
+                            <span className="quiz-diff-meter-label">{diffLabelText}</span>
                           </span>
                         </div>
 
@@ -2643,73 +2491,80 @@ export default function QuizzesPage() {
 
                         {/* Description */}
                         {localizedSummary.description && (
-                          <p
-                            className="quiz-card-desc"
-                            style={{
-                              display: '-webkit-box',
-                              WebkitLineClamp: 2,
-                              WebkitBoxOrient: 'vertical',
-                              overflow: 'hidden',
-                            }}
-                          >
+                          <p className="quiz-card-desc">
                             {localizedSummary.description}
                           </p>
                         )}
                       </div>
 
-                      {/* Card Footer */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          borderTop: '1px solid rgba(184, 144, 72, 0.18)',
-                          paddingTop: '0.6rem',
-                          marginTop: '0.25rem',
-                          flexWrap: 'wrap',
-                          gap: '0.4rem',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                          <span className="quiz-card-number" style={{ fontSize: '0.76rem', color: 'var(--text-dust)', fontWeight: 700 }}>
-                            {t.quizNumberLabel(cardIndex + 1)}
+                      {/* Middle Stats, Progress Bar & Footer */}
+                      <div>
+                        {/* Metadata Strip */}
+                        <div className="quiz-stats-strip">
+                          <span className="quiz-stats-item">
+                            <Clock size={13} strokeWidth={1.5} className="quiz-stats-icon" aria-hidden="true" />
+                            <span>{durationMins} {t.minSuffix}</span>
                           </span>
-                          {isCompletedByUser && (
-                            <span
-                              className="quiz-completed-badge"
-                              style={{
-                                fontSize: '0.66rem',
-                                fontWeight: 700,
-                                padding: '0.1rem 0.44rem',
-                                borderRadius: '9999px',
-                              }}
-                            >
-                              {t.completedTag}
-                            </span>
-                          )}
+                          <span className="quiz-stats-sep" aria-hidden="true">·</span>
+                          <span className="quiz-stats-item">
+                            <FileCheck2 size={13} strokeWidth={1.5} className="quiz-stats-icon" aria-hidden="true" />
+                            <span>{qCount} {t.questionsSuffix}</span>
+                          </span>
+                          <span className="quiz-stats-sep" aria-hidden="true">·</span>
+                          <span className="quiz-stats-item">
+                            <Coins size={13} strokeWidth={1.5} className="quiz-stats-icon" aria-hidden="true" />
+                            <span>+{rewardCoins} {t.coinsSuffix}</span>
+                          </span>
                         </div>
-                        <button
-                          type="button"
-                          suppressHydrationWarning
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleStartQuiz(quiz.id, false, quiz.title);
-                          }}
-                          className="btn-outline-sacred card-action-link quiz-start-btn"
-                          style={{
-                            padding: '0.32rem 0.82rem',
-                            fontSize: '0.76rem',
-                            fontWeight: 700,
-                            '--badge-bg': domainMeta.pastelBg,
-                            '--badge-border': leftPastelBorder,
-                            '--badge-accent': domainMeta.color,
-                            '--badge-bg-dark': `${domainMeta.darkColor}10`,
-                            '--badge-border-dark': leftPastelBorder,
-                            '--badge-accent-dark': domainMeta.pastelBorder || '#E5CE95',
-                          } as React.CSSProperties}
-                        >
-                          <span>{isCompletedByUser ? t.retakeBtn : t.startBtn}</span>
-                        </button>
+
+                        {/* Progress Section */}
+                        <div className="quiz-progress-block">
+                          <div className={`quiz-progress-label ${!isCompletedByUser && !bestScore ? 'not-started' : ''}`}>
+                            {bestScore
+                              ? t.bestScoreLabel(bestScore.percentage, bestScore.score, bestScore.totalQuestions)
+                              : isCompletedByUser
+                                ? t.completedTag
+                                : t.notStartedLabel}
+                          </div>
+                          <div className="quiz-progress-track" role="progressbar" aria-valuenow={fillPercent} aria-valuemin={0} aria-valuemax={100}>
+                            <div className="quiz-progress-fill" style={{ width: `${fillPercent}%` }} />
+                          </div>
+                        </div>
+
+                        {/* Footer Action Row */}
+                        <div className="quiz-card-footer">
+                          <button
+                            type="button"
+                            suppressHydrationWarning
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStartQuiz(quiz.id, false, quiz.title);
+                            }}
+                            className={`btn-outline-sacred card-action-link quiz-start-btn ${
+                              isCompletedByUser ? 'quiz-cta-retake' : 'quiz-cta-start'
+                            }`}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '6px',
+                            }}
+                          >
+                            <span>{(isCompletedByUser ? t.retakeBtn : t.startBtn).replace(/\s*→\s*$/, '')}</span>
+                            <span className="action-arrow">→</span>
+                          </button>
+
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            {isCompletedByUser && (
+                              <span className="quiz-completed-badge">
+                                <Check size={11} strokeWidth={2.5} aria-hidden="true" />
+                                <span>{t.completedTag}</span>
+                              </span>
+                            )}
+                            <span className="quiz-card-number">
+                              {t.quizNumberLabel(cardIndex + 1)}
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   );
@@ -2844,11 +2699,11 @@ export default function QuizzesPage() {
                     <div
                       style={{
                         display: 'grid',
-                        gridTemplateColumns: '1fr 1fr',
+                        gridTemplateColumns: 'repeat(3, 1fr)',
                         gap: '0.4rem',
                       }}
                     >
-                      {(['en', 'hi'] as const).map((langOpt) => {
+                      {(['en', 'hi', 'gu'] as const).map((langOpt) => {
                         const isSel = genLanguage === langOpt;
                         return (
                           <button
@@ -2856,17 +2711,17 @@ export default function QuizzesPage() {
                             type="button"
                             onClick={() => setGenLanguage(langOpt)}
                             style={{
-                              padding: '0.5rem 0.55rem',
+                              padding: '0.5rem 0.35rem',
                               borderRadius: '9999px',
                               border: `1px solid ${isSel ? 'rgba(216, 188, 122, 0.65)' : 'rgba(198, 164, 92, 0.3)'}`,
                               background: isSel ? 'rgba(198, 164, 92, 0.12)' : 'transparent',
                               color: isSel ? 'var(--gold-radiance)' : 'var(--text-vellum)',
                               fontWeight: isSel ? 600 : 500,
-                              fontSize: '0.84rem',
+                              fontSize: '0.8rem',
                               cursor: 'pointer',
                             }}
                           >
-                            {langOpt === 'en' ? 'English' : 'हिन्दी'}
+                            {langOpt === 'en' ? 'English' : langOpt === 'hi' ? 'हिन्दी' : 'ગુજરાતી'}
                           </button>
                         );
                       })}

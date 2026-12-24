@@ -73,7 +73,7 @@ export const generateDynamicQuizSchema = z.object({
   topic: z.string().max(200).optional(),
   difficulty: quizDifficultySchema.default('intermediate'),
   questionCount: z.number().int().min(1).max(20).default(5),
-  language: z.enum(['en', 'hi', 'sa']).default('en'),
+  language: z.enum(['en', 'hi', 'gu', 'sa']).default('en'),
   guru: z.string().optional(),
   excludeQuestionTexts: z.array(z.string().max(400)).max(150).optional(),
 });

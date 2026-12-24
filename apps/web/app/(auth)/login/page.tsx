@@ -2,11 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { AlertTriangle, Sparkles } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
+import { useLanguage } from '../../../lib/language';
+import { SITE_I18N } from '../../../lib/i18n';
 
 export default function LoginPage() {
   const router = useRouter();
   const { user, quickLogin, loading, submitting, error } = useAuth();
+  const { lang } = useLanguage();
+  const tAuth = SITE_I18N[lang].auth;
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -37,13 +42,13 @@ export default function LoginPage() {
     const trimmedEmail = email.trim().toLowerCase();
 
     if (trimmedName.length < 2 || trimmedName.length > 80) {
-      setValidationError('Please enter your full name (at least 2 characters).');
+      setValidationError(tAuth.nameError);
       return;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
-      setValidationError('Please enter a valid email address.');
+      setValidationError(tAuth.emailError);
       return;
     }
 
@@ -77,41 +82,48 @@ export default function LoginPage() {
   const isBusy = submitting || isRedirecting;
 
   return (
-    <div className="temple-container" style={{ padding: '5rem 1.5rem', maxWidth: '480px' }}>
-      <div className="temple-card" style={{ padding: '2.5rem', textAlign: 'center' }}>
-        <div style={{ marginBottom: '1.5rem' }}>
-          <span className="badge">Sanctum Access</span>
+    <div className="auth-page-shell">
+      <div className="temple-card auth-card">
+        <div style={{ marginBottom: '1.15rem' }}>
+          <span className="badge">{tAuth.sanctumAccess}</span>
         </div>
 
         <h1
           style={{
             fontFamily: 'var(--font-serif)',
-            fontSize: '2rem',
+            fontSize: 'clamp(1.55rem, 3.8vw, 1.95rem)',
             marginBottom: '0.5rem',
+            lineHeight: 1.22,
+            textWrap: 'balance',
           }}
           className="gold-gradient-text"
         >
-          Welcome to AI Gurukul
+          {tAuth.welcomePrefix}{' '}
+          <span style={{ whiteSpace: 'nowrap' }}>{tAuth.brandName}</span>
         </h1>
-        <p style={{ color: 'var(--text-dust)', fontSize: '0.95rem', marginBottom: '2rem' }}>
-          Enter your full name and email address to access the sanctuary.
+        <p style={{ color: 'var(--text-dust)', fontSize: '0.94rem', lineHeight: 1.5, marginBottom: '1.5rem' }}>
+          {tAuth.loginSubtitle}
         </p>
 
         {displayError && (
           <div
             role="alert"
             style={{
-              padding: '0.85rem',
-              borderRadius: '6px',
+              padding: '0.8rem 0.9rem',
+              borderRadius: '8px',
               background: 'rgba(239, 68, 68, 0.1)',
               border: '1px solid rgba(239, 68, 68, 0.3)',
-              color: '#F87171',
-              fontSize: '0.9rem',
-              marginBottom: '1.5rem',
+              color: 'var(--accent-red-title)',
+              fontSize: '0.88rem',
+              marginBottom: '1.25rem',
               textAlign: 'left',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem',
             }}
           >
-            ⚠️ {displayError}
+            <AlertTriangle size={16} strokeWidth={1.6} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <span>{displayError}</span>
           </div>
         )}
 
@@ -119,24 +131,29 @@ export default function LoginPage() {
           <div
             role="status"
             style={{
-              padding: '0.85rem',
-              borderRadius: '6px',
+              padding: '0.8rem',
+              borderRadius: '8px',
               background: 'rgba(58, 155, 140, 0.15)',
               border: '1px solid var(--accent-vaidya)',
               color: 'var(--gold-radiance)',
-              fontSize: '0.9rem',
-              marginBottom: '1.5rem',
+              fontSize: '0.88rem',
+              marginBottom: '1.25rem',
               textAlign: 'center',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '0.45rem',
             }}
           >
-            ✨ Entering sanctuary...
+            <Sparkles size={15} strokeWidth={1.6} aria-hidden="true" />
+            <span>{tAuth.enteringSanctum}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} noValidate style={{ textAlign: 'left' }}>
           <div className="form-group">
             <label className="form-label" htmlFor="login-fullname">
-              Full Name
+              {tAuth.fullNameLabel}
             </label>
             <input
               id="login-fullname"
@@ -144,7 +161,7 @@ export default function LoginPage() {
               required
               autoComplete="name"
               className="input-sacred"
-              placeholder="Bhavika Patel"
+              placeholder={tAuth.fullNamePlaceholder}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
             />
@@ -152,7 +169,7 @@ export default function LoginPage() {
 
           <div className="form-group">
             <label className="form-label" htmlFor="login-email">
-              Email Address
+              {tAuth.emailLabel}
             </label>
             <input
               id="login-email"
@@ -160,7 +177,7 @@ export default function LoginPage() {
               required
               autoComplete="email"
               className="input-sacred"
-              placeholder="seeker@vedic.edu"
+              placeholder={tAuth.emailPlaceholder}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
@@ -172,9 +189,9 @@ export default function LoginPage() {
             disabled={isBusy}
             style={{
               width: '100%',
-              marginTop: '1rem',
-              padding: '0.85rem',
-              fontSize: '0.98rem',
+              marginTop: '0.75rem',
+              padding: '0.82rem',
+              fontSize: '0.96rem',
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -195,10 +212,10 @@ export default function LoginPage() {
                     animation: 'spin 0.8s linear infinite',
                   }}
                 />
-                <span>Signing in...</span>
+                <span>{tAuth.signingIn}</span>
               </>
             ) : (
-              'Continue'
+              tAuth.continueBtn
             )}
           </button>
           <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>

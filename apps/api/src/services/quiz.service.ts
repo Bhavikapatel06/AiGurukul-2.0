@@ -371,8 +371,9 @@ export class QuizService {
     }
 
     const difficulty = input.difficulty || 'intermediate';
-    const language = input.language === 'hi' ? 'hi' : 'en';
+    const language = input.language === 'hi' ? 'hi' : input.language === 'gu' ? 'gu' : 'en';
     const isHindi = language === 'hi';
+    const isGujarati = language === 'gu';
     const questionCount = Math.min(15, Math.max(1, input.questionCount || 5));
     const topic = input.topic ? input.topic.trim() : `${domain.toUpperCase()} Wisdom`;
 
@@ -504,7 +505,7 @@ export class QuizService {
 
         const prompt = `You are an authentic Vedic and ancient Indian scripture teacher.
 Generate an interactive multiple choice quiz with exactly ${questionCount} unique questions.
-Target Language: ${isHindi ? 'Hindi (write questionText, all 4 options, and explanation strictly in clear Devanagari Hindi)' : 'English'}.
+Target Language: ${isHindi ? 'Hindi (write questionText, all 4 options, and explanation strictly in clear Devanagari Hindi)' : isGujarati ? 'Gujarati (write questionText, all 4 options, and explanation strictly in clear Gujarati script)' : 'English'}.
 Difficulty Level: ${diffDesc} ONLY (never complex or trick questions).
 
 CONCISE Q&A & UNIQUENESS RULES:
@@ -545,7 +546,11 @@ Format the response strictly as valid JSON array of objects without markdown bac
               const rawOpts: string[] = Array.isArray(item.options)
                 ? item.options.map((o: unknown) => String(o).trim())
                 : [];
-              const languageOk = !isHindi || /[\u0900-\u097F]/.test(qText);
+              const languageOk = isHindi
+                ? /[\u0900-\u097F]/.test(qText)
+                : isGujarati
+                  ? /[\u0A80-\u0AFF]/.test(qText)
+                  : true;
               const brevityOk =
                 wordCount(qText) <= 22 && rawOpts.every((opt) => wordCount(opt) >= 1 && wordCount(opt) <= 8);
 
@@ -573,7 +578,9 @@ Format the response strictly as valid JSON array of objects without markdown bac
                     item.explanation ||
                       (isHindi
                         ? 'प्रामाणिक वैदिक संदर्भ पर आधारित।'
-                        : 'Grounded in retrieved canonical passage.')
+                        : isGujarati
+                          ? 'પ્રામાણિક વૈદિક સંદર્ભ પર આધારિત.'
+                          : 'Grounded in retrieved canonical passage.')
                   ).trim(),
                   sourceRef: item.sourceRef
                     ? String(item.sourceRef).trim()
@@ -661,13 +668,18 @@ Format the response strictly as valid JSON array of objects without markdown bac
     const diffLabel =
       difficulty === 'beginner' ? 'EASY' : difficulty === 'intermediate' ? 'MEDIUM' : 'MEDIUM';
     const diffLabelHi = difficulty === 'beginner' ? 'सरल' : 'मध्यम';
+    const diffLabelGu = difficulty === 'beginner' ? 'સરળ' : 'મધ્યમ';
 
     const title = isHindi
       ? `${topicName} (${diffLabelHi})`
-      : `${topicName} (${diffLabel})`;
+      : isGujarati
+        ? `${topicName} (${diffLabelGu})`
+        : `${topicName} (${diffLabel})`;
     const description = isHindi
       ? `"${topicName}" विषय पर आधारित संक्षिप्त वैदिक प्रश्नोत्तरी (${diffLabelHi} स्तर)।`
-      : `Interactive custom assessment created from topic "${topic}", testing understanding of ${domain.toUpperCase()} concepts, verses, and practical wisdom.`;
+      : isGujarati
+        ? `"${topicName}" વિષય પર આધારિત સંક્ષિપ્ત વૈદિક પ્રશ્નોત્તરી (${diffLabelGu} સ્તર).`
+        : `Interactive custom assessment created from topic "${topic}", testing understanding of ${domain.toUpperCase()} concepts, verses, and practical wisdom.`;
 
     const savedQuiz = await this.quizRepo.createQuiz({
       title,

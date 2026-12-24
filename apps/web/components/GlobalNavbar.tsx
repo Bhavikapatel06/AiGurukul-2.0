@@ -3,23 +3,32 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { Globe, Menu, X, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useThemeMode } from '../lib/theme';
+import { useLanguage } from '../lib/language';
+import { LANGUAGE_OPTIONS, SITE_I18N } from '../lib/i18n';
+import { GurukulLotusLogo } from './LotusLogo';
 
 export function GlobalNavbar() {
   const pathname = usePathname() || '/';
   const router = useRouter();
   const { user, logout } = useAuth();
-  const [theme] = useThemeMode();
+  const [theme, toggleTheme] = useThemeMode();
   const isDark = theme === 'dark';
+  const { lang, setLang } = useLanguage();
+  const tNav = SITE_I18N[lang].nav;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [mobileAccountExpanded, setMobileAccountExpanded] = useState(false);
   const accountMenuRef = useRef<HTMLDivElement | null>(null);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Close menus on route change
   useEffect(() => {
     setAccountMenuOpen(false);
+    setLangMenuOpen(false);
     setMobileMenuOpen(false);
   }, [pathname]);
 
@@ -28,12 +37,16 @@ export function GlobalNavbar() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (accountMenuOpen) setAccountMenuOpen(false);
+        if (langMenuOpen) setLangMenuOpen(false);
         if (mobileMenuOpen) setMobileMenuOpen(false);
       }
     };
     const handleMouseDown = (e: MouseEvent) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
         setAccountMenuOpen(false);
+      }
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -42,13 +55,33 @@ export function GlobalNavbar() {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('mousedown', handleMouseDown);
     };
-  }, [mobileMenuOpen, accountMenuOpen]);
+  }, [mobileMenuOpen, accountMenuOpen, langMenuOpen]);
 
   const handleSignOut = async () => {
     setAccountMenuOpen(false);
     setMobileMenuOpen(false);
     await logout();
     router.replace('/login');
+  };
+
+  const formatDisplayNameTitleCase = (name?: string | null) => {
+    const raw = (name || 'Seeker').trim();
+    if (!raw) return 'Seeker';
+    return raw
+      .split(/\s+/)
+      .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : ''))
+      .join(' ');
+  };
+
+  const getRoleLabel = (role?: string) => {
+    if (role === 'admin') return tNav.roleAdmin;
+    if (role === 'scholar') return tNav.roleScholar;
+    return tNav.roleLearner;
+  };
+
+  const getStatusLabel = (status?: string) => {
+    if (!status || status.toLowerCase() === 'active') return tNav.activeStatus;
+    return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
   };
 
   // Prevent background scroll when mobile drawer is open
@@ -64,13 +97,13 @@ export function GlobalNavbar() {
   }, [mobileMenuOpen]);
 
   const navLinks = [
-    { href: '/concepts', label: 'Library' },
-    { href: '/wisdom', label: 'Wisdom' },
-    { href: '/ayurveda', label: 'Ayurveda' },
-    { href: '/graph', label: 'Graph' },
-    { href: '/quizzes', label: 'Quizzes' },
-    { href: '/gamification', label: 'Games' },
-    { href: '/languages', label: 'Translate' },
+    { href: '/concepts', label: tNav.library },
+    { href: '/wisdom', label: tNav.wisdom },
+    { href: '/ayurveda', label: tNav.ayurveda },
+    { href: '/graph', label: tNav.graph },
+    { href: '/quizzes', label: tNav.quizzes },
+    { href: '/gamification', label: tNav.games },
+    { href: '/languages', label: tNav.translate },
   ];
 
   const isGraphPage = pathname === '/graph';
@@ -121,53 +154,55 @@ export function GlobalNavbar() {
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '0.65rem',
+            gap: '12px',
             textDecoration: 'none',
             flexShrink: 0,
-            transition: 'transform 0.2s ease',
+            transition: 'opacity 0.2s ease, transform 0.2s ease',
           }}
           aria-label="AI Gurukul 2.0 Home"
           onMouseEnter={(e) => {
+            e.currentTarget.style.opacity = '0.92';
             e.currentTarget.style.transform = 'scale(1.02)';
           }}
           onMouseLeave={(e) => {
+            e.currentTarget.style.opacity = '1';
             e.currentTarget.style.transform = 'scale(1)';
           }}
         >
-          <span
-            style={{
-              fontSize: '1.65rem',
-              filter: 'drop-shadow(0 0 10px rgba(198, 164, 92, 0.5))',
-              display: 'inline-block',
-              transition: 'transform 0.3s ease',
-            }}
-          >
-            🕉️
-          </span>
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <GurukulLotusLogo
+            width={46}
+            height={28}
+            isDark={isDark}
+          />
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
             <span
+              className="navbar-brand-title"
               style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '1.18rem',
+                fontFamily: "var(--font-cinzel), 'Cinzel', var(--font-noto-serif-devanagari), var(--font-noto-serif-gujarati), serif",
+                fontSize: '18px',
                 fontWeight: 700,
-                letterSpacing: '0.08em',
+                letterSpacing: '0.04em',
                 lineHeight: 1.1,
+                textTransform: 'uppercase',
+                whiteSpace: 'nowrap',
+                color: isDark ? '#F5EFE4' : '#3A2612',
               }}
-              className="gold-gradient-text"
             >
-              AI GURUKUL
+              {tNav.brandTitle}
             </span>
             <span
               style={{
-                fontSize: '0.62rem',
-                letterSpacing: '0.14em',
-                color: isDark ? '#A9A092' : '#5A4A3A',
-                textTransform: 'uppercase',
+                fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', var(--font-noto-sans-devanagari), var(--font-noto-sans-gujarati), sans-serif",
+                fontSize: '9px',
                 fontWeight: 600,
+                letterSpacing: '0.14em',
+                color: isDark ? '#C29F5D' : '#825B2D',
+                textTransform: 'uppercase',
+                lineHeight: 1.1,
               }}
               className="navbar-brand-subtitle"
             >
-              Vedic Intelligence 2.0
+              {tNav.brandTagline}
             </span>
           </div>
         </Link>
@@ -198,7 +233,7 @@ export function GlobalNavbar() {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  fontSize: '13.5px',
+                  fontSize: '15.5px',
                   fontWeight: isActive ? 700 : 500,
                   color: isActive ? (isDark ? '#D8BC7A' : '#6E4710') : (isDark ? '#F3EBDD' : '#2B2118'),
                   background: 'transparent',
@@ -306,79 +341,208 @@ export function GlobalNavbar() {
                     position: 'absolute',
                     top: 'calc(100% + 0.55rem)',
                     right: 0,
-                    width: '280px',
-                    borderRadius: '14px',
-                    background: 'var(--surface-modal)',
-                    backdropFilter: 'blur(18px) saturate(140%)',
-                    WebkitBackdropFilter: 'blur(18px) saturate(140%)',
-                    border: '1px solid var(--border-strong)',
-                    boxShadow: 'var(--shadow-elevated)',
-                    padding: '1rem',
-                    zIndex: 1100,
+                    width: '288px',
+                    maxWidth: 'calc(100vw - 24px)',
+                    borderRadius: '16px',
+                    backgroundColor: isDark ? '#1A150F' : '#FAF5EA',
+                    backdropFilter: 'blur(20px)',
+                    WebkitBackdropFilter: 'blur(20px)',
+                    border: isDark ? '1px solid rgba(212, 175, 106, 0.28)' : '1px solid rgba(168, 126, 56, 0.28)',
+                    boxShadow: isDark
+                      ? '0 20px 48px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 0, 0, 0.4)'
+                      : '0 18px 42px rgba(58, 38, 18, 0.18)',
+                    padding: '18px',
+                    isolation: 'isolate',
+                    zIndex: 9999,
                     display: 'flex',
                     flexDirection: 'column',
-                    gap: '0.75rem',
+                    gap: '14px',
+                    boxSizing: 'border-box',
                   }}
                 >
-                  {/* Full Name & Email */}
-                  <div style={{ borderBottom: '1px solid rgba(184, 144, 72, 0.28)', paddingBottom: '0.7rem' }}>
-                    <div
+                  {/* Unified Header: Title Case Name + Muted Email + Top-Right Theme Toggle */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      justifyContent: 'space-between',
+                      gap: '10px',
+                      paddingBottom: '12px',
+                      borderBottom: isDark ? '1px solid rgba(212, 175, 106, 0.16)' : '1px solid rgba(168, 126, 56, 0.22)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div
+                        style={{
+                          fontFamily: 'var(--font-serif)',
+                          fontSize: '18px',
+                          fontWeight: 600,
+                          fontVariant: 'normal',
+                          textTransform: 'none',
+                          lineHeight: 1.25,
+                          color: isDark ? '#F3EBDD' : '#2A1E12',
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {formatDisplayNameTitleCase(user.displayName || user.email?.split('@')[0])}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: '13.5px',
+                          opacity: 0.78,
+                          color: isDark ? '#D7CCBA' : '#5A4A3A',
+                          marginTop: '3px',
+                          wordBreak: 'break-all',
+                          lineHeight: 1.35,
+                        }}
+                      >
+                        {user.email}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleTheme()}
+                      aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                      title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
                       style={{
-                        fontFamily: 'var(--font-serif)',
-                        fontSize: '0.96rem',
-                        fontWeight: 700,
-                        color: 'var(--gold-radiance)',
-                        wordBreak: 'break-word',
+                        width: '32px',
+                        height: '32px',
+                        minWidth: '32px',
+                        minHeight: '32px',
+                        borderRadius: '50%',
+                        border: isDark ? '1px solid rgba(212, 175, 106, 0.38)' : '1px solid rgba(168, 126, 56, 0.36)',
+                        background: isDark ? 'rgba(212, 175, 106, 0.12)' : 'rgba(255, 252, 245, 0.78)',
+                        color: isDark ? '#E6C987' : '#5C3D12',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                        flexShrink: 0,
+                        transition: 'all 0.16s ease',
                       }}
                     >
-                      {user.displayName || 'Seeker'}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '0.78rem',
-                        color: isDark ? '#A9A092' : '#5A4A3A',
-                        marginTop: '0.2rem',
-                        wordBreak: 'break-all',
-                      }}
-                    >
-                      {user.email}
-                    </div>
+                      {isDark ? (
+                        <Sun size={16} strokeWidth={1.75} aria-hidden="true" />
+                      ) : (
+                        <Moon size={16} strokeWidth={1.75} aria-hidden="true" />
+                      )}
+                    </button>
                   </div>
 
-                  {/* Account Details */}
+                  {/* Clean Account Info Card (Role, Status, Completed) */}
                   <div
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: '0.32rem',
-                      fontSize: '0.76rem',
-                      color: isDark ? '#A9A092' : '#5A4A3A',
-                      background: 'rgba(229, 188, 100, 0.14)',
-                      border: '1px solid rgba(184, 144, 72, 0.28)',
-                      borderRadius: '8px',
-                      padding: '0.6rem 0.7rem',
+                      gap: '8px',
+                      fontSize: '13px',
+                      color: isDark ? '#B5AA99' : '#5A4A3A',
+                      backgroundColor: isDark ? '#231D14' : '#F2EAD9',
+                      border: isDark ? '1px solid rgba(212, 175, 106, 0.16)' : '1px solid rgba(168, 126, 56, 0.18)',
+                      borderRadius: '12px',
+                      padding: '12px 14px',
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Role</span>
-                      <strong style={{ color: 'var(--text-vellum)', textTransform: 'capitalize' }}>
-                        {user.role || 'learner'}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>{tNav.role}</span>
+                      <strong style={{ color: isDark ? '#F3EBDD' : '#2A1E12', fontWeight: 700 }}>
+                        {getRoleLabel(user.role)}
                       </strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Status</span>
-                      <strong style={{ color: isDark ? '#4ADE80' : '#15803D', textTransform: 'capitalize' }}>
-                        {user.status || 'active'}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>{tNav.status}</span>
+                      <strong
+                        style={{
+                          color:
+                            user.status === 'disabled'
+                              ? isDark
+                                ? '#F87171'
+                                : '#B91C1C'
+                              : isDark
+                                ? '#6EC28E'
+                                : '#4E9F6E',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {getStatusLabel(user.status)}
                       </strong>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Sessions</span>
-                      <strong style={{ color: 'var(--text-vellum)' }}>{user.loginCount ?? 1}</strong>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span>{tNav.completed}</span>
+                      <strong style={{ color: isDark ? '#F3EBDD' : '#2A1E12', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                        {user.loginCount ?? 1}
+                      </strong>
                     </div>
                   </div>
 
-                  {/* Actions */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                  {/* Language Switcher (Both Learner & Admin) */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <span
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.1em',
+                        opacity: 0.75,
+                        color: isDark ? '#D7CCBA' : '#5A4A3A',
+                      }}
+                    >
+                      {tNav.language}
+                    </span>
+                    <div
+                      role="group"
+                      aria-label={tNav.language}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, 1fr)',
+                        gap: '3px',
+                        padding: '3px',
+                        borderRadius: '9999px',
+                        border: isDark ? '1px solid rgba(212, 175, 106, 0.2)' : '1px solid rgba(168, 126, 56, 0.22)',
+                        backgroundColor: isDark ? '#15110C' : '#F4EFE2',
+                      }}
+                    >
+                      {LANGUAGE_OPTIONS.map((opt) => {
+                        const active = lang === opt.code;
+                        return (
+                          <button
+                            key={opt.code}
+                            type="button"
+                            onClick={() => setLang(opt.code)}
+                            style={{
+                              padding: '0.32rem 0.3rem',
+                              borderRadius: '9999px',
+                              border: active ? '1px solid rgba(168, 126, 56, 0.55)' : '1px solid transparent',
+                              background: active
+                                ? isDark
+                                  ? 'rgba(198, 164, 92, 0.22)'
+                                  : 'linear-gradient(135deg, #E2B85E 0%, #C6933A 100%)'
+                                : 'transparent',
+                              color: active
+                                ? isDark
+                                  ? '#E6C987'
+                                  : '#2A1C0D'
+                                : isDark
+                                  ? '#B5AA99'
+                                  : '#5A4A3A',
+                              fontSize: '0.75rem',
+                              fontWeight: active ? 700 : 500,
+                              letterSpacing: 0,
+                              lineHeight: 1.45,
+                              cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {opt.nativeLabel}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Role-Based Action Buttons */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '2px' }}>
                     <Link
                       href="/gamification"
                       onClick={() => setAccountMenuOpen(false)}
@@ -386,14 +550,14 @@ export function GlobalNavbar() {
                       style={{
                         width: '100%',
                         textAlign: 'center',
-                        padding: '0.52rem 0.85rem',
-                        fontSize: '0.82rem',
-                        borderRadius: '7px',
+                        padding: '0.56rem 0.9rem',
+                        fontSize: '0.84rem',
+                        borderRadius: '10px',
                         textDecoration: 'none',
                         boxSizing: 'border-box',
                       }}
                     >
-                      Continue Playing Sagas
+                      {tNav.resumeGame}
                     </Link>
 
                     {user.role === 'admin' && (
@@ -404,14 +568,15 @@ export function GlobalNavbar() {
                         style={{
                           width: '100%',
                           textAlign: 'center',
-                          padding: '0.46rem 0.85rem',
-                          fontSize: '0.8rem',
-                          borderRadius: '7px',
+                          padding: '0.5rem 0.9rem',
+                          fontSize: '0.82rem',
+                          borderRadius: '10px',
+                          backgroundColor: isDark ? '#15110C' : '#F4EFE2',
                           textDecoration: 'none',
                           boxSizing: 'border-box',
                         }}
                       >
-                        Admin Dashboard
+                        {tNav.adminDashboard}
                       </Link>
                     )}
 
@@ -421,13 +586,14 @@ export function GlobalNavbar() {
                       className="btn-outline-sacred"
                       style={{
                         width: '100%',
-                        padding: '0.46rem 0.85rem',
-                        fontSize: '0.8rem',
-                        borderRadius: '7px',
+                        padding: '0.5rem 0.9rem',
+                        fontSize: '0.82rem',
+                        borderRadius: '10px',
+                        backgroundColor: isDark ? '#15110C' : '#F4EFE2',
                         cursor: 'pointer',
                       }}
                     >
-                      Sign Out
+                      {tNav.signOut}
                     </button>
                   </div>
                 </div>
@@ -435,6 +601,95 @@ export function GlobalNavbar() {
             </div>
           ) : (
             <div className="navbar-auth-desktop" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <div ref={langMenuRef} style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  suppressHydrationWarning
+                  onClick={() => setLangMenuOpen((prev) => !prev)}
+                  aria-label={tNav.language}
+                  title={tNav.language}
+                  aria-expanded={langMenuOpen}
+                  aria-haspopup="menu"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.32rem',
+                    padding: '0.35rem 0.62rem',
+                    borderRadius: '9999px',
+                    border: '1px solid var(--border-subtle)',
+                    background: langMenuOpen ? 'rgba(229, 188, 100, 0.25)' : 'var(--surface-pill)',
+                    color: 'var(--text-vellum)',
+                    fontSize: '0.78rem',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <Globe size={14} strokeWidth={1.7} aria-hidden="true" />
+                  <span style={{ textTransform: 'uppercase' }}>{lang}</span>
+                </button>
+
+                {langMenuOpen && (
+                  <div
+                    role="menu"
+                    aria-label={tNav.language}
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 0.45rem)',
+                      right: 0,
+                      minWidth: '148px',
+                      borderRadius: '12px',
+                      backgroundColor: isDark ? '#1A150F' : '#FAF5EA',
+                      backdropFilter: 'blur(20px)',
+                      WebkitBackdropFilter: 'blur(20px)',
+                      border: isDark ? '1px solid rgba(212, 175, 106, 0.28)' : '1px solid rgba(168, 126, 56, 0.28)',
+                      boxShadow: isDark
+                        ? '0 20px 48px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(0, 0, 0, 0.4)'
+                        : '0 18px 42px rgba(58, 38, 18, 0.18)',
+                      padding: '0.35rem',
+                      isolation: 'isolate',
+                      zIndex: 9999,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.2rem',
+                    }}
+                  >
+                    {LANGUAGE_OPTIONS.map((opt) => {
+                      const active = lang === opt.code;
+                      return (
+                        <button
+                          key={opt.code}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={active}
+                          onClick={() => {
+                            setLang(opt.code);
+                            setLangMenuOpen(false);
+                          }}
+                          style={{
+                            width: '100%',
+                            textAlign: 'left',
+                            padding: '0.42rem 0.65rem',
+                            borderRadius: '8px',
+                            border: 'none',
+                            background: active
+                              ? isDark
+                                ? 'rgba(198, 164, 92, 0.2)'
+                                : 'rgba(226, 184, 94, 0.28)'
+                              : 'transparent',
+                            color: active ? (isDark ? '#E6C987' : '#2A1C0D') : 'var(--text-vellum)',
+                            fontSize: '0.82rem',
+                            fontWeight: active ? 700 : 500,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {opt.nativeLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
               <Link
                 href="/login"
                 className="btn-outline-sacred"
@@ -445,7 +700,7 @@ export function GlobalNavbar() {
                   whiteSpace: 'nowrap',
                 }}
               >
-                Login
+                {tNav.login}
               </Link>
               <Link
                 href="/register"
@@ -457,12 +712,90 @@ export function GlobalNavbar() {
                   whiteSpace: 'nowrap',
                 }}
               >
-                Enroll
+                {tNav.enroll}
               </Link>
             </div>
           )}
 
-          {/* Mobile Menu Toggle Button (Proper Animated Hamburger) */}
+          {/* Mobile/Tablet Compact Profile or Login Pill (visible < 1024px) */}
+          {user ? (
+            <button
+              type="button"
+              suppressHydrationWarning
+              onClick={() => {
+                setMobileAccountExpanded(true);
+                setMobileMenuOpen((prev) => !prev);
+              }}
+              aria-label="Open profile and menu"
+              className="navbar-mobile-pill"
+              style={{
+                display: 'none',
+                alignItems: 'center',
+                gap: '0.4rem',
+                padding: '0.22rem 0.55rem 0.22rem 0.24rem',
+                borderRadius: '999px',
+                background: 'var(--surface-pill)',
+                border: '1px solid var(--border-subtle)',
+                cursor: 'pointer',
+                minHeight: '36px',
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  width: '26px',
+                  height: '26px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
+                  border: '1px solid rgba(184, 144, 72, 0.5)',
+                  color: '#2B1D0E',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  fontFamily: 'var(--font-serif)',
+                  flexShrink: 0,
+                }}
+              >
+                {(user.displayName || user.email || 'S').trim().charAt(0).toUpperCase()}
+              </span>
+              <span
+                className="navbar-mobile-pill-name"
+                style={{
+                  fontWeight: 600,
+                  fontSize: '0.78rem',
+                  color: 'var(--text-vellum)',
+                  maxWidth: '88px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {(user.displayName || user.email?.split('@')[0] || 'Seeker').split(' ')[0]}
+              </span>
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="btn-outline-sacred navbar-mobile-pill navbar-mobile-login-pill"
+              style={{
+                display: 'none',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '0.3rem 0.72rem',
+                fontSize: '0.78rem',
+                borderRadius: '999px',
+                textDecoration: 'none',
+                whiteSpace: 'nowrap',
+                minHeight: '36px',
+              }}
+            >
+              {tNav.login}
+            </Link>
+          )}
+
+          {/* Mobile Menu Toggle Button (Lucide Menu / X) */}
           <button
             type="button"
             suppressHydrationWarning
@@ -474,7 +807,7 @@ export function GlobalNavbar() {
               border: '1px solid var(--border-subtle)',
               color: 'var(--gold-radiance)',
               padding: '0.45rem',
-              borderRadius: '8px',
+              borderRadius: '10px',
               cursor: 'pointer',
               display: 'none',
               alignItems: 'center',
@@ -483,58 +816,16 @@ export function GlobalNavbar() {
               height: '40px',
               minWidth: '40px',
               minHeight: '40px',
-              transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
-              boxShadow: mobileMenuOpen ? '0 0 14px rgba(198, 164, 92, 0.35)' : 'none',
+              transition: 'all 0.2s ease',
+              boxShadow: mobileMenuOpen ? '0 0 12px rgba(198, 164, 92, 0.32)' : 'none',
             }}
             className="mobile-menu-toggle"
           >
-            <div
-              style={{
-                width: '20px',
-                height: '15px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                position: 'relative',
-              }}
-            >
-              <span
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  height: '2px',
-                  backgroundColor: 'var(--gold-sacred)',
-                  borderRadius: '2px',
-                  transition: 'all 0.25s ease-in-out',
-                  transformOrigin: 'center',
-                  transform: mobileMenuOpen ? 'translateY(6.5px) rotate(45deg)' : 'none',
-                }}
-              />
-              <span
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  height: '2px',
-                  backgroundColor: 'var(--gold-sacred)',
-                  borderRadius: '2px',
-                  transition: 'all 0.25s ease-in-out',
-                  opacity: mobileMenuOpen ? 0 : 1,
-                  transform: mobileMenuOpen ? 'scaleX(0)' : 'none',
-                }}
-              />
-              <span
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  height: '2px',
-                  backgroundColor: 'var(--gold-sacred)',
-                  borderRadius: '2px',
-                  transition: 'all 0.25s ease-in-out',
-                  transformOrigin: 'center',
-                  transform: mobileMenuOpen ? 'translateY(-6.5px) rotate(-45deg)' : 'none',
-                }}
-              />
-            </div>
+            {mobileMenuOpen ? (
+              <X size={20} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Menu size={20} strokeWidth={1.75} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -555,9 +846,10 @@ export function GlobalNavbar() {
             width: '100%',
             height: 'calc(100dvh - 3.6rem)',
             maxHeight: 'calc(100vh - 3.6rem)',
-            background: isDark ? 'rgba(18, 16, 12, 0.96)' : 'rgba(244, 238, 224, 0.96)',
+            background: isDark ? 'rgba(24, 19, 13, 0.98)' : 'rgba(250, 245, 234, 0.98)',
             backdropFilter: 'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
+            isolation: 'isolate',
             zIndex: 9999,
             display: 'flex',
             flexDirection: 'column',
@@ -578,8 +870,8 @@ export function GlobalNavbar() {
               borderBottom: '1px solid rgba(184, 144, 72, 0.25)',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '1.25rem' }}>🕉️</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <GurukulLotusLogo width={36} height={22} isDark={isDark} />
               <span
                 style={{
                   fontFamily: 'var(--font-serif)',
@@ -608,7 +900,7 @@ export function GlobalNavbar() {
                 fontWeight: 600,
               }}
             >
-              ✕ Close
+              ✕ {tNav.close}
             </button>
           </div>
 
@@ -645,14 +937,63 @@ export function GlobalNavbar() {
 
           <div
             style={{
-              marginTop: '1.75rem',
-              paddingTop: '1.25rem',
+              marginTop: '1.5rem',
+              paddingTop: '1.15rem',
               borderTop: '1px solid rgba(184, 144, 72, 0.28)',
               display: 'flex',
               flexDirection: 'column',
               gap: '0.85rem',
             }}
           >
+            {/* Theme Toggle inside Mobile Drawer */}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '0.75rem',
+                padding: '0.6rem 0.85rem',
+                borderRadius: '10px',
+                background: 'var(--surface-glass)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              <span style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-vellum)' }}>
+                {isDark ? 'Dark Theme' : 'Light Theme'}
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleTheme()}
+                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.35rem 0.75rem',
+                  minHeight: '36px',
+                  borderRadius: '9999px',
+                  border: '1px solid var(--border-subtle)',
+                  background: isDark ? 'rgba(198, 164, 92, 0.2)' : 'rgba(229, 188, 100, 0.26)',
+                  color: isDark ? '#E6C987' : '#5C3D12',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {isDark ? (
+                  <>
+                    <Sun size={15} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Light</span>
+                  </>
+                ) : (
+                  <>
+                    <Moon size={15} strokeWidth={1.75} aria-hidden="true" />
+                    <span>Dark</span>
+                  </>
+                )}
+              </button>
+            </div>
+
             <div
               style={{
                 fontSize: '0.75rem',
@@ -662,7 +1003,59 @@ export function GlobalNavbar() {
                 fontWeight: 600,
               }}
             >
-              Seeker Identity
+              {tNav.language}
+            </div>
+            <div
+              role="group"
+              aria-label={tNav.language}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: '4px',
+                padding: '4px',
+                borderRadius: '9999px',
+                border: '1px solid var(--border-subtle)',
+                background: isDark ? 'rgba(18, 16, 12, 0.72)' : 'rgba(232, 214, 178, 0.35)',
+              }}
+            >
+              {LANGUAGE_OPTIONS.map((opt) => {
+                const active = lang === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => setLang(opt.code)}
+                    style={{
+                      padding: '0.42rem 0.45rem',
+                      borderRadius: '9999px',
+                      border: active ? '1px solid rgba(168, 126, 56, 0.55)' : '1px solid transparent',
+                      background: active
+                        ? isDark
+                          ? 'rgba(198, 164, 92, 0.22)'
+                          : 'linear-gradient(135deg, #E2B85E 0%, #C6933A 100%)'
+                        : 'transparent',
+                      color: active ? (isDark ? '#E6C987' : '#2A1C0D') : 'var(--text-vellum)',
+                      fontSize: '0.82rem',
+                      fontWeight: active ? 700 : 500,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {opt.nativeLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              style={{
+                fontSize: '0.75rem',
+                color: isDark ? '#A9A092' : '#5A4A3A',
+                textTransform: 'uppercase',
+                letterSpacing: '0.1em',
+                fontWeight: 600,
+              }}
+            >
+              {tNav.seekerIdentity}
             </div>
 
             {user ? (
@@ -723,17 +1116,17 @@ export function GlobalNavbar() {
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 700, color: 'var(--gold-radiance)', fontSize: '0.92rem' }}>
-                        {user.displayName}
+                      <div style={{ fontWeight: 600, color: isDark ? '#F3EBDD' : '#2A1E12', fontSize: '0.96rem', textTransform: 'none' }}>
+                        {formatDisplayNameTitleCase(user.displayName || user.email?.split('@')[0])}
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-dust)', wordBreak: 'break-all' }}>
                         {user.email}
                       </div>
                     </div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--text-dust)', display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Role: <strong style={{ color: 'var(--text-vellum)', textTransform: 'capitalize' }}>{user.role || 'learner'}</strong></span>
-                      <span>Status: <strong style={{ color: isDark ? '#4ADE80' : '#15803D' }}>{user.status || 'active'}</strong></span>
-                      <span>Logins: <strong style={{ color: 'var(--text-vellum)' }}>{user.loginCount ?? 1}</strong></span>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-dust)', display: 'flex', justifyContent: 'space-between' }}>
+                      <span>{tNav.role}: <strong style={{ color: 'var(--text-vellum)' }}>{getRoleLabel(user.role)}</strong></span>
+                      <span>{tNav.status}: <strong style={{ color: isDark ? '#6EC28E' : '#4E9F6E' }}>{getStatusLabel(user.status)}</strong></span>
+                      <span>{tNav.completed}: <strong style={{ color: 'var(--text-vellum)' }}>{user.loginCount ?? 1}</strong></span>
                     </div>
                     <Link
                       href="/gamification"
@@ -741,7 +1134,7 @@ export function GlobalNavbar() {
                       className="btn-sacred"
                       style={{ textAlign: 'center', padding: '0.55rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.85rem' }}
                     >
-                      Continue Playing Sagas
+                      {tNav.resumeGame}
                     </Link>
                     {user.role === 'admin' && (
                       <Link
@@ -750,7 +1143,7 @@ export function GlobalNavbar() {
                         className="btn-outline-sacred"
                         style={{ textAlign: 'center', padding: '0.5rem', borderRadius: '8px', textDecoration: 'none', fontSize: '0.84rem' }}
                       >
-                        Admin Dashboard
+                        {tNav.adminDashboard}
                       </Link>
                     )}
                     <button
@@ -760,7 +1153,7 @@ export function GlobalNavbar() {
                       className="btn-outline-sacred"
                       style={{ padding: '0.5rem', fontSize: '0.84rem', borderRadius: '8px', cursor: 'pointer' }}
                     >
-                      Sign Out
+                      {tNav.signOut}
                     </button>
                   </div>
                 )}
@@ -780,7 +1173,7 @@ export function GlobalNavbar() {
                     fontWeight: 600,
                   }}
                 >
-                  Login
+                  {tNav.login}
                 </Link>
                 <Link
                   href="/register"
@@ -795,7 +1188,7 @@ export function GlobalNavbar() {
                     fontWeight: 600,
                   }}
                 >
-                  Enroll
+                  {tNav.enroll}
                 </Link>
               </div>
             )}
@@ -810,7 +1203,7 @@ export function GlobalNavbar() {
                 marginTop: '0.5rem',
               }}
             >
-              Sanctum Shortcuts
+              {tNav.sanctumShortcuts}
             </div>
             <Link
               href="/"
@@ -829,7 +1222,7 @@ export function GlobalNavbar() {
               }}
             >
               <span>🏛️</span>
-              <span>Sanctum Home Overview</span>
+              <span>{tNav.sanctumHomeOverview}</span>
             </Link>
           </div>
         </div>
