@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Image from 'next/image';
-import { RotateCcw, Pause, Play, Settings } from 'lucide-react';
+import { RotateCcw, Play, Settings } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { apiClient } from '../../lib/api';
 import { useLanguage } from '../../lib/language';
@@ -2432,47 +2432,39 @@ function generateSolvableBoard(gridSize = 3): number[] {
 // SAGA MAP COORDINATES & PATH GENERATORS (RESPONSIVE DUAL-LAYOUT)
 // ---------------------------------------------------------------------------
 
-// Mobile Serpentine Winding Path: 20 points, viewBox 0 0 360 1760
-const MOBILE_MAP_POINTS = Array.from({ length: 20 }, (_, i) => {
-  const y = 65 + i * 85;
-  const x = 180 + Math.sin(i * (Math.PI / 2.5)) * 82;
-  return { x: Math.round(x * 10) / 10, y };
-});
+// Symmetrical Sine-Wave Level Path: 20 points across x = 4%..96%, y = 50% - 34% * sin(t * 2π)
+const SINE_SVG_W = 1140;
+const SINE_SVG_H = 380;
 
-function getMobileBezierPath(points: { x: number; y: number }[]) {
-  if (!points || points.length === 0) return '';
-  let d = `M ${points[0].x},${points[0].y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const cy1 = p0.y + (p1.y - p0.y) * 0.5;
-    const cy2 = p0.y + (p1.y - p0.y) * 0.5;
-    d += ` C ${p0.x},${cy1} ${p1.x},${cy2} ${p1.x},${p1.y}`;
-  }
-  return d;
+function getSinePercentPoint(t: number) {
+  const xPct = 4 + t * 92;
+  const yPct = 50 - 34 * Math.sin(t * 2 * Math.PI);
+  return { xPct, yPct };
 }
 
-// Desktop Widescreen S-Curve Path: 20 points, viewBox 0 0 1080 380
 const DESKTOP_MAP_POINTS = Array.from({ length: 20 }, (_, i) => {
   const t = i / 19;
-  const x = 48 + t * 984;
-  const y = 170 + Math.sin(t * Math.PI * 2) * 112;
-  return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+  const { xPct, yPct } = getSinePercentPoint(t);
+  return {
+    xPct,
+    yPct,
+    x: Math.round(((xPct / 100) * SINE_SVG_W) * 100) / 100,
+    y: Math.round(((yPct / 100) * SINE_SVG_H) * 100) / 100,
+  };
 });
 
-function getDesktopBezierPath(points: { x: number; y: number }[]) {
-  if (!points || points.length === 0) return '';
-  let d = `M ${points[0].x},${points[0].y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const cx1 = p0.x + (p1.x - p0.x) * 0.5;
-    const cy1 = p0.y;
-    const cx2 = p0.x + (p1.x - p0.x) * 0.5;
-    const cy2 = p1.y;
-    d += ` C ${cx1},${cy1} ${cx2},${cy2} ${p1.x},${p1.y}`;
+function getSineSampledPath(maxT: number, steps = 96) {
+  const clampedT = Math.max(0, Math.min(1, maxT));
+  const count = Math.max(2, steps);
+  const parts: string[] = [];
+  for (let s = 0; s <= count; s++) {
+    const t = (s / count) * clampedT;
+    const { xPct, yPct } = getSinePercentPoint(t);
+    const x = Math.round(((xPct / 100) * SINE_SVG_W) * 100) / 100;
+    const y = Math.round(((yPct / 100) * SINE_SVG_H) * 100) / 100;
+    parts.push(`${s === 0 ? 'M' : 'L'} ${x},${y}`);
   }
-  return d;
+  return parts.join(' ');
 }
 
 // ---------------------------------------------------------------------------
@@ -3668,20 +3660,11 @@ export default function GamificationPage() {
     </span>
   );
 
-  const renderInlineGameControls = (maxWidth = '100%') => (
+  const renderGameTopBand = (centerContent?: React.ReactNode) => (
     <div
-      className={screen === 'puzzle-play' ? 'game-inline-controls game-unified-topbar' : 'game-inline-controls'}
-      style={{
-        width: '100%',
-        maxWidth,
-        margin: screen === 'puzzle-play' ? '0 auto 1.15rem' : '0 auto 0.65rem',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: '0.65rem',
-      }}
+      className={`game-top-band ${screen === 'puzzle-play' ? 'game-top-band-puzzle' : ''}`}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0, flex: '1 1 auto' }}>
+      <div className="game-top-band-left">
         <button
           type="button"
           aria-label={screen === 'saga-map' ? g.gamesBack : 'Back'}
@@ -3694,7 +3677,7 @@ export default function GamificationPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.35rem',
-                  padding: '0.34rem 0.85rem',
+                  padding: '0.36rem 0.9rem',
                   borderRadius: '9999px',
                   background: 'var(--surface-pill)',
                   border: '1px solid var(--border-subtle)',
@@ -3703,6 +3686,7 @@ export default function GamificationPage() {
                   fontWeight: 600,
                   cursor: 'pointer',
                   boxShadow: 'var(--shadow-card)',
+                  flexShrink: 0,
                 }
               : {
                   background: 'transparent',
@@ -3710,7 +3694,7 @@ export default function GamificationPage() {
                   fontWeight: 600,
                   fontSize: '1.35rem',
                   lineHeight: 1,
-                  padding: '0.2rem 0.35rem',
+                  padding: '0.25rem 0.35rem 0.25rem 0',
                   border: 'none',
                   cursor: 'pointer',
                   display: 'inline-flex',
@@ -3729,7 +3713,7 @@ export default function GamificationPage() {
             className="game-header-title"
             style={{
               fontFamily: 'var(--font-serif, serif)',
-              fontSize: 'clamp(0.95rem, 1.45vw, 1.16rem)',
+              fontSize: 'clamp(0.95rem, 1.45vw, 1.18rem)',
               fontWeight: 700,
               color: 'var(--gold-radiance)',
               letterSpacing: '0.02em',
@@ -3742,105 +3726,20 @@ export default function GamificationPage() {
             {`${g.level} ${selectedLevelId}: ${activeLevelData.title}`}
           </span>
         )}
-        {screen === 'boutique' && (
-          <span
-            className="game-header-title"
-            style={{
-              fontFamily: 'var(--font-serif, serif)',
-              fontSize: 'clamp(0.95rem, 1.3vw, 1.12rem)',
-              fontWeight: 700,
-              color: 'var(--gold-radiance)',
-              letterSpacing: '0.03em',
-            }}
-          >
-            {g.shop}
-          </span>
-        )}
       </div>
 
-      <div
-        className="game-header-actions"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          gap: '0.5rem',
-          flex: '0 0 auto',
-          flexWrap: 'nowrap',
-          minWidth: 0,
-        }}
-      >
-        {screen === 'puzzle-play' ? (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setBoardState(generateSolvableBoard(activeGridSize));
-                setSelectedPieceIdx(null);
-                setIsPaused(false);
-                triggerSound('slide');
-              }}
-              title={g.reshuffle}
-              aria-label={g.reshuffle}
-              className="game-icon-circle"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '50%',
-                background: 'var(--surface-pill)',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-vellum)',
-                boxShadow: 'var(--shadow-card)',
-                padding: 0,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
-            </button>
-            {renderCoinsBadge(false)}
-            <button
-              type="button"
-              onClick={() => setIsPaused((prev) => !prev)}
-              title={isPaused ? g.resume : g.pause}
-              aria-label={isPaused ? g.resume : g.pause}
-              className="game-icon-circle"
-              style={{
-                width: '38px',
-                height: '38px',
-                borderRadius: '50%',
-                background: isPaused ? 'rgba(229, 188, 100, 0.28)' : 'var(--surface-pill)',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-vellum)',
-                boxShadow: 'var(--shadow-card)',
-                padding: 0,
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              {isPaused ? (
-                <Play size={16} strokeWidth={1.75} aria-hidden="true" />
-              ) : (
-                <Pause size={16} strokeWidth={1.75} aria-hidden="true" />
-              )}
-            </button>
-            {renderSettingsMenu(false)}
-          </>
-        ) : (
-          <>
-            {renderRulesCircleButton(false)}
-            {renderCoinsBadge(false)}
-            {renderSettingsMenu(false)}
-          </>
-        )}
+      {centerContent ? (
+        <div className="game-top-band-center">
+          {centerContent}
+        </div>
+      ) : (
+        <div className="game-top-band-center" aria-hidden="true" />
+      )}
+
+      <div className="game-top-band-right game-header-actions game-inline-controls">
+        {renderRulesCircleButton(false)}
+        {renderCoinsBadge(false)}
+        {renderSettingsMenu(false)}
       </div>
     </div>
   );
@@ -4042,30 +3941,31 @@ export default function GamificationPage() {
       )}
 
       {/* ----------------------------------------------------------------- */}
-      {/* SCREEN 1: CATEGORY SELECTION (Matches User Image 4) */}
+      {/* SCREEN 1: CATEGORY SELECTION                                      */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'categories' && (
-        <main className="game-categories-main" style={{ maxWidth: '1040px', margin: '0 auto', padding: '0.85rem 1.25rem 1.75rem' }}>
-          {renderInlineGameControls()}
-          <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
-            <h1
-              style={{
-                fontFamily: 'var(--font-serif, serif)',
-                fontSize: 'clamp(1.95rem, 4.2vw, 3.05rem)',
-                fontWeight: 700,
-                color: 'var(--gold-radiance)',
-                letterSpacing: '0.02em',
-                lineHeight: 1.12,
-                margin: '0 0 0.3rem 0',
-                textShadow: 'var(--text-shadow-hero)',
-              }}
-            >
-              {g.title}
-            </h1>
-            <p style={{ color: 'var(--text-vellum)', fontSize: '0.96rem', fontWeight: 500, maxWidth: '640px', margin: '0 auto', textShadow: 'var(--text-shadow-hero)' }}>
-              {g.subtitle}
-            </p>
-          </div>
+        <main className="game-categories-main">
+          {renderGameTopBand(
+            <div style={{ textAlign: 'center', marginTop: 0, marginBottom: '18px' }}>
+              <h1
+                style={{
+                  fontFamily: 'var(--font-serif, serif)',
+                  fontSize: 'clamp(1.75rem, 3.6vw, 2.7rem)',
+                  fontWeight: 700,
+                  color: 'var(--gold-radiance)',
+                  letterSpacing: '0.02em',
+                  lineHeight: 1.1,
+                  margin: '0 0 0.25rem 0',
+                  textShadow: 'var(--text-shadow-hero)',
+                }}
+              >
+                {g.title}
+              </h1>
+              <p style={{ color: 'var(--text-vellum)', fontSize: '0.92rem', fontWeight: 500, maxWidth: '620px', margin: '0 auto', textShadow: 'var(--text-shadow-hero)' }}>
+                {g.subtitle}
+              </p>
+            </div>
+          )}
 
           <div
             className="game-categories-grid"
@@ -4074,9 +3974,11 @@ export default function GamificationPage() {
               flexWrap: 'wrap',
               justifyContent: 'center',
               alignItems: 'stretch',
-              gap: '1.15rem',
+              gap: '18px',
               maxWidth: '940px',
               margin: '0 auto',
+              padding: '0 1.25rem',
+              boxSizing: 'border-box',
             }}
           >
             {CATEGORIES.map((cat) => {
@@ -4095,8 +3997,8 @@ export default function GamificationPage() {
                   }}
                   style={{
                     width: '100%',
-                    maxWidth: '292px',
-                    flex: '1 1 255px',
+                    maxWidth: '288px',
+                    flex: '1 1 250px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -4105,7 +4007,7 @@ export default function GamificationPage() {
                     WebkitBackdropFilter: 'blur(14px) saturate(135%)',
                     border: '1px solid var(--border-subtle)',
                     borderRadius: '14px',
-                    padding: '1.5rem 1.35rem 1.35rem',
+                    padding: '1.15rem 1.2rem 1.05rem',
                     textAlign: 'center',
                     cursor: 'pointer',
                     transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease',
@@ -4128,29 +4030,29 @@ export default function GamificationPage() {
                     <Image
                       src={GAME_CATEGORY_ICONS[cat.id]}
                       alt={catText.name}
-                      width={58}
-                      height={58}
+                      width={52}
+                      height={52}
                       className="game-category-png-icon"
                     />
                     <h3
                       style={{
                         fontFamily: 'var(--font-serif, serif)',
-                        fontSize: '1.14rem',
+                        fontSize: '1.1rem',
                         color: 'var(--gold-radiance)',
                         letterSpacing: '0.05em',
-                        margin: '0 0 0.25rem 0',
+                        margin: '0 0 0.2rem 0',
                       }}
                     >
                       {catText.name}
                     </h3>
-                    <p style={{ color: 'var(--text-dust)', fontSize: '0.8rem', margin: '0 0 0.85rem 0' }}>
+                    <p style={{ color: 'var(--text-dust)', fontSize: '0.78rem', margin: '0 0 0.65rem 0' }}>
                       {catText.subtitle}
                     </p>
                   </div>
 
                   <div>
                     {/* Progress Bar */}
-                    <div style={{ width: '84%', margin: '0 auto 0.65rem', background: 'rgba(184, 144, 72, 0.2)', height: '5px', borderRadius: '3px', overflow: 'hidden' }}>
+                    <div style={{ width: '84%', margin: '0 auto 0.5rem', background: 'rgba(184, 144, 72, 0.2)', height: '5px', borderRadius: '3px', overflow: 'hidden' }}>
                       <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #C8963E, #059669)', borderRadius: '3px' }} />
                     </div>
 
@@ -4161,9 +4063,9 @@ export default function GamificationPage() {
                         gap: '0.4rem',
                         background: 'rgba(229, 188, 100, 0.2)',
                         border: '1px solid var(--border-subtle)',
-                        padding: '0.26rem 0.85rem',
+                        padding: '0.24rem 0.8rem',
                         borderRadius: '20px',
-                        fontSize: '0.76rem',
+                        fontSize: '0.74rem',
                         color: 'var(--text-vellum)',
                         fontWeight: 600,
                       }}
@@ -4181,22 +4083,20 @@ export default function GamificationPage() {
       )}
 
       {/* ----------------------------------------------------------------- */}
-      {/* SCREEN 2: SAGA MAP (Centered Vertical & Horizontal Composition)   */}
+      {/* SCREEN 2: SAGA MAP (Full-Width Top Band + Centered Sine-Wave Map) */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'saga-map' && (
         <main className="saga-map-main-wrapper">
-          {renderInlineGameControls('1080px')}
-
-          <div className="saga-map-centered-stage">
-            {/* Header indicator & View Mode Controls */}
-            <div style={{ textAlign: 'center', zIndex: 10, width: '100%', maxWidth: '760px', margin: '0 auto' }}>
+          {renderGameTopBand(
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', textAlign: 'center' }}>
               <h1
                 style={{
                   fontFamily: 'var(--font-serif, serif)',
-                  fontSize: 'clamp(1.45rem, 3.5vw, 2rem)',
+                  fontSize: 'clamp(1.45rem, 3.2vw, 2rem)',
                   color: 'var(--gold-radiance)',
                   letterSpacing: '0.02em',
                   margin: 0,
+                  lineHeight: 1.12,
                   fontWeight: 700,
                   textShadow: 'var(--text-shadow-hero)',
                 }}
@@ -4207,7 +4107,6 @@ export default function GamificationPage() {
               {/* View Mode Toggle (Map vs Level Grid) */}
               <div
                 style={{
-                  marginTop: '0.75rem',
                   display: 'inline-flex',
                   background: 'var(--surface-glass)',
                   backdropFilter: 'blur(12px)',
@@ -4253,17 +4152,19 @@ export default function GamificationPage() {
                 </button>
               </div>
             </div>
+          )}
 
+          <div className="saga-map-centered-stage">
             {sagaViewMode === 'map' ? (
-              <div style={{ width: '100%', maxWidth: '1080px', margin: '0 auto' }}>
+              <div className="saga-map-scroll-wrapper" style={{ width: '100%' }}>
                 {/* ------------------------------------------------------------- */}
-                {/* DESKTOP WIDESCREEN S-CURVE SAGA MAP (> 768px)                */}
+                {/* SYMMETRICAL SINE-WAVE SAGA MAP (Horizontally Scrollable <768) */}
                 {/* ------------------------------------------------------------- */}
                 <div className="saga-map-desktop-container" style={{ width: '100%', position: 'relative' }}>
                   <div className="saga-map-desktop-canvas">
-                    {/* SVG Path Layer */}
+                    {/* Sampled Sine-Wave SVG Path Layer */}
                     <svg
-                      viewBox="0 0 1080 380"
+                      viewBox={`0 0 ${SINE_SVG_W} ${SINE_SVG_H}`}
                       preserveAspectRatio="none"
                       style={{
                         position: 'absolute',
@@ -4292,23 +4193,25 @@ export default function GamificationPage() {
 
                       {/* Under-glow ambient trail */}
                       <path
-                        d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
+                        d={getSineSampledPath(1, 96)}
                         stroke="#C6A45C"
                         strokeWidth="10"
                         fill="none"
                         opacity="0.14"
                         strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
 
                       {/* Golden dashed highway path */}
                       <path
-                        d={getDesktopBezierPath(DESKTOP_MAP_POINTS)}
+                        d={getSineSampledPath(1, 96)}
                         stroke="#C6A45C"
                         strokeWidth="4"
                         fill="none"
                         strokeDasharray="10 8"
-                        opacity="0.45"
+                        opacity="0.48"
                         strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
 
                       {/* Solid illuminated path for completed progression */}
@@ -4318,14 +4221,14 @@ export default function GamificationPage() {
                           getHighestContiguousCompleted(selectedCategory, completedLevels) - 1
                         );
                         if (activeProgressIndex > 0) {
-                          const activePoints = DESKTOP_MAP_POINTS.slice(0, activeProgressIndex + 1);
                           return (
                             <path
-                              d={getDesktopBezierPath(activePoints)}
+                              d={getSineSampledPath(activeProgressIndex / 19, Math.max(8, activeProgressIndex * 5))}
                               stroke="url(#goldGradientDesktop)"
                               strokeWidth="5"
                               fill="none"
                               strokeLinecap="round"
+                              strokeLinejoin="round"
                               filter="url(#goldGlowDesktop)"
                             />
                           );
@@ -4334,7 +4237,7 @@ export default function GamificationPage() {
                       })()}
                     </svg>
 
-                    {/* 20 Circular Nodes placed along the desktop curve */}
+                    {/* 20 Circular Nodes centered strictly on the sine-wave points */}
                     <div style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
                       {Array.from({ length: 20 }).map((_, i) => {
                         const lvlNum = i + 1;
@@ -4342,6 +4245,7 @@ export default function GamificationPage() {
                         const isCompleted = completedLevels.includes(`${selectedCategory}-${lvlNum}`);
                         const activeLevel = getActiveNodeLevel(selectedCategory, completedLevels);
                         const isCurrent = !isCompleted && lvlNum === activeLevel;
+                        const circleSize = isCurrent ? '56px' : '46px';
 
                         const pt = DESKTOP_MAP_POINTS[i];
 
@@ -4358,11 +4262,12 @@ export default function GamificationPage() {
                             }}
                             style={{
                               position: 'absolute',
-                              left: `${(pt.x / 1080) * 100}%`,
-                              top: `${(pt.y / 380) * 100}%`,
+                              left: `${pt.xPct}%`,
+                              top: `${pt.yPct}%`,
+                              width: circleSize,
+                              height: circleSize,
                               transform: 'translate(-50%, -50%)',
                               cursor: isLocked ? 'not-allowed' : 'pointer',
-                              textAlign: 'center',
                               transition: 'transform 0.2s ease',
                               zIndex: isCurrent ? 5 : 2,
                             }}
@@ -4377,316 +4282,74 @@ export default function GamificationPage() {
                               e.currentTarget.style.transform = 'translate(-50%, -50%)';
                             }}
                           >
-                          {/* Node Circle */}
-                          <div
-                            className={isCurrent ? 'node-pulse-active' : ''}
-                            style={{
-                              width: isCurrent ? '58px' : '48px',
-                              height: isCurrent ? '58px' : '48px',
-                              borderRadius: '50%',
-                              background: isCompleted
-                                ? '#C8963E'
-                                : isCurrent
-                                ? 'var(--surface-elevated)'
-                                : 'var(--surface-glass-strong)',
-                              border: isCurrent
-                                ? '3px solid var(--gold-sacred)'
-                                : isCompleted
-                                ? '2px solid #FFF'
-                                : '2px solid var(--border-strong)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              margin: '0 auto',
-                              boxShadow: isCurrent
-                                ? '0 0 22px rgba(200, 150, 62, 0.45), 0 6px 18px rgba(92, 67, 28, 0.18)'
-                                : '0 4px 14px rgba(92, 67, 28, 0.14)',
-                              opacity: isLocked ? 0.38 : 1,
-                              filter: isLocked ? 'grayscale(1)' : 'none',
-                              transition: 'all 0.2s ease',
-                            }}
-                          >
-                            <span
+                            {/* Node Circle */}
+                            <div
+                              className={isCurrent ? 'node-pulse-active' : ''}
                               style={{
-                                fontFamily: 'var(--font-serif, serif)',
-                                fontSize: isCurrent ? '1.3rem' : '1.05rem',
-                                fontWeight: 800,
-                                color: isCompleted ? '#FFFDF8' : isCurrent ? 'var(--gold-radiance)' : 'var(--text-dust)',
+                                width: '100%',
+                                height: '100%',
+                                borderRadius: '50%',
+                                background: isCompleted
+                                  ? '#C8963E'
+                                  : isCurrent
+                                  ? 'var(--surface-elevated)'
+                                  : 'var(--surface-glass-strong)',
+                                border: isCurrent
+                                  ? '3px solid var(--gold-sacred)'
+                                  : isCompleted
+                                  ? '2px solid #FFF'
+                                  : '2px solid var(--border-strong)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                boxShadow: isCurrent
+                                  ? '0 0 22px rgba(200, 150, 62, 0.45), 0 6px 18px rgba(92, 67, 28, 0.18)'
+                                  : '0 4px 14px rgba(92, 67, 28, 0.14)',
+                                opacity: isLocked ? 0.38 : 1,
+                                filter: isLocked ? 'grayscale(1)' : 'none',
+                                transition: 'all 0.2s ease',
                               }}
                             >
-                              {isCompleted ? '✓' : isLocked ? '-' : lvlNum}
-                            </span>
-                          </div>
+                              <span
+                                style={{
+                                  fontFamily: 'var(--font-serif, serif)',
+                                  fontSize: isCurrent ? '1.25rem' : '1rem',
+                                  fontWeight: 800,
+                                  color: isCompleted ? '#FFFDF8' : isCurrent ? 'var(--gold-radiance)' : 'var(--text-dust)',
+                                }}
+                              >
+                                {isCompleted ? '✓' : isLocked ? '-' : lvlNum}
+                              </span>
+                            </div>
 
-                          {/* Level Label */}
-                          <div
-                            style={{
-                              marginTop: '0.4rem',
-                              fontSize: '0.72rem',
-                              fontWeight: 700,
-                              color: isCurrent ? 'var(--gold-radiance)' : isCompleted ? 'var(--gold-sacred)' : 'var(--text-vellum)',
-                              background: 'var(--surface-pill)',
-                              backdropFilter: 'blur(8px)',
-                              padding: '2px 8px',
-                              borderRadius: '6px',
-                              whiteSpace: 'nowrap',
-                              border: isCurrent ? '1px solid var(--border-strong)' : '1px solid var(--border-soft)',
-                            }}
-                          >
-                            L{lvlNum}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* ------------------------------------------------------------- */}
-              {/* MOBILE COMPACT SERPENTINE SAGA MAP (<= 768px)                */}
-              {/* ------------------------------------------------------------- */}
-              <div className="saga-map-mobile-container" style={{ width: '100%', maxWidth: '380px', margin: '0 auto', position: 'relative' }}>
-                {/* Top Ayodhya Milestone Banner */}
-                <div
-                  style={{
-                    textAlign: 'center',
-                    marginBottom: '1rem',
-                    padding: '0.6rem 0.85rem',
-                    borderRadius: '12px',
-                    background: 'var(--surface-glass-strong)',
-                    backdropFilter: 'blur(12px)',
-                    border: '1px solid var(--border-subtle)',
-                    boxShadow: 'var(--shadow-card)',
-                  }}
-                >
-                  <div style={{ fontSize: '0.72rem', letterSpacing: '0.08em', color: 'var(--gold-radiance)', fontWeight: 800 }}>
-                    AYODHYA • THE JOURNEY BEGINS
-                  </div>
-                  <div style={{ fontSize: '0.64rem', color: 'var(--text-dust)', marginTop: '2px' }}>
-                    Conquer each sacred quest in order to reveal the divine epic
-                  </div>
-                </div>
-
-                {/* Relative Winding Serpentine Path & Node Canvas */}
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '360 / 1760',
-                    margin: '0 auto',
-                  }}
-                >
-                  {/* SVG Serpentine Path */}
-                  <svg
-                    viewBox="0 0 360 1760"
-                    preserveAspectRatio="xMidYMid meet"
-                    style={{
-                      position: 'absolute',
-                      inset: 0,
-                      width: '100%',
-                      height: '100%',
-                      pointerEvents: 'none',
-                      zIndex: 1,
-                    }}
-                  >
-                    <defs>
-                      <linearGradient id="goldGradientMobile" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#D8BC7A" />
-                        <stop offset="50%" stopColor="#C6A45C" />
-                        <stop offset="100%" stopColor="#A98743" />
-                      </linearGradient>
-                      <filter id="goldGlowMobile" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur stdDeviation="3.5" result="blur" />
-                        <feMerge>
-                          <feMergeNode in="blur" />
-                          <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                      </filter>
-                    </defs>
-
-                    {/* Outer glow trail */}
-                    <path
-                      d={getMobileBezierPath(MOBILE_MAP_POINTS)}
-                      stroke="#C6A45C"
-                      strokeWidth="10"
-                      fill="none"
-                      opacity="0.16"
-                      strokeLinecap="round"
-                    />
-
-                    {/* Base golden dashed path */}
-                    <path
-                      d={getMobileBezierPath(MOBILE_MAP_POINTS)}
-                      stroke="#C6A45C"
-                      strokeWidth="4"
-                      fill="none"
-                      strokeDasharray="8 6"
-                      opacity="0.45"
-                      strokeLinecap="round"
-                    />
-
-                    {/* Illuminated completed path */}
-                    {(() => {
-                      const activeProgressIndex = Math.max(
-                        0,
-                        getHighestContiguousCompleted(selectedCategory, completedLevels) - 1
-                      );
-                      if (activeProgressIndex > 0) {
-                        const activePoints = MOBILE_MAP_POINTS.slice(0, activeProgressIndex + 1);
-                        return (
-                          <path
-                            d={getMobileBezierPath(activePoints)}
-                            stroke="url(#goldGradientMobile)"
-                            strokeWidth="4.5"
-                            fill="none"
-                            strokeLinecap="round"
-                            filter="url(#goldGlowMobile)"
-                          />
-                        );
-                      }
-                      return null;
-                    })()}
-                  </svg>
-
-                  {/* 20 Compact Level Nodes along Serpentine Trail */}
-                  <div style={{ position: 'absolute', inset: 0, zIndex: 2 }}>
-                    {Array.from({ length: 20 }).map((_, i) => {
-                      const lvlNum = i + 1;
-                      const isLocked = false;
-                      const isCompleted = completedLevels.includes(`${selectedCategory}-${lvlNum}`);
-                      const activeLevel = getActiveNodeLevel(selectedCategory, completedLevels);
-                      const isCurrent = !isCompleted && lvlNum === activeLevel;
-
-                      const pt = MOBILE_MAP_POINTS[i];
-
-                      return (
-                        <div
-                          key={lvlNum}
-                          onClick={() => {
-                            if (!isLocked) startLevel(lvlNum);
-                            else showToast(`Complete L${lvlNum - 1} to unlock this quest!`);
-                          }}
-                          onTouchStart={() => {
-                            const lvl = CATEGORY_LEVELS[selectedCategory]?.[i];
-                            if (!isLocked && lvl?.image) void preloadGameImage(lvl.image);
-                          }}
-                          style={{
-                            position: 'absolute',
-                            left: `${(pt.x / 360) * 100}%`,
-                            top: `${(pt.y / 1760) * 100}%`,
-                            transform: 'translate(-50%, -50%)',
-                            cursor: isLocked ? 'not-allowed' : 'pointer',
-                            textAlign: 'center',
-                            zIndex: isCurrent ? 5 : 2,
-                            width: '120px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                          }}
-                        >
-                          {/* Node Circle */}
-                          <div
-                            className={isCurrent ? 'node-pulse-active' : ''}
-                            style={{
-                              width: isCurrent ? '48px' : '42px',
-                              height: isCurrent ? '48px' : '42px',
-                              borderRadius: '50%',
-                              background: isCompleted
-                                ? '#C8963E'
-                                : isCurrent
-                                ? 'var(--surface-elevated)'
-                                : 'var(--surface-glass-strong)',
-                              border: isCurrent
-                                ? '2.5px solid var(--gold-sacred)'
-                                : isCompleted
-                                ? '2px solid #FFF'
-                                : '2px solid var(--border-strong)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              boxShadow: isCurrent
-                                ? '0 0 16px rgba(200, 150, 62, 0.45), 0 4px 14px rgba(92, 67, 28, 0.18)'
-                                : '0 3px 12px rgba(92, 67, 28, 0.14)',
-                              opacity: isLocked ? 0.4 : 1,
-                              filter: isLocked ? 'grayscale(1)' : 'none',
-                              transition: 'transform 0.15s ease',
-                            }}
-                          >
-                            <span
-                              style={{
-                                fontFamily: 'var(--font-serif, serif)',
-                                fontSize: isCurrent ? '1.15rem' : '0.98rem',
-                                fontWeight: 800,
-                                color: isCompleted ? '#FFFDF8' : isCurrent ? 'var(--gold-radiance)' : 'var(--text-dust)',
-                              }}
-                            >
-                              {isCompleted ? '✓' : isLocked ? '-' : lvlNum}
-                            </span>
-                          </div>
-
-                          {/* Level Capsule Pill */}
-                          <div
-                            style={{
-                              marginTop: '3px',
-                              background: isCurrent ? 'rgba(229, 188, 100, 0.3)' : 'var(--surface-pill)',
-                              border: isCurrent ? '1px solid var(--gold-sacred)' : '1px solid var(--border-subtle)',
-                              borderRadius: '10px',
-                              padding: '2px 8px',
-                              boxShadow: '0 2px 8px rgba(92, 67, 28, 0.12)',
-                              backdropFilter: 'blur(6px)',
-                            }}
-                          >
+                            {/* Level Label anchored directly underneath the circle */}
                             <div
                               style={{
-                                fontSize: '0.64rem',
-                                fontWeight: 800,
+                                position: 'absolute',
+                                top: 'calc(100% + 6px)',
+                                left: '50%',
+                                transform: 'translateX(-50%)',
+                                fontSize: '0.72rem',
+                                fontWeight: 700,
                                 color: isCurrent ? 'var(--gold-radiance)' : isCompleted ? 'var(--gold-sacred)' : 'var(--text-vellum)',
-                                letterSpacing: '0.03em',
+                                background: 'var(--surface-pill)',
+                                backdropFilter: 'blur(8px)',
+                                padding: '2px 8px',
+                                borderRadius: '6px',
                                 whiteSpace: 'nowrap',
+                                border: isCurrent ? '1px solid var(--border-strong)' : '1px solid var(--border-soft)',
+                                pointerEvents: 'none',
                               }}
                             >
                               L{lvlNum}
                             </div>
                           </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Bottom Rama Rajya Milestone Banner */}
-                <div
-                  style={{
-                    marginTop: '1.25rem',
-                    textAlign: 'center',
-                    padding: '0.75rem 1rem',
-                    borderRadius: '12px',
-                    background:
-                      completedLevels.filter((k) => k.startsWith(`${selectedCategory}-`)).length === 20
-                        ? 'linear-gradient(135deg, rgba(229, 188, 100, 0.35) 0%, rgba(16, 185, 129, 0.2) 100%)'
-                        : 'var(--surface-glass-strong)',
-                    backdropFilter: 'blur(12px)',
-                    border: '1px solid var(--border-subtle)',
-                    boxShadow: 'var(--shadow-card)',
-                  }}
-                >
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-serif, serif)',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                      color: 'var(--gold-radiance)',
-                      letterSpacing: '0.06em',
-                    }}
-                  >
-                    RAMA RAJYA • SAGA CONQUERED
-                  </div>
-                  <div style={{ fontSize: '0.65rem', color: 'var(--text-dust)', marginTop: '2px' }}>
-                    Conquer all 20 sacred trials to achieve supreme chronicle mastery
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
           ) : (
             /* Level Grid View (Mobile-First 2-Column Responsive Grid) */
             <div
@@ -4769,8 +4432,8 @@ export default function GamificationPage() {
       {/* SCREEN 3: PUZZLE PLAY & GUESSING SANCTUM (Centered Single-Column) */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'puzzle-play' && (
-        <main className="game-puzzle-main" style={{ maxWidth: '1120px', margin: '0 auto', padding: '0.55rem 1.25rem 1.25rem' }}>
-          {renderInlineGameControls('1120px')}
+        <main className="game-puzzle-main">
+          {renderGameTopBand()}
 
           {/* Centered Puzzle Board in Frosted Glass Bezel */}
           <div className="game-puzzle-board-bezel">
@@ -5259,10 +4922,26 @@ export default function GamificationPage() {
       {/* SCREEN 4: DIVINE BOUTIQUE & AVATAR SHOP */}
       {/* ----------------------------------------------------------------- */}
       {screen === 'boutique' && (
-        <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '0.95rem 1.5rem 2.5rem' }}>
-          {renderInlineGameControls()}
+        <main style={{ width: '100%', padding: '0 0 2.5rem' }}>
+          {renderGameTopBand(
+            <h1
+              style={{
+                fontFamily: 'var(--font-serif, serif)',
+                fontSize: 'clamp(1.35rem, 3vw, 1.85rem)',
+                color: 'var(--gold-radiance)',
+                margin: 0,
+                fontWeight: 700,
+                textShadow: 'var(--text-shadow-hero)',
+              }}
+            >
+              {g.shop}
+            </h1>
+          )}
           <div
             style={{
+              maxWidth: '1100px',
+              margin: '1.15rem auto 0',
+              padding: '0 1.5rem',
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
               gap: '2.5rem',

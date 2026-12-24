@@ -692,27 +692,15 @@ export function GlobalNavbar() {
 
               <Link
                 href="/login"
-                className="btn-outline-sacred"
+                className="btn-sacred"
                 style={{
-                  padding: '0.35rem 0.85rem',
+                  padding: '0.36rem 0.95rem',
                   fontSize: '0.82rem',
                   textDecoration: 'none',
                   whiteSpace: 'nowrap',
                 }}
               >
                 {tNav.login}
-              </Link>
-              <Link
-                href="/register"
-                className="btn-sacred"
-                style={{
-                  padding: '0.36rem 0.9rem',
-                  fontSize: '0.82rem',
-                  textDecoration: 'none',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {tNav.enroll}
               </Link>
             </div>
           )}
@@ -1159,24 +1147,9 @@ export function GlobalNavbar() {
                 )}
               </div>
             ) : (
-              <div style={{ display: 'flex', gap: '0.75rem' }}>
+              <div style={{ display: 'flex' }}>
                 <Link
                   href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="btn-outline-sacred"
-                  style={{
-                    flex: 1,
-                    textAlign: 'center',
-                    padding: '0.65rem',
-                    borderRadius: '8px',
-                    textDecoration: 'none',
-                    fontWeight: 600,
-                  }}
-                >
-                  {tNav.login}
-                </Link>
-                <Link
-                  href="/register"
                   onClick={() => setMobileMenuOpen(false)}
                   className="btn-sacred"
                   style={{
@@ -1188,7 +1161,7 @@ export function GlobalNavbar() {
                     fontWeight: 600,
                   }}
                 >
-                  {tNav.enroll}
+                  {tNav.login}
                 </Link>
               </div>
             )}
