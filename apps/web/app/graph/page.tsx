@@ -19,6 +19,8 @@ import {
   fetchGraphOverviewCached,
   computeFastInitialPositions,
 } from '../../lib/graph-cache';
+import { useLanguage } from '../../lib/language';
+import { SITE_I18N } from '../../lib/i18n';
 
 const KnowledgeGraphD3Layer = dynamic(
   () => import('../../components/graph/KnowledgeGraphD3Layer'),
@@ -32,37 +34,39 @@ interface GraphStatsBarProps {
 }
 
 const GraphStatsBar = React.memo(function GraphStatsBar({ statistics }: GraphStatsBarProps) {
+  const { lang } = useLanguage();
+  const gs = SITE_I18N[lang].graph.stats;
   return (
     <div className="graph-stats-grid">
       <div className="temple-card graph-stat-card">
         <div className="graph-stat-val" style={{ color: 'var(--gold-radiance)' }}>
           {statistics ? statistics.totalNodes : '—'}
         </div>
-        <div className="graph-stat-lbl">Philosophical Nodes</div>
+        <div className="graph-stat-lbl">{gs.nodes}</div>
       </div>
       <div className="temple-card graph-stat-card">
         <div className="graph-stat-val" style={{ color: '#0F766E' }}>
           {statistics ? statistics.totalEdges : '—'}
         </div>
-        <div className="graph-stat-lbl">Semantic Edges</div>
+        <div className="graph-stat-lbl">{gs.edges}</div>
       </div>
       <div className="temple-card graph-stat-card">
         <div className="graph-stat-val" style={{ color: '#A95023' }}>
           {statistics ? statistics.entityTypeCounts.tradition || 0 : '—'}
         </div>
-        <div className="graph-stat-lbl">Darshanas (Schools)</div>
+        <div className="graph-stat-lbl">{gs.darshanas}</div>
       </div>
       <div className="temple-card graph-stat-card">
         <div className="graph-stat-val" style={{ color: '#5B4BC4' }}>
           {statistics ? statistics.entityTypeCounts.concept || 0 : '—'}
         </div>
-        <div className="graph-stat-lbl">Doctrines (Tattvas)</div>
+        <div className="graph-stat-lbl">{gs.doctrines}</div>
       </div>
       <div className="temple-card graph-stat-card">
         <div className="graph-stat-val" style={{ color: 'var(--gold-sacred)' }}>
           {statistics ? statistics.entityTypeCounts.text || 0 : '—'}
         </div>
-        <div className="graph-stat-lbl">Canonical Texts</div>
+        <div className="graph-stat-lbl">{gs.texts}</div>
       </div>
     </div>
   );
@@ -365,6 +369,8 @@ const GraphDetailDrawer = React.memo(function GraphDetailDrawer({
 });
 
 export default function KnowledgeGraphPage() {
+  const { lang } = useLanguage();
+  const gr = SITE_I18N[lang].graph;
   const [nodes, setNodes] = useState<KnowledgeNodeDTO[]>([]);
   const [edges, setEdges] = useState<KnowledgeEdgeDTO[]>([]);
   const [statistics, setStatistics] = useState<GraphOverviewDTO['statistics'] | null>(null);
@@ -528,13 +534,13 @@ export default function KnowledgeGraphPage() {
           <Link href="/" className="graph-header-back" title="Back to Sanctum" aria-label="Back to Sanctum">
             <span style={{ fontSize: '1.25rem', lineHeight: 1 }}>←</span>
           </Link>
-          <h1 className="gold-gradient-text graph-hero-title">
-            The Vedic Knowledge Graph
+          <h1 className="graph-hero-title">
+            {gr.title}
           </h1>
           <div className="graph-title-spacer" aria-hidden="true" />
         </div>
         <p className="graph-hero-desc">
-          Explore the connections between classical Indian philosophy, doctrines, sacred texts, the six Darshanas, and great sages through an interconnected Vedic knowledge graph.
+          {gr.subtitle}
         </p>
       </section>
 
@@ -618,7 +624,7 @@ export default function KnowledgeGraphPage() {
               '--pill-hover-color': '#2B1D0E',
             } as React.CSSProperties}
           >
-            <span>All Entities ({nodes.length || 35})</span>
+            <span>{gr.allEntities} ({nodes.length || 35})</span>
           </button>
           {ENTITY_TYPES.map((t) => {
             const isSelected = selectedType === t;
@@ -651,7 +657,7 @@ export default function KnowledgeGraphPage() {
                   '--pill-hover-color': hoverStyle.text,
                 } as React.CSSProperties}
               >
-                <span>{cfg.label}</span>
+                <span>{gr.types[t as keyof typeof gr.types] || cfg.label}</span>
               </button>
             );
           })}
@@ -665,13 +671,13 @@ export default function KnowledgeGraphPage() {
             aria-label="Filter entities by category"
           >
             <option value="all" className="graph-dropdown-option">
-              All Entities ({nodes.length || 35})
+              {gr.allEntities} ({nodes.length || 35})
             </option>
             {ENTITY_TYPES.map((t) => {
               const cfg = TYPE_CONFIG[t];
               return (
                 <option key={t} value={t} className="graph-dropdown-option">
-                  {cfg.label}
+                  {gr.types[t as keyof typeof gr.types] || cfg.label}
                 </option>
               );
             })}
@@ -682,7 +688,7 @@ export default function KnowledgeGraphPage() {
           <span className="graph-search-icon" aria-hidden="true">🔍</span>
           <input
             type="text"
-            placeholder="Search concepts, texts, sages..."
+            placeholder={gr.searchPlaceholder}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="graph-search-input"

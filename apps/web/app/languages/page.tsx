@@ -1,7 +1,24 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import Link from 'next/link';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Copy,
+  Check,
+  Trash2,
+  ChevronDown,
+  FileText,
+  ScanText,
+  ArrowLeftRight,
+  BookOpen,
+  AlertTriangle,
+  X,
+  Sparkles,
+  Search,
+  ScrollText,
+  Pencil,
+  Lightbulb,
+  Zap,
+} from 'lucide-react';
 import {
   SupportedLanguage,
   SUPPORTED_LANGUAGES_REGISTRY,
@@ -14,6 +31,8 @@ import {
 } from '@ai-gurukul/types';
 import { apiClient } from '../../lib/api';
 import { trackActivity } from '../../lib/activity';
+import { useLanguage } from '../../lib/language';
+import { SITE_I18N } from '../../lib/i18n';
 
 const CANONICAL_MANUSCRIPTS: ManuscriptDTO[] = [
   {
@@ -398,6 +417,8 @@ function generateSampleManuscriptDataUrl(text: string, title: string): string {
 }
 
 export default function LanguagesPage() {
+  const { lang } = useLanguage();
+  const lt = SITE_I18N[lang].languages;
   const [activeLang, setActiveLang] = useState<SupportedLanguage>('sa');
   const [activeTab, setActiveTab] = useState<'keyboard' | 'translator'>('keyboard');
 
@@ -427,6 +448,27 @@ export default function LanguagesPage() {
   const [transLoading, setTransLoading] = useState<boolean>(false);
   const [transError, setTransError] = useState<string>('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = translatorInputRef.current;
+    if (!el || activeTab !== 'translator' || translateMode !== 'text') return;
+    el.style.height = 'auto';
+    const nextHeight = Math.min(Math.max(el.scrollHeight, 92), 160);
+    el.style.height = `${nextHeight}px`;
+  }, [transInputText, activeTab, translateMode]);
+
+  const formatTranslationMethod = (method?: string) => {
+    if (!method) return 'AI Translation';
+    const normalized = method.toLowerCase().trim();
+    if (normalized === 'canonical_cache' || normalized === 'canonical') return 'Canonical Match';
+    if (normalized === 'ai_rag' || normalized === 'claude' || normalized === 'llm' || normalized === 'ai') return 'AI Translation';
+    if (normalized === 'lexicon' || normalized === 'dictionary') return 'Lexicon Match';
+    return normalized
+      .split('_')
+      .filter(Boolean)
+      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  };
 
   // Image & Manuscript OCR Translation state
   const [ocrImageFile, setOcrImageFile] = useState<File | null>(null);
@@ -955,307 +997,174 @@ export default function LanguagesPage() {
     <div className="translation-page-container" style={{ minHeight: '100vh', background: 'transparent', color: 'var(--text-vellum)' }}>
       <div className="temple-container" style={{ maxWidth: '1240px', margin: '0 auto' }}>
 
-        {/* Quick Navigation Breadcrumb */}
-        <div style={{ marginBottom: '1rem' }}>
-          <Link
-            href="/"
-            aria-label="Back"
-            title="Back"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              color: 'var(--text-dust)',
-              fontSize: '1.1rem',
-              lineHeight: 1,
-              textDecoration: 'none',
-              padding: '0.28rem 0.55rem',
-              borderRadius: '6px',
-              background: 'var(--surface-glass)',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid var(--border-subtle)',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            <span aria-hidden="true">←</span>
-          </Link>
-        </div>
-
-        {/* Header Banner */}
-        <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
+        {/* Compact Centered Hero Header */}
+        <div className="lang-compact-hero">
           <h1
-            className="translation-title"
+            className="translation-title gold-gradient-text"
             style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: 'clamp(1.6rem, 3.2vw, 2.25rem)',
+              fontFamily: 'var(--font-heading)',
               fontWeight: 700,
-              color: 'var(--gold-radiance)',
               letterSpacing: '0.03em',
-              marginBottom: '0.45rem',
-              lineHeight: 1.25,
-              textShadow: 'var(--text-shadow-hero)',
+              margin: '0 0 6px',
+              lineHeight: 1.2,
             }}
           >
-            Languages &amp; Translation
+            {lt.title}
           </h1>
-          <p
-            className="translation-subtitle"
-            style={{
-              color: 'var(--text-vellum)',
-              fontWeight: 500,
-              maxWidth: '780px',
-              margin: '0 auto',
-              lineHeight: 1.6,
-              textShadow: 'var(--text-shadow-hero)',
-            }}
-          >
-            Access authentic sacred literature across Sanskrit, Hindi, Gujarati, Tamil, and Pali. Type with high-precision virtual keyboards, explore word-by-word anatomical verse breakdowns, and trace primordial Dhatu roots.
+          <p className="translation-subtitle">
+            {lt.subtitle}
           </p>
-        </div>
 
-        {/* Tab Controls: Single-word small heading names */}
-        <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '0.5rem', overflowX: 'auto' }}>
-          <button
-            onClick={() => setActiveTab('keyboard')}
-            style={{
-              background: activeTab === 'keyboard' ? 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)' : 'var(--surface-glass-soft)',
-              border: activeTab === 'keyboard' ? '1px solid rgba(184, 144, 72, 0.65)' : '1px solid var(--border-subtle)',
-              color: activeTab === 'keyboard' ? '#2B1D0E' : 'var(--text-dust)',
-              padding: '0.55rem 1.35rem',
-              borderRadius: '8px',
-              fontSize: '0.95rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            Keyboard
-          </button>
-
-          <button
-            onClick={() => setActiveTab('translator')}
-            style={{
-              background: activeTab === 'translator' ? 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)' : 'var(--surface-glass-soft)',
-              border: activeTab === 'translator' ? '1px solid rgba(184, 144, 72, 0.65)' : '1px solid var(--border-subtle)',
-              color: activeTab === 'translator' ? '#2B1D0E' : 'var(--text-dust)',
-              padding: '0.55rem 1.35rem',
-              borderRadius: '8px',
-              fontSize: '0.95rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              transition: 'all 0.15s ease',
-            }}
-          >
-            Translate
-          </button>
+          {/* Centered Frosted Segmented Mode Switcher */}
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '12px' }}>
+            <div className="trans-mode-segmented" role="tablist" aria-label="Language Tool Mode">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'keyboard'}
+                onClick={() => setActiveTab('keyboard')}
+                className={`trans-segmented-btn ${activeTab === 'keyboard' ? 'active' : ''}`}
+              >
+                {lt.keyboardTab}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'translator'}
+                onClick={() => setActiveTab('translator')}
+                className={`trans-segmented-btn ${activeTab === 'translator' ? 'active' : ''}`}
+              >
+                {lt.translateTab}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* TAB 1: VIRTUAL KEYBOARDS */}
         {activeTab === 'keyboard' && (
-          <div>
-            {/* Script Toggle & Controls */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '0.75rem' }}>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <span style={{ color: 'var(--text-dust)', fontSize: '0.85rem', fontWeight: 600 }}>Script Layout:</span>
-                <button
-                  onClick={() => setKeyboardScript('sa')}
-                  style={{
-                    background: keyboardScript === 'sa' ? 'rgba(229, 188, 100, 0.26)' : 'var(--surface-glass)',
-                    border: keyboardScript === 'sa' ? '1px solid var(--border-strong)' : '1px solid var(--border-subtle)',
-                    color: keyboardScript === 'sa' ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                    padding: '0.35rem 0.85rem',
-                    borderRadius: '6px',
-                    fontWeight: 600,
-                    fontSize: '0.85rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  संस्कृतम् / हिन्दी (Devanagari)
-                </button>
-                <button
-                  onClick={() => setKeyboardScript('gu')}
-                  style={{
-                    background: keyboardScript === 'gu' ? 'rgba(229, 188, 100, 0.26)' : 'var(--surface-glass)',
-                    border: keyboardScript === 'gu' ? '1px solid var(--border-strong)' : '1px solid var(--border-subtle)',
-                    color: keyboardScript === 'gu' ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                    padding: '0.35rem 0.85rem',
-                    borderRadius: '6px',
-                    fontWeight: 600,
-                    fontSize: '0.85rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  ગુજરાતી (Gujarati)
-                </button>
-              </div>
-
-              {/* Shift Key Toggle Button */}
-              <button
-                onClick={() => setIsShifted((s) => !s)}
-                style={{
-                  background: isShifted ? 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)' : 'var(--surface-pill)',
-                  color: isShifted ? '#2B1D0E' : 'var(--gold-radiance)',
-                  border: '1px solid var(--border-strong)',
-                  padding: '0.4rem 1rem',
-                  borderRadius: '6px',
-                  fontWeight: 700,
-                  fontSize: '0.85rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                }}
-              >
-                <span>⇧ SHIFT {isShifted ? 'ACTIVE' : 'OFF'}</span>
-                <span style={{ fontSize: '0.72rem', opacity: 0.85 }}>({isShifted ? 'Matras' : 'Letters'})</span>
-              </button>
-            </div>
-
-            {/* Live Typing Display Box */}
-            <div
-              className="temple-card translation-preview-card"
-              style={{
-                background: 'var(--surface-glass)',
-                backdropFilter: 'blur(14px) saturate(135%)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '12px',
-                marginBottom: '1.25rem',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem', color: 'var(--text-dust)', fontSize: '0.82rem', flexWrap: 'wrap', gap: '0.4rem' }}>
-                <span>Inscribed Text Preview ({typedText.length} characters)</span>
-                <div style={{ display: 'flex', gap: '0.75rem' }}>
-                  <button onClick={handleCopy} style={{ background: 'transparent', border: 'none', color: 'var(--gold-radiance)', fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }}>
-                    📋 Copy
+          <div className="kb-workspace-stack">
+            {/* Unified Frosted Editor Card */}
+            <div className="temple-card translation-preview-card kb-unified-card">
+              {/* Top Header Row: Script Switcher (Left) + Char Count & Copy/Clear (Right) */}
+              <div className="kb-card-header">
+                <div className="kb-script-segmented" role="group" aria-label="Script Layout">
+                  <button
+                    type="button"
+                    onClick={() => setKeyboardScript('sa')}
+                    className={`kb-script-pill ${keyboardScript === 'sa' ? 'active' : ''}`}
+                  >
+                    {lt.devanagariOption}
                   </button>
-                  <button onClick={handleClear} style={{ background: 'transparent', border: 'none', color: 'var(--accent-red-title)', fontWeight: 600, cursor: 'pointer', fontSize: '0.8rem' }}>
-                    🗑️ Clear
+                  <button
+                    type="button"
+                    onClick={() => setKeyboardScript('gu')}
+                    className={`kb-script-pill ${keyboardScript === 'gu' ? 'active' : ''}`}
+                  >
+                    {lt.gujaratiOption}
+                  </button>
+                </div>
+
+                <div className="kb-header-tools">
+                  <span className="kb-char-count">
+                    {typedText.length} {lt.chars}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="kb-tool-btn"
+                    title={lt.copy}
+                  >
+                    {copiedKey === 'virtual-keyboard' ? (
+                      <Check size={14} strokeWidth={1.75} aria-hidden="true" />
+                    ) : (
+                      <Copy size={14} strokeWidth={1.5} aria-hidden="true" />
+                    )}
+                    <span>{copiedKey === 'virtual-keyboard' ? lt.copied : lt.copy}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    className="kb-tool-btn kb-tool-btn-clear"
+                    title={lt.clear}
+                  >
+                    <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{lt.clear}</span>
                   </button>
                 </div>
               </div>
 
+              {/* Compact Textarea */}
               <textarea
                 ref={keyboardInputRef}
                 value={typedText}
                 onChange={(e) => setTypedText(e.target.value)}
-                placeholder="Click virtual keys below, or type directly..."
-                className="translation-textarea"
+                placeholder={lt.placeholderKb}
+                className="translation-textarea kb-editor-textarea"
                 rows={3}
                 inputMode="text"
                 autoComplete="off"
                 autoCorrect="off"
                 spellCheck={false}
                 style={{
-                  width: '100%',
-                  lineHeight: 1.6,
-                  color: 'var(--text-vellum)',
-                  caretColor: 'var(--gold-sacred)',
-                  background: 'var(--surface-input)',
-                  borderRadius: '8px',
-                  border: '1px solid var(--border-subtle)',
-                  wordBreak: 'break-word',
-                  fontFamily: keyboardScript === 'gu' ? 'sans-serif' : 'var(--font-serif)',
-                  outline: 'none',
-                  resize: 'none',
-                  cursor: 'text',
-                  userSelect: 'text',
-                  WebkitUserSelect: 'text',
-                  boxSizing: 'border-box',
-                }}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(216, 188, 122, 0.8)';
-                  e.currentTarget.style.boxShadow = '0 0 0 2px rgba(198, 164, 92, 0.25)';
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(198, 164, 92,0.3)';
-                  e.currentTarget.style.boxShadow = 'none';
+                  fontFamily:
+                    keyboardScript === 'gu'
+                      ? "var(--font-noto-sans-gujarati), 'Noto Sans Gujarati', sans-serif"
+                      : "var(--font-noto-sans-devanagari), 'Noto Sans Devanagari', sans-serif",
                 }}
               />
 
-              {/* In-Place Keyboard Translation Controls */}
-              <div className="kb-action-row" style={{ marginTop: '0.85rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.65rem' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <label style={{ fontSize: '0.82rem', color: 'var(--text-dust)', fontWeight: 600 }}>Translate to:</label>
-                  <select
-                    value={keyboardTargetLang}
-                    onChange={(e) => setKeyboardTargetLang(e.target.value as SupportedLanguage)}
-                    style={{
-                      background: 'var(--surface-input)',
-                      border: '1px solid var(--border-subtle)',
-                      color: 'var(--text-vellum)',
-                      padding: '0.35rem 0.65rem',
-                      borderRadius: '6px',
-                      fontSize: '0.82rem',
-                      outline: 'none',
-                    }}
-                  >
-                    <option value="en">English</option>
-                    <option value="hi">Hindi (हिन्दी)</option>
-                    <option value="gu">Gujarati (ગુજરાતી)</option>
-                    <option value="sa">Sanskrit (संस्कृतम्)</option>
-                    <option value="ta">Tamil (தமிழ்)</option>
-                    <option value="pli">Pali (पाळિ)</option>
-                  </select>
+              {/* Footer Action Row: Target Language (Left) + Translate CTA (Right) */}
+              <div className="kb-action-row">
+                <div className="kb-target-wrap">
+                  <label htmlFor="kb-target-lang" className="kb-target-label">
+                    {lt.translateTo}
+                  </label>
+                  <div className="kb-select-wrap">
+                    <select
+                      id="kb-target-lang"
+                      value={keyboardTargetLang}
+                      onChange={(e) => setKeyboardTargetLang(e.target.value as SupportedLanguage)}
+                      className="kb-target-select"
+                    >
+                      <option value="en">English</option>
+                      <option value="hi">Hindi (हिन्दी)</option>
+                      <option value="gu">Gujarati (ગુજરાતી)</option>
+                      <option value="sa">Sanskrit (संस्कृतम्)</option>
+                      <option value="ta">Tamil (தமிழ்)</option>
+                      <option value="pli">Pali (पाळિ)</option>
+                    </select>
+                    <ChevronDown size={14} strokeWidth={1.6} className="kb-select-chevron" aria-hidden="true" />
+                  </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                  <button
-                    onClick={handleClear}
-                    style={{
-                      padding: '0.4rem 0.75rem',
-                      background: 'var(--surface-pill)',
-                      border: '1px solid var(--border-subtle)',
-                      color: 'var(--text-dust)',
-                      borderRadius: '6px',
-                      fontSize: '0.82rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Clear
-                  </button>
-                  <button
-                    onClick={handleKeyboardTranslate}
-                    disabled={keyboardTransLoading || !typedText.trim()}
-                    style={{
-                      padding: '0.42rem 1.15rem',
-                      background:
-                        keyboardTransLoading || !typedText.trim()
-                          ? 'rgba(229, 188, 100, 0.35)'
-                          : 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
-                      color: '#2B1D0E',
-                      border: '1px solid rgba(184, 144, 72, 0.45)',
-                      borderRadius: '6px',
-                      fontWeight: 700,
-                      cursor: keyboardTransLoading || !typedText.trim() ? 'not-allowed' : 'pointer',
-                      fontSize: '0.82rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      boxShadow: '0 2px 10px rgba(200, 150, 62, 0.25)',
-                    }}
-                  >
-                    <span className="desktop-inline">{keyboardTransLoading ? 'Translating...' : 'Translate Inscribed Text ➔'}</span>
-                    <span className="mobile-inline">{keyboardTransLoading ? 'Translating...' : 'Translate ➔'}</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleKeyboardTranslate}
+                  disabled={keyboardTransLoading || !typedText.trim()}
+                  className="kb-translate-cta"
+                >
+                  <span>{keyboardTransLoading ? lt.translating : lt.translateCta}</span>
+                </button>
               </div>
 
               {/* In-Place Keyboard Translation Error */}
               {keyboardTransError && (
                 <div
                   style={{
-                    marginTop: '1rem',
+                    marginTop: '0.75rem',
                     background: 'rgba(220, 38, 38, 0.1)',
                     border: '1px solid rgba(220, 38, 38, 0.32)',
                     color: 'var(--accent-red-title)',
-                    padding: '0.75rem 1rem',
-                    borderRadius: '6px',
-                    fontSize: '0.88rem',
+                    padding: '0.6rem 0.9rem',
+                    borderRadius: '8px',
+                    fontSize: '0.86rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
                   }}
                 >
-                  ⚠️ {keyboardTransError}
+                  <AlertTriangle size={15} strokeWidth={1.5} aria-hidden="true" />
+                  <span>{keyboardTransError}</span>
                 </div>
               )}
 
@@ -1263,14 +1172,14 @@ export default function LanguagesPage() {
               {keyboardTransResult && (
                 <div
                   style={{
-                    marginTop: '1.25rem',
+                    marginTop: '0.85rem',
                     background: 'rgba(229, 188, 100, 0.16)',
                     border: '1px solid var(--border-subtle)',
-                    borderRadius: '8px',
-                    padding: '1.25rem',
+                    borderRadius: '10px',
+                    padding: '0.9rem 1rem',
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.8rem' }}>
                       <span style={{ color: 'var(--gold-radiance)', fontWeight: 700 }}>
                         Translation ({keyboardTargetLang.toUpperCase()}):
@@ -1280,87 +1189,72 @@ export default function LanguagesPage() {
                       </span>
                     </div>
                     <button
+                      type="button"
                       onClick={() => copyToClipboard(keyboardTransResult.translatedText, 'kb-trans')}
-                      style={{
-                        background: copiedKey === 'kb-trans' ? 'rgba(16, 185, 129, 0.16)' : 'var(--surface-pill)',
-                        border: `1px solid ${copiedKey === 'kb-trans' ? '#059669' : 'var(--border-subtle)'}`,
-                        color: copiedKey === 'kb-trans' ? 'var(--accent-green-text)' : 'var(--gold-radiance)',
-                        padding: '0.25rem 0.75rem',
-                        borderRadius: '4px',
-                        fontSize: '0.78rem',
-                        cursor: 'pointer',
-                        fontWeight: 600,
-                      }}
+                      className="kb-tool-btn"
                     >
-                      {copiedKey === 'kb-trans' ? '✓ Copied!' : '📋 Copy Translation'}
+                      {copiedKey === 'kb-trans' ? (
+                        <Check size={13} strokeWidth={1.75} aria-hidden="true" />
+                      ) : (
+                        <Copy size={13} strokeWidth={1.5} aria-hidden="true" />
+                      )}
+                      <span>{copiedKey === 'kb-trans' ? lt.copied : lt.copy}</span>
                     </button>
                   </div>
 
-                  <div style={{ fontSize: '1.15rem', color: 'var(--text-vellum)', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
+                  <div style={{ fontSize: '1.05rem', color: 'var(--text-vellum)', lineHeight: 1.55, whiteSpace: 'pre-line' }}>
                     {keyboardTransResult.translatedText}
                   </div>
 
                   {keyboardTransResult.transliteration && (
-                    <div style={{ marginTop: '0.65rem', color: '#A78BFA', fontStyle: 'italic', fontSize: '0.9rem' }}>
+                    <div style={{ marginTop: '0.5rem', color: 'var(--gold-sacred)', fontStyle: 'italic', fontSize: '0.86rem' }}>
                       <span style={{ color: 'var(--text-dust)', fontStyle: 'normal', fontWeight: 600 }}>IAST: </span>
                       {keyboardTransResult.transliteration}
                     </div>
                   )}
 
                   {keyboardTransResult.etymologyNotes && (
-                    <div style={{ marginTop: '0.75rem', background: 'rgba(196, 107, 58, 0.1)', borderLeft: '3px solid #B25222', padding: '0.6rem 0.85rem', borderRadius: '0 4px 4px 0', color: 'var(--text-vellum)', fontSize: '0.85rem' }}>
-                      💡 {keyboardTransResult.etymologyNotes}
+                    <div style={{ marginTop: '0.55rem', background: 'rgba(196, 107, 58, 0.1)', borderLeft: '3px solid #B25222', padding: '0.5rem 0.75rem', borderRadius: '0 4px 4px 0', color: 'var(--text-vellum)', fontSize: '0.83rem' }}>
+                      {keyboardTransResult.etymologyNotes}
                     </div>
                   )}
                 </div>
               )}
             </div>
 
-            {/* Virtual Keyboard Grid */}
-            <div
-              className="temple-card vk-keyboard-card"
-              style={{
-                background: 'var(--surface-glass)',
-                backdropFilter: 'blur(14px)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '14px',
-                padding: '1.25rem',
-                boxShadow: 'var(--shadow-card)',
-              }}
-            >
-              {(keyboardScript === 'sa' ? devanagariRows : gujaratiRows).map((row, rowIdx) => (
-                <div
-                  key={rowIdx}
-                  className="vk-row"
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'center',
-                    gap: '0.4rem',
-                    marginBottom: '0.5rem',
-                  }}
+            {/* Ergonomic Full-Width Virtual Keyboard Card */}
+            <div className="temple-card vk-keyboard-card">
+              {/* Keyboard Strip Header with Integrated Shift (Matras / Conjuncts) Toggle */}
+              <div className="vk-card-topbar">
+                <span className="vk-script-indicator">
+                  {keyboardScript === 'sa' ? lt.devanagariOption : lt.gujaratiOption}
+                </span>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setIsShifted((s) => !s)}
+                  className={`vk-shift-pill ${isShifted ? 'active' : ''}`}
                 >
+                  {lt.shiftHint}
+                </button>
+              </div>
+
+              {(keyboardScript === 'sa' ? devanagariRows : gujaratiRows).map((row, rowIdx) => (
+                <div key={rowIdx} className="vk-row">
                   {row.map((k, colIdx) => {
                     const displayChar = isShifted ? k.shifted : k.normal;
                     return (
                       <button
                         key={colIdx}
                         type="button"
-                        className="vk-key"
+                        className={`vk-key ${isShifted ? 'shifted' : ''}`}
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => handleKeyPress(displayChar)}
                         style={{
-                          background: isShifted ? 'rgba(229, 188, 100, 0.25)' : 'var(--surface-input)',
-                          border: isShifted ? '1px solid var(--gold-sacred)' : '1px solid var(--border-subtle)',
-                          borderRadius: '6px',
-                          color: isShifted ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          userSelect: 'none',
-                          WebkitUserSelect: 'none',
-                          touchAction: 'manipulation',
-                          transition: 'background 0.1s, transform 0.1s',
+                          fontFamily:
+                            keyboardScript === 'gu'
+                              ? "var(--font-noto-sans-gujarati), 'Noto Sans Gujarati', sans-serif"
+                              : "var(--font-noto-sans-devanagari), 'Noto Sans Devanagari', sans-serif",
                         }}
                       >
                         {displayChar}
@@ -1370,27 +1264,13 @@ export default function LanguagesPage() {
                 </div>
               ))}
 
-              {/* Bottom Control Bar */}
-              <div className="vk-control-bar" style={{ display: 'flex', justifyContent: 'center', gap: '0.6rem', marginTop: '0.75rem' }}>
+              {/* Utility Row: Shift, Space, Danda (।), Double Danda (॥), Backspace */}
+              <div className="vk-control-bar">
                 <button
                   type="button"
-                  className="vk-shift-btn"
+                  className={`vk-shift-btn ${isShifted ? 'active' : ''}`}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setIsShifted((s) => !s)}
-                  style={{
-                    flex: 1,
-                    maxWidth: '120px',
-                    height: '42px',
-                    background: isShifted ? 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)' : 'var(--surface-input)',
-                    color: isShifted ? '#2B1D0E' : 'var(--text-vellum)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: '6px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    userSelect: 'none',
-                    WebkitUserSelect: 'none',
-                    touchAction: 'manipulation',
-                  }}
                 >
                   ⇧ Shift
                 </button>
@@ -1400,22 +1280,28 @@ export default function LanguagesPage() {
                   className="vk-space-btn"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleSpace}
-                  style={{
-                    flex: 3,
-                    maxWidth: '360px',
-                    height: '42px',
-                    background: 'var(--surface-input)',
-                    color: 'var(--text-dust)',
-                    border: '1px solid rgba(184, 144, 72, 0.32)',
-                    borderRadius: '6px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    userSelect: 'none',
-                    WebkitUserSelect: 'none',
-                    touchAction: 'manipulation',
-                  }}
                 >
-                  ␣ Space
+                  {lt.spaceLabel}
+                </button>
+
+                <button
+                  type="button"
+                  className="vk-key vk-punct-key"
+                  title="Danda (।)"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleKeyPress('।')}
+                >
+                  ।
+                </button>
+
+                <button
+                  type="button"
+                  className="vk-key vk-punct-key"
+                  title="Double Danda (॥)"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => handleKeyPress('॥')}
+                >
+                  ॥
                 </button>
 
                 <button
@@ -1423,647 +1309,341 @@ export default function LanguagesPage() {
                   className="vk-backspace-btn"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleBackspace}
-                  style={{
-                    flex: 1,
-                    maxWidth: '120px',
-                    height: '42px',
-                    background: 'rgba(220, 38, 38, 0.1)',
-                    color: '#B91C1C',
-                    border: '1px solid rgba(220, 38, 38, 0.32)',
-                    borderRadius: '6px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    userSelect: 'none',
-                    WebkitUserSelect: 'none',
-                    touchAction: 'manipulation',
-                  }}
                 >
-                  ⌫ Backspace
+                  {lt.backspaceLabel}
                 </button>
               </div>
             </div>
           </div>
         )}
 
-        {/* TAB 2: TRANSLATE & SCRIPTURAL VERSE BREAKDOWN */}
+        {/* TAB 2: VERTICAL STACKED TRANSLATION STUDIO */}
         {activeTab === 'translator' && (
-          <div>
-            <div
-              className="temple-card translation-main-card"
-              style={{
-                background: 'var(--surface-glass)',
-                backdropFilter: 'blur(14px) saturate(135%)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: '14px',
-                padding: '1.75rem',
-                marginBottom: '2rem',
-              }}
-            >
-              <div
-                className="trans-header-row"
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: '1.5rem',
-                  flexWrap: 'wrap',
-                  gap: '1rem',
-                }}
-              >
-                <div>
-                  <h3 className="trans-section-title" style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', margin: 0 }}>
-                    Shastric Translation &amp; Verse Breakdown
-                  </h3>
-                  <p className="trans-section-subtitle" style={{ color: 'var(--text-dust)', margin: '0.25rem 0 0 0' }}>
-                    Paste sacred shlokas, custom verses, or select canonical manuscripts for deep translation and grammatical breakdown.
-                  </p>
+          <div className="trans-vertical-stack">
+            <div className="temple-card translation-main-card trans-studio-card trans-vertical-card">
+              {/* Unified Control Header Row: Mode Segmented Pill (Left) + Inline Language Pair (Right) */}
+              <div className="trans-vertical-header">
+                <div className="trans-mode-selector" role="tablist" aria-label="Translation Input Mode">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={translateMode === 'text'}
+                    onClick={() => setTranslateMode('text')}
+                    className={`trans-mode-btn ${translateMode === 'text' ? 'active' : ''}`}
+                  >
+                    <FileText size={14} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{lt.textTranslationMode}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={translateMode === 'image'}
+                    onClick={() => setTranslateMode('image')}
+                    className={`trans-mode-btn ${translateMode === 'image' ? 'active' : ''}`}
+                  >
+                    <ScanText size={14} strokeWidth={1.5} aria-hidden="true" />
+                    <span>{lt.ocrMode}</span>
+                  </button>
                 </div>
 
-                {/* Sub-mode selector (Text vs Image OCR) */}
-                <div
-                  className="trans-mode-selector"
-                  style={{
-                    display: 'flex',
-                    background: 'var(--surface-glass-strong)',
-                    padding: '4px',
-                    borderRadius: '24px',
-                    border: '1px solid var(--border-subtle)',
-                  }}
-                >
-                  <button
-                    onClick={() => setTranslateMode('text')}
-                    className="trans-mode-btn"
-                    style={{
-                      padding: '0.45rem 1.25rem',
-                      background:
-                        translateMode === 'text'
-                          ? 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)'
-                          : 'transparent',
-                      color: translateMode === 'text' ? '#2B1D0E' : 'var(--text-dust)',
-                      border: 'none',
-                      borderRadius: '20px',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    <span>✍️</span> Text Translation
-                  </button>
-                  <button
-                    onClick={() => setTranslateMode('image')}
-                    className="trans-mode-btn"
-                    style={{
-                      padding: '0.45rem 1.25rem',
-                      background:
-                        translateMode === 'image'
-                          ? 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)'
-                          : 'transparent',
-                      color: translateMode === 'image' ? '#2B1D0E' : 'var(--text-dust)',
-                      border: 'none',
-                      borderRadius: '20px',
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.4rem',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    <span>🖼️</span> Image &amp; Manuscript OCR
-                  </button>
-                </div>
+                {translateMode === 'text' && (
+                  <div className="trans-inline-pair">
+                    <div className="kb-select-wrap">
+                      <select
+                        aria-label="Source language"
+                        value={transSourceLang}
+                        onChange={(e) => setTransSourceLang(e.target.value as TranslateSourceLanguage)}
+                        className="trans-lang-dropdown"
+                      >
+                        <option value="auto">{lt.autoDetect}</option>
+                        <option value="sa">Sanskrit (संस्कृतम्)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="pli">Pali (पाळि)</option>
+                        <option value="gu">Gujarati (ગુજરાતી)</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                        <option value="en">English</option>
+                      </select>
+                      <ChevronDown size={14} strokeWidth={1.5} className="kb-select-chevron" aria-hidden="true" />
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleSwapLanguages}
+                      disabled={transSourceLang === 'auto'}
+                      title={transSourceLang === 'auto' ? 'Cannot swap with Auto Detect' : 'Swap languages'}
+                      aria-label="Swap source and target languages"
+                      className="trans-swap-inline-btn"
+                    >
+                      <ArrowLeftRight size={14} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+
+                    <div className="kb-select-wrap">
+                      <select
+                        aria-label="Target language"
+                        value={transTargetLang}
+                        onChange={(e) => setTransTargetLang(e.target.value as SupportedLanguage)}
+                        className="trans-lang-dropdown"
+                      >
+                        <option value="en">English</option>
+                        <option value="hi">Hindi (हिन्दी)</option>
+                        <option value="gu">Gujarati (ગુજરાતી)</option>
+                        <option value="sa">Sanskrit (संस्कृतम्)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="pli">Pali (पाळि)</option>
+                      </select>
+                      <ChevronDown size={14} strokeWidth={1.5} className="kb-select-chevron" aria-hidden="true" />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* =========================================================================
-                  SUB-MODE A: TEXT TRANSLATION WITH SACRED VERSE BREAKDOWN
+                  SUB-MODE A: TEXT TRANSLATION (TOP INPUT + FULL-WIDTH OUTPUT BELOW)
               ========================================================================== */}
               {translateMode === 'text' && (
                 <div>
-                  {/* Sample Sacred Verses Quick-Picker */}
-                  <div className="trans-samples-bar" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem', alignItems: 'center' }}>
-                    <span className="trans-samples-label" style={{ color: 'var(--gold-sacred)', fontSize: '0.82rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                      Sample Sacred Verses:
-                    </span>
-                    {CANONICAL_MANUSCRIPTS.map((m) => {
-                      const isSelected = transInputText === m.originalText;
-                      return (
-                        <button
-                          key={m.slug}
-                          type="button"
-                          className="trans-sample-pill"
-                          onClick={() => {
-                            setTransInputText(m.originalText);
-                            setTransSourceLang(m.originalLanguage as TranslateSourceLanguage);
-                            setSelectedManuscriptSlug(m.slug);
-                            const trans = m.translations[transTargetLang] || m.translations['en'] || Object.values(m.translations)[0];
-                            setTransResult({
-                              sourceLanguage: m.originalLanguage,
-                              targetLanguage: transTargetLang,
-                              sourceText: m.originalText,
-                              translatedText: trans?.translation || '',
-                              transliteration: m.transliteration,
-                              confidence: 0.99,
-                              method: 'canonical_cache',
-                              breakdown: m.wordBreakdown,
-                              etymologyNotes: trans?.philosophicalCommentary,
-                              detectedSourceLanguage: m.originalLanguage,
-                            });
-                            setTransError('');
-                          }}
-                          style={{
-                            background: isSelected ? 'rgba(229, 188, 100, 0.28)' : 'var(--surface-glass)',
-                            border: isSelected ? '1px solid var(--border-strong)' : '1px solid var(--border-subtle)',
-                            color: isSelected ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                            padding: '0.3rem 0.75rem',
-                            borderRadius: '16px',
-                            fontSize: '0.78rem',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          {m.title.split('–')[0].trim()}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {/* Language Selection Row */}
-                  <div
-                    className="trans-lang-bar"
-                    style={{
-                      display: 'flex',
-                      gap: '0.75rem',
-                      alignItems: 'center',
-                      marginBottom: '1.25rem',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <div className="trans-lang-select-group" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                      {/* Source Language Picker */}
-                      <div className="trans-select-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'nowrap' }}>
-                        <label style={{ fontSize: '0.85rem', color: 'var(--text-dust)', fontWeight: 600 }}>Source:</label>
-                        <select
-                          value={transSourceLang}
-                          onChange={(e) => setTransSourceLang(e.target.value as TranslateSourceLanguage)}
-                          className="trans-lang-dropdown"
-                          style={{
-                            background: 'var(--surface-input)',
-                            border: '1px solid var(--border-subtle)',
-                            color: 'var(--text-vellum)',
-                            padding: '0.4rem 0.75rem',
-                            borderRadius: '6px',
-                            fontSize: '0.85rem',
-                            outline: 'none',
-                          }}
-                        >
-                          <option value="auto">✨ Auto Detect (स्वचालित)</option>
-                          <option value="sa">Sanskrit (संस्कृतम्)</option>
-                          <option value="ta">Tamil (தமிழ்)</option>
-                          <option value="pli">Pali (पाळि)</option>
-                          <option value="gu">Gujarati (ગુજરાતી)</option>
-                          <option value="hi">Hindi (हिन्दी)</option>
-                          <option value="en">English</option>
-                        </select>
-                      </div>
-
-                      {/* Swap Button */}
-                      <button
-                        onClick={handleSwapLanguages}
-                        disabled={transSourceLang === 'auto'}
-                        title={transSourceLang === 'auto' ? 'Cannot swap with Auto Detect' : 'Swap languages'}
-                        className="trans-swap-btn"
-                        style={{
-                          background: 'rgba(229, 188, 100, 0.2)',
-                          border: '1px solid var(--border-strong)',
-                          color: transSourceLang === 'auto' ? 'var(--text-muted)' : 'var(--gold-radiance)',
-                          borderRadius: '50%',
-                          width: '32px',
-                          height: '32px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: transSourceLang === 'auto' ? 'not-allowed' : 'pointer',
-                          fontSize: '0.95rem',
-                          transition: 'all 0.15s ease',
-                          flexShrink: 0,
-                        }}
-                      >
-                        ⇄
-                      </button>
-
-                      {/* Target Language Picker */}
-                      <div className="trans-select-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'nowrap' }}>
-                        <label style={{ fontSize: '0.85rem', color: 'var(--text-dust)', fontWeight: 600 }}>Target:</label>
-                        <select
-                          value={transTargetLang}
-                          onChange={(e) => setTransTargetLang(e.target.value as SupportedLanguage)}
-                          className="trans-lang-dropdown"
-                          style={{
-                            background: 'var(--surface-input)',
-                            border: '1px solid var(--border-subtle)',
-                            color: 'var(--text-vellum)',
-                            padding: '0.4rem 0.75rem',
-                            borderRadius: '6px',
-                            fontSize: '0.85rem',
-                            outline: 'none',
-                          }}
-                        >
-                          <option value="en">English</option>
-                          <option value="hi">Hindi (हिन्दी)</option>
-                          <option value="gu">Gujarati (ગુજરાતી)</option>
-                          <option value="sa">Sanskrit (संस्कृतम्)</option>
-                          <option value="ta">Tamil (தமிழ்)</option>
-                          <option value="pli">Pali (पाळિ)</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    {/* Action Button */}
-                    <div className="trans-actions-row" style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                      <button
-                        onClick={() => {
-                          setTransInputText('');
-                          setTransResult(null);
-                          setTransError('');
-                        }}
-                        className="trans-clear-btn"
-                        style={{
-                          padding: '0.42rem 0.9rem',
-                          background: 'var(--surface-pill)',
-                          border: '1px solid var(--border-subtle)',
-                          color: 'var(--text-dust)',
-                          borderRadius: '6px',
-                          fontSize: '0.85rem',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        Clear
-                      </button>
-                      <button
-                        onClick={handleExecuteTranslation}
-                        disabled={transLoading || !transInputText.trim()}
-                        className="trans-submit-btn"
-                        style={{
-                          padding: '0.45rem 1.35rem',
-                          background:
-                            transLoading || !transInputText.trim()
-                              ? 'rgba(229, 188, 100, 0.35)'
-                              : 'linear-gradient(135deg, #E5BC64 0%, #C8963E 100%)',
-                          color: '#2B1D0E',
-                          border: '1px solid rgba(184, 144, 72, 0.45)',
-                          borderRadius: '6px',
-                          fontWeight: 700,
-                          cursor: transLoading || !transInputText.trim() ? 'not-allowed' : 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.4rem',
-                          boxShadow: '0 4px 15px rgba(200, 150, 62, 0.25)',
-                          fontSize: '0.85rem',
-                        }}
-                      >
-                        {transLoading ? 'Translating...' : 'Translate ➔'}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Input Text Box with character counter */}
-                  <div style={{ position: 'relative', marginBottom: '1.5rem' }}>
+                  {/* TOP SECTION: Compact Input Editor */}
+                  <div className="trans-vertical-input-section">
                     <textarea
                       ref={translatorInputRef}
                       id="translation-source-input"
                       value={transInputText}
                       onChange={(e) => setTransInputText(e.target.value)}
-                      placeholder="Enter sacred verse, shloka, sutra, or philosophical inquiry to translate..."
-                      rows={5}
+                      placeholder={lt.sourcePlaceholder}
                       maxLength={10000}
-                      className="trans-source-textarea"
-                      style={{
-                        width: '100%',
-                        background: 'var(--surface-input)',
-                        border: '1px solid var(--border-subtle)',
-                        borderRadius: '8px',
-                        color: 'var(--text-vellum)',
-                        caretColor: 'var(--gold-sacred)',
-                        lineHeight: 1.6,
-                        resize: 'vertical',
-                        outline: 'none',
-                        cursor: 'text',
-                        userSelect: 'text',
-                        WebkitUserSelect: 'text',
-                        boxSizing: 'border-box',
-                        transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-                      }}
-                      onFocus={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(216, 188, 122, 0.8)';
-                        e.currentTarget.style.boxShadow = '0 0 0 2px rgba(198, 164, 92, 0.25)';
-                      }}
-                      onBlur={(e) => {
-                        e.currentTarget.style.borderColor = 'rgba(198, 164, 92, 0.3)';
-                        e.currentTarget.style.boxShadow = 'none';
-                      }}
+                      rows={3}
+                      className="trans-vertical-textarea"
                     />
-                    <div
-                      className="trans-char-counter"
-                      style={{
-                        position: 'absolute',
-                        bottom: '10px',
-                        right: '14px',
-                        fontSize: '0.75rem',
-                        color: 'var(--text-dust)',
-                        pointerEvents: 'none',
-                        userSelect: 'none',
-                        zIndex: 2,
-                      }}
-                    >
-                      {transInputText.length} / 10,000 characters
+
+                    {transError && (
+                      <div className="trans-pane-error">
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                          <AlertTriangle size={15} strokeWidth={1.5} aria-hidden="true" />
+                          <span>{transError}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setTransError('')}
+                          className="trans-error-close"
+                          aria-label="Dismiss error"
+                        >
+                          <X size={14} strokeWidth={1.75} aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Input Footer Row */}
+                    <div className="trans-vertical-footer">
+                      <div className="trans-vertical-footer-left">
+                        <span className="trans-pane-char-counter">
+                          {transInputText.length.toLocaleString()} / 10,000
+                        </span>
+                      </div>
+
+                      <div className="trans-vertical-footer-actions">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTransInputText('');
+                            setTransResult(null);
+                            setTransError('');
+                          }}
+                          disabled={!transInputText && !transResult}
+                          className="kb-tool-btn kb-tool-btn-clear"
+                        >
+                          <Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />
+                          <span>{lt.clear}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleExecuteTranslation}
+                          disabled={transLoading || !transInputText.trim()}
+                          className="kb-translate-cta"
+                        >
+                          {transLoading ? lt.translating : lt.translateCta}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Neat Sample Verse Quick Chips Row */}
+                    <div className="trans-samples-row">
+                      <span className="trans-samples-label">{lt.tryVerseLabel}</span>
+                      <div className="trans-samples-list">
+                        {CANONICAL_MANUSCRIPTS.map((m) => {
+                          const isSelected = transInputText === m.originalText;
+                          return (
+                            <button
+                              key={m.slug}
+                              type="button"
+                              className={`trans-sample-chip ${isSelected ? 'active' : ''}`}
+                              onClick={() => {
+                                setTransInputText(m.originalText);
+                                setTransSourceLang(m.originalLanguage as TranslateSourceLanguage);
+                                setSelectedManuscriptSlug(m.slug);
+                                const trans = m.translations[transTargetLang] || m.translations['en'] || Object.values(m.translations)[0];
+                                setTransResult({
+                                  sourceLanguage: m.originalLanguage,
+                                  targetLanguage: transTargetLang,
+                                  sourceText: m.originalText,
+                                  translatedText: trans?.translation || '',
+                                  transliteration: m.transliteration,
+                                  confidence: 0.99,
+                                  method: 'canonical_cache',
+                                  breakdown: m.wordBreakdown,
+                                  etymologyNotes: trans?.philosophicalCommentary,
+                                  detectedSourceLanguage: m.originalLanguage,
+                                });
+                                setTransError('');
+                              }}
+                            >
+                              {m.title.split('–')[0].trim()}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Error Notification */}
-                  {transError && (
-                    <div
-                      style={{
-                        background: 'rgba(220, 38, 38, 0.1)',
-                        border: '1px solid rgba(220, 38, 38, 0.32)',
-                        color: 'var(--accent-red-title)',
-                        padding: '0.85rem 1.25rem',
-                        borderRadius: '8px',
-                        marginBottom: '1.5rem',
-                        fontSize: '0.9rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <span>⚠️ {transError}</span>
-                      <button
-                        onClick={() => setTransError('')}
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          color: 'var(--accent-red-title)',
-                          cursor: 'pointer',
-                          fontWeight: 700,
-                        }}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Text Translation Output */}
-                  {transResult && (
-                    <div
-                      className="trans-output-card"
-                      style={{
-                        background: 'var(--surface-glass-strong)',
-                        border: '1px solid var(--border-subtle)',
-                        borderRadius: '10px',
-                        padding: '1.5rem',
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          marginBottom: '1rem',
-                          flexWrap: 'wrap',
-                          gap: '0.5rem',
-                        }}
-                      >
-                        <div className="trans-badges-row" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                          <span
-                            className="trans-badge"
-                            style={{
-                              background: 'rgba(229, 188, 100, 0.2)',
-                              border: '1px solid var(--border-subtle)',
-                              color: 'var(--gold-radiance)',
-                              padding: '0.2rem 0.6rem',
-                              borderRadius: '12px',
-                              fontSize: '0.78rem',
-                              fontWeight: 600,
-                            }}
-                          >
-                            Source: {transResult.sourceLanguage.toUpperCase()}
-                          </span>
-                          <span style={{ color: 'var(--gold-sacred)' }}>➔</span>
-                          <span
-                            className="trans-badge"
-                            style={{
-                              background: 'rgba(16, 185, 129, 0.14)',
-                              border: '1px solid rgba(16, 185, 129, 0.35)',
-                              color: 'var(--accent-green-text)',
-                              padding: '0.2rem 0.6rem',
-                              borderRadius: '12px',
-                              fontSize: '0.78rem',
-                              fontWeight: 600,
-                            }}
-                          >
-                            Target: {transResult.targetLanguage.toUpperCase()}
-                          </span>
-                          <span
-                            className="trans-badge"
-                            style={{
-                              background: 'var(--surface-inset)',
-                              border: '1px solid var(--border-soft)',
-                              color: 'var(--text-dust)',
-                              padding: '0.2rem 0.6rem',
-                              borderRadius: '12px',
-                              fontSize: '0.78rem',
-                            }}
-                          >
-                            Engine: {transResult.method.toUpperCase()}
-                          </span>
-                          <span
-                            className="trans-badge"
-                            style={{
-                              background: 'var(--surface-inset)',
-                              border: '1px solid var(--border-soft)',
-                              color: 'var(--text-dust)',
-                              padding: '0.2rem 0.6rem',
-                              borderRadius: '12px',
-                              fontSize: '0.78rem',
-                            }}
-                          >
-                            Confidence: {Math.round(transResult.confidence * 100)}%
-                          </span>
-                        </div>
-
-                        {/* Copy Translated Text Button */}
-                        <button
-                          onClick={() => copyToClipboard(transResult.translatedText, 'text-translation')}
-                          className="trans-copy-btn"
-                          style={{
-                            background:
-                              copiedKey === 'text-translation'
-                                ? 'rgba(16, 185, 129, 0.16)'
-                                : 'rgba(229, 188, 100, 0.2)',
-                            border: `1px solid ${
-                              copiedKey === 'text-translation' ? '#059669' : 'var(--border-subtle)'
-                            }`,
-                            color: copiedKey === 'text-translation' ? 'var(--accent-green-text)' : 'var(--gold-radiance)',
-                            padding: '0.3rem 0.8rem',
-                            borderRadius: '6px',
-                            fontSize: '0.8rem',
-                            cursor: 'pointer',
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '0.35rem',
-                            fontWeight: 600,
-                            transition: 'all 0.15s ease',
-                          }}
-                        >
-                          {copiedKey === 'text-translation' ? '✓ Copied!' : '📋 Copy Translation'}
-                        </button>
+                  {/* BOTTOM SECTION: Full-Width Translation, IAST, Commentary & Word Breakdown */}
+                  <div className="trans-vertical-output">
+                    {!transResult ? (
+                      <div className="trans-vertical-empty">
+                        <BookOpen size={20} strokeWidth={1.5} className="trans-empty-icon" aria-hidden="true" />
+                        <p className="trans-empty-desc">
+                          {lt.translationEmptyDesc}
+                        </p>
                       </div>
-
-                      {/* Main Translated Text */}
-                      <div
-                        className="trans-output-text"
-                        style={{
-                          fontSize: '1.25rem',
-                          color: 'var(--text-vellum)',
-                          lineHeight: 1.7,
-                          marginBottom: '1rem',
-                          whiteSpace: 'pre-line',
-                        }}
-                      >
-                        {transResult.translatedText}
-                      </div>
-
-                      {/* Transliteration (IAST / Romanized) */}
-                      {transResult.transliteration && (
-                        <div
-                          className="trans-translit-box"
-                          style={{
-                            background: 'var(--surface-inset)',
-                            padding: '0.75rem 1rem',
-                            borderRadius: '6px',
-                            border: '1px solid var(--border-soft)',
-                            marginBottom: '0.75rem',
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                          }}
-                        >
-                          <div style={{ color: '#A78BFA', fontStyle: 'italic', fontSize: '0.92rem' }}>
-                            <span style={{ color: 'var(--text-dust)', fontWeight: 600, fontStyle: 'normal' }}>IAST: </span>
-                            {transResult.transliteration}
+                    ) : (
+                      <div className="trans-vertical-result">
+                        {/* Output Header Row */}
+                        <div className="trans-output-header">
+                          <div className="trans-badges-row" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                            <span
+                              className="trans-badge"
+                              style={{
+                                background: 'rgba(229, 188, 100, 0.2)',
+                                border: '1px solid var(--border-subtle)',
+                                color: 'var(--gold-radiance)',
+                                padding: '0.2rem 0.6rem',
+                                borderRadius: '12px',
+                                fontSize: '0.75rem',
+                                fontWeight: 600,
+                              }}
+                            >
+                              {transResult.sourceLanguage.toUpperCase()} → {transResult.targetLanguage.toUpperCase()}
+                            </span>
+                            <span
+                              className="trans-badge"
+                              style={{
+                                background: 'var(--surface-inset)',
+                                border: '1px solid var(--border-soft)',
+                                color: 'var(--text-dust)',
+                                padding: '0.2rem 0.6rem',
+                                borderRadius: '12px',
+                                fontSize: '0.75rem',
+                                fontWeight: 500,
+                              }}
+                            >
+                              {Math.round(transResult.confidence * 100)}% • {formatTranslationMethod(transResult.method)}
+                            </span>
                           </div>
+
                           <button
-                            onClick={() => copyToClipboard(transResult.transliteration!, 'text-translit')}
-                            style={{
-                              background: 'transparent',
-                              border: 'none',
-                              color: copiedKey === 'text-translit' ? 'var(--accent-green-text)' : 'var(--text-dust)',
-                              cursor: 'pointer',
-                              fontSize: '0.8rem',
-                              marginLeft: '0.5rem',
-                            }}
+                            type="button"
+                            onClick={() => copyToClipboard(transResult.translatedText, 'text-translation')}
+                            className="kb-tool-btn"
                           >
-                            {copiedKey === 'text-translit' ? '✓ Copied' : '📋'}
+                            {copiedKey === 'text-translation' ? (
+                              <Check size={13} strokeWidth={1.5} aria-hidden="true" />
+                            ) : (
+                              <Copy size={13} strokeWidth={1.5} aria-hidden="true" />
+                            )}
+                            <span>{copiedKey === 'text-translation' ? lt.copied : lt.copy}</span>
                           </button>
                         </div>
-                      )}
 
-                      {/* Philosophical / Etymological Notes */}
-                      {transResult.etymologyNotes && (
-                        <div
-                          className="trans-commentary-box"
-                          style={{
-                            background: 'rgba(196, 107, 58, 0.1)',
-                            borderLeft: '3px solid #B25222',
-                            padding: '0.75rem 1rem',
-                            borderRadius: '0 6px 6px 0',
-                            color: 'var(--text-vellum)',
-                            fontSize: '0.88rem',
-                            lineHeight: 1.5,
-                            marginBottom: '1rem',
-                          }}
-                        >
-                          <span style={{ color: 'var(--gold-radiance)', fontWeight: 700 }}>💡 Philosophical Commentary: </span>
-                          {transResult.etymologyNotes}
+                        {/* Primary Full-Width Translation Text */}
+                        <div className="trans-vertical-output-text">
+                          {transResult.translatedText}
                         </div>
-                      )}
 
-                      {/* Word-by-Word Anatomical Breakdown (पदच्छेद) */}
-                      {(() => {
-                        const matchedM = CANONICAL_MANUSCRIPTS.find((m) => {
-                          const c1 = transInputText.replace(/[\s।॥,\.\?!'"]/g, '').toLowerCase();
-                          const c2 = m.originalText.replace(/[\s।॥,\.\?!'"]/g, '').toLowerCase();
-                          return c1.length > 5 && (c2.includes(c1) || c1.includes(c2.slice(0, 12)));
-                        });
-                        const breakdownList = transResult.breakdown && transResult.breakdown.length > 0
-                          ? transResult.breakdown
-                          : (matchedM ? matchedM.wordBreakdown : null);
-
-                        if (!breakdownList || breakdownList.length === 0) return null;
-
-                        return (
-                          <div
-                            style={{
-                              marginTop: '1.25rem',
-                              borderTop: '1px solid var(--border-subtle)',
-                              paddingTop: '1rem',
-                            }}
-                          >
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-                              <h4
-                                className="trans-breakdown-title"
-                                style={{
-                                  fontFamily: 'var(--font-serif)',
-                                  color: 'var(--gold-radiance)',
-                                  fontSize: '1.05rem',
-                                  margin: 0,
-                                }}
-                              >
-                                📜 Word-by-Word Grammatical &amp; Dhatu Breakdown (पदच्छेद):
-                              </h4>
-                              {matchedM && (
-                                <span style={{ color: 'var(--text-dust)', fontSize: '0.8rem' }}>
-                                  {matchedM.canonicalSource} • {matchedM.verseReference}
-                                </span>
+                        {/* IAST Transliteration & Commentary Blocks */}
+                        {transResult.transliteration && (
+                          <div className="trans-translit-box trans-vertical-translit">
+                            <div style={{ color: 'var(--gold-sacred)', fontStyle: 'italic', fontSize: '0.92rem', lineHeight: 1.55 }}>
+                              <span style={{ color: 'var(--text-dust)', fontWeight: 600, fontStyle: 'normal' }}>IAST: </span>
+                              {transResult.transliteration}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => copyToClipboard(transResult.transliteration!, 'text-translit')}
+                              className="kb-tool-btn"
+                              title={lt.copy}
+                              aria-label={lt.copy}
+                            >
+                              {copiedKey === 'text-translit' ? (
+                                <Check size={13} strokeWidth={1.5} aria-hidden="true" />
+                              ) : (
+                                <Copy size={13} strokeWidth={1.5} aria-hidden="true" />
                               )}
-                            </div>
-                            <div style={{ overflowX: 'auto' }}>
-                              <table className="trans-breakdown-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-                                <thead>
-                                  <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-dust)' }}>
-                                    <th style={{ padding: '0.6rem' }}>Word (पद)</th>
-                                    <th style={{ padding: '0.6rem' }}>Transliteration</th>
-                                    <th style={{ padding: '0.6rem' }}>Grammar / Case</th>
-                                    <th style={{ padding: '0.6rem' }}>Meaning</th>
-                                    <th style={{ padding: '0.6rem' }}>Root (धातु)</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {breakdownList.map((w, idx) => (
-                                    <tr key={idx} style={{ borderBottom: '1px solid var(--border-soft)' }}>
-                                      <td className="trans-table-word" style={{ padding: '0.6rem', color: 'var(--gold-radiance)', fontWeight: 700, fontSize: '0.95rem' }}>
-                                        {w.word}
-                                      </td>
-                                      <td style={{ padding: '0.6rem', color: 'var(--text-vellum)' }}>{w.transliteration}</td>
-                                      <td style={{ padding: '0.6rem', color: 'var(--text-dust)' }}>{w.grammar}</td>
-                                      <td style={{ padding: '0.6rem', color: 'var(--text-vellum)' }}>{w.meaning}</td>
-                                      <td style={{ padding: '0.6rem', color: 'var(--accent-teal-text)', fontWeight: 600 }}>
-                                        {w.dhatuRoot || '—'}
-                                      </td>
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
+                            </button>
                           </div>
-                        );
-                      })()}
-                    </div>
-                  )}
+                        )}
+
+                        {transResult.etymologyNotes && (
+                          <div className="trans-commentary-box trans-vertical-commentary">
+                            <span style={{ color: 'var(--gold-radiance)', fontWeight: 700 }}>Commentary: </span>
+                            {transResult.etymologyNotes}
+                          </div>
+                        )}
+
+                        {/* Word-by-Word & Dhatu Breakdown Multi-Column Card Grid */}
+                        {(() => {
+                          const matchedM = CANONICAL_MANUSCRIPTS.find((m) => {
+                            const c1 = transInputText.replace(/[\s।॥,\.\?!'"]/g, '').toLowerCase();
+                            const c2 = m.originalText.replace(/[\s।॥,\.\?!'"]/g, '').toLowerCase();
+                            return c1.length > 5 && (c2.includes(c1) || c1.includes(c2.slice(0, 12)));
+                          });
+                          const breakdownList = transResult.breakdown && transResult.breakdown.length > 0
+                            ? transResult.breakdown
+                            : (matchedM ? matchedM.wordBreakdown : null);
+
+                          if (!breakdownList || breakdownList.length === 0) return null;
+
+                          return (
+                            <div className="trans-breakdown-section">
+                              <div className="trans-breakdown-header">
+                                <h4 className="trans-breakdown-title">
+                                  Word-by-Word Grammatical &amp; Dhatu Breakdown (पदच्छेद)
+                                </h4>
+                                {matchedM && (
+                                  <span style={{ color: 'var(--text-dust)', fontSize: '0.78rem' }}>
+                                    {matchedM.canonicalSource} • {matchedM.verseReference}
+                                  </span>
+                                )}
+                              </div>
+
+                              <div className="trans-breakdown-cards-grid">
+                                {breakdownList.map((w, idx) => (
+                                  <div key={idx} className="trans-word-card">
+                                    <div className="trans-word-card-top">
+                                      <span className="trans-word-term">{w.word}</span>
+                                      {w.dhatuRoot && (
+                                        <span className="trans-word-root">{w.dhatuRoot}</span>
+                                      )}
+                                    </div>
+                                    <div className="trans-word-translit">{w.transliteration}</div>
+                                    <div className="trans-word-meaning">{w.meaning}</div>
+                                    <div className="trans-word-grammar">{w.grammar}</div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -2071,7 +1651,7 @@ export default function LanguagesPage() {
                   SUB-MODE B: IMAGE & MANUSCRIPT OCR TRANSLATION
               ========================================================================== */}
               {translateMode === 'image' && (
-                <div>
+                <div className="trans-ocr-body">
                   {/* Target Language & Controls Row */}
                   <div
                     className="ocr-target-row"
@@ -2153,8 +1733,9 @@ export default function LanguagesPage() {
                       border: '1px solid var(--border-subtle)',
                     }}
                   >
-                    <div style={{ fontSize: '0.82rem', color: 'var(--gold-sacred)', fontWeight: 600, marginBottom: '0.5rem' }}>
-                      📜 Test with Sample Sacred Manuscript Inscriptions:
+                    <div style={{ fontSize: '0.82rem', color: 'var(--gold-sacred)', fontWeight: 600, marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <ScrollText size={14} strokeWidth={1.5} aria-hidden="true" />
+                      <span>Test with Sample Sacred Manuscript Inscriptions:</span>
                     </div>
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                       {OCR_SAMPLE_PRESETS.map((preset) => (
@@ -2177,9 +1758,13 @@ export default function LanguagesPage() {
                             cursor: 'pointer',
                             transition: 'all 0.2s ease',
                             fontWeight: selectedOcrPreset === preset.id ? 700 : 500,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
                           }}
                         >
-                          ✨ {preset.label}
+                          <Sparkles size={12} strokeWidth={1.5} aria-hidden="true" />
+                          <span>{preset.label}</span>
                         </button>
                       ))}
                     </div>
@@ -2217,7 +1802,9 @@ export default function LanguagesPage() {
                         onChange={handleImageSelect}
                         style={{ display: 'none' }}
                       />
-                      <div className="ocr-dropzone-icon" style={{ fontSize: '3rem', marginBottom: '0.75rem' }}>📜</div>
+                      <div className="ocr-dropzone-icon" style={{ marginBottom: '0.75rem', display: 'flex', justifyContent: 'center', color: 'var(--gold-sacred)' }}>
+                        <ScrollText size={40} strokeWidth={1.5} aria-hidden="true" />
+                      </div>
                       <div className="ocr-dropzone-title" style={{ fontSize: '1.2rem', color: 'var(--gold-radiance)', fontWeight: 600, marginBottom: '0.5rem' }}>
                         Upload Ancient Manuscript, Palm Leaf, or Inscription Photo
                       </div>
@@ -2279,14 +1866,16 @@ export default function LanguagesPage() {
                             Size: {ocrImageFile ? (ocrImageFile.size / (1024 * 1024)).toFixed(2) + ' MB' : '—'} • Format:{' '}
                             {ocrImageMime.split('/')[1]?.toUpperCase()}
                           </div>
-                          <div style={{ color: 'var(--accent-green-text)', fontSize: '0.78rem', marginTop: '0.3rem', fontWeight: 600 }}>
-                            ✓ Validated for OCR scanning
+                          <div style={{ color: 'var(--accent-green-text)', fontSize: '0.78rem', marginTop: '0.3rem', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                            <Check size={13} strokeWidth={1.75} aria-hidden="true" />
+                            <span>Validated for OCR scanning</span>
                           </div>
                         </div>
                       </div>
 
                       <div className="ocr-preview-actions" style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
                         <button
+                          type="button"
                           onClick={handleRemoveImage}
                           disabled={ocrLoading}
                           style={{
@@ -2298,11 +1887,16 @@ export default function LanguagesPage() {
                             cursor: 'pointer',
                             fontSize: '0.82rem',
                             fontWeight: 600,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '0.35rem',
                           }}
                         >
-                          ✕ Remove Image
+                          <X size={14} strokeWidth={1.5} aria-hidden="true" />
+                          <span>Remove Image</span>
                         </button>
                         <button
+                          type="button"
                           onClick={handleExecuteImageOCR}
                           disabled={ocrLoading}
                           style={{
@@ -2322,7 +1916,8 @@ export default function LanguagesPage() {
                             fontSize: '0.82rem',
                           }}
                         >
-                          {ocrLoading ? 'Scanning & Translating...' : '⚡ Scan & Translate Image'}
+                          <Zap size={14} strokeWidth={1.5} aria-hidden="true" />
+                          <span>{ocrLoading ? 'Scanning & Translating...' : 'Scan & Translate Image'}</span>
                         </button>
                       </div>
                     </div>
@@ -2340,7 +1935,9 @@ export default function LanguagesPage() {
                         marginBottom: '1.5rem',
                       }}
                     >
-                      <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🔍</div>
+                      <div style={{ marginBottom: '0.75rem', display: 'flex', justifyContent: 'center', color: 'var(--gold-sacred)' }}>
+                        <Search size={34} strokeWidth={1.5} aria-hidden="true" />
+                      </div>
                       <div style={{ color: 'var(--gold-radiance)', fontWeight: 600, fontSize: '1.1rem', marginBottom: '0.3rem' }}>
                         Extracting Sacred Text &amp; Synthesizing Translation
                       </div>
@@ -2366,8 +1963,12 @@ export default function LanguagesPage() {
                         justifyContent: 'space-between',
                       }}
                     >
-                      <span>⚠️ {ocrError}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <AlertTriangle size={16} strokeWidth={1.5} aria-hidden="true" />
+                        <span>{ocrError}</span>
+                      </span>
                       <button
+                        type="button"
                         onClick={() => setOcrError('')}
                         style={{
                           background: 'transparent',
@@ -2375,9 +1976,12 @@ export default function LanguagesPage() {
                           color: 'var(--accent-red-title)',
                           cursor: 'pointer',
                           fontWeight: 700,
+                          display: 'inline-flex',
+                          alignItems: 'center',
                         }}
+                        aria-label="Dismiss error"
                       >
-                        ✕
+                        <X size={15} strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -2415,9 +2019,10 @@ export default function LanguagesPage() {
                             gap: '0.5rem',
                           }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                            <ScrollText size={15} strokeWidth={1.5} style={{ color: 'var(--gold-radiance)' }} aria-hidden="true" />
                             <span style={{ color: 'var(--gold-radiance)', fontWeight: 700, fontSize: '0.95rem' }}>
-                              📜 Extracted Original Text (मूल पाठ)
+                              Extracted Original Text (मूल पाठ)
                             </span>
                           </div>
 
@@ -2450,6 +2055,7 @@ export default function LanguagesPage() {
                               {Math.round(ocrResult.confidence * 100)}% Confidence
                             </span>
                             <button
+                              type="button"
                               onClick={() => copyToClipboard(ocrResult.extractedText, 'ocr-extracted')}
                               style={{
                                 background:
@@ -2465,11 +2071,25 @@ export default function LanguagesPage() {
                                 fontSize: '0.75rem',
                                 cursor: 'pointer',
                                 fontWeight: 600,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.3rem',
                               }}
                             >
-                              {copiedKey === 'ocr-extracted' ? '✓ Copied' : '📋 Copy'}
+                              {copiedKey === 'ocr-extracted' ? (
+                                <>
+                                  <Check size={12} strokeWidth={1.75} aria-hidden="true" />
+                                  <span>Copied</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy size={12} strokeWidth={1.5} aria-hidden="true" />
+                                  <span>Copy</span>
+                                </>
+                              )}
                             </button>
                             <button
+                              type="button"
                               onClick={() => {
                                 setTransInputText(ocrResult.extractedText);
                                 setTranslateMode('text');
@@ -2483,9 +2103,13 @@ export default function LanguagesPage() {
                                 fontSize: '0.75rem',
                                 cursor: 'pointer',
                                 fontWeight: 600,
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '0.3rem',
                               }}
                             >
-                              ✎ Edit in Text Translator
+                              <Pencil size={12} strokeWidth={1.5} aria-hidden="true" />
+                              <span>Edit in Text Translator</span>
                             </button>
                           </div>
                         </div>
@@ -2502,9 +2126,13 @@ export default function LanguagesPage() {
                               fontSize: '0.8rem',
                               marginBottom: '0.85rem',
                               lineHeight: 1.4,
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.45rem',
                             }}
                           >
-                            ⚠️ {ocrResult.warning}
+                            <AlertTriangle size={14} strokeWidth={1.5} aria-hidden="true" />
+                            <span>{ocrResult.warning}</span>
                           </div>
                         )}
 
@@ -2551,8 +2179,9 @@ export default function LanguagesPage() {
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <Sparkles size={15} strokeWidth={1.5} style={{ color: 'var(--gold-radiance)' }} aria-hidden="true" />
                             <span style={{ color: 'var(--gold-radiance)', fontWeight: 700, fontSize: '0.95rem' }}>
-                              ✨ Translated Shastra (अनुवाद)
+                              Translated Shastra (अनुवाद)
                             </span>
                             <span
                               style={{
@@ -2570,6 +2199,7 @@ export default function LanguagesPage() {
                           </div>
 
                           <button
+                            type="button"
                             onClick={() =>
                               copyToClipboard(
                                 ocrResult.translatedText || ocrResult.translation?.translatedText || '',
@@ -2590,9 +2220,22 @@ export default function LanguagesPage() {
                               fontSize: '0.75rem',
                               cursor: 'pointer',
                               fontWeight: 600,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '0.3rem',
                             }}
                           >
-                            {copiedKey === 'ocr-translated' ? '✓ Copied' : '📋 Copy Translation'}
+                            {copiedKey === 'ocr-translated' ? (
+                              <>
+                                <Check size={12} strokeWidth={1.75} aria-hidden="true" />
+                                <span>Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={12} strokeWidth={1.5} aria-hidden="true" />
+                                <span>Copy Translation</span>
+                              </>
+                            )}
                           </button>
                         </div>
 
@@ -2650,7 +2293,10 @@ export default function LanguagesPage() {
                               marginBottom: '0.75rem',
                             }}
                           >
-                            <span style={{ color: 'var(--gold-radiance)', fontWeight: 700 }}>💡 Context &amp; Commentary: </span>
+                            <span style={{ color: 'var(--gold-radiance)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '0.35rem', marginRight: '0.3rem' }}>
+                              <Lightbulb size={13} strokeWidth={1.5} aria-hidden="true" />
+                              <span>Context &amp; Commentary:</span>
+                            </span>
                             {ocrResult.etymologyNotes || ocrResult.translation?.etymologyNotes}
                           </div>
                         )}
@@ -2686,9 +2332,13 @@ export default function LanguagesPage() {
                                     color: 'var(--gold-radiance)',
                                     fontSize: '0.98rem',
                                     margin: 0,
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: '0.4rem',
                                   }}
                                 >
-                                  📜 Word-by-Word Breakdown (पदच्छेद):
+                                  <ScrollText size={14} strokeWidth={1.5} aria-hidden="true" />
+                                  <span>Word-by-Word Breakdown (पदच्छेद):</span>
                                 </h4>
                                 {matchedM && (
                                   <span style={{ color: 'var(--text-dust)', fontSize: '0.75rem' }}>

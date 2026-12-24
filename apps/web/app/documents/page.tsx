@@ -4,6 +4,8 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { useLanguage } from '../../lib/language';
+import { SITE_I18N } from '../../lib/i18n';
 
 interface DocumentDTO {
   id: string;
@@ -84,6 +86,8 @@ const PRESET_TEMPLATES = [
 ];
 
 export default function DocumentsRAGPage() {
+  const { lang } = useLanguage();
+  const docT = SITE_I18N[lang].documents;
   const [activeTab, setActiveTab] = useState<'archive' | 'ingest' | 'playground'>('archive');
   const [documents, setDocuments] = useState<DocumentDTO[]>([]);
   const [stats, setStats] = useState<RAGStats | null>(null);
@@ -301,7 +305,7 @@ export default function DocumentsRAGPage() {
           </Link>
           <span style={{ color: 'var(--text-dust)' }}>/</span>
           <span style={{ color: 'var(--text-vellum)' }}>
-            Sacred Knowledge Ingestion &amp; RAG Studio
+            {docT.breadcrumbTitle}
           </span>
         </div>
 
@@ -333,7 +337,7 @@ export default function DocumentsRAGPage() {
             }}
             className="gold-gradient-text"
           >
-            Sacred Knowledge Ingestion &amp; RAG Studio
+            {docT.heroTitle}
           </h1>
           <p
             style={{
@@ -589,7 +593,7 @@ export default function DocumentsRAGPage() {
                 {documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="temple-card"
+                    className="temple-card doc-list-card"
                     style={{
                       padding: '1.25rem 1.5rem',
                       display: 'flex',
@@ -1146,7 +1150,7 @@ export default function DocumentsRAGPage() {
                         {ragResult.citations.map((c, i) => (
                           <div
                             key={i}
-                            className="temple-card"
+                            className="temple-card doc-citation-card"
                             style={{
                               padding: '1.25rem 1.5rem',
                               borderLeft: '4px solid #059669',

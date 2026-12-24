@@ -2,17 +2,22 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useThemeMode } from '../lib/theme';
+import { useLanguage } from '../lib/language';
+import { SITE_I18N } from '../lib/i18n';
 
 export default function HomePage() {
   const [theme, toggleTheme] = useThemeMode();
   const isDark = theme === 'dark';
+  const { lang } = useLanguage();
+  const h = SITE_I18N[lang].home;
 
   const stats = [
-    { number: '5', label: 'Wisdom Guides' },
-    { number: '6', label: 'Languages' },
-    { number: '14+', label: 'Medicinal Plants' },
-    { number: '32', label: 'Knowledge Nodes' },
+    { number: '5', label: h.stats.guides },
+    { number: '6', label: h.stats.languages },
+    { number: '14+', label: h.stats.plants },
+    { number: '32', label: h.stats.nodes },
   ];
 
   const getPillTintStyle = (color: string, rgb: string): React.CSSProperties =>
@@ -45,49 +50,54 @@ export default function HomePage() {
 
   const personas = [
     {
-      name: 'Lord Krishna',
+      name: h.guides.personas.krishna.name,
       sanskritTitle: 'योगेश्वर कृष्ण',
-      domain: 'Bhagavad Gita & Dharma',
+      domain: h.guides.personas.krishna.domain,
       accentColor: '#2E7D5B',
-      desc: "Learn about duty, making good choices, staying calm, and facing life's challenges.",
+      darkAccentColor: 'rgba(92, 134, 104, 0.50)',
+      desc: h.guides.personas.krishna.desc,
       href: '/wisdom',
     },
     {
-      name: 'Chanakya Pandit',
+      name: h.guides.personas.chanakya.name,
       sanskritTitle: 'कौटिल्य चाणक्य',
-      domain: 'Arthashastra & Neeti',
+      domain: h.guides.personas.chanakya.domain,
       accentColor: '#B25B6B',
-      desc: 'Learn practical lessons about smart decisions, leadership, discipline, and relationships.',
+      darkAccentColor: 'rgba(164, 96, 68, 0.50)',
+      desc: h.guides.personas.chanakya.desc,
       href: '/wisdom',
     },
     {
-      name: 'Vaidya Charaka',
+      name: h.guides.personas.charaka.name,
       sanskritTitle: 'वैद्य चरक',
-      domain: 'Ayurveda & Vitality',
+      domain: h.guides.personas.charaka.domain,
       accentColor: '#237873',
-      desc: 'Discover traditional knowledge about healthy living, food, daily habits, and balance.',
+      darkAccentColor: 'rgba(92, 134, 104, 0.50)',
+      desc: h.guides.personas.charaka.desc,
       href: '/ayurveda',
     },
     {
-      name: 'Sage Vyasa',
+      name: h.guides.personas.vyasa.name,
       sanskritTitle: 'महर्षि वेदव्यास',
-      domain: 'Mahabharata & Vedanta',
+      domain: h.guides.personas.vyasa.domain,
       accentColor: '#9A6B2F',
-      desc: 'Explore stories and lessons about courage, family, truth, and doing what is right.',
+      darkAccentColor: 'rgba(158, 122, 74, 0.50)',
+      desc: h.guides.personas.vyasa.desc,
       href: '/wisdom',
     },
     {
-      name: 'Sage Patanjali',
+      name: h.guides.personas.patanjali.name,
       sanskritTitle: 'महर्षि पतञ्जलि',
-      domain: 'Yoga Sutras & Mind',
+      domain: h.guides.personas.patanjali.domain,
       accentColor: '#6B5EA8',
-      desc: 'Discover how yoga, focus, and self-discipline can help you build a calm and balanced mind.',
+      darkAccentColor: 'rgba(110, 126, 152, 0.50)',
+      desc: h.guides.personas.patanjali.desc,
       href: '/wisdom',
     },
   ];
 
   return (
-    <div className="temple-container" style={{ padding: '1rem 1rem 3.5rem', maxWidth: '1360px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="temple-container" style={{ padding: '1rem clamp(0.95rem, 2.5vw, 2rem) 3.5rem', maxWidth: '1360px', width: '100%', boxSizing: 'border-box' }}>
       {/* Top-Right Theme Toggle (Light / Dark Mode) */}
       <div
         style={{
@@ -161,9 +171,9 @@ export default function HomePage() {
           }}
           className="gold-gradient-text"
         >
-          STUCK IN LIFE?<br />
-          ASK 5000 YEARS<br />
-          OF WISDOM.
+          {h.heroLines[0]}<br />
+          {h.heroLines[1]}<br />
+          {h.heroLines[2]}
         </h1>
 
         {/* Subtitle */}
@@ -179,7 +189,7 @@ export default function HomePage() {
             textShadow: isDark ? 'none' : '0 1px 10px rgba(243, 236, 221, 0.9)',
           }}
         >
-          ANCIENT KNOWLEDGE · MODERN SOLUTIONS
+          {h.eyebrow}
         </div>
 
         <p
@@ -193,7 +203,7 @@ export default function HomePage() {
             textShadow: isDark ? 'none' : '0 1px 10px rgba(243, 236, 221, 0.88)',
           }}
         >
-          Explore ancient Indian wisdom and discover practical solutions for modern life.
+          {h.subtitle}
         </p>
 
         {/* ===================================================================
@@ -219,21 +229,19 @@ export default function HomePage() {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'flex-start',
+                  alignItems: 'center',
                   gap: '0.75rem',
-                  marginBottom: '1.25rem',
+                  marginBottom: '14px',
                 }}
               >
-                <div
-                  className="card-icon-bubble"
-                  style={{
-                    background: 'rgba(198, 164, 92, 0.1)',
-                    borderColor: 'rgba(184, 144, 72, 0.35)',
-                  }}
-                >
-                  📖
-                </div>
-                <span style={featureBadgeStyle}>Explore &amp; Learn</span>
+                <Image
+                  src="/icons/learn-concepts.png"
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="home-card-png-icon"
+                />
+                <span style={featureBadgeStyle}>{h.features.learnConcepts.badge}</span>
               </div>
               <h3
                 style={{
@@ -246,13 +254,13 @@ export default function HomePage() {
                   fontWeight: 700,
                 }}
               >
-                LEARN CONCEPTS
+                {h.features.learnConcepts.title}
               </h3>
               <div style={{ color: isDark ? '#D8BC7A' : '#8A5E1B', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
-                Explore Indian Wisdom
+                {h.features.learnConcepts.subtitle}
               </div>
               <p style={{ color: 'var(--text-dust)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
-                Discover stories, teachings, and life lessons from the Bhagavad Gita, Panchatantra, Ayurveda, and more.
+                {h.features.learnConcepts.desc}
               </p>
             </div>
             <div style={{ marginTop: '1.5rem' }}>
@@ -260,7 +268,7 @@ export default function HomePage() {
                 className="feature-card-action"
                 style={getPillTintStyle(isDark ? '#D8BC7A' : '#6E4710', '152, 184, 164')}
               >
-                <span>Explore All Chapters</span>
+                <span>{h.features.learnConcepts.cta}</span>
                 <span className="action-arrow">→</span>
               </span>
             </div>
@@ -285,21 +293,19 @@ export default function HomePage() {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'flex-start',
+                  alignItems: 'center',
                   gap: '0.75rem',
-                  marginBottom: '1.25rem',
+                  marginBottom: '14px',
                 }}
               >
-                <div
-                  className="card-icon-bubble"
-                  style={{
-                    background: 'rgba(196, 181, 253, 0.12)',
-                    borderColor: 'rgba(184, 144, 72, 0.35)',
-                  }}
-                >
-                  🧠
-                </div>
-                <span style={featureBadgeStyle}>Personal Guidance</span>
+                <Image
+                  src="/icons/solve-problem.png"
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="home-card-png-icon"
+                />
+                <span style={featureBadgeStyle}>{h.features.solveProblem.badge}</span>
               </div>
               <h3
                 style={{
@@ -312,13 +318,13 @@ export default function HomePage() {
                   fontWeight: 700,
                 }}
               >
-                SOLVE MY PROBLEM
+                {h.features.solveProblem.title}
               </h3>
               <div style={{ color: isDark ? '#D8BC7A' : '#8A5E1B', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
-                Get Guidance for Life
+                {h.features.solveProblem.subtitle}
               </div>
               <p style={{ color: 'var(--text-vellum)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
-                Share what&apos;s on your mind and find practical guidance inspired by the wisdom of Lord Krishna and Chanakya.
+                {h.features.solveProblem.desc}
               </p>
             </div>
             <div style={{ marginTop: '1.5rem' }}>
@@ -326,7 +332,7 @@ export default function HomePage() {
                 className="feature-card-action"
                 style={getPillTintStyle(isDark ? '#D8BC7A' : '#6E4710', '180, 168, 214')}
               >
-                <span>Get Personal Guidance</span>
+                <span>{h.features.solveProblem.cta}</span>
                 <span className="action-arrow">→</span>
               </span>
             </div>
@@ -351,21 +357,19 @@ export default function HomePage() {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'flex-start',
+                  alignItems: 'center',
                   gap: '0.75rem',
-                  marginBottom: '1.25rem',
+                  marginBottom: '14px',
                 }}
               >
-                <div
-                  className="card-icon-bubble"
-                  style={{
-                    background: 'rgba(198, 164, 92, 0.1)',
-                    borderColor: 'rgba(184, 144, 72, 0.35)',
-                  }}
-                >
-                  🌌
-                </div>
-                <span style={featureBadgeStyle}>Explore Connections</span>
+                <Image
+                  src="/icons/knowledge-graph.png"
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="home-card-png-icon"
+                />
+                <span style={featureBadgeStyle}>{h.features.knowledgeGraph.badge}</span>
               </div>
               <h3
                 style={{
@@ -378,13 +382,13 @@ export default function HomePage() {
                   fontWeight: 700,
                 }}
               >
-                KNOWLEDGE GRAPH
+                {h.features.knowledgeGraph.title}
               </h3>
               <div style={{ color: isDark ? '#D8BC7A' : '#8A5E1B', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
-                Discover How Wisdom Connects
+                {h.features.knowledgeGraph.subtitle}
               </div>
               <p style={{ color: 'var(--text-dust)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
-                Explore how India&apos;s great scriptures, philosophies, traditions, and wise teachers are connected.
+                {h.features.knowledgeGraph.desc}
               </p>
             </div>
             <div style={{ marginTop: '1.5rem' }}>
@@ -392,7 +396,7 @@ export default function HomePage() {
                 className="feature-card-action"
                 style={getPillTintStyle(isDark ? '#D8BC7A' : '#6E4710', '142, 184, 216')}
               >
-                <span>Explore Connections</span>
+                <span>{h.features.knowledgeGraph.cta}</span>
                 <span className="action-arrow">→</span>
               </span>
             </div>
@@ -417,21 +421,19 @@ export default function HomePage() {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'flex-start',
+                  alignItems: 'center',
                   gap: '0.75rem',
-                  marginBottom: '1.25rem',
+                  marginBottom: '14px',
                 }}
               >
-                <div
-                  className="card-icon-bubble"
-                  style={{
-                    background: 'rgba(56, 189, 248, 0.1)',
-                    borderColor: 'rgba(184, 144, 72, 0.35)',
-                  }}
-                >
-                  📜
-                </div>
-                <span style={featureBadgeStyle}>6 Languages</span>
+                <Image
+                  src="/icons/manuscript-translator.png"
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="home-card-png-icon"
+                />
+                <span style={featureBadgeStyle}>{h.features.translator.badge}</span>
               </div>
               <h3
                 style={{
@@ -444,13 +446,13 @@ export default function HomePage() {
                   fontWeight: 700,
                 }}
               >
-                MANUSCRIPT TRANSLATOR
+                {h.features.translator.title}
               </h3>
               <div style={{ color: isDark ? '#D8BC7A' : '#8A5E1B', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
-                Understand Ancient Texts
+                {h.features.translator.subtitle}
               </div>
               <p style={{ color: 'var(--text-dust)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
-                Explore ancient manuscripts with easy-to-understand translations and helpful on-screen language keyboards.
+                {h.features.translator.desc}
               </p>
             </div>
             <div style={{ marginTop: '1.5rem' }}>
@@ -458,7 +460,7 @@ export default function HomePage() {
                 className="feature-card-action"
                 style={getPillTintStyle(isDark ? '#D8BC7A' : '#6E4710', '132, 187, 182')}
               >
-                <span>Translate a Manuscript</span>
+                <span>{h.features.translator.cta}</span>
                 <span className="action-arrow">→</span>
               </span>
             </div>
@@ -483,21 +485,19 @@ export default function HomePage() {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'flex-start',
+                  alignItems: 'center',
                   gap: '0.75rem',
-                  marginBottom: '1.25rem',
+                  marginBottom: '14px',
                 }}
               >
-                <div
-                  className="card-icon-bubble"
-                  style={{
-                    background: 'rgba(198, 164, 92, 0.1)',
-                    borderColor: 'rgba(184, 144, 72, 0.35)',
-                  }}
-                >
-                  📝
-                </div>
-                <span style={featureBadgeStyle}>Create Your Quiz</span>
+                <Image
+                  src="/icons/quiz-generator.png"
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="home-card-png-icon"
+                />
+                <span style={featureBadgeStyle}>{h.features.quizGen.badge}</span>
               </div>
               <h3
                 style={{
@@ -510,13 +510,13 @@ export default function HomePage() {
                   fontWeight: 700,
                 }}
               >
-                QUIZ GENERATOR
+                {h.features.quizGen.title}
               </h3>
               <div style={{ color: isDark ? '#D8BC7A' : '#8A5E1B', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
-                Create Your Own Quiz
+                {h.features.quizGen.subtitle}
               </div>
               <p style={{ color: 'var(--text-dust)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
-                Choose a topic or upload a document to create an interactive quiz and test what you have learned.
+                {h.features.quizGen.desc}
               </p>
             </div>
             <div style={{ marginTop: '1.5rem' }}>
@@ -524,7 +524,7 @@ export default function HomePage() {
                 className="feature-card-action"
                 style={getPillTintStyle(isDark ? '#D8BC7A' : '#6E4710', '198, 164, 92')}
               >
-                <span>Create a Quiz</span>
+                <span>{h.features.quizGen.cta}</span>
                 <span className="action-arrow">→</span>
               </span>
             </div>
@@ -549,21 +549,19 @@ export default function HomePage() {
                 style={{
                   display: 'flex',
                   justifyContent: 'space-between',
-                  alignItems: 'flex-start',
+                  alignItems: 'center',
                   gap: '0.75rem',
-                  marginBottom: '1.25rem',
+                  marginBottom: '14px',
                 }}
               >
-                <div
-                  className="card-icon-bubble"
-                  style={{
-                    background: 'rgba(198, 164, 92, 0.1)',
-                    borderColor: 'rgba(184, 144, 72, 0.35)',
-                  }}
-                >
-                  🎮
-                </div>
-                <span style={featureBadgeStyle}>Play &amp; Earn</span>
+                <Image
+                  src="/icons/play-game.png"
+                  alt=""
+                  width={52}
+                  height={52}
+                  className="home-card-png-icon"
+                />
+                <span style={featureBadgeStyle}>{h.features.playGame.badge}</span>
               </div>
               <h3
                 style={{
@@ -576,13 +574,13 @@ export default function HomePage() {
                   fontWeight: 700,
                 }}
               >
-                PLAY GAME
+                {h.features.playGame.title}
               </h3>
               <div style={{ color: isDark ? '#D8BC7A' : '#8A5E1B', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.45rem' }}>
-                Learn Through Play
+                {h.features.playGame.subtitle}
               </div>
               <p style={{ color: 'var(--text-dust)', fontSize: '0.92rem', lineHeight: 1.6, margin: 0 }}>
-                Challenge yourself with fun puzzles and knowledge games. Earn coins, complete challenges, and unlock rewards.
+                {h.features.playGame.desc}
               </p>
             </div>
             <div style={{ marginTop: '1.5rem' }}>
@@ -590,7 +588,7 @@ export default function HomePage() {
                 className="feature-card-action"
                 style={getPillTintStyle(isDark ? '#D8BC7A' : '#6E4710', '201, 152, 164')}
               >
-                <span>Play &amp; Earn Rewards</span>
+                <span>{h.features.playGame.cta}</span>
                 <span className="action-arrow">→</span>
               </span>
             </div>
@@ -654,7 +652,7 @@ export default function HomePage() {
               fontWeight: 700,
             }}
           >
-            आचार्याः • GUIDES OF ANCIENT WISDOM
+            {h.guides.eyebrow}
           </span>
           <h2
             style={{
@@ -665,7 +663,7 @@ export default function HomePage() {
             }}
             className="gold-gradient-text"
           >
-            Learn from India&apos;s Great Wisdom Teachers
+            {h.guides.title}
           </h2>
           <p
             style={{
@@ -676,8 +674,7 @@ export default function HomePage() {
               lineHeight: 1.55,
             }}
           >
-            Meet the great thinkers and teachers of Indian tradition. Explore their timeless teachings and
-            discover guidance for everyday life.
+            {h.guides.subtitle}
           </p>
         </div>
 
@@ -685,16 +682,17 @@ export default function HomePage() {
           {personas.map((p) => (
             <div
               key={p.name}
-              className="temple-card temple-card-interactive"
+              className="temple-card temple-card-interactive landing-guide-card"
               style={{
                 border: '1px solid rgba(184, 144, 72, 0.32)',
                 borderLeft: `4px solid ${p.accentColor}`,
+                '--guide-accent-dark': p.darkAccentColor,
                 padding: '1.5rem',
                 height: '100%',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-              }}
+              } as React.CSSProperties}
             >
               <div>
                 <div
@@ -761,7 +759,7 @@ export default function HomePage() {
                     background: isDark ? 'rgba(198, 164, 92, 0.08)' : 'rgba(229, 188, 100, 0.16)',
                   }}
                 >
-                  <span>Seek Guidance</span>
+                  <span>{h.guides.seekGuidance}</span>
                   <span className="action-arrow">→</span>
                 </Link>
               </div>

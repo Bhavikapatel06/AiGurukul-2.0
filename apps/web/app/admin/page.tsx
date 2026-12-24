@@ -2,6 +2,27 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import {
+  LayoutDashboard,
+  Users,
+  Activity,
+  BookOpen,
+  Bot,
+  Languages,
+  Leaf,
+  ClipboardCheck,
+  Trophy,
+  MessageSquare,
+  ShieldCheck,
+  Settings,
+  RefreshCw,
+  ChevronDown,
+  Menu,
+  X,
+  Check,
+  AlertTriangle,
+  type LucideIcon,
+} from 'lucide-react';
 import { FeedbackStatus, UserAccountStatus, UserRole } from '@ai-gurukul/types';
 import { useAuth } from '../../hooks/useAuth';
 import { apiClient } from '../../lib/api';
@@ -36,20 +57,47 @@ type AdminNavKey =
   | 'logs'
   | 'settings';
 
-const SIDEBAR_ITEMS: Array<{ key: AdminNavKey; label: string; icon: string }> = [
-  { key: 'overview', label: 'Dashboard', icon: '📊' },
-  { key: 'users', label: 'User Management', icon: '👥' },
-  { key: 'activities', label: 'User Activity', icon: '⚡' },
-  { key: 'scriptures', label: 'Scripture Analytics', icon: '📜' },
-  { key: 'mentors', label: 'AI Mentor Analytics', icon: '🧘' },
-  { key: 'translations', label: 'Translation Analytics', icon: '🔤' },
-  { key: 'ayurveda', label: 'Ayurveda Analytics', icon: '🌿' },
-  { key: 'quizzes', label: 'Quiz Analytics', icon: '📝' },
-  { key: 'gamification', label: 'Gamification', icon: '🏆' },
-  { key: 'feedback', label: 'Feedback & Reports', icon: '💬' },
-  { key: 'logs', label: 'Admin Logs', icon: '🛡️' },
-  { key: 'settings', label: 'Settings', icon: '⚙️' },
+type AdminSidebarGroup = 'OVERVIEW' | 'ANALYTICS' | 'SYSTEM';
+
+const SIDEBAR_GROUPS: Array<{
+  group: AdminSidebarGroup;
+  items: Array<{
+    key: AdminNavKey;
+    label: string;
+    pageTitle: string;
+    icon: LucideIcon;
+  }>;
+}> = [
+  {
+    group: 'OVERVIEW',
+    items: [
+      { key: 'overview', label: 'Dashboard', pageTitle: 'Admin Overview', icon: LayoutDashboard },
+      { key: 'users', label: 'User Management', pageTitle: 'User Management', icon: Users },
+      { key: 'activities', label: 'User Activity', pageTitle: 'User Activity', icon: Activity },
+    ],
+  },
+  {
+    group: 'ANALYTICS',
+    items: [
+      { key: 'scriptures', label: 'Scripture', pageTitle: 'Scripture Analytics', icon: BookOpen },
+      { key: 'mentors', label: 'AI Mentor', pageTitle: 'AI Mentor Analytics', icon: Bot },
+      { key: 'translations', label: 'Translation', pageTitle: 'Translation Analytics', icon: Languages },
+      { key: 'ayurveda', label: 'Ayurveda', pageTitle: 'Ayurveda Analytics', icon: Leaf },
+      { key: 'quizzes', label: 'Quizzes', pageTitle: 'Quiz Analytics', icon: ClipboardCheck },
+      { key: 'gamification', label: 'Gamification', pageTitle: 'Gamification', icon: Trophy },
+    ],
+  },
+  {
+    group: 'SYSTEM',
+    items: [
+      { key: 'feedback', label: 'Feedback & Reports', pageTitle: 'Feedback & Reports', icon: MessageSquare },
+      { key: 'logs', label: 'Admin Logs', pageTitle: 'Admin Logs', icon: ShieldCheck },
+      { key: 'settings', label: 'Settings', pageTitle: 'Settings', icon: Settings },
+    ],
+  },
 ];
+
+const ALL_SIDEBAR_ITEMS = SIDEBAR_GROUPS.flatMap((g) => g.items);
 
 export default function AdminDashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -318,11 +366,13 @@ export default function AdminDashboardPage() {
 
   if (!authorized) {
     return (
-      <div className="temple-container" style={{ padding: '5rem 1.5rem', maxWidth: '520px' }}>
-        <div className="temple-card" style={{ padding: '2.5rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '2.2rem', marginBottom: '0.75rem' }}>🛡️</div>
+      <div className="auth-page-shell">
+        <div className="temple-card auth-card">
+          <div style={{ display: 'inline-flex', justifyContent: 'center', marginBottom: '0.85rem', color: 'var(--gold-radiance)' }}>
+            <ShieldCheck size={36} strokeWidth={1.5} aria-hidden="true" />
+          </div>
           <h1
-            style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', marginBottom: '0.75rem' }}
+            style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', marginBottom: '0.75rem', fontVariant: 'normal', textTransform: 'none' }}
             className="gold-gradient-text"
           >
             Protected Admin Sanctuary
@@ -345,285 +395,245 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const currentNav = SIDEBAR_ITEMS.find((i) => i.key === activeTab)!;
+  const currentNav = ALL_SIDEBAR_ITEMS.find((i) => i.key === activeTab) || ALL_SIDEBAR_ITEMS[0];
+  const CurrentNavIcon = currentNav.icon;
+  const adminInitial = (user?.displayName || user?.email || 'A').trim().charAt(0).toUpperCase();
 
   return (
-    <div style={{ maxWidth: '1440px', margin: '0 auto', padding: '1.25rem 1rem 3rem' }}>
-      <style>{`
-        .admin-shell {
-          display: grid;
-          grid-template-columns: 250px minmax(0, 1fr);
-          gap: 1.25rem;
-          align-items: start;
-        }
-        .admin-mobile-bar {
-          display: none;
-        }
-        @media (max-width: 960px) {
-          .admin-shell {
-            grid-template-columns: 1fr;
-          }
-          .admin-sidebar {
-            display: none;
-          }
-          .admin-sidebar.open {
-            display: flex !important;
-          }
-          .admin-mobile-bar {
-            display: flex;
-          }
-        }
-      `}</style>
+    <div className="admin-workspace-shell">
+      {/* Mobile / Tablet Slide-Over Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="admin-mobile-overlay"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-      {/* Mobile Sidebar Toggle Bar */}
-      <div
-        className="admin-mobile-bar"
-        style={{
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '1rem',
-          padding: '0.75rem 1rem',
-          borderRadius: '10px',
-          background: 'var(--surface-glass-strong)',
-          backdropFilter: 'blur(14px)',
-          border: '1px solid var(--border-subtle)',
-        }}
-      >
-        <div style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', fontSize: '1rem' }}>
-          {currentNav.icon} {currentNav.label}
+      {/* Left Docked Sidebar (Slide-over drawer < 1024px) */}
+      <aside className={`admin-docked-sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Admin Navigation">
+        <div className="admin-sidebar-identity">
+          <div className="admin-identity-row">
+            <span className="admin-identity-avatar" aria-hidden="true">
+              {adminInitial}
+            </span>
+            <div className="admin-identity-meta">
+              <div className="admin-identity-title">Gurukul Admin</div>
+              <div className="admin-identity-name">{user?.displayName || 'Administrator'}</div>
+              <div className="admin-identity-email" title={user?.email || ''}>
+                {user?.email}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="admin-drawer-close"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close admin menu"
+            >
+              <X size={18} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
         </div>
-        <button
-          type="button"
-          className="btn-outline-sacred"
-          onClick={() => setSidebarOpen((p) => !p)}
-          style={{ padding: '0.35rem 0.8rem', fontSize: '0.82rem' }}
-        >
-          {sidebarOpen ? 'Close Menu' : 'Admin Menu'}
-        </button>
-      </div>
 
-      <div className="admin-shell">
-        {/* Sidebar */}
-        <aside
-          className={`temple-card admin-sidebar ${sidebarOpen ? 'open' : ''}`}
-          style={{
-            padding: '1rem',
-            flexDirection: 'column',
-            gap: '0.35rem',
-            position: 'sticky',
-            top: '4.5rem',
-          }}
-        >
-          <div style={{ padding: '0.35rem 0.65rem 0.75rem', borderBottom: '1px solid rgba(198, 164, 92,0.18)', marginBottom: '0.4rem' }}>
-            <div style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', fontSize: '1rem', fontWeight: 700 }}>
-              Gurukul Admin
+        <nav className="admin-sidebar-nav">
+          {SIDEBAR_GROUPS.map((section) => (
+            <div key={section.group} className="admin-sidebar-group">
+              <div className="admin-sidebar-group-label">{section.group}</div>
+              <div className="admin-sidebar-group-list">
+                {section.items.map((item) => {
+                  const active = activeTab === item.key;
+                  const ItemIcon = item.icon;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(item.key);
+                        setSidebarOpen(false);
+                      }}
+                      className={`admin-nav-btn ${active ? 'active' : ''}`}
+                    >
+                      <ItemIcon size={16} strokeWidth={1.5} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-dust)', marginTop: '0.2rem', wordBreak: 'break-word' }}>
-              {user?.displayName} • {user?.email}
-            </div>
+          ))}
+        </nav>
+      </aside>
+
+      {/* Right Main Content Canvas */}
+      <main className="admin-main-canvas">
+        {/* Mobile Bar (< 1024px) */}
+        <div className="admin-mobile-bar">
+          <div className="admin-mobile-current">
+            <CurrentNavIcon size={17} strokeWidth={1.6} aria-hidden="true" />
+            <span>{currentNav.pageTitle}</span>
+          </div>
+          <button
+            type="button"
+            className="admin-mobile-menu-btn"
+            onClick={() => setSidebarOpen((p) => !p)}
+            aria-expanded={sidebarOpen}
+          >
+            {sidebarOpen ? (
+              <>
+                <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Close</span>
+              </>
+            ) : (
+              <>
+                <Menu size={16} strokeWidth={1.75} aria-hidden="true" />
+                <span>Admin Menu</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Clean Unboxed Header Bar */}
+        <header className="admin-header-bar">
+          <div className="admin-header-left">
+            <h1 className="admin-header-title">{currentNav.pageTitle}</h1>
+            <span className="admin-live-pill">
+              <span className="admin-live-dot" aria-hidden="true" />
+              <span>Live • ai_gurukul</span>
+            </span>
           </div>
 
-          {SIDEBAR_ITEMS.map((item) => {
-            const active = activeTab === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => {
-                  setActiveTab(item.key);
-                  setSidebarOpen(false);
-                }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.6rem',
-                  width: '100%',
-                  textAlign: 'left',
-                  padding: '0.58rem 0.75rem',
-                  borderRadius: '8px',
-                  border: active ? '1px solid rgba(198, 164, 92, 0.4)' : '1px solid transparent',
-                  background: active ? 'rgba(198, 164, 92, 0.14)' : 'transparent',
-                  color: active ? 'var(--gold-radiance)' : 'var(--text-vellum)',
-                  fontSize: '0.86rem',
-                  fontWeight: active ? 600 : 400,
-                  cursor: 'pointer',
-                }}
-              >
-                <span>{item.icon}</span>
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </aside>
-
-        {/* Main Content Area */}
-        <section style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {/* Header Controls */}
-          <div
-            className="temple-card"
-            style={{
-              padding: '1rem 1.25rem',
-              display: 'flex',
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '0.75rem',
-            }}
-          >
-            <div>
-              <h1
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '1.45rem',
-                  margin: 0,
-                }}
-                className="gold-gradient-text"
-              >
-                {currentNav.icon} {currentNav.label}
-              </h1>
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.8rem', color: 'var(--text-dust)' }}>
-                Live MongoDB Atlas telemetry & governance (Database: <code>ai_gurukul</code>)
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', gap: '0.55rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="admin-header-controls">
+            <div className="admin-select-wrap">
               <select
                 aria-label="Analytics Window"
-                className="input-sacred"
+                className="admin-date-select"
                 value={days}
                 onChange={(e) => setDays(Number(e.target.value))}
-                style={{ width: '130px', padding: '0.38rem 0.6rem', fontSize: '0.82rem' }}
               >
                 <option value={7}>Last 7 Days</option>
                 <option value={14}>Last 14 Days</option>
                 <option value={30}>Last 30 Days</option>
               </select>
-              <button
-                type="button"
-                className="btn-outline-sacred"
-                onClick={() => void fetchTab(activeTab)}
-                disabled={tabLoading}
-                style={{ padding: '0.38rem 0.85rem', fontSize: '0.82rem' }}
-              >
-                {tabLoading ? 'Refreshing...' : '↻ Refresh'}
-              </button>
+              <ChevronDown size={14} strokeWidth={1.65} className="admin-select-chevron" aria-hidden="true" />
             </div>
+
+            <button
+              type="button"
+              className="admin-refresh-btn"
+              onClick={() => void fetchTab(activeTab)}
+              disabled={tabLoading}
+            >
+              <RefreshCw
+                size={14}
+                strokeWidth={1.75}
+                className={tabLoading ? 'admin-spin' : undefined}
+                aria-hidden="true"
+              />
+              <span>{tabLoading ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
+        </header>
 
-          {actionBanner && (
-            <div
-              role="status"
-              style={{
-                padding: '0.75rem 1rem',
-                borderRadius: '8px',
-                background: 'rgba(58, 155, 140, 0.16)',
-                border: '1px solid rgba(58, 155, 140, 0.45)',
-                color: '#86EFAC',
-                fontSize: '0.86rem',
-              }}
-            >
-              ✓ {actionBanner}
-            </div>
-          )}
+        {actionBanner && (
+          <div role="status" className="admin-alert-success">
+            <Check size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>{actionBanner}</span>
+          </div>
+        )}
 
-          {tabError && (
-            <div
-              role="alert"
-              style={{
-                padding: '0.75rem 1rem',
-                borderRadius: '8px',
-                background: 'rgba(239, 68, 68, 0.12)',
-                border: '1px solid rgba(239, 68, 68, 0.35)',
-                color: '#F87171',
-                fontSize: '0.86rem',
-              }}
-            >
-              ⚠️ {tabError}
-            </div>
-          )}
+        {tabError && (
+          <div role="alert" className="admin-alert-error">
+            <AlertTriangle size={15} strokeWidth={1.65} aria-hidden="true" />
+            <span>{tabError}</span>
+          </div>
+        )}
 
-          {activeTab === 'overview' && <OverviewSection data={overviewData} />}
-          {activeTab === 'users' && (
-            <UsersSection
-              data={usersData}
-              currentUserId={user?.id || ''}
-              search={userSearch}
-              roleFilter={userRoleFilter}
-              statusFilter={userStatusFilter}
-              onSearchChange={(val) => {
-                setUserSearch(val);
-                setUserPage(1);
-              }}
-              onRoleFilterChange={(val) => {
-                setUserRoleFilter(val);
-                setUserPage(1);
-              }}
-              onStatusFilterChange={(val) => {
-                setUserStatusFilter(val);
-                setUserPage(1);
-              }}
-              onPageChange={setUserPage}
-              onChangeRole={handleRoleChange}
-              onChangeStatus={handleStatusChange}
-            />
-          )}
-          {activeTab === 'activities' && (
-            <ActivitiesSection
-              data={activitiesData}
-              search={activitySearch}
-              featureFilter={activityFeature}
-              onSearchChange={(val) => {
-                setActivitySearch(val);
-                setActivityPage(1);
-              }}
-              onFeatureFilterChange={(val) => {
-                setActivityFeature(val);
-                setActivityPage(1);
-              }}
-              onPageChange={setActivityPage}
-            />
-          )}
-          {activeTab === 'scriptures' && <ScripturesSection data={scripturesData} />}
-          {activeTab === 'mentors' && (
-            <MentorsSection
-              data={mentorsData}
-              search={mentorSearch}
-              onSearchChange={setMentorSearch}
-            />
-          )}
-          {activeTab === 'translations' && <TranslationsSection data={translationsData} />}
-          {activeTab === 'ayurveda' && <AyurvedaSection data={ayurvedaData} />}
-          {activeTab === 'quizzes' && <QuizzesSection data={quizzesData} />}
-          {activeTab === 'gamification' && <GamificationSection data={gamificationData} />}
-          {activeTab === 'feedback' && (
-            <FeedbackSection
-              data={feedbackData}
-              statusFilter={feedbackStatus}
-              categoryFilter={feedbackCategory}
-              search={feedbackSearch}
-              onStatusFilterChange={setFeedbackStatus}
-              onCategoryFilterChange={setFeedbackCategory}
-              onSearchChange={setFeedbackSearch}
-              onUpdateFeedback={handleFeedbackUpdate}
-            />
-          )}
-          {activeTab === 'logs' && (
-            <AdminLogsSection
-              data={logsData}
-              actionFilter={logActionFilter}
-              onActionFilterChange={setLogActionFilter}
-            />
-          )}
-          {activeTab === 'settings' && (
-            <SettingsSection
-              data={settingsData}
-              currentUserEmail={user?.email || ''}
-              onAddAdmin={handleAddAdmin}
-              onRemoveAdmin={handleRemoveAdmin}
-            />
-          )}
-        </section>
-      </div>
+        {activeTab === 'overview' && (
+          <OverviewSection
+            data={overviewData}
+            onNavigate={(tab) => setActiveTab(tab)}
+          />
+        )}
+        {activeTab === 'users' && (
+          <UsersSection
+            data={usersData}
+            currentUserId={user?.id || ''}
+            search={userSearch}
+            roleFilter={userRoleFilter}
+            statusFilter={userStatusFilter}
+            onSearchChange={(val) => {
+              setUserSearch(val);
+              setUserPage(1);
+            }}
+            onRoleFilterChange={(val) => {
+              setUserRoleFilter(val);
+              setUserPage(1);
+            }}
+            onStatusFilterChange={(val) => {
+              setUserStatusFilter(val);
+              setUserPage(1);
+            }}
+            onPageChange={setUserPage}
+            onChangeRole={handleRoleChange}
+            onChangeStatus={handleStatusChange}
+          />
+        )}
+        {activeTab === 'activities' && (
+          <ActivitiesSection
+            data={activitiesData}
+            search={activitySearch}
+            featureFilter={activityFeature}
+            onSearchChange={(val) => {
+              setActivitySearch(val);
+              setActivityPage(1);
+            }}
+            onFeatureFilterChange={(val) => {
+              setActivityFeature(val);
+              setActivityPage(1);
+            }}
+            onPageChange={setActivityPage}
+          />
+        )}
+        {activeTab === 'scriptures' && <ScripturesSection data={scripturesData} />}
+        {activeTab === 'mentors' && (
+          <MentorsSection
+            data={mentorsData}
+            search={mentorSearch}
+            onSearchChange={setMentorSearch}
+          />
+        )}
+        {activeTab === 'translations' && <TranslationsSection data={translationsData} />}
+        {activeTab === 'ayurveda' && <AyurvedaSection data={ayurvedaData} />}
+        {activeTab === 'quizzes' && <QuizzesSection data={quizzesData} />}
+        {activeTab === 'gamification' && <GamificationSection data={gamificationData} />}
+        {activeTab === 'feedback' && (
+          <FeedbackSection
+            data={feedbackData}
+            statusFilter={feedbackStatus}
+            categoryFilter={feedbackCategory}
+            search={feedbackSearch}
+            onStatusFilterChange={setFeedbackStatus}
+            onCategoryFilterChange={setFeedbackCategory}
+            onSearchChange={setFeedbackSearch}
+            onUpdateFeedback={handleFeedbackUpdate}
+          />
+        )}
+        {activeTab === 'logs' && (
+          <AdminLogsSection
+            data={logsData}
+            actionFilter={logActionFilter}
+            onActionFilterChange={setLogActionFilter}
+          />
+        )}
+        {activeTab === 'settings' && (
+          <SettingsSection
+            data={settingsData}
+            currentUserEmail={user?.email || ''}
+            onAddAdmin={handleAddAdmin}
+            onRemoveAdmin={handleRemoveAdmin}
+          />
+        )}
+      </main>
     </div>
   );
 }
