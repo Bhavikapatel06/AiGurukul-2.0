@@ -1,5 +1,9 @@
 import { CANONICAL_SEED_QUIZZES } from '@ai-gurukul/types';
 import { QuizLanguage } from './quiz-i18n';
+import {
+  CANONICAL_QUIZ_META_GU,
+  CANONICAL_QUESTIONS_GU_BY_ID,
+} from './prepared-quizzes-gu';
 
 export interface QuizMetaHindi {
   title: string;
@@ -1168,15 +1172,27 @@ for (const quiz of CANONICAL_SEED_QUIZZES) {
   }
 }
 
+const QUESTION_GU_BY_ENGLISH_TEXT = new Map<string, QuizQuestionHindi>();
+for (const quiz of CANONICAL_SEED_QUIZZES) {
+  for (const q of quiz.questions) {
+    if (q.id && CANONICAL_QUESTIONS_GU_BY_ID[q.id]) {
+      QUESTION_GU_BY_ENGLISH_TEXT.set(
+        q.questionText.toLowerCase().trim(),
+        CANONICAL_QUESTIONS_GU_BY_ID[q.id]
+      );
+    }
+  }
+}
+
 export function cleanQuizDisplayTitle(rawTitle: string, isUserCreated = false): string {
   let cleaned = (rawTitle || '')
-    .replace(/^(?:Quiz|क्विज़)\s*\d+\s*[–—:\-]\s*/i, '')
-    .replace(/^(?:Dynamic\s+Quiz|Quiz|क्विज़)\s*[:–—\-]\s*/i, '')
+    .replace(/^(?:Quiz|क्विज़|ક્વિઝ)\s*\d+\s*[–—:\-]\s*/i, '')
+    .replace(/^(?:Dynamic\s+Quiz|Quiz|क्विज़|ક્વિઝ)\s*[:–—\-]\s*/i, '')
     .trim();
 
   if (isUserCreated) {
     cleaned = cleaned
-      .replace(/\s*\((?:EASY|MEDIUM|HARD|BEGINNER|INTERMEDIATE|ADVANCED|सरल|मध्यम|कठिन)\)\s*$/i, '')
+      .replace(/\s*\((?:EASY|MEDIUM|HARD|BEGINNER|INTERMEDIATE|ADVANCED|सरल|मध्यम|कठिन|સરળ|મધ્યમ|કઠિન)\)\s*$/i, '')
       .trim();
   }
 
@@ -1189,15 +1205,22 @@ export function localizeQuizSummaryText(
   lang: QuizLanguage,
   isUserCreated = false
 ): { title: string; description?: string } {
-  if (lang !== 'hi') {
-    return { title: cleanQuizDisplayTitle(title, isUserCreated), description };
-  }
-  const hiMeta = CANONICAL_QUIZ_META_HI[title];
-  if (hiMeta) {
-    return {
-      title: cleanQuizDisplayTitle(hiMeta.title, isUserCreated),
-      description: hiMeta.description,
-    };
+  if (lang === 'hi') {
+    const hiMeta = CANONICAL_QUIZ_META_HI[title];
+    if (hiMeta) {
+      return {
+        title: cleanQuizDisplayTitle(hiMeta.title, isUserCreated),
+        description: hiMeta.description,
+      };
+    }
+  } else if (lang === 'gu') {
+    const guMeta = CANONICAL_QUIZ_META_GU[title];
+    if (guMeta) {
+      return {
+        title: cleanQuizDisplayTitle(guMeta.title, isUserCreated),
+        description: guMeta.description,
+      };
+    }
   }
   return { title: cleanQuizDisplayTitle(title, isUserCreated), description };
 }
@@ -1216,6 +1239,20 @@ export function lookupQuestionTranslationHi(
   return null;
 }
 
+export function lookupQuestionTranslationGu(
+  questionId?: string,
+  englishQuestionText?: string
+): QuizQuestionHindi | null {
+  if (questionId && CANONICAL_QUESTIONS_GU_BY_ID[questionId]) {
+    return CANONICAL_QUESTIONS_GU_BY_ID[questionId];
+  }
+  if (englishQuestionText) {
+    const found = QUESTION_GU_BY_ENGLISH_TEXT.get(englishQuestionText.toLowerCase().trim());
+    if (found) return found;
+  }
+  return null;
+}
+
 export function localizeQuestionForView<
   T extends {
     id?: string;
@@ -1225,13 +1262,16 @@ export function localizeQuestionForView<
     sourceRef?: string;
   },
 >(q: T, lang: QuizLanguage): T {
-  if (lang !== 'hi') return q;
-  const hi = lookupQuestionTranslationHi(q.id, q.questionText);
-  if (!hi) return q;
+  if (lang === 'en') return q;
+  const localized =
+    lang === 'hi'
+      ? lookupQuestionTranslationHi(q.id, q.questionText)
+      : lookupQuestionTranslationGu(q.id, q.questionText);
+  if (!localized) return q;
   return {
     ...q,
-    questionText: hi.questionText,
-    options: [...hi.options],
-    ...(q.explanation !== undefined ? { explanation: hi.explanation } : {}),
+    questionText: localized.questionText,
+    options: [...localized.options],
+    ...(q.explanation !== undefined ? { explanation: localized.explanation } : {}),
   };
 }

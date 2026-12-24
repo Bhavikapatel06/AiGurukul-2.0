@@ -64,7 +64,7 @@ export function QuizzesSection({ data }: { data: any }) {
         <AdminStatCard label="Total Quizzes" value={summary.totalQuizzes ?? 0} />
         <AdminStatCard label="Total Attempts" value={summary.totalAttempts ?? 0} />
         <AdminStatCard label="Average Score" value={`${summary.avgScorePercentage ?? 0}%`} />
-        <AdminStatCard label="Pass Rate" value={`${summary.passRatePercentage ?? 0}%`} accent="#86EFAC" />
+        <AdminStatCard label="Pass Rate" value={`${summary.passRatePercentage ?? 0}%`} accent="#6EC28E" />
         <AdminStatCard label="Avg Time" value={formatDuration(summary.avgTimeSeconds)} />
       </div>
 
@@ -119,7 +119,7 @@ export function QuizzesSection({ data }: { data: any }) {
                     <td style={{ padding: '0.5rem', color: 'var(--text-dust)' }}>{a.quizTitle}</td>
                     <td style={{ padding: '0.5rem', textTransform: 'capitalize', color: 'var(--gold-radiance)' }}>{a.domain}</td>
                     <td style={{ padding: '0.5rem', fontVariantNumeric: 'tabular-nums' }}>{a.percentage}% ({a.score}/{a.totalQuestions})</td>
-                    <td style={{ padding: '0.5rem', color: a.passed ? '#86EFAC' : '#F87171' }}>{a.passed ? 'Passed' : 'Needs Review'}</td>
+                    <td style={{ padding: '0.5rem', color: a.passed ? '#6EC28E' : '#F87171' }}>{a.passed ? 'Passed' : 'Needs Review'}</td>
                     <td style={{ padding: '0.5rem', color: 'var(--text-dust)' }}>{formatTimestamp(a.completedAt)}</td>
                   </tr>
                 ))}
@@ -232,7 +232,7 @@ export function FeedbackSection({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.85rem' }}>
         <AdminStatCard label="Open" value={counts.open ?? 0} accent="#C6A45C" />
         <AdminStatCard label="In Review" value={counts.in_review ?? 0} />
-        <AdminStatCard label="Resolved" value={counts.resolved ?? 0} accent="#86EFAC" />
+        <AdminStatCard label="Resolved" value={counts.resolved ?? 0} accent="#6EC28E" />
         <AdminStatCard label="Avg Rating" value={summary.avgRating ? `${summary.avgRating}/5` : '—'} sublabel={`${summary.ratedCount ?? 0} rated`} />
       </div>
 
@@ -287,7 +287,7 @@ export function FeedbackSection({
                   <div>
                     <strong style={{ color: 'var(--gold-radiance)', fontSize: '0.98rem' }}>{fb.subject}</strong>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-dust)', marginTop: '0.15rem' }}>
-                      {fb.userName} ({fb.userEmail}) • {fb.category} • {fb.pagePath || '/'} {fb.rating ? `• ★ ${fb.rating}/5` : ''}
+                      {fb.userName} ({fb.userEmail}) • {fb.category} • {fb.pagePath || '/'} {fb.rating ? `• Rating ${fb.rating}/5` : ''}
                     </div>
                   </div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-dust)' }}>{formatTimestamp(fb.createdAt)}</span>
@@ -546,7 +546,7 @@ export function SettingsSection({
             MongoDB Atlas Status
           </h3>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-dust)' }}>
-            Connection: <strong style={{ color: db.connected ? '#86EFAC' : '#F87171' }}>{db.connected ? 'Connected' : 'Disconnected'}</strong>
+            Connection: <strong style={{ color: db.connected ? '#6EC28E' : '#F87171' }}>{db.connected ? 'Connected' : 'Disconnected'}</strong>
           </p>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-dust)' }}>
             Database: <code>{db.databaseName}</code>

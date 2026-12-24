@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { MessageSquare, Sparkles, X } from 'lucide-react';
 import { ActivityEventType, ActivityFeature, FeedbackCategory } from '@ai-gurukul/types';
 import { useAuth } from '../hooks/useAuth';
 import { apiClient } from '../lib/api';
@@ -162,16 +163,17 @@ export function AppTelemetryAndFeedback() {
         type="button"
         onClick={() => setModalOpen(true)}
         aria-label="Send Feedback or Report an Issue"
+        title="Feedback"
         className="ag-feedback-fab"
         style={{
           position: 'fixed',
-          right: '1.15rem',
-          bottom: '1.15rem',
+          right: '1rem',
+          bottom: '1rem',
           zIndex: 900,
           display: 'inline-flex',
           alignItems: 'center',
           gap: '0.45rem',
-          padding: '0.55rem 0.95rem',
+          padding: '0.52rem 0.92rem',
           borderRadius: '999px',
           background: 'var(--surface-glass-strong)',
           border: '1px solid var(--border-subtle)',
@@ -183,8 +185,8 @@ export function AppTelemetryAndFeedback() {
           backdropFilter: 'blur(12px)',
         }}
       >
-        <span>💬</span>
-        <span>Feedback</span>
+        <MessageSquare size={15} strokeWidth={1.75} aria-hidden="true" />
+        <span className="ag-feedback-fab-label">Feedback</span>
       </button>
 
       {modalOpen && (
@@ -201,17 +203,17 @@ export function AppTelemetryAndFeedback() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '1rem',
+            padding: '12px',
           }}
         >
           <div
-            className="temple-card"
+            className="temple-card ag-feedback-modal"
             style={{
               width: '100%',
-              maxWidth: '480px',
-              maxHeight: '90vh',
+              maxWidth: 'min(480px, calc(100vw - 24px))',
+              maxHeight: '88dvh',
               overflowY: 'auto',
-              padding: '1.75rem',
+              padding: '1.5rem',
               position: 'relative',
             }}
           >
@@ -242,11 +244,14 @@ export function AppTelemetryAndFeedback() {
                   border: '1px solid rgba(198, 164, 92, 0.3)',
                   color: 'var(--gold-radiance)',
                   borderRadius: '6px',
-                  padding: '0.25rem 0.6rem',
+                  padding: '0.3rem 0.55rem',
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                ✕
+                <X size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
 
@@ -276,14 +281,18 @@ export function AppTelemetryAndFeedback() {
                   color: 'var(--gold-radiance)',
                   fontSize: '0.88rem',
                   marginBottom: '1rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
                 }}
               >
-                ✨ Thank you! Your feedback has been recorded for the Gurukul team.
+                <Sparkles size={15} strokeWidth={1.6} aria-hidden="true" />
+                <span>Thank you! Your feedback has been recorded for the Gurukul team.</span>
               </div>
             )}
 
             <form onSubmit={handleFeedbackSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <div className="ag-feedback-form-row">
                 <div>
                   <label className="form-label" htmlFor="fb-name">
                     Name
@@ -314,7 +323,7 @@ export function AppTelemetryAndFeedback() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+              <div className="ag-feedback-form-row">
                 <div>
                   <label className="form-label" htmlFor="fb-category">
                     Category

@@ -3,8 +3,16 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useLanguage } from '../lib/language';
+import { SITE_I18N } from '../lib/i18n';
+import { useThemeMode } from '../lib/theme';
+import { LotusLogo } from './LotusLogo';
 
 export function GlobalFooter() {
+  const { lang } = useLanguage();
+  const [theme] = useThemeMode();
+  const isDark = theme === 'dark';
+  const ft = SITE_I18N[lang].footer;
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const closeModal = () => setActiveModal(null);
 
@@ -452,54 +460,37 @@ export function GlobalFooter() {
           <div className="ag-footer-grid">
             {/* Section 1: Brand */}
             <div className="ag-footer-brand">
-              <svg width="80" height="44" viewBox="0 0 120 62" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                  <linearGradient id="lotusGoldMain" x1="20%" y1="0%" x2="80%" y2="100%">
-                    <stop offset="0%" stopColor="#E4C682" />
-                    <stop offset="55%" stopColor="#C6A45C" />
-                    <stop offset="100%" stopColor="#8E6C2D" />
-                  </linearGradient>
-                </defs>
-                <path d="M60 4 C50 18 50 35 60 48 C70 35 70 18 60 4 Z" fill="url(#lotusGoldMain)" />
-                <path d="M39 12 C36 27 43 40 57 49 C54 34 48 21 39 12 Z" fill="url(#lotusGoldMain)" fillOpacity="0.93" />
-                <path d="M81 12 C84 27 77 40 63 49 C66 34 72 21 81 12 Z" fill="url(#lotusGoldMain)" fillOpacity="0.93" />
-                <path d="M21 24 C25 38 37 47 54 51 C44 39 33 29 21 24 Z" fill="url(#lotusGoldMain)" fillOpacity="0.86" />
-                <path d="M99 24 C95 38 83 47 66 51 C76 39 87 29 99 24 Z" fill="url(#lotusGoldMain)" fillOpacity="0.86" />
-                <path d="M10 39 C22 50 39 55 56 54 C42 48 25 42 10 39 Z" fill="url(#lotusGoldMain)" fillOpacity="0.76" />
-                <path d="M110 39 C98 50 81 55 64 54 C78 48 95 42 110 39 Z" fill="url(#lotusGoldMain)" fillOpacity="0.76" />
-              </svg>
+              <LotusLogo width={76} height={46} isDark={isDark} style={{ marginBottom: '2px' }} />
 
               <div className="ag-footer-brand-name">AiGurukul</div>
-              <div className="ag-footer-brand-tagline">Ancient Wisdom. Modern Learning.</div>
-              <div className="ag-footer-brand-desc">
-                Discover, Learn and Grow with India&apos;s timeless knowledge.
-              </div>
+              <div className="ag-footer-brand-tagline">{ft.tagline}</div>
+              <div className="ag-footer-brand-desc">{ft.desc}</div>
             </div>
 
             <div className="ag-footer-vdivider" aria-hidden="true" />
 
             {/* Section 2: Explore */}
             <div>
-              <h4 className="ag-footer-col-title">Explore</h4>
+              <h4 className="ag-footer-col-title">{ft.explore}</h4>
               <ul className="ag-footer-list">
                 <li>
-                  <Link href="/gamification" className="ag-footer-link">
-                    Games
+                  <Link href="/concepts" className="ag-footer-link">
+                    {ft.links.library}
                   </Link>
                 </li>
                 <li>
                   <Link href="/quizzes" className="ag-footer-link">
-                    Quiz Generator
+                    {ft.links.quizzes}
                   </Link>
                 </li>
                 <li>
                   <Link href="/graph" className="ag-footer-link">
-                    Knowledge Graph
+                    {ft.links.graph}
                   </Link>
                 </li>
                 <li>
                   <Link href="/wisdom" className="ag-footer-link">
-                    AI Assistant
+                    {ft.links.aiAssistant}
                   </Link>
                 </li>
               </ul>
@@ -507,26 +498,26 @@ export function GlobalFooter() {
 
             {/* Section 3: Resources */}
             <div>
-              <h4 className="ag-footer-col-title">Resources</h4>
+              <h4 className="ag-footer-col-title">{ft.resources}</h4>
               <ul className="ag-footer-list">
                 <li>
                   <Link href="/gamification" className="ag-footer-link">
-                    Ramayan &amp; Mahabharat
+                    {ft.links.ramayanMahabharat}
                   </Link>
                 </li>
                 <li>
                   <Link href="/ayurveda" className="ag-footer-link">
-                    Ayurveda
+                    {ft.links.ayurveda}
                   </Link>
                 </li>
                 <li>
                   <Link href="/gamification" className="ag-footer-link">
-                    Temples
+                    {ft.links.temples}
                   </Link>
                 </li>
                 <li>
                   <Link href="/gamification" className="ag-footer-link">
-                    Indian Culture
+                    {ft.links.indianCulture}
                   </Link>
                 </li>
               </ul>
@@ -534,7 +525,7 @@ export function GlobalFooter() {
 
             {/* Section 4: About */}
             <div className="ag-footer-col-about">
-              <h4 className="ag-footer-col-title">About</h4>
+              <h4 className="ag-footer-col-title">{ft.about}</h4>
               <ul className="ag-footer-list">
                 <li>
                   <button
@@ -543,7 +534,7 @@ export function GlobalFooter() {
                     onClick={() => setActiveModal('about')}
                     className="ag-footer-link"
                   >
-                    About AiGurukul
+                    {ft.links.aboutUs}
                   </button>
                 </li>
                 <li>
@@ -553,7 +544,7 @@ export function GlobalFooter() {
                     onClick={() => setActiveModal('howItWorks')}
                     className="ag-footer-link"
                   >
-                    How It Works
+                    {ft.links.howItWorks}
                   </button>
                 </li>
                 <li>
@@ -563,7 +554,7 @@ export function GlobalFooter() {
                     onClick={() => setActiveModal('faq')}
                     className="ag-footer-link"
                   >
-                    FAQs
+                    {ft.links.faqs}
                   </button>
                 </li>
                 <li>
@@ -573,7 +564,7 @@ export function GlobalFooter() {
                     onClick={() => setActiveModal('contact')}
                     className="ag-footer-link"
                   >
-                    Contact Us
+                    {ft.links.contactUs}
                   </button>
                 </li>
               </ul>
@@ -583,7 +574,7 @@ export function GlobalFooter() {
 
             {/* Section 5: Follow Us */}
             <div className="ag-footer-follow">
-              <h4 className="ag-footer-col-title">Follow Us</h4>
+              <h4 className="ag-footer-col-title">{ft.followUs}</h4>
               <div className="ag-footer-social-row">
                 <a
                   href="https://youtube.com"
@@ -643,11 +634,11 @@ export function GlobalFooter() {
               </div>
 
               <div className="ag-footer-made-pill">
-                <span>Made with</span>
+                <span>{ft.madeWith}</span>
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="#D9483B" aria-label="love">
                   <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
                 </svg>
-                <span>in India</span>
+                <span>{ft.inIndia}</span>
               </div>
             </div>
           </div>
@@ -668,7 +659,7 @@ export function GlobalFooter() {
 
         {/* Bottom Copyright & Legal Bar */}
         <div className="ag-footer-bottom">
-          <span className="ag-footer-copyright">© 2026 AiGurukul Technologies. All rights reserved.</span>
+          <span className="ag-footer-copyright">{ft.copyright}</span>
           <span className="ag-footer-bottom-sep ag-footer-bottom-sep-first" aria-hidden="true">|</span>
           <button
             type="button"
@@ -676,7 +667,7 @@ export function GlobalFooter() {
             onClick={() => setActiveModal('privacy')}
             className="ag-footer-legal-btn"
           >
-            Privacy Policy
+            {ft.privacy}
           </button>
           <span className="ag-footer-bottom-sep" aria-hidden="true">|</span>
           <button
@@ -685,7 +676,7 @@ export function GlobalFooter() {
             onClick={() => setActiveModal('terms')}
             className="ag-footer-legal-btn"
           >
-            Terms of Service
+            {ft.terms}
           </button>
           <span className="ag-footer-bottom-sep" aria-hidden="true">|</span>
           <button
@@ -694,7 +685,7 @@ export function GlobalFooter() {
             onClick={() => setActiveModal('contact')}
             className="ag-footer-legal-btn"
           >
-            Support
+            {ft.support}
           </button>
         </div>
       </div>
@@ -838,7 +829,7 @@ export function GlobalFooter() {
                 cursor: 'pointer',
               }}
             >
-              Close
+              {ft.close}
             </button>
           </div>
         </div>

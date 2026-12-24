@@ -1,4 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
-  <rect width="100" height="100" rx="20" fill="#0D0B08" stroke="#D4AF37" stroke-width="3"/>
-  <text x="50" y="68" font-size="52" text-anchor="middle" fill="#D4AF37" font-family="'Cinzel', serif">🕉</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="crestBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A1E12"/>
+      <stop offset="100%" stop-color="#14100B"/>
+    </linearGradient>
+    <linearGradient id="lotusGold" x1="60" y1="6" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3D999"/>
+      <stop offset="55%" stop-color="#D4A959"/>
+      <stop offset="100%" stop-color="#9C7130"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#crestBg)" stroke="#C8963E" stroke-width="2.2"/>
+  <g transform="translate(32, 34) scale(0.46) translate(-60, -35)" fill="url(#lotusGold)">
+    <path d="M60 55 C51.5 42, 51.5 21, 60 6 C68.5 21, 68.5 42, 60 55 Z"/>
+    <path d="M60 55 C52.5 43, 52.5 24, 60 10 C67.5 24, 67.5 43, 60 55 Z" transform="rotate(-27 60 62)"/>
+    <path d="M60 55 C52.5 43, 52.5 24, 60 10 C67.5 24, 67.5 43, 60 55 Z" transform="rotate(27 60 62)"/>
+    <path d="M60 55 C53.5 44, 53.5 27, 60 14 C66.5 27, 66.5 44, 60 55 Z" transform="rotate(-53 60 62)"/>
+    <path d="M60 55 C53.5 44, 53.5 27, 60 14 C66.5 27, 66.5 44, 60 55 Z" transform="rotate(53 60 62)"/>
+    <path d="M60 55 C54.5 45, 54.5 31, 60 19 C65.5 31, 65.5 45, 60 55 Z" transform="rotate(-78 60 62)"/>
+    <path d="M60 55 C54.5 45, 54.5 31, 60 19 C65.5 31, 65.5 45, 60 55 Z" transform="rotate(78 60 62)"/>
+  </g>
 </svg>
