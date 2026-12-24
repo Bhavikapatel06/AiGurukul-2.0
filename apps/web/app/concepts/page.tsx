@@ -8,6 +8,7 @@ import { trackActivity } from '../../lib/activity';
 import { useThemeMode } from '../../lib/theme';
 import { useLanguage } from '../../lib/language';
 import { SITE_I18N } from '../../lib/i18n';
+import { RamayanaSargaReader, RAMAYANA_KANDA_MAP } from '../../components/library/RamayanaSargaReader';
 
 // =========================================================================
 // DATA STRUCTURES
@@ -546,18 +547,18 @@ const ANCIENT_BOOKS: AncientBook[] = [
     sanskritTitle: 'श्रीमद्वाल्मीकिरामायणम्',
     heroImage: '/images/library/ramayana.webp',
     lightImage: '/images/library-light/ramayana.jpg',
-    heroHighlights: ['7 Kandas', '24,000 Shlokas', 'Adi Kavya Epic'],
+    heroHighlights: ['7 Kandas', '648 Sargas', 'Complete Sanskrit + Meaning'],
     heroQuote: 'Truthfulness alone triumphs; steadfast Dharma upholds the cosmos and guards all righteous beings.',
     heroQuoteSource: 'Valmiki Ramayana · Ayodhya Kanda',
     icon: '🏹',
     color: '#E06C75',
     author: 'Adi Kavi Maharishi Valmiki',
     period: '~1000 BCE – 500 BCE',
-    scope: '7 Kandas · 24,000 Shlokas',
+    scope: '7 Kandas · 648 Sargas',
     tradition: 'Itihasa · Maryada Purushottama Canon',
     overview:
-      'The classic Sanskrit epic celebrating Sri Rama — an inspiring example of honesty, respect for parents, loyalty in friendship, fair leadership, and the victory of good over evil.',
-    fullOnlineUrl: 'https://www.valmikiramayan.net/',
+      'The complete Sanskrit epic across all 7 Kandas and 648 Sargas, celebrating Sri Rama with every shloka, English meaning, and Hindi bhavartha.',
+    fullOnlineUrl: 'https://ramayana.com/valmiki-ramayana',
     chapters: [
       {
         id: 'ram-kanda-1',
@@ -1564,6 +1565,8 @@ export default function AncientKnowledgePage() {
   // Persistence: Scoped strictly per authenticated seeker
   const [lastReadChapters, setLastReadChapters] = useState<Record<string, string>>({});
   const [completedChapters, setCompletedChapters] = useState<Record<string, string[]>>({});
+  const [lastReadSargas, setLastReadSargas] = useState<Record<string, number>>({});
+  const [ramayanaLessonOpen, setRamayanaLessonOpen] = useState<boolean>(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscRef = useRef<OscillatorNode | null>(null);
@@ -1596,6 +1599,10 @@ export default function AncientKnowledgePage() {
         const storedComp = localStorage.getItem(`aigurukul_completed_chapters_${user.id}`);
         if (storedComp) setCompletedChapters(JSON.parse(storedComp));
         else setCompletedChapters({});
+
+        const storedSargas = localStorage.getItem(`aigurukul_ramayana_last_sarga_${user.id}`);
+        if (storedSargas) setLastReadSargas(JSON.parse(storedSargas));
+        else setLastReadSargas({});
       } catch {
         // Ignore storage errors in restricted contexts
       }
@@ -1603,8 +1610,26 @@ export default function AncientKnowledgePage() {
       // Guest seeker: clear individual history state so other people's progress is not displayed
       setLastReadChapters({});
       setCompletedChapters({});
+      setLastReadSargas({});
     }
   }, [user?.id]);
+
+  const handleSaveRamayanaSarga = useCallback(
+    (kandaSlug: string, sargaNum: number) => {
+      setLastReadSargas((prev) => {
+        const next = { ...prev, [kandaSlug]: sargaNum };
+        if (user?.id) {
+          try {
+            localStorage.setItem(`aigurukul_ramayana_last_sarga_${user.id}`, JSON.stringify(next));
+          } catch {
+            // ignore
+          }
+        }
+        return next;
+      });
+    },
+    [user?.id]
+  );
 
   // Sync modal scroll lock
   useEffect(() => {
@@ -1671,7 +1696,13 @@ export default function AncientKnowledgePage() {
       if (activeModalChapter) {
         if (e.key === 'Escape') {
           setActiveModalChapter(null);
-        } else if (e.key === 'ArrowLeft') {
+          return;
+        }
+        const tagName = (e.target as HTMLElement | null)?.tagName;
+        if (tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT') {
+          return;
+        }
+        if (e.key === 'ArrowLeft') {
           e.preventDefault();
           handlePrevChapter();
         } else if (e.key === 'ArrowRight') {
@@ -2774,7 +2805,11 @@ export default function AncientKnowledgePage() {
                     <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22V5.5Z" />
                     <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5V5.5Z" />
                   </svg>
-                  <span>{lib.exploreChapters(currentBook.chapters.length)}</span>
+                  <span>
+                    {currentBook.id === 'ramayana'
+                      ? 'Explore All 7 Kandas · 648 Sargas'
+                      : lib.exploreChapters(currentBook.chapters.length)}
+                  </span>
                 </a>
 
                 <Link href="/quizzes" className="ag-lib-pill-secondary">
@@ -2791,10 +2826,14 @@ export default function AncientKnowledgePage() {
                 <span>{currentBook.author}</span>
                 <span>·</span>
                 <Link href="/wisdom">{lib.consultSages}</Link>
-                <span>·</span>
-                <a href={currentBook.fullOnlineUrl} target="_blank" rel="noopener noreferrer">
-                  {lib.unabridgedText}
-                </a>
+                {currentBook.id !== 'ramayana' && (
+                  <>
+                    <span>·</span>
+                    <a href={currentBook.fullOnlineUrl} target="_blank" rel="noopener noreferrer">
+                      {lib.unabridgedText}
+                    </a>
+                  </>
+                )}
                 <span>·</span>
                 <button
                   type="button"
@@ -2948,7 +2987,9 @@ export default function AncientKnowledgePage() {
               <span className="ag-lib-ornate-line ag-lib-ornate-line-right" aria-hidden="true" />
             </div>
             <p style={{ margin: '0.28rem 0 0', fontSize: '0.84rem', color: 'var(--text-dust)', fontWeight: 500 }}>
-              {lib.exploreBookDesc(totalChapters, lib.books[currentBook.id] || currentBook.title)}
+              {currentBook.id === 'ramayana'
+                ? 'Select any of the 7 Kandas to read all 648 Sargas and Sanskrit shlokas with English & Hindi meanings'
+                : lib.exploreBookDesc(totalChapters, lib.books[currentBook.id] || currentBook.title)}
             </p>
           </div>
 
@@ -3152,6 +3193,7 @@ export default function AncientKnowledgePage() {
             <div className="ag-lib-cards-grid">
               {filteredChapters.map((chapter) => {
                 const isCompleted = isAuthenticated && bookCompletedList.includes(chapter.id);
+                const kandaMeta = currentBook.id === 'ramayana' ? RAMAYANA_KANDA_MAP[chapter.id] : undefined;
                 return (
                   <div
                     key={chapter.id}
@@ -3178,7 +3220,9 @@ export default function AncientKnowledgePage() {
                             fontWeight: 600,
                           }}
                         >
-                          {lib.chapterOf(chapter.number, totalChapters)}
+                          {kandaMeta
+                            ? `KANDA ${chapter.number} OF ${totalChapters} · ${kandaMeta.sargaCount} SARGAS`
+                            : lib.chapterOf(chapter.number, totalChapters)}
                         </span>
 
                         {isCompleted ? (
@@ -3292,7 +3336,7 @@ export default function AncientKnowledgePage() {
                           }}
                           className="ag-lib-read-btn"
                         >
-                          <span>{lib.readShloka}</span>
+                          <span>{kandaMeta ? 'OPEN SARGAS & SHLOKAS' : lib.readShloka}</span>
                           <span style={{ fontSize: '0.7rem' }}>⌄</span>
                         </button>
 
@@ -3915,202 +3959,283 @@ export default function AncientKnowledgePage() {
                 </div>
               </div>
 
-              {/* Section 1: Key Shloka Sanskrit Card */}
-              <div style={{ marginBottom: '2.25rem' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginBottom: '0.75rem',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: '0.78rem',
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
-                      color: '#5A4A3A',
-                      fontWeight: 700,
-                    }}
-                  >
-                    KEY VERSE (SANSKRIT & TRANSLITERATION)
-                  </span>
-                </div>
-
-                <div
-                  className="library-shloka-box"
-                  style={{
-                    background: 'var(--surface-inset)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: '12px',
-                    padding: '1.75rem',
-                    boxShadow: 'var(--shadow-card)',
-                  }}
-                >
-                  {activeModalChapter.keyShloka.speaker && (
-                    <div
-                      style={{
-                        fontFamily: 'var(--font-serif)',
-                        color: 'var(--text-dust)',
-                        fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
-                        marginBottom: '0.65rem',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {activeModalChapter.keyShloka.speaker}
-                    </div>
-                  )}
-
-                  <div
-                    className="library-shloka-sanskrit"
-                    style={{
-                      fontFamily: 'var(--font-serif)',
-                      fontSize: 'calc(1.45rem * var(--lib-font-scale, 1))',
-                      lineHeight: 1.65,
-                      color: 'var(--gold-radiance)',
-                      whiteSpace: 'pre-line',
-                      marginBottom: '0.9rem',
-                    }}
-                  >
-                    {activeModalChapter.keyShloka.sanskrit}
-                  </div>
-
+              {/* Section 1: Key Shloka / Full Ramayana Sarga & Shloka Reader */}
+              {currentBook.id === 'ramayana' && RAMAYANA_KANDA_MAP[activeModalChapter.id] ? (
+                <div style={{ marginBottom: '2.25rem' }}>
+                  {/* Collapsible Kanda Overview & Core Lesson */}
                   <div
                     style={{
-                      fontFamily: 'monospace',
-                      fontSize: 'calc(0.92rem * var(--lib-font-scale, 1))',
-                      fontStyle: 'italic',
-                      color: 'var(--text-dust)',
-                      whiteSpace: 'pre-line',
                       marginBottom: '1.25rem',
+                      borderRadius: '10px',
+                      border: '1px solid var(--border-subtle)',
+                      background: 'var(--surface-inset)',
+                      overflow: 'hidden',
                     }}
                   >
-                    {activeModalChapter.keyShloka.transliteration}
-                  </div>
-
-                  {/* Verbatim English Translation */}
-                  <div
-                    style={{
-                      fontSize: 'calc(1.02rem * var(--lib-font-scale, 1))',
-                      lineHeight: 1.65,
-                      color: 'var(--text-vellum)',
-                      borderTop: '1px solid var(--border-soft)',
-                      paddingTop: '1rem',
-                      fontStyle: 'italic',
-                    }}
-                  >
-                    &ldquo;{activeModalChapter.keyShloka.translation}&rdquo;
-                  </div>
-
-                  {/* Word-by-Word Meaning Chips */}
-                  {activeModalChapter.keyShloka.wordBreakdown && (
-                    <div
+                    <button
+                      type="button"
+                      onClick={() => setRamayanaLessonOpen((p) => !p)}
                       style={{
-                        marginTop: '1.25rem',
-                        paddingTop: '1rem',
-                        borderTop: '1px solid var(--border-soft)',
+                        width: '100%',
+                        padding: '0.7rem 1rem',
+                        background: 'transparent',
+                        border: 'none',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        color: 'var(--gold-radiance)',
+                        fontSize: '0.82rem',
+                        fontWeight: 600,
+                        cursor: 'pointer',
                       }}
                     >
-                      <div
+                      <span>Kanda Summary, Key Shloka &amp; Lesson ({activeModalChapter.transliteration})</span>
+                      <span>{ramayanaLessonOpen ? '▴ Hide' : '▾ View'}</span>
+                    </button>
+
+                    {ramayanaLessonOpen && (
+                      <div style={{ padding: '0 1rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
+                        <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--text-dust)' }}>
+                          {activeModalChapter.summary}
+                        </p>
+                        <div
+                          style={{
+                            background: 'var(--surface-pill)',
+                            border: '1px solid var(--border-subtle)',
+                            borderRadius: '8px',
+                            padding: '0.9rem 1rem',
+                          }}
+                        >
+                          <div style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', whiteSpace: 'pre-line', marginBottom: '0.45rem' }}>
+                            {activeModalChapter.keyShloka.sanskrit}
+                          </div>
+                          <div style={{ fontSize: '0.86rem', color: 'var(--text-vellum)', fontStyle: 'italic' }}>
+                            &ldquo;{activeModalChapter.keyShloka.translation}&rdquo;
+                          </div>
+                        </div>
+                        <div style={{ fontSize: '0.86rem', color: 'var(--gold-sacred)' }}>
+                          <strong>Core Lesson:</strong> {activeModalChapter.coreLesson}
+                        </div>
+                        <div style={{ fontSize: '0.84rem', color: 'var(--text-dust)' }}>
+                          <strong>Modern Connection:</strong> {activeModalChapter.modernConnection}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Full Sarga-by-Sarga & Shloka-by-Shloka Reader */}
+                  <RamayanaSargaReader
+                    kandaSlug={RAMAYANA_KANDA_MAP[activeModalChapter.id].slug}
+                    kandaTitle={activeModalChapter.transliteration}
+                    sanskritTitle={activeModalChapter.sanskritTitle}
+                    initialSarga={lastReadSargas[RAMAYANA_KANDA_MAP[activeModalChapter.id].slug] || 1}
+                    fontSizeScale={fontSizeScale}
+                    onSargaChange={(sNum) =>
+                      handleSaveRamayanaSarga(RAMAYANA_KANDA_MAP[activeModalChapter.id].slug, sNum)
+                    }
+                  />
+                </div>
+              ) : (
+                <>
+                  {/* Section 1: Key Shloka Sanskrit Card */}
+                  <div style={{ marginBottom: '2.25rem' }}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: '0.75rem',
+                      }}
+                    >
+                      <span
                         style={{
-                          fontSize: '0.72rem',
-                          color: 'var(--text-dust)',
+                          fontSize: '0.78rem',
+                          letterSpacing: '0.12em',
                           textTransform: 'uppercase',
-                          letterSpacing: '0.08em',
-                          marginBottom: '0.5rem',
+                          color: 'var(--text-dust)',
+                          fontWeight: 700,
                         }}
                       >
-                        Word-by-Word Meaning:
+                        KEY VERSE (SANSKRIT & TRANSLITERATION)
+                      </span>
+                    </div>
+
+                    <div
+                      className="library-shloka-box"
+                      style={{
+                        background: 'var(--surface-inset)',
+                        border: '1px solid var(--border-subtle)',
+                        borderRadius: '12px',
+                        padding: '1.75rem',
+                        boxShadow: 'var(--shadow-card)',
+                      }}
+                    >
+                      {activeModalChapter.keyShloka.speaker && (
+                        <div
+                          style={{
+                            fontFamily: 'var(--font-serif)',
+                            color: 'var(--text-dust)',
+                            fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
+                            marginBottom: '0.65rem',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {activeModalChapter.keyShloka.speaker}
+                        </div>
+                      )}
+
+                      <div
+                        className="library-shloka-sanskrit"
+                        style={{
+                          fontFamily: 'var(--font-serif)',
+                          fontSize: 'calc(1.45rem * var(--lib-font-scale, 1))',
+                          lineHeight: 1.65,
+                          color: 'var(--gold-radiance)',
+                          whiteSpace: 'pre-line',
+                          marginBottom: '0.9rem',
+                        }}
+                      >
+                        {activeModalChapter.keyShloka.sanskrit}
                       </div>
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-                        {activeModalChapter.keyShloka.wordBreakdown.map((w, i) => (
-                          <span
-                            key={i}
+
+                      <div
+                        style={{
+                          fontFamily: 'monospace',
+                          fontSize: 'calc(0.92rem * var(--lib-font-scale, 1))',
+                          fontStyle: 'italic',
+                          color: 'var(--text-dust)',
+                          whiteSpace: 'pre-line',
+                          marginBottom: '1.25rem',
+                        }}
+                      >
+                        {activeModalChapter.keyShloka.transliteration}
+                      </div>
+
+                      {/* Verbatim English Translation */}
+                      <div
+                        style={{
+                          fontSize: 'calc(1.02rem * var(--lib-font-scale, 1))',
+                          lineHeight: 1.65,
+                          color: 'var(--text-vellum)',
+                          borderTop: '1px solid var(--border-soft)',
+                          paddingTop: '1rem',
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        &ldquo;{activeModalChapter.keyShloka.translation}&rdquo;
+                      </div>
+
+                      {/* Word-by-Word Meaning Chips */}
+                      {activeModalChapter.keyShloka.wordBreakdown && (
+                        <div
+                          style={{
+                            marginTop: '1.25rem',
+                            paddingTop: '1rem',
+                            borderTop: '1px solid var(--border-soft)',
+                          }}
+                        >
+                          <div
                             style={{
-                              fontSize: 'calc(0.8rem * var(--lib-font-scale, 1))',
-                              background: 'var(--surface-pill)',
-                              padding: '0.3rem 0.6rem',
-                              borderRadius: '4px',
-                              border: '1px solid var(--border-subtle)',
-                              color: 'var(--text-vellum)',
+                              fontSize: '0.72rem',
+                              color: 'var(--text-dust)',
+                              textTransform: 'uppercase',
+                              letterSpacing: '0.08em',
+                              marginBottom: '0.5rem',
+                              fontWeight: 700,
                             }}
                           >
-                            <strong style={{ color: 'var(--gold-radiance)' }}>{w.sanskrit}</strong>: {w.meaning}
-                          </span>
-                        ))}
-                      </div>
+                            Word-by-Word Meaning:
+                          </div>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+                            {activeModalChapter.keyShloka.wordBreakdown.map((w, i) => (
+                              <span
+                                key={i}
+                                style={{
+                                  fontSize: 'calc(0.8rem * var(--lib-font-scale, 1))',
+                                  background: 'var(--surface-pill)',
+                                  padding: '0.3rem 0.6rem',
+                                  borderRadius: '4px',
+                                  border: '1px solid var(--border-subtle)',
+                                  color: 'var(--text-vellum)',
+                                }}
+                              >
+                                <strong style={{ color: 'var(--gold-radiance)' }}>{w.sanskrit}</strong>: {w.meaning}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              </div>
+                  </div>
 
-              {/* Section 2: Key Lesson (Illuminated Golden Box) */}
-              <div style={{ marginBottom: '2.25rem' }}>
-                <div
-                  style={{
-                    fontSize: '0.78rem',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: 'var(--text-dust)',
-                    fontWeight: 700,
-                    marginBottom: '0.65rem',
-                  }}
-                >
-                  KEY LESSON
-                </div>
+                  {/* Section 2: Key Lesson (Illuminated Golden Box) */}
+                  <div style={{ marginBottom: '2.25rem' }}>
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: 'var(--text-dust)',
+                        fontWeight: 700,
+                        marginBottom: '0.65rem',
+                      }}
+                    >
+                      KEY LESSON
+                    </div>
 
-                <div
-                  className="lib-key-lesson-callout"
-                  style={{
-                    background: 'rgba(229, 188, 100, 0.16)',
-                    border: '1px solid var(--border-subtle)',
-                    borderLeft: '5px solid var(--gold-antique)',
-                    borderRadius: '8px',
-                    padding: '1.4rem 1.6rem',
-                    fontSize: 'calc(1.1rem * var(--lib-font-scale, 1))',
-                    fontStyle: 'italic',
-                    lineHeight: 1.65,
-                    color: 'var(--gold-radiance)',
-                  }}
-                >
-                  {activeModalChapter.coreLesson}
-                </div>
-              </div>
+                    <div
+                      className="lib-key-lesson-callout"
+                      style={{
+                        background: 'rgba(229, 188, 100, 0.16)',
+                        border: '1px solid var(--border-subtle)',
+                        borderLeft: '5px solid var(--gold-antique)',
+                        borderRadius: '8px',
+                        padding: '1.4rem 1.6rem',
+                        fontSize: 'calc(1.1rem * var(--lib-font-scale, 1))',
+                        fontStyle: 'italic',
+                        lineHeight: 1.65,
+                        color: 'var(--gold-radiance)',
+                      }}
+                    >
+                      {activeModalChapter.coreLesson}
+                    </div>
+                  </div>
 
-              {/* Section 3: Real-Life Example */}
-              <div style={{ marginBottom: '2.5rem' }}>
-                <div
-                  style={{
-                    fontSize: '0.78rem',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: 'var(--text-dust)',
-                    fontWeight: 700,
-                    marginBottom: '0.65rem',
-                  }}
-                >
-                  REAL-LIFE EXAMPLE
-                </div>
+                  {/* Section 3: Real-Life Example */}
+                  <div style={{ marginBottom: '2.5rem' }}>
+                    <div
+                      style={{
+                        fontSize: '0.78rem',
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: 'var(--text-dust)',
+                        fontWeight: 700,
+                        marginBottom: '0.65rem',
+                      }}
+                    >
+                      REAL-LIFE EXAMPLE
+                    </div>
 
-                <p
-                  style={{
-                    fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
-                    lineHeight: 1.7,
-                    color: 'var(--text-vellum)',
-                    margin: 0,
-                  }}
-                >
-                  {activeModalChapter.modernConnection}
-                </p>
-              </div>
+                    <p
+                      style={{
+                        fontSize: 'calc(1rem * var(--lib-font-scale, 1))',
+                        lineHeight: 1.7,
+                        color: 'var(--text-vellum)',
+                        margin: 0,
+                      }}
+                    >
+                      {activeModalChapter.modernConnection}
+                    </p>
+                  </div>
+                </>
+              )}
 
               {/* Section 4: Modal Bottom Action Bridge */}
               <div
                 className="library-modal-bottom-actions"
                 style={{
                   display: 'flex',
-                  justifyContent: 'space-between',
+                  justifyContent: currentBook.id === 'ramayana' ? 'flex-end' : 'space-between',
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: '1rem',
@@ -4118,26 +4243,28 @@ export default function AncientKnowledgePage() {
                   paddingTop: '1.75rem',
                 }}
               >
-                <a
-                  href={activeModalChapter.onlineReadUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{
-                    padding: '0.7rem 1.3rem',
-                    borderRadius: '6px',
-                    background: 'transparent',
-                    border: '1px solid rgba(15, 118, 110, 0.4)',
-                    color: '#0F766E',
-                    fontSize: '0.88rem',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                  }}
-                >
-                  Read Full Chapter Online ↗
-                </a>
+                {currentBook.id !== 'ramayana' && (
+                  <a
+                    href={activeModalChapter.onlineReadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      padding: '0.7rem 1.3rem',
+                      borderRadius: '6px',
+                      background: 'transparent',
+                      border: '1px solid rgba(15, 118, 110, 0.4)',
+                      color: '#0F766E',
+                      fontSize: '0.88rem',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.4rem',
+                    }}
+                  >
+                    Read Full Chapter Online ↗
+                  </a>
+                )}
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
                   <Link
