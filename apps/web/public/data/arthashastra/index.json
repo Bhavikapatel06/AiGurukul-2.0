@@ -1,0 +1,176 @@
+{
+  "title": "Kautiliya Arthashastra",
+  "sanskritTitle": "कौटिलीय अर्थशास्त्रम्",
+  "source": "SarvaKosh (Dr. Vachaspati Gairola)",
+  "sourceUrl": "https://sarvakosh.com/granth/kautiliya-arthashastra-gairola",
+  "totalAdhikaranas": 15,
+  "totalSections": 145,
+  "totalPages": 765,
+  "adhikaranas": [
+    {
+      "num": 1,
+      "sanskritName": "विनयाधिकारिकम्",
+      "iastName": "Vinayādhikārikam",
+      "translit": "Vinayadhikarika",
+      "englishTitle": "Discipline & Royal Conduct",
+      "startPage": 92,
+      "endPage": 158,
+      "adhyayaCount": 14,
+      "unitCount": 57
+    },
+    {
+      "num": 2,
+      "sanskritName": "अध्यक्षप्रचारः",
+      "iastName": "Adhyakṣapracāraḥ",
+      "translit": "Adhyakshaprachara",
+      "englishTitle": "Duties of Department Heads & Treasury",
+      "startPage": 159,
+      "endPage": 336,
+      "adhyayaCount": 34,
+      "unitCount": 176
+    },
+    {
+      "num": 3,
+      "sanskritName": "धर्मस्थीयम्",
+      "iastName": "Dharmasthīyam",
+      "translit": "Dharmasthiya",
+      "englishTitle": "Civil Law, Contracts & Justice",
+      "startPage": 337,
+      "endPage": 426,
+      "adhyayaCount": 21,
+      "unitCount": 89
+    },
+    {
+      "num": 4,
+      "sanskritName": "कण्टकशोधनम्",
+      "iastName": "Kaṇṭakaśodhanam",
+      "translit": "Kantakashodhana",
+      "englishTitle": "Public Order & Suppression of Threats",
+      "startPage": 427,
+      "endPage": 486,
+      "adhyayaCount": 12,
+      "unitCount": 59
+    },
+    {
+      "num": 5,
+      "sanskritName": "योगवृत्तम्",
+      "iastName": "Yogavṛttam",
+      "translit": "Yogavritta",
+      "englishTitle": "State Emergencies & Service Conduct",
+      "startPage": 487,
+      "endPage": 522,
+      "adhyayaCount": 4,
+      "unitCount": 35
+    },
+    {
+      "num": 6,
+      "sanskritName": "मण्डलयोनिः",
+      "iastName": "Maṇḍalayoniḥ",
+      "translit": "Mandalayoni",
+      "englishTitle": "Seven Pillars & Circle of States",
+      "startPage": 523,
+      "endPage": 534,
+      "adhyayaCount": 3,
+      "unitCount": 11
+    },
+    {
+      "num": 7,
+      "sanskritName": "षाड्गुण्यम्",
+      "iastName": "Ṣāḍguṇyam",
+      "translit": "Shadgunya",
+      "englishTitle": "Six-Fold Foreign Policy & Treaties",
+      "startPage": 535,
+      "endPage": 636,
+      "adhyayaCount": 18,
+      "unitCount": 99
+    },
+    {
+      "num": 8,
+      "sanskritName": "व्यसनाधिकारिकम्",
+      "iastName": "Vyasanādhikārikam",
+      "translit": "Vyasanadhikarika",
+      "englishTitle": "Calamities of State & Leadership Vices",
+      "startPage": 637,
+      "endPage": 670,
+      "adhyayaCount": 6,
+      "unitCount": 33
+    },
+    {
+      "num": 9,
+      "sanskritName": "अभियास्यत्कर्म",
+      "iastName": "Abhiyāsyatkarma",
+      "translit": "Abhiyasyatkarma",
+      "englishTitle": "Strategic Preparation & Campaigns",
+      "startPage": 671,
+      "endPage": 718,
+      "adhyayaCount": 8,
+      "unitCount": 47
+    },
+    {
+      "num": 10,
+      "sanskritName": "साङ्ग्रामिकम्",
+      "iastName": "Sāṅgrāmikam",
+      "translit": "Sangramika",
+      "englishTitle": "Battle Tactics & Array Formations",
+      "startPage": 719,
+      "endPage": 750,
+      "adhyayaCount": 7,
+      "unitCount": 31
+    },
+    {
+      "num": 11,
+      "sanskritName": "सङ्घवृत्तम्",
+      "iastName": "Saṅghavṛttam",
+      "translit": "Sanghavritta",
+      "englishTitle": "Conduct Towards Republics & Guilds",
+      "startPage": 751,
+      "endPage": 760,
+      "adhyayaCount": 1,
+      "unitCount": 9
+    },
+    {
+      "num": 12,
+      "sanskritName": "आबलीयसम्",
+      "iastName": "Ābalīyasam",
+      "translit": "Abaliyasa",
+      "englishTitle": "Strategy of the Weaker State",
+      "startPage": 761,
+      "endPage": 786,
+      "adhyayaCount": 6,
+      "unitCount": 25
+    },
+    {
+      "num": 13,
+      "sanskritName": "दुर्गलम्भोपायः",
+      "iastName": "Durgalambhopāyaḥ",
+      "translit": "Durgalambhopaya",
+      "englishTitle": "Means of Securing Strongholds",
+      "startPage": 787,
+      "endPage": 818,
+      "adhyayaCount": 6,
+      "unitCount": 30
+    },
+    {
+      "num": 14,
+      "sanskritName": "औपनिषदिकम्",
+      "iastName": "Aupaniṣadikam",
+      "translit": "Aupanishadika",
+      "englishTitle": "Secret & Esoteric Remedies",
+      "startPage": 819,
+      "endPage": 846,
+      "adhyayaCount": 3,
+      "unitCount": 27
+    },
+    {
+      "num": 15,
+      "sanskritName": "तन्त्रयुक्तिः",
+      "iastName": "Tantrayuktiḥ",
+      "translit": "Tantrayukti",
+      "englishTitle": "Thirty-Two Logical Methods of Treatises",
+      "startPage": 847,
+      "endPage": 885,
+      "adhyayaCount": 2,
+      "unitCount": 37
+    }
+  ]
+}

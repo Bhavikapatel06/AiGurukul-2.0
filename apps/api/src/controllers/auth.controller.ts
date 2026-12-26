@@ -5,10 +5,12 @@ import {
   ChangePasswordDTO,
   LoginRequestDTO,
   RegisterRequestDTO,
+  ServiceUnavailableError,
   SimpleLoginRequestDTO,
   UpdateProfileDTO,
 } from '@ai-gurukul/types';
 import { AuthService } from '../services/auth.service.js';
+import { verifyAccessToken } from '../utils/crypto.util.js';
 
 export class AuthController {
   private readonly authService: AuthService;
@@ -183,6 +185,72 @@ export class AuthController {
       res.status(200).json({
         success: true,
         data: { message: 'Logged out successfully' },
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  public getSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const authHeader = req.headers.authorization;
+      let accessToken: string | undefined;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        accessToken = authHeader.substring(7).trim();
+      } else if (req.cookies?.access_token) {
+        accessToken = req.cookies.access_token;
+      }
+
+      if (accessToken) {
+        try {
+          const payload = verifyAccessToken(accessToken, this.config.JWT_ACCESS_SECRET);
+          const profile = await this.authService.getProfile(payload.sub);
+          res.status(200).json({
+            success: true,
+            data: { authenticated: true, user: profile },
+          });
+          return;
+        } catch (err) {
+          if (err instanceof ServiceUnavailableError) {
+            return next(err);
+          }
+          // Access token expired/invalid — fall through to refresh token check
+        }
+      }
+
+      const refreshToken = req.cookies?.refresh_token;
+      if (typeof refreshToken === 'string' && refreshToken.trim()) {
+        try {
+          const refreshed = await this.authService.refreshSession(refreshToken, {
+            ipAddress: req.ip,
+            userAgent: req.headers['user-agent'],
+          });
+          if (refreshed.tokens) {
+            this.setAuthCookies(res, refreshed.tokens, req);
+          }
+          res.status(200).json({
+            success: true,
+            data: {
+              authenticated: true,
+              user: refreshed.user,
+              accessToken: refreshed.tokens?.accessToken,
+            },
+          });
+          return;
+        } catch (err) {
+          if (err instanceof ServiceUnavailableError) {
+            return next(err);
+          }
+        }
+      }
+
+      if (req.cookies?.access_token || req.cookies?.refresh_token) {
+        this.clearAuthCookies(res, req);
+      }
+
+      res.status(200).json({
+        success: true,
+        data: { authenticated: false, user: null },
       });
     } catch (err) {
       next(err);

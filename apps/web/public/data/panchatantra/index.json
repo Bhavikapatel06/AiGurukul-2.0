@@ -1,0 +1,64 @@
+{
+  "source": "https://gitagraph.com/panchatantra/",
+  "totalBooks": 5,
+  "totalStories": 72,
+  "totalFrames": 34,
+  "totalVerses": 672,
+  "books": [
+    {
+      "book": 1,
+      "name": "Mitra Bheda",
+      "sanskritName": "मित्रभेदः",
+      "subtitle": "Losing Friends",
+      "frameCount": 8,
+      "storyCount": 22,
+      "entryCount": 31,
+      "verseCount": 174,
+      "file": "/data/panchatantra/book-1.json"
+    },
+    {
+      "book": 2,
+      "name": "Mitra Samprapti",
+      "sanskritName": "मित्रसम्प्राप्तिः",
+      "subtitle": "Winning Friends",
+      "frameCount": 6,
+      "storyCount": 6,
+      "entryCount": 12,
+      "verseCount": 120,
+      "file": "/data/panchatantra/book-2.json"
+    },
+    {
+      "book": 3,
+      "name": "Kakolukiyam",
+      "sanskritName": "काकोलूकीयम्",
+      "subtitle": "Crows and Owls",
+      "frameCount": 9,
+      "storyCount": 17,
+      "entryCount": 26,
+      "verseCount": 234,
+      "file": "/data/panchatantra/book-3.json"
+    },
+    {
+      "book": 4,
+      "name": "Labdhapranasam",
+      "sanskritName": "लब्धप्रणाशम्",
+      "subtitle": "Losing What You Had",
+      "frameCount": 5,
+      "storyCount": 14,
+      "entryCount": 19,
+      "verseCount": 69,
+      "file": "/data/panchatantra/book-4.json"
+    },
+    {
+      "book": 5,
+      "name": "Apariksitakarakam",
+      "sanskritName": "अपरीक्षितकारकम्",
+      "subtitle": "Acting Without Thinking",
+      "frameCount": 6,
+      "storyCount": 13,
+      "entryCount": 19,
+      "verseCount": 75,
+      "file": "/data/panchatantra/book-5.json"
+    }
+  ]
+}

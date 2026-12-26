@@ -37,6 +37,7 @@ export function createAuthRouter(options: AuthRoutesOptions): Router {
   router.post('/google', limit, validateBody(GoogleAuthRequestSchema), authController.googleLogin);
   router.post('/refresh', limit, validateBody(RefreshTokenRequestSchema), authController.refresh);
   router.post('/logout', authController.logout);
+  router.get('/session', authController.getSession);
 
   // Authenticated user endpoints
   router.get('/me', requireAuth(jwtSecret), authController.getMe);

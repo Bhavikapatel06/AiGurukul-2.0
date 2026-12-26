@@ -1,0 +1,151 @@
+{
+  "source": "https://www.updesh.app/gita/",
+  "totalChapters": 18,
+  "totalVerses": 701,
+  "chapters": [
+    {
+      "number": 1,
+      "sanskritName": "अर्जुनविषादयोग",
+      "englishName": "Arjuna Visada Yoga",
+      "summaryEn": "Arjuna surveys both armies and sees teachers, relatives, and friends on each side. Overcome by grief and moral uncertainty, he lowers his bow and asks Krishna for guidance.",
+      "verseCount": 47,
+      "file": "/data/gita/chapter-1.json"
+    },
+    {
+      "number": 2,
+      "sanskritName": "सांख्ययोग",
+      "englishName": "Sankhya Yoga",
+      "summaryEn": "Krishna begins his response by distinguishing the enduring self from the changing body. He introduces disciplined action, freedom from attachment to results, and the qualities of a steady mind.",
+      "verseCount": 72,
+      "file": "/data/gita/chapter-2.json"
+    },
+    {
+      "number": 3,
+      "sanskritName": "कर्मयोग",
+      "englishName": "Karma Yoga",
+      "summaryEn": "Krishna explains why action cannot be avoided and how it can become a path to freedom. The focus is on fulfilling one’s responsibilities without clinging to personal reward.",
+      "verseCount": 43,
+      "file": "/data/gita/chapter-3.json"
+    },
+    {
+      "number": 4,
+      "sanskritName": "ज्ञानकर्मसंन्यासयोग",
+      "englishName": "Jnana Karma Sanyasa Yoga",
+      "summaryEn": "Krishna connects wise action with spiritual knowledge and explains why he appears whenever dharma declines. Knowledge clarifies the nature of action and releases it from binding attachment.",
+      "verseCount": 42,
+      "file": "/data/gita/chapter-4.json"
+    },
+    {
+      "number": 5,
+      "sanskritName": "कर्मसंन्यासयोग",
+      "englishName": "Karma Sanyasa Yoga",
+      "summaryEn": "Arjuna asks whether renunciation or disciplined action is the better path. Krishna shows how acting without possession, ego, or attachment can bring the freedom often associated with withdrawal.",
+      "verseCount": 29,
+      "file": "/data/gita/chapter-5.json"
+    },
+    {
+      "number": 6,
+      "sanskritName": "ध्यानयोग",
+      "englishName": "Dhyana Yoga",
+      "summaryEn": "Krishna gives practical guidance on meditation: posture, attention, moderation, and repeated practice. He also addresses the restless mind and the fear of failing on the path.",
+      "verseCount": 47,
+      "file": "/data/gita/chapter-6.json"
+    },
+    {
+      "number": 7,
+      "sanskritName": "ज्ञानविज्ञानयोग",
+      "englishName": "Gyaan Vigyana Yoga",
+      "summaryEn": "Krishna describes himself as the source and sustaining presence of the world. The chapter explores knowledge, realization, maya, and the different reasons people turn toward the divine.",
+      "verseCount": 30,
+      "file": "/data/gita/chapter-7.json"
+    },
+    {
+      "number": 8,
+      "sanskritName": "अक्षरब्रह्मयोग",
+      "englishName": "Akshara Brahma Yoga",
+      "summaryEn": "Arjuna asks about Brahman, the self, action, and remembrance at death. Krishna answers by connecting one’s final attention with the habits of awareness cultivated throughout life.",
+      "verseCount": 28,
+      "file": "/data/gita/chapter-8.json"
+    },
+    {
+      "number": 9,
+      "sanskritName": "राजविद्याराजगुह्ययोग",
+      "englishName": "Raja Vidya Yoga",
+      "summaryEn": "Krishna presents a direct teaching on divine presence, creation, and wholehearted devotion. Even a simple offering has meaning when it is given with sincerity.",
+      "verseCount": 34,
+      "file": "/data/gita/chapter-9.json"
+    },
+    {
+      "number": 10,
+      "sanskritName": "विभूतियोग",
+      "englishName": "Vibhooti Yoga",
+      "summaryEn": "Krishna names the forms through which his presence may be recognized: whatever is radiant, powerful, beautiful, or sustaining. These examples give Arjuna a way to contemplate the divine in the world.",
+      "verseCount": 42,
+      "file": "/data/gita/chapter-10.json"
+    },
+    {
+      "number": 11,
+      "sanskritName": "विश्वरूपदर्शनयोग",
+      "englishName": "Vishwaroopa Darshana Yoga",
+      "summaryEn": "Krishna grants Arjuna a vision of the universal form, containing creation, destruction, and time itself. Arjuna responds with awe and fear before asking to see Krishna’s familiar form again.",
+      "verseCount": 55,
+      "file": "/data/gita/chapter-11.json"
+    },
+    {
+      "number": 12,
+      "sanskritName": "भक्तियोग",
+      "englishName": "Bhakti Yoga",
+      "summaryEn": "Arjuna asks about devotion to a personal form and contemplation of the formless. Krishna explains both approaches and describes the qualities of a devoted person.",
+      "verseCount": 20,
+      "file": "/data/gita/chapter-12.json"
+    },
+    {
+      "number": 13,
+      "sanskritName": "क्षेत्र-क्षेत्रज्ञविभागयोग",
+      "englishName": "Ksetra Ksetrajna Vibhaaga Yoga",
+      "summaryEn": "The body is described as the field, and awareness as the knower of the field. Krishna distinguishes matter, consciousness, knowledge, and the presence that knows experience.",
+      "verseCount": 35,
+      "file": "/data/gita/chapter-13.json"
+    },
+    {
+      "number": 14,
+      "sanskritName": "गुणत्रयविभागयोग",
+      "englishName": "Gunatraya Vibhaga Yoga",
+      "summaryEn": "Krishna explains sattva, rajas, and tamas—the three qualities that shape perception and action. He describes how to recognize their influence and move beyond their hold.",
+      "verseCount": 27,
+      "file": "/data/gita/chapter-14.json"
+    },
+    {
+      "number": 15,
+      "sanskritName": "पुरुषोत्तमयोग",
+      "englishName": "Purushottama Yoga",
+      "summaryEn": "Using the image of an inverted tree, Krishna describes conditioned existence and the need to loosen its attachments. The chapter turns toward the supreme person who sustains both the changing and the enduring.",
+      "verseCount": 20,
+      "file": "/data/gita/chapter-15.json"
+    },
+    {
+      "number": 16,
+      "sanskritName": "दैवासुरसम्पद्विभागयोग",
+      "englishName": "Daivasura Sampad Vibhaga Yoga",
+      "summaryEn": "Krishna contrasts qualities that support clarity and freedom with those that lead toward confusion and harm. The chapter offers a direct framework for ethical self-examination.",
+      "verseCount": 24,
+      "file": "/data/gita/chapter-16.json"
+    },
+    {
+      "number": 17,
+      "sanskritName": "श्रद्धात्रयविभागयोग",
+      "englishName": "Sraddhatraya Vibhaga Yoga",
+      "summaryEn": "Faith takes different forms according to the three gunas. Krishna traces these differences through worship, food, discipline, speech, and giving, showing how intention shapes practice.",
+      "verseCount": 28,
+      "file": "/data/gita/chapter-17.json"
+    },
+    {
+      "number": 18,
+      "sanskritName": "मोक्षसंन्यासयोग",
+      "englishName": "Moksha Sanyaas Yoga",
+      "summaryEn": "Krishna brings together the Gita’s teaching on action, knowledge, devotion, duty, and renunciation. His final counsel leaves Arjuna with the responsibility to understand and choose.",
+      "verseCount": 78,
+      "file": "/data/gita/chapter-18.json"
+    }
+  ]
+}

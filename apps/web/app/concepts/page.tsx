@@ -9,6 +9,12 @@ import { useThemeMode } from '../../lib/theme';
 import { useLanguage } from '../../lib/language';
 import { SITE_I18N } from '../../lib/i18n';
 import { RamayanaSargaReader, RAMAYANA_KANDA_MAP } from '../../components/library/RamayanaSargaReader';
+import { GitaChapterReader, GITA_CHAPTER_VERSE_COUNTS } from '../../components/library/GitaChapterReader';
+import { MahabharataParvaReader, MAHABHARATA_PARVA_MAP } from '../../components/library/MahabharataParvaReader';
+import { PanchatantraBookReader, PANCHATANTRA_BOOK_MAP } from '../../components/library/PanchatantraBookReader';
+import { CharakaSamhitaReader, CHARAKA_STHANA_MAP } from '../../components/library/CharakaSamhitaReader';
+import { YogaSutraReader, YOGA_PADA_MAP } from '../../components/library/YogaSutraReader';
+import { ArthashastraReader, ARTHASHASTRA_BOOK_MAP } from '../../components/library/ArthashastraReader';
 
 // =========================================================================
 // DATA STRUCTURES
@@ -74,17 +80,17 @@ const ANCIENT_BOOKS: AncientBook[] = [
     sanskritTitle: 'श्रीमद्भगवद्गीता',
     heroImage: '/images/library/gita.webp',
     lightImage: '/images/library-light/gita.jpg',
-    heroHighlights: ['18 Chapters', '700 Shlokas', 'Timeless Wisdom'],
+    heroHighlights: ['18 Chapters', '701 Shlokas', 'Timeless Wisdom'],
     heroQuote: 'Whenever there is a decline in righteousness and a rise in unrighteousness, I manifest Myself.',
     heroQuoteSource: 'Bhagavad Gita (4.7)',
     icon: '🕉️',
     color: '#C6A45C',
     author: 'Maharishi Vedavyasa (Krishna-Arjuna Dialogue)',
     period: '~500 BCE – 200 BCE',
-    scope: '18 Chapters · 700 Shlokas',
+    scope: '18 Chapters · 701 Shlokas',
     tradition: 'Prasthanatrayi · Bhishma Parva of Mahabharata',
     overview:
-      'A famous 700-verse conversation between Prince Arjuna and Lord Krishna on the battlefield of Kurukshetra. Each of the 18 chapters shares a clear lesson on doing your duty, staying calm, and living with wisdom and kindness.',
+      'A famous 701-verse conversation between Prince Arjuna and Lord Krishna on the battlefield of Kurukshetra. Each of the 18 chapters shares a clear lesson on doing your duty, staying calm, and living with wisdom and kindness.',
     fullOnlineUrl: 'https://www.holy-bhagavad-gita.org/',
     chapters: [
       {
@@ -733,14 +739,14 @@ const ANCIENT_BOOKS: AncientBook[] = [
     sanskritTitle: 'श्रीमन्महाभारतम्',
     heroImage: '/images/library/mahabharata.webp',
     lightImage: '/images/library-light/mahabharata.jpg',
-    heroHighlights: ['18 Parvas', '100,000 Shlokas', 'Fifth Veda Epic'],
+    heroHighlights: ['18 Parvas', '2,310 Adhyayas', '96,363 Shlokas'],
     heroQuote: 'Where there is Dharma and truthful conduct, there alone dwells lasting victory and peace.',
     heroQuoteSource: 'Mahabharata · Bhishma & Svargarohana Parva',
     icon: '🛞',
     color: '#D4A853',
     author: 'Maharishi Krishna Dvaipayana Vedavyasa',
     period: '~900 BCE – 400 CE',
-    scope: '18 Parvas · 100,000 Shlokas',
+    scope: '18 Parvas · 2,310 Adhyayas · 96,363 Shlokas',
     tradition: 'Itihasa · Jaya & Panchama Veda',
     overview:
       'The world’s longest epic poem, chronicling the Kurukshetra war and the moral dilemmas of Dharma, duty, statecraft, friendship, and spiritual liberation across eighteen great books (Parvas).',
@@ -1172,14 +1178,14 @@ const ANCIENT_BOOKS: AncientBook[] = [
     sanskritTitle: 'पञ्चतन्त्रम्',
     heroImage: '/images/library/panchatantra.webp',
     lightImage: '/images/library-light/panchatantra.jpg',
-    heroHighlights: ['5 Tantras', 'Neeti Sutras', 'Applied Wisdom'],
+    heroHighlights: ['5 Tantras', '72 Stories', '672 Shlokas'],
     heroQuote: 'True intelligence discerns alliance from deception, turning adversity into clarity and lasting wisdom.',
     heroQuoteSource: 'Panchatantra · Mitrabheda',
     icon: '🐘',
     color: '#61AFEF',
     author: 'Pandit Vishnu Sharma',
     period: '~300 BCE',
-    scope: '5 Tantras · Animal Fables & Neeti Sutras',
+    scope: '5 Tantras · 72 Stories · 672 Sanskrit Shlokas',
     tradition: 'Neeti Shastra · Applied Pragmatism & Strategy',
     overview:
       'India’s beloved collection of clever animal stories teaching practical wisdom, smart decision-making, friendship, and how to handle tricky situations.',
@@ -1323,16 +1329,16 @@ const ANCIENT_BOOKS: AncientBook[] = [
     tradition: 'Ayurveda · Holistic Well-Being & Bio-Energetics',
     overview:
       'One of India’s oldest and most respected books on natural health (Ayurveda). It teaches how healthy food, daily routines, natural herbs, and calm habits keep body and mind balanced.',
-    fullOnlineUrl: 'https://www.carakasamhitaonline.com/',
+    fullOnlineUrl: 'https://ayureader.in/CS',
     chapters: [
       {
         id: 'charaka-1',
         number: 1,
         sanskritTitle: 'सूत्रस्थानम्',
         transliteration: 'Sutra Sthana',
-        englishTitle: 'Foundations of Life & Vital Health',
+        englishTitle: 'Foundations of Life, Diet & Vital Health (30 Adhyayas)',
         summary:
-          'Explains what makes a healthy life, how Vata, Pitta, and Kapha balance the body, healthy daily routines, and why fresh wholesome food works like daily medicine.',
+          'Thirty foundational chapters teaching the origin of Ayurveda, Tridosha balance (Vata, Pitta, Kapha), wholesome daily and seasonal routines, dietetics, and the qualities of rational medical care.',
         tags: ['Daily Routine', 'Three Doshas', 'Healthy Food', 'Prevention'],
         keyShloka: {
           sanskrit:
@@ -1343,20 +1349,43 @@ const ANCIENT_BOOKS: AncientBook[] = [
             'Ayurveda is defined as the sacred science that explains what is wholesome and unwholesome, happy and sorrowful for life, its measure and its ultimate nature.',
         },
         coreLesson:
-          'Good health does not just mean not being sick; it means feeling balanced and cheerful in body, senses, and mind.',
+          'Health means balanced harmony in body, senses, and mind supported by wise daily habits and fresh wholesome food.',
         modernConnection:
-          'Sleeping on time, eating fresh home-cooked meals, and staying active each day reflect the simple healthy habits taught here long ago.',
-        onlineReadUrl: 'https://www.carakasamhitaonline.com/index.php?title=Sutra_Sthana',
+          'Sleeping on time, eating fresh home-cooked meals seasonally, and staying active reflect Sutra Sthana’s foundational habits.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=Su.1',
       },
       {
         id: 'charaka-2',
         number: 2,
+        sanskritTitle: 'निदानस्थानम्',
+        transliteration: 'Nidana Sthana',
+        englishTitle: 'Pathology & Root Causes of Disease (8 Adhyayas)',
+        summary:
+          'Eight diagnostic chapters detailing the nidana (root causes), prodromal signs, symptoms, and pathogenesis of fever, hemorrhage, metabolic disorders, and skin conditions.',
+        tags: ['Diagnosis', 'Root Cause', 'Pathology', 'Symptoms'],
+        keyShloka: {
+          sanskrit:
+            'तत्र निदानं कारणमित्युक्तम्।',
+          transliteration:
+            'tatra nidānaṁ kāraṇam ity uktam |',
+          translation:
+            'Here, Nidana (diagnosis) begins by identifying the exact underlying root cause of imbalance.',
+        },
+        coreLesson:
+          'Lasting relief comes from recognizing early warning signals and removing root causes rather than masking surface symptoms.',
+        modernConnection:
+          'Preventive screening and tracking lifestyle triggers match Charaka’s emphasis on catching imbalances early.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=Ni.1',
+      },
+      {
+        id: 'charaka-3',
+        number: 3,
         sanskritTitle: 'विमानस्थानम्',
         transliteration: 'Vimana Sthana',
-        englishTitle: 'The Measure of Doses, Toxins & Epidemics',
+        englishTitle: 'Measures of Rasas, Doshas & Epidemics (8 Adhyayas)',
         summary:
-          'Explains how clean air, clean water, and careful observation protect community health, and how ignoring our own good sense leads to illness.',
-        tags: ['Clean Environment', 'Public Health', 'Smart Habits'],
+          'Eight analytical chapters examining six tastes (Shadrasa), digestive fire (Agni), clean water and air in epidemics (Janapadodhvamsa), medical ethics, and clinical assessment.',
+        tags: ['Clean Environment', 'Public Health', 'Digestion', 'Smart Habits'],
         keyShloka: {
           sanskrit:
             'प्रज्ञापराधः सर्वेषां रोगाणां मूलकारणम्।',
@@ -1368,31 +1397,123 @@ const ANCIENT_BOOKS: AncientBook[] = [
         coreLesson:
           'Many health troubles happen not because we lack knowledge, but because we ignore what we already know harms us.',
         modernConnection:
-          'Eating too much junk food when we know better, staying up late staring at screens, or sitting indoors all day are everyday examples of ignoring our own good sense.',
-        onlineReadUrl: 'https://www.carakasamhitaonline.com/index.php?title=Vimana_Sthana',
+          'Clean water, clean air, and mindful moderation protect both individual vitality and public health.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=Vi.1',
       },
       {
-        id: 'charaka-3',
-        number: 3,
+        id: 'charaka-4',
+        number: 4,
+        sanskritTitle: 'शारीरस्थानम्',
+        transliteration: 'Sharira Sthana',
+        englishTitle: 'Mind, Body, Embryology & Anatomy (8 Adhyayas)',
+        summary:
+          'Eight profound chapters integrating philosophy of consciousness, embryological development, maternal care, vital marmas, and the unity of mind, senses, and physical body.',
+        tags: ['Anatomy', 'Mind-Body', 'Consciousness', 'Human Growth'],
+        keyShloka: {
+          sanskrit:
+            'सत्त्वमात्मा शरीरं च त्रयमेतत्त्रिदण्डवत्।',
+          transliteration:
+            'sattvam ātmā śarīraṁ ca trayam etat tridaṇḍavat |',
+          translation:
+            'Mind, self, and body stand together like a tripod supporting living existence.',
+        },
+        coreLesson:
+          'Physical vitality and mental clarity are deeply interwoven and depend on each other.',
+        modernConnection:
+          'Modern integrative medicine echoes Sharira Sthana by treating mental stress alongside physical nutrition and sleep.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=Sa.1',
+      },
+      {
+        id: 'charaka-5',
+        number: 5,
+        sanskritTitle: 'इन्द्रियस्थानम्',
+        transliteration: 'Indriya Sthana',
+        englishTitle: 'Clinical Prognosis & Sensory Signs (12 Adhyayas)',
+        summary:
+          'Twelve concise clinical chapters studying subtle changes in complexion, voice, smell, dreams, and sensory perception (Arishta) to evaluate recovery outlook.',
+        tags: ['Observation', 'Vital Signs', 'Clinical Wisdom', 'Awareness'],
+        keyShloka: {
+          sanskrit:
+            'ज्ञानबुद्धिप्रदीपेन यो नाविशति तत्त्ववित्।',
+          transliteration:
+            'jñāna-buddhi-pradīpena yo nāviśati tattvavit |',
+          translation:
+            'A wise observer examines subtle signs with the lamp of clear knowledge and discriminative discernment.',
+        },
+        coreLesson:
+          'Attentive observation of subtle day-to-day changes guides wise care and timely action.',
+        modernConnection:
+          'Careful patient observation and early triage in clinical medicine share this exact disciplined spirit.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=In.1',
+      },
+      {
+        id: 'charaka-6',
+        number: 6,
         sanskritTitle: 'चिकित्सास्थानम्',
         transliteration: 'Chikitsa Sthana',
-        englishTitle: 'Therapeutics, Herbal Formulations & Rasayana',
+        englishTitle: 'Therapeutics, Herbal Formulations & Rasayana (30 Adhyayas)',
         summary:
-          'Shares natural healing methods, nourishing herbal tonics (Rasayana) like Chyawanprash and Ashwagandha, and gentle ways to build strength and immunity.',
-        tags: ['Herbs', 'Immunity', 'Healthy Aging', 'Energy'],
+          'Thirty comprehensive therapeutic chapters covering restorative Rasayana, seasonal tonics, herbal formulations, fever management, digestive strength, and holistic recovery.',
+        tags: ['Herbs', 'Immunity', 'Rasayana', 'Energy'],
         keyShloka: {
           sanskrit:
             'दीर्घमायुः स्मृतिं मेधामारोग्यं तरुणं वयः।\nप्रभो वर्णं स्वरोदार्यं देहेन्द्रियबलं परम्॥',
           transliteration:
             'dīrgham āyuḥ smṛtiṁ medhām ārogyaṁ taruṇaṁ vayaḥ |\nprabho varṇaṁ svarodāryaṁ dehendriya-balaṁ param ||',
           translation:
-            'Through authentic Rasayana therapy, one gains longevity, photographic memory, brilliant intellect, robust health, radiant youth, and supreme vitality.',
+            'Through authentic Rasayana therapy, one gains longevity, strong memory, clear intellect, robust health, youthful vigor, and supreme vitality.',
         },
         coreLesson:
-          'Care for your body’s strength and mental energy steadily every single day.',
+          'Care for your body’s strength and mental energy steadily through balanced nourishment and restorative habits.',
         modernConnection:
-          'Eating nourishing seasonal foods, drinking enough water, and resting well naturally boost immunity and keep students energetic all year.',
-        onlineReadUrl: 'https://www.carakasamhitaonline.com/index.php?title=Chikitsa_Sthana',
+          'Seasonal nutrition, adequate rest, and evidence-informed botanical support build steady natural resilience.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=Ci.1',
+      },
+      {
+        id: 'charaka-7',
+        number: 7,
+        sanskritTitle: 'कल्पस्थानम्',
+        transliteration: 'Kalpa Sthana',
+        englishTitle: 'Pharmaceutics & Purificatory Remedies (12 Adhyayas)',
+        summary:
+          'Twelve specialized pharmaceutics chapters describing proper harvesting, dosage preparation, safety testing, and formulation of classical botanical purificatory recipes.',
+        tags: ['Botanicals', 'Preparation', 'Dosage Safety', 'Formulation'],
+        keyShloka: {
+          sanskrit:
+            'मात्रया युक्तमल्पं वा भेषजं सिद्धिदायकम्।',
+          transliteration:
+            'mātrayā yuktam alpaṁ vā bheṣajaṁ siddhidāyakam |',
+          translation:
+            'Even a gentle remedy prepared in the proper measure and season yields true restorative success.',
+        },
+        coreLesson:
+          'Precision in preparation, dosage, and timing turns natural substances into safe healing remedies.',
+        modernConnection:
+          'Standardized herbal quality control and accurate dosing principles reflect Charaka’s strict pharmacological care.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=Ka.1',
+      },
+      {
+        id: 'charaka-8',
+        number: 8,
+        sanskritTitle: 'सिद्धिस्थानम्',
+        transliteration: 'Siddhi Sthana',
+        englishTitle: 'Panchakarma Mastery & Clinical Recovery (12 Adhyayas)',
+        summary:
+          'Twelve concluding chapters detailing safe restorative procedures, complication prevention, gentle post-therapy diet protocols, and complete restoration of equilibrium.',
+        tags: ['Restoration', 'Recovery Care', 'Clinical Safety', 'Balance'],
+        keyShloka: {
+          sanskrit:
+            'विकारनामकुशलो न जिह्रीयात् कदाचन।\nन हि सर्वविकाराणां नामतोऽस्ति ध्रुवा स्थितिः॥',
+          transliteration:
+            'vikāra-nāma-kuśalo na jihrīyāt kadācana |\nna hi sarva-vikārāṇāṁ nāmato ’sti dhruvā sthitiḥ ||',
+          translation:
+            'Understanding underlying imbalances matters far more than memorizing labels, for conditions vary with each individual’s constitution and strength.',
+        },
+        coreLesson:
+          'True healing respects individual differences, gentle recovery pacing, and attentive follow-up care.',
+        modernConnection:
+          'Personalized recovery plans and gentle step-by-step rehabilitation mirror Siddhi Sthana’s patient-centered wisdom.',
+        onlineReadUrl: 'https://ayureader.in/CS?open=Si.1',
       },
     ],
   },
@@ -1417,16 +1538,16 @@ const ANCIENT_BOOKS: AncientBook[] = [
     tradition: 'Artha & Dandaniti · Strategic Governance',
     overview:
       'A classic Indian guide to wise leadership, fair economics, honest administration, and building a safe, prosperous society.',
-    fullOnlineUrl: 'https://www.swaveda.com/texts/arthashastra/',
+    fullOnlineUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola',
     chapters: [
       {
         id: 'artha-1',
         number: 1,
         sanskritTitle: 'विनयाधिकारिकम्',
         transliteration: 'Vinayadhikarika',
-        englishTitle: 'The Discipline & Self-Control of the Leader',
+        englishTitle: 'Discipline, Sense Mastery & Royal Conduct',
         summary:
-          'Teaches the first rule for any leader: learning self-control by overcoming anger, greed, jealousy, pride, and hasty decisions.',
+          'Covers the training of a leader, vetting of ministers (Upadha), daily duties, council deliberations, and overcoming the six internal enemies of anger, greed, pride, lust, delusion, and vanity.',
         tags: ['Leadership', 'Discipline', 'Self-Control'],
         keyShloka: {
           sanskrit:
@@ -1439,31 +1560,330 @@ const ANCIENT_BOOKS: AncientBook[] = [
         coreLesson:
           'If you cannot manage your own temper and habits, you are not ready to guide or lead others.',
         modernConnection:
-          'Class captains and team leaders who lose their temper or show off lose their team’s trust, while calm and fair leaders bring out everyone’s best.',
-        onlineReadUrl: 'https://www.swaveda.com/texts/arthashastra/1/',
+          'Team leaders who stay calm, disciplined, and accountable build lasting trust, while impulsive leaders undermine their whole organization.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/92',
       },
       {
         id: 'artha-2',
         number: 2,
         sanskritTitle: 'अध्यक्षप्रचारः',
         transliteration: 'Adhyakshaprachara',
-        englishTitle: 'Administration, Auditing & Public Wealth',
+        englishTitle: 'Duties of Department Heads, Auditing & Treasury',
         summary:
-          'Explains how to look after shared funds honestly, keep clear records, choose capable people fairly, and prevent cheating or waste.',
-        tags: ['Fairness', 'Honesty', 'Public Trust'],
+          'Details civic infrastructure, fort planning, agricultural development, mines, trade regulation, weights and measures, public accounting, and ethical prevention of embezzlement.',
+        tags: ['Governance', 'Economics', 'Public Trust'],
         keyShloka: {
           sanskrit:
             'प्रजासुखे सुखं राज्ञः प्रजानां च हिते हितम्।\nनात्मप्रियं हितं राज्ञः प्रजानां तु प्रियं हितम्॥',
           transliteration:
             'prajā-sukhe sukhaṁ rājñaḥ prajānāṁ ca hite hitam |\nnātma-priyaṁ hitaṁ rājñaḥ prajānāṁ tu priyaṁ hitam ||',
           translation:
-            'In the happiness of the people lies the happiness of the king; in their welfare, his welfare. Whatever pleases himself is not considered good by the king; only what pleases the people is truly good.',
+            'In the happiness of the people lies the happiness of the king; in their welfare, his welfare. Only what benefits the public is truly good for the ruler.',
         },
         coreLesson:
-          'A leader’s real success is the happiness, safety, and well-being of the people they serve.',
+          'Real institutional strength comes from transparent auditing, structured roles, and measuring success by public welfare.',
         modernConnection:
-          'Good student leaders and community organizers measure success by whether everyone in the group is treated fairly and helped to grow.',
-        onlineReadUrl: 'https://www.swaveda.com/texts/arthashastra/22/',
+          'Clear budgets, independent audits, and fair public administration keep societies prosperous and accountable.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/159',
+      },
+      {
+        id: 'artha-3',
+        number: 3,
+        sanskritTitle: 'धर्मस्थीयम्',
+        transliteration: 'Dharmasthiya',
+        englishTitle: 'Civil Law, Contracts, Property & Family Justice',
+        summary:
+          'Establishes civil magistrates, validity of agreements, marriage and inheritance norms, debt recovery, labor wages, partnerships, and dispute resolution backed by evidence.',
+        tags: ['Law', 'Contracts', 'Justice'],
+        keyShloka: {
+          sanskrit:
+            'धर्मश्च व्यवहारश्च चरित्रं राजशासनम्।\nविवादार्थश्चतुष्पादः पश्चिमः पूर्वबाधकः॥',
+          transliteration:
+            'dharmaś ca vyavahāraś ca caritraṁ rājaśāsanam |\nvivādārthaś catuṣpādaḥ paścimaḥ pūrvabādhakaḥ ||',
+          translation:
+            'Sacred law (Dharma), evidentiary transaction (Vyavahara), custom (Charitra), and royal statute constitute the four legs of legal adjudication.',
+        },
+        coreLesson:
+          'Fair contracts, written evidence, and impartial courts protect the weak from exploitation and make commerce reliable.',
+        modernConnection:
+          'Modern contract law, consumer protection, and labor rights follow the same balance of written agreements and fair arbitration.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/337',
+      },
+      {
+        id: 'artha-4',
+        number: 4,
+        sanskritTitle: 'कण्टकशोधनम्',
+        transliteration: 'Kantakashodhana',
+        englishTitle: 'Public Order, Trade Integrity & Removal of Thorns',
+        summary:
+          'Protects citizens from fraudulent artisans, hoarding merchants, disasters, corruption by officials, and criminal networks through proportioned justice and forensic investigation.',
+        tags: ['Public Safety', 'Consumer Care', 'Integrity'],
+        keyShloka: {
+          sanskrit:
+            'रक्षेदात्मानमात्मवान् कण्टकेभ्यः पुरं जनम्।\nयथा न पीड्यते राष्ट्रं चोरवैदेहिपण्डितैः॥',
+          transliteration:
+            'rakṣed ātmānam ātmavān kaṇṭakebhyaḥ puraṁ janam |\nyathā na pīḍyate rāṣṭraṁ cora-vaidehi-paṇḍitaiḥ ||',
+          translation:
+            'A disciplined administrator protects cities and citizens from social thorns—thieves, exploitative profiteers, and deceitful operators—so the nation suffers no harm.',
+        },
+        coreLesson:
+          'Freedom thrives only when public safety, honest pricing, and anti-corruption oversight protect ordinary people.',
+        modernConnection:
+          'Quality standards, food-safety inspections, and cyber-fraud investigation trace back to removing systemic “thorns” from daily life.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/427',
+      },
+      {
+        id: 'artha-5',
+        number: 5,
+        sanskritTitle: 'योगवृत्तम्',
+        transliteration: 'Yogavrittam',
+        englishTitle: 'Continuity of State, Treasury Reserves & Public Salaries',
+        summary:
+          'Addresses secret crisis management, replenishing depleted treasuries ethically during emergencies, tiered compensation for public servants, and peaceful succession.',
+        tags: ['Crisis Response', 'Finance', 'Continuity'],
+        keyShloka: {
+          sanskrit:
+            'अकोशः कोशहीनस्य न सिद्ध्यत्यर्थचिन्तनम्।\nतस्माद् व्यसनकालेऽपि रक्षेत् कोशं प्रयत्नतः॥',
+          transliteration:
+            'akośaḥ kośahīnasya na siddhyaty arthacintanam |\ntasmād vyasanakāle’pi rakṣet kośaṁ prayatnataḥ ||',
+          translation:
+            'Without reserves, even wise economic plans fail to take effect; therefore, one must safeguard treasury resilience especially in times of crisis.',
+        },
+        coreLesson:
+          'Institutional continuity depends on fair salaries for dedicated workers and prudent emergency reserves.',
+        modernConnection:
+          'Sovereign reserve funds, civil-service pay structures, and business continuity plans preserve stability through shocks.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/487',
+      },
+      {
+        id: 'artha-6',
+        number: 6,
+        sanskritTitle: 'मण्डलयोनिः',
+        transliteration: 'Mandalayoni',
+        englishTitle: 'Seven Elements of the State & Circle of Kings (Mandala)',
+        summary:
+          'Defines the Saptanga theory—Ruler, Ministers, Territory/People, Fortress, Treasury, Armed Force, and Allies—and lays out the geopolitical Mandala framework.',
+        tags: ['Saptanga', 'Geopolitics', 'Systems'],
+        keyShloka: {
+          sanskrit:
+            'स्वाम्यमात्यजनपददुर्गकोशदण्डमित्राणि प्रकृतयः॥',
+          transliteration:
+            'svāmy-amātya-janapada-durga-kośa-daṇḍa-mitrāṇi prakṛtayaḥ ||',
+          translation:
+            'The Sovereign, Ministers, Population & Territory, Fortified Capital, Treasury, Defense Force, and Allies are the seven foundational elements of a state.',
+        },
+        coreLesson:
+          'No nation or organization stands on one pillar alone—leadership, talent, community, infrastructure, finance, security, and alliances must stay in balance.',
+        modernConnection:
+          'Used widely in modern political science and organizational design to evaluate holistic resilience.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/523',
+      },
+      {
+        id: 'artha-7',
+        number: 7,
+        sanskritTitle: 'षाड्गुण्यम्',
+        transliteration: 'Shadgunyam',
+        englishTitle: 'Six-Fold Foreign Policy, Alliances & Treaties',
+        summary:
+          'Analyzes Sandhi (peace/treaty), Vigraha (deterrence), Asana (neutrality), Yana (readiness), Samshraya (strategic shelter), and Dvaidhibhava (dual diplomacy).',
+        tags: ['Diplomacy', 'Treaties', 'Strategy'],
+        keyShloka: {
+          sanskrit:
+            'षड्गुण्यस्य प्रकृतिमण्डलं योनिः।\nसन्धिविग्रहासनयानसंश्रयद्वैधीभावाः षाड्गुण्यम्॥',
+          transliteration:
+            'ṣaḍguṇyasya prakṛtimaṇḍalaṁ yoniḥ |\nsandhi-vigrahāsana-yāna-saṁśraya-dvaidhībhāvāḥ ṣāḍguṇyam ||',
+          translation:
+            'The circle of states is the matrix of the six-fold policy: Peace Treaty, Deterrence, Neutrality, Readiness, Strategic Alliance, and Dual Policy.',
+        },
+        coreLesson:
+          'Diplomatic wisdom prefers peace when mutual growth is possible, choosing neutrality, alliance, or deterrence only after sober calculation.',
+        modernConnection:
+          'International relations and corporate partnerships still weigh treaties, neutrality, coalitions, and strategic positioning.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/535',
+      },
+      {
+        id: 'artha-8',
+        number: 8,
+        sanskritTitle: 'व्यसनाधिकारिकम्',
+        transliteration: 'Vyasanadhikarika',
+        englishTitle: 'Systemic Vulnerabilities, Natural Calamities & Vices',
+        summary:
+          'Compares the relative severity of calamities affecting each pillar of state alongside human vices such as anger, greed, addiction, and poor counsel.',
+        tags: ['Risk Audit', 'Vices', 'Resilience'],
+        keyShloka: {
+          sanskrit:
+            'दैवं मानुषं वा प्रकृतिव्यसनमनयपनयाभ्यां सम्भवति॥',
+          transliteration:
+            'daivaṁ mānuṣaṁ vā prakṛtivyasanam anayāpanayābhyāṁ sambhavati ||',
+          translation:
+            'Calamities affecting the elements of the state are either providential (natural) or human-made, arising from bad policy or lack of foresight.',
+        },
+        coreLesson:
+          'Ranking risks by cascading impact ensures disasters or leadership blind spots do not topple the core.',
+        modernConnection:
+          'Risk management frameworks and root-cause analysis follow Kautilya’s comparative severity hierarchy.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/637',
+      },
+      {
+        id: 'artha-9',
+        number: 9,
+        sanskritTitle: 'अभियास्यत्कर्म',
+        transliteration: 'Abhiyasyatkarma',
+        englishTitle: 'Preparation, Logistics, Timing & Internal Stability',
+        summary:
+          'Examines assessing relative strength, seasonal suitability, supply lines, troop morale, and securing home stability before any major undertaking.',
+        tags: ['Preparedness', 'Logistics', 'Timing'],
+        keyShloka: {
+          sanskrit:
+            'शक्तिदेशकालबलाबलं ज्ञात्वा कर्मारम्भे यतेत॥',
+          transliteration:
+            'śakti-deśa-kāla-balābalaṁ jñātvā karmārambhe yateta ||',
+          translation:
+            'Only after weighing capability, terrain, timing, and comparative strengths and weaknesses should one initiate an enterprise.',
+        },
+        coreLesson:
+          'Half of every major venture is won or lost in logistics, timing, and internal unity before taking the first step.',
+        modernConnection:
+          'Project launches and operations succeed when resources, market timing, and internal team alignment are verified upfront.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/671',
+      },
+      {
+        id: 'artha-10',
+        number: 10,
+        sanskritTitle: 'साङ्ग्रामिकम्',
+        transliteration: 'Sangramika',
+        englishTitle: 'Field Coordination, Camp Security & Formations',
+        summary:
+          'Covers encampment discipline, scouting terrain, protecting supply convoys, coordinating infantry/cavalry/chariots/elephants, and classical Vyuha formations.',
+        tags: ['Tactics', 'Coordination', 'Defense'],
+        keyShloka: {
+          sanskrit:
+            'दण्डसम्पत् सारबलं व्यूहकौशलं च जयहेतुः॥',
+          transliteration:
+            'daṇḍasampat sārabalaṁ vyūhakauśalaṁ ca jayahetuḥ ||',
+          translation:
+            'High troop morale, disciplined core strength, and skillful array formation together secure victory.',
+        },
+        coreLesson:
+          'Coordination, terrain awareness, and adaptability outweigh raw numbers in high-pressure execution.',
+        modernConnection:
+          'Contingency drills, logistics protection, and coordinated teamwork mirror ancient field organization.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/719',
+      },
+      {
+        id: 'artha-11',
+        number: 11,
+        sanskritTitle: 'सङ्घवृत्तम्',
+        transliteration: 'Sanghavritta',
+        englishTitle: 'Policy Towards Confederacies, Republics & Guilds',
+        summary:
+          'Discusses the political strength of united republics and trade guilds (Sanghas), and how diplomacy builds trust or exploits internal dissension.',
+        tags: ['Republics', 'Guilds', 'Coalitions'],
+        keyShloka: {
+          sanskrit:
+            'सङ्घलाभो दण्डमित्रलाभानामुत्तमः।\nसङ्घा हि संहतत्वादधृष्याः परेषाम्॥',
+          transliteration:
+            'saṅghalābho daṇḍamitralābhānām uttamaḥ |\nsaṅghā hi saṁhatatvād adhṛṣyāḥ pareṣām ||',
+          translation:
+            'Winning the friendship of an organized confederacy is superior to gaining troops or lone allies; because of their unity, confederacies are unassailable by foes.',
+        },
+        coreLesson:
+          'Cohesive coalitions and guilds derive extraordinary resilience from shared purpose and internal unity.',
+        modernConnection:
+          'Alliances, cooperatives, and civic federations remain strong only while trust holds among members.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/751',
+      },
+      {
+        id: 'artha-12',
+        number: 12,
+        sanskritTitle: 'आबलीयसम्',
+        transliteration: 'Abaliyasam',
+        englishTitle: 'Statecraft & Asymmetric Defense for the Weaker State',
+        summary:
+          'Teaches how a smaller state preserves sovereignty through diplomatic foresight, strategic ambiguity, coalition-building, and avoiding unequal confrontations.',
+        tags: ['Asymmetric Strategy', 'Sovereignty', 'Prudence'],
+        keyShloka: {
+          sanskrit:
+            'बलीयसाभियुक्तो दुर्बलः सर्वत्रानुप्रणतः सन्धिमुपगच्छेत्॥',
+          transliteration:
+            'balīyasābhiyukto durbalaḥ sarvatrānupranataḥ sandhim upagacchet ||',
+          translation:
+            'When confronted by a vastly stronger adversary, a weaker state preserves itself through prudent humility, intelligence, and timely treaty.',
+        },
+        coreLesson:
+          'Survival under pressure relies on intelligence, patience, and diplomatic agility rather than reckless pride.',
+        modernConnection:
+          'Small states and startups compete successfully against giants through agility, niche strengths, and smart partnerships.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/761',
+      },
+      {
+        id: 'artha-13',
+        number: 13,
+        sanskritTitle: 'दुर्गलम्भोपायः',
+        transliteration: 'Durgalambhopaya',
+        englishTitle: 'Securing Strongholds & Restoring Peaceful Governance',
+        summary:
+          'Examines persuasion, intelligence, and post-conflict stabilization—highlighting fair laws, religious respect, and winning citizens’ goodwill afterward.',
+        tags: ['Stabilization', 'Goodwill', 'Governance'],
+        keyShloka: {
+          sanskrit:
+            'नवमवाप्य लाभं परदोषान् स्वगुणैश्छादयेत्।\nप्रजानां धर्मकामार्थानुकूलं चरेत्॥',
+          transliteration:
+            'navam avāpya lābhaṁ paradoṣān svaguṇaiś chādayet |\nprajānāṁ dharmakāmārthānukūlaṁ caret ||',
+          translation:
+            'Upon gaining new responsibility or territory, supersede former faults with righteous conduct and act in harmony with the citizens’ dharma, welfare, and aspirations.',
+        },
+        coreLesson:
+          'Lasting authority is sealed not by conquest, but by restorative justice, relief, and earning citizens’ hearts.',
+        modernConnection:
+          'Post-merger integration and civic reconstruction fail unless new leadership earns trust through tangible care.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/787',
+      },
+      {
+        id: 'artha-14',
+        number: 14,
+        sanskritTitle: 'औपनिषदिकम्',
+        transliteration: 'Aupanishadika',
+        englishTitle: 'Esoteric Lore, Toxicological Protections & Remedies',
+        summary:
+          'Documents historical covert techniques, herbal antidotes, protective compounds, and countermeasures used by state physicians and intelligence guards.',
+        tags: ['Antidotes', 'Countermeasures', 'History'],
+        keyShloka: {
+          sanskrit:
+            'विषप्रतीकारं चातुर्वैद्यविहितं नित्यं प्रयुञ्जीत॥',
+          transliteration:
+            'viṣapratīkāraṁ cāturvaidyavihitaṁ nityaṁ prayuñjīta ||',
+          translation:
+            'Remedies and antidotes prescribed by master physicians should constantly guard the state against concealed hazards.',
+        },
+        coreLesson:
+          'Anticipating hidden dangers and maintaining specialized countermeasures protects vital leadership.',
+        modernConnection:
+          'Reflects ancient toxicology, cybersecurity defense-in-depth, and proactive hazard mitigation.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/819',
+      },
+      {
+        id: 'artha-15',
+        number: 15,
+        sanskritTitle: 'तन्त्रयुक्तिः',
+        transliteration: 'Tantrayukti',
+        englishTitle: 'Thirty-Two Methodological Principles of Reasoning',
+        summary:
+          'Concludes the entire Arthashastra by formalizing 32 logical devices—definition, statement, counter-argument, inference, analogy, and synthesis—to interpret any complex treatise.',
+        tags: ['Methodology', 'Logic', 'Synthesis'],
+        keyShloka: {
+          sanskrit:
+            'एवं शास्त्रमिदं युक्त्या द्वात्रिंशता विभूषितम्।\nसर्वशास्त्रार्थतत्त्वज्ञो यः पठेत् स न मुह्यति॥',
+          transliteration:
+            'evaṁ śāstram idaṁ yuktyā dvātriṁśatā vibhūṣitam |\nsarvaśāstrārthatattvajño yaḥ paṭhet sa na muhyati ||',
+          translation:
+            'Thus adorned with thirty-two principles of disciplined reasoning, this treatise ensures that whoever studies it attentively never falls into confusion.',
+        },
+        coreLesson:
+          'Clear definitions, structured definitions, and disciplined analytical rules allow complex systems to remain coherent.',
+        modernConnection:
+          'Directly anticipates formal systems engineering, legal hermeneutics, and scientific documentation standards.',
+        onlineReadUrl: 'https://sarvakosh.com/granth/kautiliya-arthashastra-gairola/847',
       },
     ],
   },
@@ -1518,9 +1938,9 @@ const ANCIENT_BOOKS: AncientBook[] = [
         number: 2,
         sanskritTitle: 'साधनापादः',
         transliteration: 'Sadhana Pada',
-        englishTitle: 'The Portion on Daily Practice (Ashtanga Yoga)',
+        englishTitle: 'Daily Practice & The Eight Limbs (55 Sutras)',
         summary:
-          'Introduces practical steps for everyday life: honest values (Yamas), healthy habits (Niyamas), gentle posture (Asana), steady breathing (Pranayama), and quiet focus.',
+          'Introduces practical steps for everyday life: Kriya Yoga, understanding root afflictions (Kleshas), ethical values (Yamas), healthy habits (Niyamas), posture, breath, and inner withdrawal.',
         tags: ['Eight Limbs', 'Breathing', 'Good Habits', 'Kindness'],
         keyShloka: {
           sanskrit:
@@ -1534,7 +1954,53 @@ const ANCIENT_BOOKS: AncientBook[] = [
           'Protect your peace of mind by staying happy for others’ success, kind to those in pain, and calm around unkind people.',
         modernConnection:
           'This simple habit protects students from jealousy and online negativity, making friendships healthier and life much happier.',
-        onlineReadUrl: 'https://www.mantrilo.com/library/books/yoga-sutras/chapter-2',
+        onlineReadUrl: 'https://vedicpupil.in/library/books/yoga-sutras/chapter-2',
+      },
+      {
+        id: 'yoga-3',
+        number: 3,
+        sanskritTitle: 'विभूतिपादः',
+        transliteration: 'Vibhuti Pada',
+        englishTitle: 'Samyama, Concentration & Deep Insight (55 Sutras)',
+        summary:
+          'Unfolds the three inner limbs—Dharana (steady concentration), Dhyana (meditative absorption), and Samadhi (oneness)—explaining how unified focus matures into deep insight and inner mastery.',
+        tags: ['Focus', 'Dhyana', 'Samyama', 'Discipline'],
+        keyShloka: {
+          sanskrit:
+            'त्रयमेकत्र संयमः॥',
+          transliteration:
+            'trayam ekatra saṁyamaḥ ||',
+          translation:
+            'The three inner practices—concentration, meditation, and deep absorption—applied together on one object constitute Samyama.',
+        },
+        coreLesson:
+          'Sustained, undivided attention reveals subtle understanding that scattered multitasking can never reach.',
+        modernConnection:
+          'Deep single-task study without constant app-switching works like everyday Dharana and trains clear comprehension.',
+        onlineReadUrl: 'https://vedicpupil.in/library/books/yoga-sutras/chapter-3',
+      },
+      {
+        id: 'yoga-4',
+        number: 4,
+        sanskritTitle: 'कैवल्यपादः',
+        transliteration: 'Kaivalya Pada',
+        englishTitle: 'Liberation & Absolute Freedom (34 Sutras)',
+        summary:
+          'Concludes the Yoga Sutras by examining how karma, impressions (Samskaras), and mental patterns settle completely, leaving pure unclouded awareness resting in lasting freedom (Kaivalya).',
+        tags: ['Inner Freedom', 'Awareness', 'Equanimity', 'Wisdom'],
+        keyShloka: {
+          sanskrit:
+            'तदा सर्वावरणमलापेतस्य ज्ञानस्यानन्त्याज्ज्ञेयमल्पम्॥',
+          transliteration:
+            'tadā sarvāvaraṇa-malāpetasya jñānasyānantyāj jñeyam alpam ||',
+          translation:
+            'Then, when all veils and impurities are removed, knowledge becomes boundless and whatever remains to be known feels small.',
+        },
+        coreLesson:
+          'True freedom is clarity of awareness—seeing life without cloudy fear, attachment, or ego-driven reactivity.',
+        modernConnection:
+          'Developing calm self-awareness helps you act wisely under pressure rather than reacting automatically to habits or peer pressure.',
+        onlineReadUrl: 'https://vedicpupil.in/library/books/yoga-sutras/chapter-4',
       },
     ],
   },
@@ -1566,7 +2032,6 @@ export default function AncientKnowledgePage() {
   const [lastReadChapters, setLastReadChapters] = useState<Record<string, string>>({});
   const [completedChapters, setCompletedChapters] = useState<Record<string, string[]>>({});
   const [lastReadSargas, setLastReadSargas] = useState<Record<string, number>>({});
-  const [ramayanaLessonOpen, setRamayanaLessonOpen] = useState<boolean>(false);
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const oscRef = useRef<OscillatorNode | null>(null);
@@ -2808,7 +3273,13 @@ export default function AncientKnowledgePage() {
                   <span>
                     {currentBook.id === 'ramayana'
                       ? 'Explore All 7 Kandas · 648 Sargas'
-                      : lib.exploreChapters(currentBook.chapters.length)}
+                      : currentBook.id === 'ayurveda'
+                        ? 'Explore All 8 Sthanas · 120 Adhyayas'
+                        : currentBook.id === 'yogasutras'
+                          ? 'Explore All 4 Padas · 195 Sutras'
+                          : currentBook.id === 'arthashastra'
+                            ? 'Explore All 15 Adhikaranas · 765 Pages'
+                            : lib.exploreChapters(currentBook.chapters.length)}
                   </span>
                 </a>
 
@@ -2826,7 +3297,7 @@ export default function AncientKnowledgePage() {
                 <span>{currentBook.author}</span>
                 <span>·</span>
                 <Link href="/wisdom">{lib.consultSages}</Link>
-                {currentBook.id !== 'ramayana' && (
+                {!['ramayana', 'gita', 'mahabharata', 'panchatantra', 'ayurveda', 'yogasutras', 'arthashastra'].includes(currentBook.id) && (
                   <>
                     <span>·</span>
                     <a href={currentBook.fullOnlineUrl} target="_blank" rel="noopener noreferrer">
@@ -3194,6 +3665,12 @@ export default function AncientKnowledgePage() {
               {filteredChapters.map((chapter) => {
                 const isCompleted = isAuthenticated && bookCompletedList.includes(chapter.id);
                 const kandaMeta = currentBook.id === 'ramayana' ? RAMAYANA_KANDA_MAP[chapter.id] : undefined;
+                const gitaVerseCount = currentBook.id === 'gita' ? GITA_CHAPTER_VERSE_COUNTS[chapter.number] : undefined;
+                const parvaMeta = currentBook.id === 'mahabharata' ? MAHABHARATA_PARVA_MAP[chapter.id] : undefined;
+                const panchaMeta = currentBook.id === 'panchatantra' ? PANCHATANTRA_BOOK_MAP[chapter.id] : undefined;
+                const charakaMeta = currentBook.id === 'ayurveda' ? CHARAKA_STHANA_MAP[chapter.id] : undefined;
+                const yogaMeta = currentBook.id === 'yogasutras' ? YOGA_PADA_MAP[chapter.id] : undefined;
+                const arthaMeta = currentBook.id === 'arthashastra' ? ARTHASHASTRA_BOOK_MAP[chapter.id] : undefined;
                 return (
                   <div
                     key={chapter.id}
@@ -3222,7 +3699,19 @@ export default function AncientKnowledgePage() {
                         >
                           {kandaMeta
                             ? `KANDA ${chapter.number} OF ${totalChapters} · ${kandaMeta.sargaCount} SARGAS`
-                            : lib.chapterOf(chapter.number, totalChapters)}
+                            : parvaMeta
+                              ? `PARVA ${chapter.number} OF ${totalChapters} · ${parvaMeta.adhyayaCount} ADHYAYAS`
+                              : panchaMeta
+                                ? `TANTRA ${chapter.number} OF ${totalChapters} · ${panchaMeta.storyCount} STORIES`
+                                : charakaMeta
+                                  ? `STHANA ${chapter.number} OF ${totalChapters} · ${charakaMeta.adhyayaCount} ADHYAYAS`
+                                  : yogaMeta
+                                    ? `PADA ${chapter.number} OF ${totalChapters} · ${yogaMeta.sutraCount} SUTRAS`
+                                    : arthaMeta
+                                      ? `ADHIKARANA ${chapter.number} OF ${totalChapters} · ${arthaMeta.adhyayaCount} SECTIONS`
+                                      : gitaVerseCount
+                                        ? `CHAPTER ${chapter.number} OF ${totalChapters} · ${gitaVerseCount} SHLOKAS`
+                                        : lib.chapterOf(chapter.number, totalChapters)}
                         </span>
 
                         {isCompleted ? (
@@ -3336,7 +3825,17 @@ export default function AncientKnowledgePage() {
                           }}
                           className="ag-lib-read-btn"
                         >
-                          <span>{kandaMeta ? 'OPEN SARGAS & SHLOKAS' : lib.readShloka}</span>
+                          <span>
+                            {kandaMeta
+                              ? 'OPEN SARGAS & SHLOKAS'
+                              : parvaMeta
+                                ? 'OPEN ADHYAYAS & SHLOKAS'
+                                : panchaMeta
+                                  ? 'OPEN STORIES & SHLOKAS'
+                                  : gitaVerseCount
+                                    ? 'OPEN ALL SHLOKAS'
+                                    : lib.readShloka}
+                          </span>
                           <span style={{ fontSize: '0.7rem' }}>⌄</span>
                         </button>
 
@@ -3532,12 +4031,44 @@ export default function AncientKnowledgePage() {
       {/* ===================================================================
           7. CHAPTER DETAIL READER OVERLAY MODAL (PROPER STICKY HEADER FORMAT)
           =================================================================== */}
-      {activeModalChapter && (
+      {activeModalChapter && (() => {
+        const isFullScriptureModal =
+          (currentBook.id === 'ramayana' && Boolean(RAMAYANA_KANDA_MAP[activeModalChapter.id])) ||
+          (currentBook.id === 'mahabharata' && Boolean(MAHABHARATA_PARVA_MAP[activeModalChapter.id])) ||
+          (currentBook.id === 'panchatantra' && Boolean(PANCHATANTRA_BOOK_MAP[activeModalChapter.id])) ||
+          (currentBook.id === 'ayurveda' && Boolean(CHARAKA_STHANA_MAP[activeModalChapter.id])) ||
+          (currentBook.id === 'yogasutras' && Boolean(YOGA_PADA_MAP[activeModalChapter.id])) ||
+          (currentBook.id === 'arthashastra' && Boolean(ARTHASHASTRA_BOOK_MAP[activeModalChapter.id])) ||
+          currentBook.id === 'gita';
+        const scriptureSummaryInfo = {
+          heading: `${
+            currentBook.id === 'ramayana'
+              ? 'Kanda'
+              : currentBook.id === 'mahabharata'
+                ? 'Parva'
+                : currentBook.id === 'panchatantra'
+                  ? 'Tantra'
+                  : currentBook.id === 'ayurveda'
+                    ? 'Sthana'
+                    : currentBook.id === 'yogasutras'
+                      ? 'Pada'
+                      : currentBook.id === 'arthashastra'
+                        ? 'Adhikarana'
+                        : 'Chapter'
+          } Summary, Key Shloka & Lesson (${activeModalChapter.transliteration})`,
+          preview: activeModalChapter.englishTitle,
+          summary: activeModalChapter.summary,
+          keyShlokaSanskrit: activeModalChapter.keyShloka.sanskrit,
+          keyShlokaTranslation: activeModalChapter.keyShloka.translation,
+          coreLesson: activeModalChapter.coreLesson,
+          modernConnection: activeModalChapter.modernConnection,
+        };
+        return (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Chapter ${activeModalChapter.number}: ${activeModalChapter.englishTitle}`}
-          className="library-modal-overlay"
+          className={`library-modal-overlay${isFullScriptureModal ? ' library-modal-overlay--wide' : ''}`}
           style={{
             position: 'fixed',
             inset: 0,
@@ -3557,7 +4088,7 @@ export default function AncientKnowledgePage() {
           }}
         >
           <div
-            className="library-modal-dialog"
+            className={`library-modal-dialog${isFullScriptureModal ? ' library-modal-dialog--wide' : ''}`}
             style={{
               background: 'var(--surface-modal)',
               backdropFilter: 'blur(18px)',
@@ -3610,15 +4141,21 @@ export default function AncientKnowledgePage() {
                 }}
               >
                 {/* Left: Breadcrumb & Chapter Status (Text Only) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', flexWrap: 'wrap' }}>
-                  <span style={{ color: 'var(--text-dust)', fontWeight: 500 }}>{currentBook.title}</span>
-                  <span style={{ color: 'rgba(168, 121, 40, 0.5)' }}>›</span>
-                  <span style={{ color: 'var(--gold-radiance)', fontWeight: 600 }}>
+                <div
+                  className="library-modal-header-left"
+                  style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', fontSize: '0.82rem', flexWrap: 'wrap' }}
+                >
+                  <span className="library-modal-book-title" style={{ color: 'var(--text-dust)', fontWeight: 500 }}>
+                    {currentBook.title}
+                  </span>
+                  <span style={{ color: 'rgba(168, 121, 40, 0.5)', flexShrink: 0 }}>›</span>
+                  <span className="library-modal-chapter-label" style={{ color: 'var(--gold-radiance)', fontWeight: 600 }}>
                     Chapter {activeModalChapter.number} of {totalChapters}
                   </span>
                   {isAuthenticated && (
                     bookCompletedList.includes(activeModalChapter.id) ? (
                       <span
+                        className="library-modal-progress-badge"
                         style={{
                           fontSize: '0.7rem',
                           padding: '0.15rem 0.5rem',
@@ -3633,6 +4170,7 @@ export default function AncientKnowledgePage() {
                       </span>
                     ) : (
                       <span
+                        className="library-modal-progress-badge"
                         style={{
                           fontSize: '0.7rem',
                           padding: '0.15rem 0.5rem',
@@ -3738,6 +4276,7 @@ export default function AncientKnowledgePage() {
                   {/* Bookmark / Mark Complete */}
                   <button
                     type="button"
+                    className="library-modal-mark-read-btn"
                     onClick={() => handleToggleCompleted(activeModalChapter.id)}
                     style={{
                       padding: '0.3rem 0.65rem',
@@ -3789,6 +4328,7 @@ export default function AncientKnowledgePage() {
 
               {/* Bottom Header Bar: Chapter Stepper Navigation (Text Only) */}
               <div
+                className="library-modal-chapter-stepper"
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -3803,6 +4343,7 @@ export default function AncientKnowledgePage() {
                 <button
                   onClick={handlePrevChapter}
                   disabled={currentChapterIdx <= 0}
+                  className="library-modal-chapter-step"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -3822,6 +4363,7 @@ export default function AncientKnowledgePage() {
 
                 {/* Chapter Quick Jump Selector */}
                 <select
+                  className="library-modal-chapter-select"
                   value={activeModalChapter.id}
                   onChange={(e) => {
                     const ch = currentBook.chapters.find((c) => c.id === e.target.value);
@@ -3850,6 +4392,7 @@ export default function AncientKnowledgePage() {
                 <button
                   onClick={handleNextChapter}
                   disabled={currentChapterIdx >= currentBook.chapters.length - 1}
+                  className="library-modal-chapter-step"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -3882,13 +4425,14 @@ export default function AncientKnowledgePage() {
                 overflowY: 'auto',
                 WebkitOverflowScrolling: 'touch',
                 overscrollBehaviorY: 'contain',
-                padding: '2rem 2.25rem 3rem',
+                padding: isFullScriptureModal ? '1.15rem 1.35rem 2rem' : '2rem 2.25rem 3rem',
                 fontSize: '1rem',
                 boxSizing: 'border-box',
                 '--lib-font-scale': fontSizeScale,
               } as React.CSSProperties}
             >
-              {/* Chapter Main Title presentation */}
+              {/* Chapter Main Title presentation (for summary-only texts) */}
+              {!isFullScriptureModal && (
               <div style={{ marginBottom: '2rem' }}>
                 <div
                   style={{
@@ -3958,84 +4502,103 @@ export default function AncientKnowledgePage() {
                   ))}
                 </div>
               </div>
+              )}
 
-              {/* Section 1: Key Shloka / Full Ramayana Sarga & Shloka Reader */}
-              {currentBook.id === 'ramayana' && RAMAYANA_KANDA_MAP[activeModalChapter.id] ? (
-                <div style={{ marginBottom: '2.25rem' }}>
-                  {/* Collapsible Kanda Overview & Core Lesson */}
-                  <div
-                    style={{
-                      marginBottom: '1.25rem',
-                      borderRadius: '10px',
-                      border: '1px solid var(--border-subtle)',
-                      background: 'var(--surface-inset)',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setRamayanaLessonOpen((p) => !p)}
-                      style={{
-                        width: '100%',
-                        padding: '0.7rem 1rem',
-                        background: 'transparent',
-                        border: 'none',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        color: 'var(--gold-radiance)',
-                        fontSize: '0.82rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                      }}
+              {/* Section 1: Key Shloka / Full Ramayana, Mahabharata & Bhagavad Gita Readers */}
+              {isFullScriptureModal ? (() => {
+                const scriptureFooterActions = (
+                  <>
+                    <Link
+                      href={`/wisdom?query=${encodeURIComponent(
+                        `${currentBook.title} Chapter ${activeModalChapter.number}: ${activeModalChapter.englishTitle} - ${activeModalChapter.coreLesson}`
+                      )}`}
+                      className="scripture-reader-cta-primary"
                     >
-                      <span>Kanda Summary, Key Shloka &amp; Lesson ({activeModalChapter.transliteration})</span>
-                      <span>{ramayanaLessonOpen ? '▴ Hide' : '▾ View'}</span>
-                    </button>
+                      ✨ Ask Sage About This Shloka
+                    </Link>
 
-                    {ramayanaLessonOpen && (
-                      <div style={{ padding: '0 1rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-                        <p style={{ margin: 0, fontSize: '0.9rem', lineHeight: 1.6, color: 'var(--text-dust)' }}>
-                          {activeModalChapter.summary}
-                        </p>
-                        <div
-                          style={{
-                            background: 'var(--surface-pill)',
-                            border: '1px solid var(--border-subtle)',
-                            borderRadius: '8px',
-                            padding: '0.9rem 1rem',
-                          }}
-                        >
-                          <div style={{ fontFamily: 'var(--font-serif)', color: 'var(--gold-radiance)', whiteSpace: 'pre-line', marginBottom: '0.45rem' }}>
-                            {activeModalChapter.keyShloka.sanskrit}
-                          </div>
-                          <div style={{ fontSize: '0.86rem', color: 'var(--text-vellum)', fontStyle: 'italic' }}>
-                            &ldquo;{activeModalChapter.keyShloka.translation}&rdquo;
-                          </div>
-                        </div>
-                        <div style={{ fontSize: '0.86rem', color: 'var(--gold-sacred)' }}>
-                          <strong>Core Lesson:</strong> {activeModalChapter.coreLesson}
-                        </div>
-                        <div style={{ fontSize: '0.84rem', color: 'var(--text-dust)' }}>
-                          <strong>Modern Connection:</strong> {activeModalChapter.modernConnection}
-                        </div>
-                      </div>
-                    )}
-                  </div>
+                    <Link
+                      href="/quizzes"
+                      className="scripture-reader-cta-secondary"
+                    >
+                      Take Quiz
+                    </Link>
+                  </>
+                );
 
-                  {/* Full Sarga-by-Sarga & Shloka-by-Shloka Reader */}
-                  <RamayanaSargaReader
-                    kandaSlug={RAMAYANA_KANDA_MAP[activeModalChapter.id].slug}
-                    kandaTitle={activeModalChapter.transliteration}
-                    sanskritTitle={activeModalChapter.sanskritTitle}
-                    initialSarga={lastReadSargas[RAMAYANA_KANDA_MAP[activeModalChapter.id].slug] || 1}
-                    fontSizeScale={fontSizeScale}
-                    onSargaChange={(sNum) =>
-                      handleSaveRamayanaSarga(RAMAYANA_KANDA_MAP[activeModalChapter.id].slug, sNum)
-                    }
-                  />
+                return (
+                <div className="library-scripture-modal-stage">
+                  {currentBook.id === 'ramayana' && RAMAYANA_KANDA_MAP[activeModalChapter.id] ? (
+                    <RamayanaSargaReader
+                      kandaSlug={RAMAYANA_KANDA_MAP[activeModalChapter.id].slug}
+                      kandaTitle={activeModalChapter.transliteration}
+                      sanskritTitle={activeModalChapter.sanskritTitle}
+                      initialSarga={lastReadSargas[RAMAYANA_KANDA_MAP[activeModalChapter.id].slug] || 1}
+                      fontSizeScale={fontSizeScale}
+                      onSargaChange={(sNum) =>
+                        handleSaveRamayanaSarga(RAMAYANA_KANDA_MAP[activeModalChapter.id].slug, sNum)
+                      }
+                      summaryInfo={scriptureSummaryInfo}
+                      footerActions={scriptureFooterActions}
+                    />
+                  ) : currentBook.id === 'mahabharata' && MAHABHARATA_PARVA_MAP[activeModalChapter.id] ? (
+                    <MahabharataParvaReader
+                      parvaNumber={activeModalChapter.number}
+                      parvaTitle={activeModalChapter.transliteration}
+                      sanskritTitle={activeModalChapter.sanskritTitle}
+                      fontSizeScale={fontSizeScale}
+                      summaryInfo={scriptureSummaryInfo}
+                      footerActions={scriptureFooterActions}
+                    />
+                  ) : currentBook.id === 'panchatantra' && PANCHATANTRA_BOOK_MAP[activeModalChapter.id] ? (
+                    <PanchatantraBookReader
+                      bookNumber={activeModalChapter.number}
+                      bookTitle={activeModalChapter.transliteration}
+                      sanskritTitle={activeModalChapter.sanskritTitle}
+                      fontSizeScale={fontSizeScale}
+                      summaryInfo={scriptureSummaryInfo}
+                      footerActions={scriptureFooterActions}
+                    />
+                  ) : currentBook.id === 'ayurveda' && CHARAKA_STHANA_MAP[activeModalChapter.id] ? (
+                    <CharakaSamhitaReader
+                      sthanaCode={CHARAKA_STHANA_MAP[activeModalChapter.id].code}
+                      sthanaTitle={activeModalChapter.transliteration}
+                      sanskritTitle={activeModalChapter.sanskritTitle}
+                      fontSizeScale={fontSizeScale}
+                      summaryInfo={scriptureSummaryInfo}
+                      footerActions={scriptureFooterActions}
+                    />
+                  ) : currentBook.id === 'yogasutras' && YOGA_PADA_MAP[activeModalChapter.id] ? (
+                    <YogaSutraReader
+                      padaNumber={activeModalChapter.number}
+                      padaTitle={activeModalChapter.transliteration}
+                      sanskritTitle={activeModalChapter.sanskritTitle}
+                      fontSizeScale={fontSizeScale}
+                      summaryInfo={scriptureSummaryInfo}
+                      footerActions={scriptureFooterActions}
+                    />
+                  ) : currentBook.id === 'arthashastra' && ARTHASHASTRA_BOOK_MAP[activeModalChapter.id] ? (
+                    <ArthashastraReader
+                      adhikaranaNumber={activeModalChapter.number}
+                      adhikaranaTitle={activeModalChapter.transliteration}
+                      sanskritTitle={activeModalChapter.sanskritTitle}
+                      fontSizeScale={fontSizeScale}
+                      summaryInfo={scriptureSummaryInfo}
+                      footerActions={scriptureFooterActions}
+                    />
+                  ) : (
+                    <GitaChapterReader
+                      chapterNumber={activeModalChapter.number}
+                      chapterTitle={activeModalChapter.transliteration}
+                      sanskritTitle={activeModalChapter.sanskritTitle}
+                      fontSizeScale={fontSizeScale}
+                      summaryInfo={scriptureSummaryInfo}
+                      footerActions={scriptureFooterActions}
+                    />
+                  )}
                 </div>
-              ) : (
+                );
+              })() : (
                 <>
                   {/* Section 1: Key Shloka Sanskrit Card */}
                   <div style={{ marginBottom: '2.25rem' }}>
@@ -4231,11 +4794,14 @@ export default function AncientKnowledgePage() {
               )}
 
               {/* Section 4: Modal Bottom Action Bridge */}
+              {!isFullScriptureModal && (
               <div
                 className="library-modal-bottom-actions"
                 style={{
                   display: 'flex',
-                  justifyContent: currentBook.id === 'ramayana' ? 'flex-end' : 'space-between',
+                  justifyContent: ['ramayana', 'gita', 'mahabharata', 'panchatantra'].includes(currentBook.id)
+                    ? 'flex-end'
+                    : 'space-between',
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   gap: '1rem',
@@ -4243,7 +4809,7 @@ export default function AncientKnowledgePage() {
                   paddingTop: '1.75rem',
                 }}
               >
-                {currentBook.id !== 'ramayana' && (
+                {!['ramayana', 'gita', 'mahabharata', 'panchatantra'].includes(currentBook.id) && (
                   <a
                     href={activeModalChapter.onlineReadUrl}
                     target="_blank"
@@ -4295,10 +4861,12 @@ export default function AncientKnowledgePage() {
                   </Link>
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* Auth prompt modal when guest tries to mark reading history */}
       {authPromptOpen && (

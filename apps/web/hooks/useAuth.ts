@@ -118,7 +118,11 @@ export function useAuth() {
     setError(null);
 
     if (!inFlightProfilePromise) {
-      inFlightProfilePromise = apiClient<{ user: UserDTO }>('/auth/me').finally(() => {
+      inFlightProfilePromise = apiClient<{
+        authenticated: boolean;
+        user: UserDTO | null;
+        accessToken?: string;
+      }>('/auth/session').finally(() => {
         inFlightProfilePromise = null;
       });
     }
@@ -132,14 +136,20 @@ export function useAuth() {
       return;
     }
 
-    if (res.success && res.data?.user) {
+    if (res.success && res.data?.authenticated && res.data.user) {
       const activeUser = res.data.user;
+      if (res.data.accessToken) {
+        localStorage.setItem(TOKEN_KEY, res.data.accessToken);
+      }
       localStorage.setItem(USER_KEY, JSON.stringify(activeUser));
       notifyAuthState(activeUser);
       if (mountedRef.current) {
         setUser(activeUser);
       }
-    } else if (res.error?.code === 'UNAUTHORIZED') {
+    } else if (
+      (res.success && res.data && !res.data.authenticated) ||
+      res.error?.code === 'UNAUTHORIZED'
+    ) {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(USER_KEY);
       notifyAuthState(null);

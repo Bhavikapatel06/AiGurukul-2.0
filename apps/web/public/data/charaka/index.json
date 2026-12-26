@@ -1,0 +1,1075 @@
+{
+  "title": "Charaka Samhita",
+  "sanskritTitle": "चरकसंहिता",
+  "source": "AyuReader",
+  "sourceUrl": "https://ayureader.in/CS",
+  "totalSthanas": 8,
+  "totalAdhyayas": 120,
+  "totalUnits": 9664,
+  "sthanas": [
+    {
+      "code": "Su",
+      "num": 1,
+      "slug": "sutra-sthana",
+      "sanskritName": "सूत्रस्थानम्",
+      "iastName": "Sūtrasthāna",
+      "translit": "Sutra Sthana",
+      "englishTitle": "Foundations of Ayurveda & Healthy Living",
+      "adhyayaCount": 30,
+      "unitCount": 1973,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "दीर्घञ्जीवितीय",
+          "iast": "Dīrghañjīvitīya",
+          "summary": "Divine origin of Āyurveda, its philosophical principles, the trisūtra of etiology, pathology, and therapeutics, and a comprehensive classification of medicinal substances.",
+          "uc": 141,
+          "url": "https://ayureader.in/CS/Su/1"
+        },
+        {
+          "n": 2,
+          "deva": "अपामार्गतण्डुलीय",
+          "iast": "Apāmārgataṇḍulīya",
+          "summary": "Specific herbal drugs used for pañcakarma purificatory therapies and describes twenty-eight specialized medicated gruels for various disorders.",
+          "uc": 36,
+          "url": "https://ayureader.in/CS/Su/2"
+        },
+        {
+          "n": 3,
+          "deva": "आरग्वधीय",
+          "iast": "Āragvadhīya",
+          "summary": "Various topical powder-ointments, pastes, and therapeutic lepas for treating skin diseases, vāta disorders, gout, and localized pain.",
+          "uc": 30,
+          "url": "https://ayureader.in/CS/Su/3"
+        },
+        {
+          "n": 4,
+          "deva": "षड्विरेचनशताश्रितीय",
+          "iast": "Ṣaḍvirecanaśatāśritīya",
+          "summary": "Six hundred purgative formulations, five pharmaceutical preparation modes, and fifty major decoction groups comprising five hundred individual medicinal drugs.",
+          "uc": 29,
+          "url": "https://ayureader.in/CS/Su/4"
+        },
+        {
+          "n": 5,
+          "deva": "मात्राशितीय",
+          "iast": "Mātrāśitīya",
+          "summary": "Proper measure of eating, dietary guidelines, daily cleansing regimens, therapeutic smoking, nasal therapy, and wholesome bodily practices.",
+          "uc": 111,
+          "url": "https://ayureader.in/CS/Su/5"
+        },
+        {
+          "n": 6,
+          "deva": "तस्याशितीय",
+          "iast": "Tasyāśitīya",
+          "summary": "Seasonal regimen and dietary protocols across the six seasons, explaining how to maintain bodily strength and balance doṣas.",
+          "uc": 51,
+          "url": "https://ayureader.in/CS/Su/6"
+        },
+        {
+          "n": 7,
+          "deva": "नवेगान्धारणीय",
+          "iast": "Navegāndhāraṇīya",
+          "summary": "Management of natural bodily urges, the consequences and treatments of their suppression, mental self-control, physical exercise, seasonal purification, and preventive health regimens.",
+          "uc": 69,
+          "url": "https://ayureader.in/CS/Su/7"
+        },
+        {
+          "n": 8,
+          "deva": "इन्द्रियोपक्रमणीय",
+          "iast": "Indriyopakramaṇīya",
+          "summary": "The five sensory pentads, the nature of the mind, and an extensive code of right conduct for health and longevity.",
+          "uc": 34,
+          "url": "https://ayureader.in/CS/Su/8"
+        },
+        {
+          "n": 9,
+          "deva": "खुड्डाकचतुष्पाद",
+          "iast": "Khuḍḍākacatuṣpāda",
+          "summary": "The four basic factors of therapeusis, emphasizing the paramount importance, essential qualities, and ethical duties of the physician.",
+          "uc": 28,
+          "url": "https://ayureader.in/CS/Su/9"
+        },
+        {
+          "n": 10,
+          "deva": "महाचतुष्पाद",
+          "iast": "Mahācatuṣpāda",
+          "summary": "The efficacy of medical treatment, the four pillars of therapeusis, and the detailed prognostic classification of curable and incurable diseases.",
+          "uc": 24,
+          "url": "https://ayureader.in/CS/Su/10"
+        },
+        {
+          "n": 11,
+          "deva": "तिस्रैषनीय",
+          "iast": "Tisraiṣanīya",
+          "summary": "The three pursuits of life, the causes and pathways of diseases, tripartite bodily supports, physician types, and therapeutic modalities.",
+          "uc": 65,
+          "url": "https://ayureader.in/CS/Su/11"
+        },
+        {
+          "n": 12,
+          "deva": "वातकलाकलीय",
+          "iast": "Vātakalākalīya",
+          "summary": "The characteristics, provoking and pacifying factors, and comprehensive physiological and cosmic functions of vata, pitta, and kapha.",
+          "uc": 17,
+          "url": "https://ayureader.in/CS/Su/12"
+        },
+        {
+          "n": 13,
+          "deva": "स्नेहाध्याय",
+          "iast": "Snehādhyāya",
+          "summary": "Oleation therapy (snehana), classifying four major fats, their properties, seasonal indications, dosage, bowel types, administration methods, and complication management.",
+          "uc": 100,
+          "url": "https://ayureader.in/CS/Su/13"
+        },
+        {
+          "n": 14,
+          "deva": "स्वेदाध्याय",
+          "iast": "Svedādhyāya",
+          "summary": "The principles, indications, contraindications, and thirteen thermal methods of sudation therapy alongside ten non-thermal sweating procedures.",
+          "uc": 71,
+          "url": "https://ayureader.in/CS/Su/14"
+        },
+        {
+          "n": 15,
+          "deva": "उपकल्पनीय",
+          "iast": "Upakalpanīya",
+          "summary": "The essential medical equipment, preparation of the treatment facility, administration of emesis and purgation, management of complications, and post-purification dietary rehabilitation.",
+          "uc": 25,
+          "url": "https://ayureader.in/CS/Su/15"
+        },
+        {
+          "n": 16,
+          "deva": "चिकित्साप्राभृतीय",
+          "iast": "Cikitsāprābhṛtīya",
+          "summary": "The signs of proper, deficient, and excessive purification, the recurrence-preventing value of śodhana, and the physician's role in maintaining dhātusāmya.",
+          "uc": 41,
+          "url": "https://ayureader.in/CS/Su/16"
+        },
+        {
+          "n": 17,
+          "deva": "कियन्तःशिरसीय",
+          "iast": "Kiyantaḥśirasīya",
+          "summary": "Diseases of the head and heart, humoral permutations, tissue wasting, diabetic carbuncles, abscesses, and the courses of doṣas.",
+          "uc": 122,
+          "url": "https://ayureader.in/CS/Su/17"
+        },
+        {
+          "n": 18,
+          "deva": "त्रिशोथीय",
+          "iast": "Triśothīya",
+          "summary": "The etiology, classification, and symptoms of edema (śotha), localized swelling disorders, general nosology, and normal and abnormal doṣa functions.",
+          "uc": 58,
+          "url": "https://ayureader.in/CS/Su/18"
+        },
+        {
+          "n": 19,
+          "deva": "अष्टोदरीय",
+          "iast": "Aṣṭodarīya",
+          "summary": "A numerical classification of forty-eight major disease groups while establishing that all endogenous disorders stem from the three doṣas.",
+          "uc": 18,
+          "url": "https://ayureader.in/CS/Su/19"
+        },
+        {
+          "n": 20,
+          "deva": "महारोगाध्याय",
+          "iast": "Mahārogādhyāya",
+          "summary": "This chapter classifies exogenous and endogenous diseases, lists the specific disorders of vāta, pitta, and kapha, and details their primary therapeutic measures.",
+          "uc": 25,
+          "url": "https://ayureader.in/CS/Su/20"
+        },
+        {
+          "n": 21,
+          "deva": "अष्टौनिन्दितीय",
+          "iast": "Aṣṭauninditīya",
+          "summary": "The eight censured bodily constitutions, focusing on excessive corpulency, extreme emaciation, their respective treatments, and the physiology of sleep.",
+          "uc": 62,
+          "url": "https://ayureader.in/CS/Su/21"
+        },
+        {
+          "n": 22,
+          "deva": "लङ्घनबृंहणीय",
+          "iast": "Laṅghanabṛṃhaṇīya",
+          "summary": "This chapter defines the six fundamental therapeutic categories (ṣaḍ-upakrama), detailing their properties, indications, administration methods, and signs of proper or excessive usage.",
+          "uc": 44,
+          "url": "https://ayureader.in/CS/Su/22"
+        },
+        {
+          "n": 23,
+          "deva": "संतर्पणीय",
+          "iast": "Saṃtarpaṇīya",
+          "summary": "The causes, symptoms, and therapies for diseases resulting from both excessive impletion (santarpana) and severe depletion (apatarpana).",
+          "uc": 40,
+          "url": "https://ayureader.in/CS/Su/23"
+        },
+        {
+          "n": 24,
+          "deva": "विधिशोणितीय",
+          "iast": "Vidhiśoṇitīya",
+          "summary": "Blood physiology, blood-born diseases and their therapies, alongside the etiology, symptoms, and emergency management of intoxication, fainting, and syncope.",
+          "uc": 60,
+          "url": "https://ayureader.in/CS/Su/24"
+        },
+        {
+          "n": 25,
+          "deva": "यज्जःपुरुषीय",
+          "iast": "Yajjaḥpuruṣīya",
+          "summary": "Philosophical debates on human and disease origins, primary wholesome and unwholesome diets, prime therapeutic factors, and eighty-four wines.",
+          "uc": 51,
+          "url": "https://ayureader.in/CS/Su/25"
+        },
+        {
+          "n": 26,
+          "deva": "आत्रेयभद्रकाप्यीय",
+          "iast": "Ātreyabhadrakāpyīya",
+          "summary": "The debate on the six tastes, their elemental origin, qualities, pharmacological principles, and eighteen types of dietary incompatibility.",
+          "uc": 118,
+          "url": "https://ayureader.in/CS/Su/26"
+        },
+        {
+          "n": 27,
+          "deva": "अन्नपानविधि",
+          "iast": "Annapānavidhi",
+          "summary": "This chapter systematically details the twelve classifications of food and drinks, their properties, and proper post-prandial regimens for maintaining health.",
+          "uc": 352,
+          "url": "https://ayureader.in/CS/Su/27"
+        },
+        {
+          "n": 28,
+          "deva": "विविधाशितपीतीय",
+          "iast": "Vividhāśitapītīya",
+          "summary": "A comprehensive exposition on food digestion, tissue nourishment, tissue-specific disorders, therapeutic principles, dosha movement, and the importance of wholesome choices.",
+          "uc": 48,
+          "url": "https://ayureader.in/CS/Su/28"
+        },
+        {
+          "n": 29,
+          "deva": "दशप्राणायतनीय",
+          "iast": "Daśaprāṇāyatanīya",
+          "summary": "The ten vital sites of life and contrasts genuine, life-saving physicians with dangerous, uneducated charlatans.",
+          "uc": 14,
+          "url": "https://ayureader.in/CS/Su/29"
+        },
+        {
+          "n": 30,
+          "deva": "अर्थेदशमहामूलीय",
+          "iast": "Arthedaśamahāmūlīya",
+          "summary": "The heart, Ojas, the eight branches and eternality of Ayurveda, full treatise structure, and guidelines for scholarly debate.",
+          "uc": 89,
+          "url": "https://ayureader.in/CS/Su/30"
+        }
+      ]
+    },
+    {
+      "code": "Ni",
+      "num": 2,
+      "slug": "nidana-sthana",
+      "sanskritName": "निदानस्थानम्",
+      "iastName": "Nidānasthāna",
+      "translit": "Nidana Sthana",
+      "englishTitle": "Pathology & Root Causes of Disease",
+      "adhyayaCount": 8,
+      "unitCount": 265,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "ज्वरनिदान",
+          "iast": "Jvaranidāna",
+          "summary": "This chapter defines the five diagnostic methods and details the pathology, etiology, classification, symptoms, and basic management of eight types of fever.",
+          "uc": 49,
+          "url": "https://ayureader.in/CS/Ni/1"
+        },
+        {
+          "n": 2,
+          "deva": "रक्तपित्तनिदान",
+          "iast": "Raktapittanidāna",
+          "summary": "Etiology, pathogenesis, premonitory symptoms, complications, two directions of spread, prognosis, and incurable features of raktapitta (hemothermia).",
+          "uc": 29,
+          "url": "https://ayureader.in/CS/Ni/2"
+        },
+        {
+          "n": 3,
+          "deva": "गुल्मनिदान",
+          "iast": "Gulmanidāna",
+          "summary": "Pathology, clinical features, classification into five types, premonitory symptoms, and general treatment principles of abdominal masses (gulma).",
+          "uc": 18,
+          "url": "https://ayureader.in/CS/Ni/3"
+        },
+        {
+          "n": 4,
+          "deva": "प्रमेहनिदान",
+          "iast": "Pramehanidāna",
+          "summary": "The etiology, pathogenesis, classification, premonitory symptoms, complications, and prognosis of twenty types of urinary disorders known as prameha.",
+          "uc": 55,
+          "url": "https://ayureader.in/CS/Ni/4"
+        },
+        {
+          "n": 5,
+          "deva": "कुष्ठनिदान",
+          "iast": "Kuṣṭhanidāna",
+          "summary": "The etiology, sevenfold classification, premonitory symptoms, specific clinical features, and complications of various types of dermatosis (kuṣṭha).",
+          "uc": 22,
+          "url": "https://ayureader.in/CS/Ni/5"
+        },
+        {
+          "n": 6,
+          "deva": "शोषनिदान",
+          "iast": "Śoṣanidāna",
+          "summary": "The four causes of consumption (rājayakṣman), its pathogenesis, premonitory and cardinal symptoms, and crucial prognostic criteria for treatment.",
+          "uc": 17,
+          "url": "https://ayureader.in/CS/Ni/6"
+        },
+        {
+          "n": 7,
+          "deva": "उन्मादनिदान",
+          "iast": "Unmādanidāna",
+          "summary": "The etiology, premonitory signs, distinct clinical symptoms, and therapeutic management of the five types of endogenous and exogenous insanity.",
+          "uc": 27,
+          "url": "https://ayureader.in/CS/Ni/7"
+        },
+        {
+          "n": 8,
+          "deva": "अपस्मारनिदान",
+          "iast": "Apasmāranidāna",
+          "summary": "The etiology, classification, symptoms, and pathology of the four types of epilepsy (apasmāra), concluding with general principles of disease causation.",
+          "uc": 48,
+          "url": "https://ayureader.in/CS/Ni/8"
+        }
+      ]
+    },
+    {
+      "code": "Vi",
+      "num": 3,
+      "slug": "vimana-sthana",
+      "sanskritName": "विमानस्थानम्",
+      "iastName": "Vimānasthāna",
+      "translit": "Vimana Sthana",
+      "englishTitle": "Specific Measures, Doshas & Ethics",
+      "adhyayaCount": 8,
+      "unitCount": 375,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "रसविमान",
+          "iast": "Rasavimāna",
+          "summary": "The properties of tastes, substances to avoid in excess, the eight factors of dietetics, and rules for healthy eating.",
+          "uc": 44,
+          "url": "https://ayureader.in/CS/Vi/1"
+        },
+        {
+          "n": 2,
+          "deva": "त्रिविधकुक्षीयं विमान",
+          "iast": "Trividhakukṣīyaṃ Vimāna",
+          "summary": "Dietary quantities based on stomach capacity, the pathology of acute indigestion like visūcikā and alasaka, and their medical management.",
+          "uc": 19,
+          "url": "https://ayureader.in/CS/Vi/2"
+        },
+        {
+          "n": 3,
+          "deva": "जनपदोद्ध्वंसनीयं विमान",
+          "iast": "Janapadoddhvaṃsanīyaṃ Vimāna",
+          "summary": "The causes and management of epidemics, the concept of timely and untimely death, and basic therapeutic principles.",
+          "uc": 56,
+          "url": "https://ayureader.in/CS/Vi/3"
+        },
+        {
+          "n": 4,
+          "deva": "त्रिविधरोगविशेषविज्ञानीयं विमान",
+          "iast": "Trividharogaviśeṣavijñānīyaṃ Vimāna",
+          "summary": "The threefold diagnostic methodology of Ayurveda, explaining how authoritative instruction, direct observation, and inference are applied to clinical examination.",
+          "uc": 14,
+          "url": "https://ayureader.in/CS/Vi/4"
+        },
+        {
+          "n": 5,
+          "deva": "स्रोतसां विमान",
+          "iast": "Srotasāṃ Vimāna",
+          "summary": "The thirteen main channel systems of the body, including their roots, causes of vitiation, symptoms, and general principles of treatment.",
+          "uc": 31,
+          "url": "https://ayureader.in/CS/Vi/5"
+        },
+        {
+          "n": 6,
+          "deva": "रोगानीकं विमान",
+          "iast": "Rogānīkaṃ Vimāna",
+          "summary": "The classification of diseases, the four types of digestive fire, humoral constitutions, and their respective therapeutic regimens.",
+          "uc": 22,
+          "url": "https://ayureader.in/CS/Vi/6"
+        },
+        {
+          "n": 7,
+          "deva": "व्याधितरूपीयं विमान",
+          "iast": "Vyādhitarūpīyaṃ Vimāna",
+          "summary": "The assessment of disease severity based on patient constitution, and details the classification, characteristics, and threefold treatment of internal and external parasites.",
+          "uc": 32,
+          "url": "https://ayureader.in/CS/Vi/7"
+        },
+        {
+          "n": 8,
+          "deva": "रोगभिषग्जितीयं विमान",
+          "iast": "Rogabhiṣagjitīyaṃ Vimāna",
+          "summary": "The rules of medical education, scholarly debates, dialectical terms, ten investigative categories, and the crucial tenfold clinical examination of patients.",
+          "uc": 157,
+          "url": "https://ayureader.in/CS/Vi/8"
+        }
+      ]
+    },
+    {
+      "code": "Sa",
+      "num": 4,
+      "slug": "sharira-sthana",
+      "sanskritName": "शारीरस्थानम्",
+      "iastName": "Śārīrasthāna",
+      "translit": "Sharira Sthana",
+      "englishTitle": "Anatomy, Consciousness & Embryology",
+      "adhyayaCount": 8,
+      "unitCount": 447,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "कतिधापुरुषीयं शारीर",
+          "iast": "Katidhāpuruṣīyaṃ Śārīra",
+          "summary": "On the philosophical constitution of the human embodiment, the causes of disease, and the path to final liberation.",
+          "uc": 156,
+          "url": "https://ayureader.in/CS/Sa/1"
+        },
+        {
+          "n": 2,
+          "deva": "अतुल्यगोत्रीयं शारीर",
+          "iast": "Atulyagotrīyaṃ Śārīra",
+          "summary": "Human conception, fetal development, sex determination, congenital abnormalities, soul transmigration, and preventative health measures in Ayurveda.",
+          "uc": 48,
+          "url": "https://ayureader.in/CS/Sa/2"
+        },
+        {
+          "n": 3,
+          "deva": "खुड्डिकां गर्भावक्रान्तिं शारीर",
+          "iast": "Khuḍḍikāṃ Garbhāvakrāntiṃ Śārīra",
+          "summary": "The six procreative factors of embryogenesis, addressing a debate between Ātreya and Bharadvāja on fetal development and hereditary defects.",
+          "uc": 33,
+          "url": "https://ayureader.in/CS/Sa/3"
+        },
+        {
+          "n": 4,
+          "deva": "महतीं गर्भावक्रान्तिं शारीर",
+          "iast": "Mahatīṃ Garbhāvakrāntiṃ Śārīra",
+          "summary": "Fetal development month by month, causes of congenital deformities, maternal regimen, and classifies sixteen distinct sattvika, rajasa, and tamasa mental constitutions.",
+          "uc": 61,
+          "url": "https://ayureader.in/CS/Sa/4"
+        },
+        {
+          "n": 5,
+          "deva": "पुरुषविचयं शारीर",
+          "iast": "Puruṣavicayaṃ Śārīra",
+          "summary": "The parallelism between the universe and man, the causes of worldly binding actions, and the path to ultimate liberation.",
+          "uc": 26,
+          "url": "https://ayureader.in/CS/Sa/5"
+        },
+        {
+          "n": 6,
+          "deva": "शरीरविचयं शारीर",
+          "iast": "Śarīravicayaṃ Śārīra",
+          "summary": "Bodily tissue equilibrium, dietary augmentation principles, digestive transformation factors, embryonic organogenesis theories, intra-uterine fetal development, and premature death.",
+          "uc": 34,
+          "url": "https://ayureader.in/CS/Sa/6"
+        },
+        {
+          "n": 7,
+          "deva": "शरीरसंख्या-शारीर",
+          "iast": "Śarīrasaṃkhyā-Śārīra",
+          "summary": "The numerical anatomy of the human body, covering skins, bones, organs, añjali measurements, elemental constituents, and spiritual liberation.",
+          "uc": 20,
+          "url": "https://ayureader.in/CS/Sa/7"
+        },
+        {
+          "n": 8,
+          "deva": "जातिसूत्रीयं शारीर",
+          "iast": "Jātisūtrīyaṃ Śārīra",
+          "summary": "Charaka rules for procreation, prenatal care, management of labor, delivery complications, newborn care, wet-nursing, and pediatric management.",
+          "uc": 69,
+          "url": "https://ayureader.in/CS/Sa/8"
+        }
+      ]
+    },
+    {
+      "code": "In",
+      "num": 5,
+      "slug": "indriya-sthana",
+      "sanskritName": "इन्द्रियस्थानम्",
+      "iastName": "Indriyasthāna",
+      "translit": "Indriya Sthana",
+      "englishTitle": "Clinical Prognosis & Diagnostic Signs",
+      "adhyayaCount": 12,
+      "unitCount": 380,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "वर्णस्वरीयमिन्दिय",
+          "iast": "Varṇasvarīyamindiya",
+          "summary": "Prognostic signs derived from changes in complexion and voice, establishing criteria for identifying impending death in patients.",
+          "uc": 28,
+          "url": "https://ayureader.in/CS/In/1"
+        },
+        {
+          "n": 2,
+          "deva": "पुष्पितकमिन्द्रिय",
+          "iast": "Puṣpitakamindriya",
+          "summary": "Prognostic signs of death indicated by abnormal changes in body odor and taste, using the metaphor of blossoming.",
+          "uc": 23,
+          "url": "https://ayureader.in/CS/In/2"
+        },
+        {
+          "n": 3,
+          "deva": "परिमर्शनीयमिन्द्रिय",
+          "iast": "Parimarśanīyamindriya",
+          "summary": "Fatal prognostic signs ascertained through physical palpation, examining body temperature, pulsation, tissue loss, joint stability, and organ abnormalities.",
+          "uc": 7,
+          "url": "https://ayureader.in/CS/In/3"
+        },
+        {
+          "n": 4,
+          "deva": "इन्द्रियानीकमिन्द्रिय",
+          "iast": "Indriyānīkamindriya",
+          "summary": "The fatal prognostic signs (ariṣṭa) arising from uncaused, inverted, or lost perceptions across the five sensory organs.",
+          "uc": 27,
+          "url": "https://ayureader.in/CS/In/4"
+        },
+        {
+          "n": 5,
+          "deva": "पूर्वरूपीयमिन्द्रिय",
+          "iast": "Pūrvarūpīyamindriya",
+          "summary": "The prognostic significance of severe premonitory symptoms and fatal dream visions indicating imminent death and incurable diseases.",
+          "uc": 47,
+          "url": "https://ayureader.in/CS/In/5"
+        },
+        {
+          "n": 6,
+          "deva": "कतमानिशरीरीयमिन्द्रिय",
+          "iast": "Katamāniśarīrīyamindriya",
+          "summary": "Terminal clinical combinations, severe fatal complications, and signs of sudden systemic collapse indicating that a patient is incurable.",
+          "uc": 25,
+          "url": "https://ayureader.in/CS/In/6"
+        },
+        {
+          "n": 7,
+          "deva": "पन्नरूपीयमिन्द्रिय",
+          "iast": "Pannarūpīyamindriya",
+          "summary": "Fatal prognostic signs derived from abnormal shadows, bodily aura, loss of ocular reflections, and severe somatic deterioration.",
+          "uc": 32,
+          "url": "https://ayureader.in/CS/In/7"
+        },
+        {
+          "n": 8,
+          "deva": "अवाक्शिरसीयमिन्द्रिय",
+          "iast": "Avākśirasīyamindriya",
+          "summary": "Fatal prognostic signs and symptoms (ariṣṭa) involving shadow reflections, hair, facial features, respiration, motor behaviors, and systemic breakdown.",
+          "uc": 27,
+          "url": "https://ayureader.in/CS/In/8"
+        },
+        {
+          "n": 9,
+          "deva": "यस्यश्यावनिमित्तीयमिन्द्रिय",
+          "iast": "Yasyaśyāvanimittīyamindriya",
+          "summary": "Fatal prognostic signs, including changes in eye color, terminal complications of chronic diseases, sinking excretions, and the fatal condition śaṅkhaka.",
+          "uc": 24,
+          "url": "https://ayureader.in/CS/In/9"
+        },
+        {
+          "n": 10,
+          "deva": "सद्योमरणीयमिन्द्रिय",
+          "iast": "Sadyomaraṇīyamindriya",
+          "summary": "The fatal signs and clinical features caused by severely aggravated vāyu that indicate imminent death in a patient.",
+          "uc": 21,
+          "url": "https://ayureader.in/CS/In/10"
+        },
+        {
+          "n": 11,
+          "deva": "अणुज्योतीयमिन्द्रिय",
+          "iast": "Aṇujyotīyamindriya",
+          "summary": "Prognostic signs of impending death based on loss of vital heat, physical anomalies, behavioral shifts, and specific temporal horizons.",
+          "uc": 29,
+          "url": "https://ayureader.in/CS/In/11"
+        },
+        {
+          "n": 12,
+          "deva": "गोमयचूर्णीयमिन्द्रिय",
+          "iast": "Gomayacūrṇīyamindriya",
+          "summary": "Fatal signs, messenger omens, road portents, bodily dissolution prior to death, professional ethics, and favorable prognostic indicators ensuring recovery.",
+          "uc": 90,
+          "url": "https://ayureader.in/CS/In/12"
+        }
+      ]
+    },
+    {
+      "code": "Ci",
+      "num": 6,
+      "slug": "chikitsa-sthana",
+      "sanskritName": "चिकित्सास्थानम्",
+      "iastName": "Cikitsāsthāna",
+      "translit": "Chikitsa Sthana",
+      "englishTitle": "Therapeutics, Rasayana & Healing",
+      "adhyayaCount": 30,
+      "unitCount": 5102,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "अभयामलकीयं रसायनपादं",
+          "iast": "Abhayāmalakīyaṃ Rasāyanapādaṃ",
+          "summary": "Vitalization therapy, detailing various rejuvenative formulations, administration methods, divine herbs, and the origin and ethics of Āyurveda.",
+          "uc": 234,
+          "url": "https://ayureader.in/CS/Ci/1"
+        },
+        {
+          "n": 2,
+          "deva": "संयोगशरमूलीयं वाजीकरणपाद",
+          "iast": "Saṃyogaśaramūlīyaṃ Vājīkaraṇapāda",
+          "summary": "A comprehensive four-part chapter on virilification therapies, psychological aphrodisiacs, dietary formulations, and the physiology of semen to enhance strength and progeny.",
+          "uc": 169,
+          "url": "https://ayureader.in/CS/Ci/2"
+        },
+        {
+          "n": 3,
+          "deva": "ज्वरचिकित्सित",
+          "iast": "Jvaracikitsita",
+          "summary": "The comprehensive etiology, classification, clinical features, and staged therapeutic management of acute, chronic, and irregular fevers.",
+          "uc": 346,
+          "url": "https://ayureader.in/CS/Ci/3"
+        },
+        {
+          "n": 4,
+          "deva": "रक्तपित्तचिकित्सित",
+          "iast": "Raktapittacikitsita",
+          "summary": "Carakasaṃhitā, Cikitsāsthāna, Chapter 4 presents the etiology, signs, directional classification, and comprehensive therapeutic management of raktapitta (hemothermia).",
+          "uc": 111,
+          "url": "https://ayureader.in/CS/Ci/4"
+        },
+        {
+          "n": 5,
+          "deva": "गुल्मचिकित्सित",
+          "iast": "Gulmacikitsita",
+          "summary": "The etiology, diagnosis, and management of the five types of gulma using sodhana, medicated ghees, alkalis, surgery, and cautery.",
+          "uc": 188,
+          "url": "https://ayureader.in/CS/Ci/5"
+        },
+        {
+          "n": 6,
+          "deva": "प्रमेहचिकित्सित",
+          "iast": "Pramehacikitsita",
+          "summary": "Carakasaṃhitā Cikitsāsthāna Chapter 6 details the etiology, twentyfold classification, premonitory symptoms, and distinct purification and dietary management of Prameha.",
+          "uc": 61,
+          "url": "https://ayureader.in/CS/Ci/6"
+        },
+        {
+          "n": 7,
+          "deva": "कुष्ठचिकित्सित",
+          "iast": "Kuṣṭhacikitsita",
+          "summary": "The etiology, clinical classification, doṣic features, prognostic criteria, and comprehensive internal and external management of dermatosis and leucoderma.",
+          "uc": 180,
+          "url": "https://ayureader.in/CS/Ci/7"
+        },
+        {
+          "n": 8,
+          "deva": "राजयक्ष्मचिकित्सित",
+          "iast": "Rājayakṣmacikitsita",
+          "summary": "The mythological origins, fourfold etiology, clinical symptoms, and comprehensive therapeutic management of consumption (rājayakṣman).",
+          "uc": 191,
+          "url": "https://ayureader.in/CS/Ci/8"
+        },
+        {
+          "n": 9,
+          "deva": "उन्मादचिकित्सित",
+          "iast": "Unmādacikitsita",
+          "summary": "The etiology, clinical manifestations, classification, and comprehensive internal, psychological, and spiritual therapeutics for both endogenous and exogenous forms of insanity.",
+          "uc": 98,
+          "url": "https://ayureader.in/CS/Ci/9"
+        },
+        {
+          "n": 10,
+          "deva": "अपस्मारचिकित्सित",
+          "iast": "Apasmāracikitsita",
+          "summary": "The etiology, clinical types, and treatments of epilepsy (apasmāra) and the psychic disorder atattvābhiniveśa.",
+          "uc": 68,
+          "url": "https://ayureader.in/CS/Ci/10"
+        },
+        {
+          "n": 11,
+          "deva": "क्षतक्षीणचिकित्सित",
+          "iast": "Kṣatakṣīṇacikitsita",
+          "summary": "The etiology, clinical features, prognosis, and medical management of pectoral lesions (kṣata) and cachexia (kṣīṇa) using specialized formulations and diets.",
+          "uc": 97,
+          "url": "https://ayureader.in/CS/Ci/11"
+        },
+        {
+          "n": 12,
+          "deva": "श्वयथुचिकित्सित",
+          "iast": "Śvayathucikitsita",
+          "summary": "The etiology, symptoms, classifications, internal and external treatments, and surgical procedures for edema and various localized swellings.",
+          "uc": 102,
+          "url": "https://ayureader.in/CS/Ci/12"
+        },
+        {
+          "n": 13,
+          "deva": "उदरचिकित्सित",
+          "iast": "Udaracikitsita",
+          "summary": "A comprehensive treatise on the etiology, classification, clinical features, and management of the eight forms of abdominal disease and ascites.",
+          "uc": 196,
+          "url": "https://ayureader.in/CS/Ci/13"
+        },
+        {
+          "n": 14,
+          "deva": "अर्शश्चिकित्सित",
+          "iast": "Arśaścikitsita",
+          "summary": "A comprehensive chapter detailing the etiology, classification, clinical features, prognosis, and medical management of dry and bleeding piles (arśas).",
+          "uc": 255,
+          "url": "https://ayureader.in/CS/Ci/14"
+        },
+        {
+          "n": 15,
+          "deva": "ग्रहणीदोषचिकित्सित",
+          "iast": "Grahaṇīdoṣacikitsita",
+          "summary": "Digestive physiology, tissue metabolism, the etiology and treatment of assimilation disorders (grahaṇīdoṣa), and the management of hyperchlorhydria (atyagni).",
+          "uc": 249,
+          "url": "https://ayureader.in/CS/Ci/15"
+        },
+        {
+          "n": 16,
+          "deva": "पाण्डुरोगचिकित्सित",
+          "iast": "Pāṇḍurogacikitsita",
+          "summary": "The chapter outlines the etiology, classification, symptoms, and comprehensive therapeutic protocols for anemia, jaundice, kumbhakāmalā, and halīmaka.",
+          "uc": 139,
+          "url": "https://ayureader.in/CS/Ci/16"
+        },
+        {
+          "n": 17,
+          "deva": "हिक्काश्वासचिकित्सित",
+          "iast": "Hikkāśvāsacikitsita",
+          "summary": "The etiology, classification, clinical features, and management strategies for hiccup (hikkā) and dyspnea (śvāsa) disorders.",
+          "uc": 151,
+          "url": "https://ayureader.in/CS/Ci/17"
+        },
+        {
+          "n": 18,
+          "deva": "कासचिकित्सित",
+          "iast": "Kāsacikitsita",
+          "summary": "Charaka Samhita Chikitsasthana Chapter 18 details the etiology, symptoms, prognosis, and therapeutic management of five types of cough (kāsa).",
+          "uc": 191,
+          "url": "https://ayureader.in/CS/Ci/18"
+        },
+        {
+          "n": 19,
+          "deva": "अतीसारचिकित्सित",
+          "iast": "Atīsāracikitsita",
+          "summary": "Explores the origin, etiology, classification, clinical manifestations, and comprehensive therapeutic protocols for the six varieties of diarrhea (atīsāra).",
+          "uc": 123,
+          "url": "https://ayureader.in/CS/Ci/19"
+        },
+        {
+          "n": 20,
+          "deva": "छर्दिचिकित्सित",
+          "iast": "Chardicikitsita",
+          "summary": "A comprehensive Ayurvedic guide covering the etiology, classification, clinical features, prognostics, and management strategies for the five types of chardi (vomiting).",
+          "uc": 48,
+          "url": "https://ayureader.in/CS/Ci/20"
+        },
+        {
+          "n": 21,
+          "deva": "विसर्पचिकित्सित",
+          "iast": "Visarpacikitsita",
+          "summary": "The etiology, classifications, diagnostic criteria, and comprehensive therapeutic interventions, notably bloodletting, for the rapidly spreading disease visarpa.",
+          "uc": 146,
+          "url": "https://ayureader.in/CS/Ci/21"
+        },
+        {
+          "n": 22,
+          "deva": "तृष्णाचिकित्सित",
+          "iast": "Tṛṣṇācikitsita",
+          "summary": "The etiology, pathogenesis, clinical features, classification into five types, and comprehensive therapeutic management of pathologic thirst (tṛṣṇā).",
+          "uc": 63,
+          "url": "https://ayureader.in/CS/Ci/22"
+        },
+        {
+          "n": 23,
+          "deva": "विषचिकित्सित",
+          "iast": "Viṣacikitsita",
+          "summary": "The origins, qualities, and clinical stages of organic and artificial poisons, offering twenty-four therapeutic measures and specific antidotes.",
+          "uc": 254,
+          "url": "https://ayureader.in/CS/Ci/23"
+        },
+        {
+          "n": 24,
+          "deva": "मदात्ययचिकित्सित",
+          "iast": "Madātyayacikitsita",
+          "summary": "The etiology, stages of intoxication, and holistic management of alcoholism, or madatyaya, according to the three humoral dosas.",
+          "uc": 211,
+          "url": "https://ayureader.in/CS/Ci/24"
+        },
+        {
+          "n": 25,
+          "deva": "द्विव्रणीयचिकित्सित",
+          "iast": "Dvivraṇīyacikitsita",
+          "summary": "This chapter provides a comprehensive guide on managing endogenous and exogenous wounds using thirty-six therapeutic measures including surgery, cauterization, and local applications.",
+          "uc": 121,
+          "url": "https://ayureader.in/CS/Ci/25"
+        },
+        {
+          "n": 26,
+          "deva": "त्रिमर्मीयचिकित्सित",
+          "iast": "Trimarmīyacikitsita",
+          "summary": "The pathology and comprehensive clinical management of disorders affecting the three primary vital regions of the body, the bladder, heart, and head.",
+          "uc": 294,
+          "url": "https://ayureader.in/CS/Ci/26"
+        },
+        {
+          "n": 27,
+          "deva": "ऊरुस्तम्भचिकित्सित",
+          "iast": "Ūrustambhacikitsita",
+          "summary": "The etiology, pathogenesis, clinical features, contraindications, and therapeutic management of ũrustambha (spastic paraplegia) using drying and kapha-reducing methods.",
+          "uc": 62,
+          "url": "https://ayureader.in/CS/Ci/27"
+        },
+        {
+          "n": 28,
+          "deva": "वातव्याधिचिकित्सित",
+          "iast": "Vātavyādhicikitsita",
+          "summary": "The etiology, symptoms, specific syndromes, and comprehensive treatments of vāta disorders, including complex conditions of channel occlusion.",
+          "uc": 249,
+          "url": "https://ayureader.in/CS/Ci/28"
+        },
+        {
+          "n": 29,
+          "deva": "वातशोणितचिकित्सित",
+          "iast": "Vātaśoṇitacikitsita",
+          "summary": "The etiology, classifications, clinical features, and comprehensive systemic and local therapies for vātaśoṇita.",
+          "uc": 165,
+          "url": "https://ayureader.in/CS/Ci/29"
+        },
+        {
+          "n": 30,
+          "deva": "योनिव्यापच्चिकित्सित",
+          "iast": "Yonivyāpaccikitsita",
+          "summary": "The etiology, symptoms, and therapeutics of twenty gynecological disorders, seminal anomalies, impotence, and lactation-related morbidities in Ayurveda.",
+          "uc": 340,
+          "url": "https://ayureader.in/CS/Ci/30"
+        }
+      ]
+    },
+    {
+      "code": "Ka",
+      "num": 7,
+      "slug": "kalpa-sthana",
+      "sanskritName": "कल्पस्थानम्",
+      "iastName": "Kalpasthāna",
+      "translit": "Kalpa Sthana",
+      "englishTitle": "Pharmaceutics & Purificatory Remedies",
+      "adhyayaCount": 12,
+      "unitCount": 378,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "मदनकल्प",
+          "iast": "Madanakalpa",
+          "summary": "Principles of emetic and purgative pharmaceutics, land and drug collection guidelines, and 133 formulations of Madanaphala.",
+          "uc": 30,
+          "url": "https://ayureader.in/CS/Ka/1"
+        },
+        {
+          "n": 2,
+          "deva": "जीमूतककल्प",
+          "iast": "Jīmūtakakalpa",
+          "summary": "Thirty-nine pharmaceutical preparations of Jīmūtaka (bristly luffa) for emetic therapy in various doṣic disorders and fevers.",
+          "uc": 15,
+          "url": "https://ayureader.in/CS/Ka/2"
+        },
+        {
+          "n": 3,
+          "deva": "इक्ष्वाकुकल्प",
+          "iast": "Ikṣvākukalpa",
+          "summary": "Forty-five emetic formulations of Ikṣvāku (bottle gourd) along with its synonyms, therapeutic indications, and methods of preparation.",
+          "uc": 23,
+          "url": "https://ayureader.in/CS/Ka/3"
+        },
+        {
+          "n": 4,
+          "deva": "धामार्गवकल्प",
+          "iast": "Dhāmārgavakalpa",
+          "summary": "Sixty emetic formulations and therapeutic applications of dhāmārgava (sponge gourd) for treating kapha and toxic disorders.",
+          "uc": 20,
+          "url": "https://ayureader.in/CS/Ka/4"
+        },
+        {
+          "n": 5,
+          "deva": "वत्सककल्प",
+          "iast": "Vatsakakalpa",
+          "summary": "The varieties, properties, and eighteen pharmaceutical preparations of vatsaka (Holarrhena antidysenterica) for emetic therapy.",
+          "uc": 12,
+          "url": "https://ayureader.in/CS/Ka/5"
+        },
+        {
+          "n": 6,
+          "deva": "कृतवेधनकल्प",
+          "iast": "Kṛtavedhanakalpa",
+          "summary": "The attributes, therapeutic indications, and sixty pharmaceutical formulations of kṛtavedhana (bitter luffa) for emetic therapy.",
+          "uc": 14,
+          "url": "https://ayureader.in/CS/Ka/6"
+        },
+        {
+          "n": 7,
+          "deva": "श्यामात्रिवृत्कल्प",
+          "iast": "Śyāmātrivṛtkalpa",
+          "summary": "110 purgative formulations and administration protocols using black turpeth and red turpeth based on patient constitution and season.",
+          "uc": 80,
+          "url": "https://ayureader.in/CS/Ka/7"
+        },
+        {
+          "n": 8,
+          "deva": "चतुरङ्गुलकल्प",
+          "iast": "Caturaṅgulakalpa",
+          "summary": "Twelve mild purgative formulations of Āragvadha (Cassia fistula) for delicate persons, children, elderly, and patients with various disorders.",
+          "uc": 18,
+          "url": "https://ayureader.in/CS/Ka/8"
+        },
+        {
+          "n": 9,
+          "deva": "तिल्वककल्प",
+          "iast": "Tilvakakalpa",
+          "summary": "Sixteen purgative formulations of tilvaka (lodhra), including powders, fermented liquors, linctuses, and medicated ghees.",
+          "uc": 18,
+          "url": "https://ayureader.in/CS/Ka/9"
+        },
+        {
+          "n": 10,
+          "deva": "सुधाकल्प",
+          "iast": "Sudhākalpa",
+          "summary": "Twenty pharmaceutical formulations and safe administration guidelines for sudhā, the most potent purgative plant in Ayurveda.",
+          "uc": 22,
+          "url": "https://ayureader.in/CS/Ka/10"
+        },
+        {
+          "n": 11,
+          "deva": "सप्तलाशङ्खिनीकल्प",
+          "iast": "Saptalāśaṅkhinīkalpa",
+          "summary": "Thirty-nine purgative formulations of saptalā and śaṅkhinī, including decoctions, medicated oils, ghees, wines, and linctuses for Kapha disorders.",
+          "uc": 19,
+          "url": "https://ayureader.in/CS/Ka/11"
+        },
+        {
+          "n": 12,
+          "deva": "दन्तीद्रवन्तीकल्प",
+          "iast": "Dantīdravantīkalpa",
+          "summary": "The pharmaceutical preparations of dantī and dravantī, alongside general principles of purificatory therapy and standard Ayurvedic weights and measures.",
+          "uc": 107,
+          "url": "https://ayureader.in/CS/Ka/12"
+        }
+      ]
+    },
+    {
+      "code": "Si",
+      "num": 8,
+      "slug": "siddhi-sthana",
+      "sanskritName": "सिद्धिसथानम्",
+      "iastName": "Siddhisthāna",
+      "translit": "Siddhi Sthana",
+      "englishTitle": "Panchakarma Mastery & Clinical Success",
+      "adhyayaCount": 12,
+      "unitCount": 744,
+      "adhyayas": [
+        {
+          "n": 1,
+          "deva": "कल्पनासिद्धि",
+          "iast": "Kalpanāsiddhi",
+          "summary": "The fundamental protocols, indications, sequences, signs, and post-procedure rules for pañcakarma therapies including emesis, purgation, and enemas.",
+          "uc": 61,
+          "url": "https://ayureader.in/CS/Si/1"
+        },
+        {
+          "n": 2,
+          "deva": "पञ्चकर्मीयां सिद्धि",
+          "iast": "Pañcakarmīyāṃ Siddhi",
+          "summary": "The indications, contraindications, rationales, and clinical discretion required for performing the five purificatory therapies (pañcakarma).",
+          "uc": 28,
+          "url": "https://ayureader.in/CS/Si/2"
+        },
+        {
+          "n": 3,
+          "deva": "बस्तिसूत्रीयां सिद्धि",
+          "iast": "Bastisūtrīyāṃ Siddhi",
+          "summary": "The construction of enema apparatus, preparation of various corrective and unctuous enemas, and their administration techniques based on doṣa.",
+          "uc": 71,
+          "url": "https://ayureader.in/CS/Si/3"
+        },
+        {
+          "n": 4,
+          "deva": "स्नेहव्यापत्सिद्धि",
+          "iast": "Snehavyāpatsiddhi",
+          "summary": "Formulations of unctuous enemas, six complications arising from their improper administration, their specific treatments, and principles of mātrā basti.",
+          "uc": 56,
+          "url": "https://ayureader.in/CS/Si/4"
+        },
+        {
+          "n": 5,
+          "deva": "नेत्रबस्तिव्यापत्सिद्धि",
+          "iast": "Netrabastivyāpatsiddhi",
+          "summary": "The complications arising from defective enema apparatus and improper administration techniques, along with their detailed management.",
+          "uc": 19,
+          "url": "https://ayureader.in/CS/Si/5"
+        },
+        {
+          "n": 6,
+          "deva": "वमनविरेचनव्यापत्सिद्धि",
+          "iast": "Vamanavirecanavyāpatsiddhi",
+          "summary": "The proper protocols for emesis and purgation, their signs of success or failure, and the management of ten major complications.",
+          "uc": 95,
+          "url": "https://ayureader.in/CS/Si/6"
+        },
+        {
+          "n": 7,
+          "deva": "बस्तिव्यापत्सिद्धि",
+          "iast": "Bastivyāpatsiddhi",
+          "summary": "Twelve complications of improper enema therapy, their specific etiologies, clinical symptoms, management strategies, and general principles of enema action.",
+          "uc": 66,
+          "url": "https://ayureader.in/CS/Si/7"
+        },
+        {
+          "n": 8,
+          "deva": "प्रासृतयोगीयां सिद्धि",
+          "iast": "Prāsṛtayogīyāṃ Siddhi",
+          "summary": "Prasrita-measured enema formulations for delicate patients and outlines the classification and comprehensive management of diarrhea and basti complications.",
+          "uc": 46,
+          "url": "https://ayureader.in/CS/Si/8"
+        },
+        {
+          "n": 9,
+          "deva": "त्रिमर्मीयां सिद्धि",
+          "iast": "Trimarmīyāṃ Siddhi",
+          "summary": "The protection and treatment of the three vital organs, covering cardiac disorders, thirteen urinary diseases, uttarabasti, and nasal therapies.",
+          "uc": 119,
+          "url": "https://ayureader.in/CS/Si/9"
+        },
+        {
+          "n": 10,
+          "deva": "बस्तिसिद्धि",
+          "iast": "Bastisiddhi",
+          "summary": "Thirty-seven enema formulations and principles for treating various dosha disorders, severe diseases, and therapeutic complications.",
+          "uc": 48,
+          "url": "https://ayureader.in/CS/Si/10"
+        },
+        {
+          "n": 11,
+          "deva": "फलमात्रासिद्धि",
+          "iast": "Phalamātrāsiddhi",
+          "summary": "This chapter establishes the superiority of madanaphala in enemas, outlines veterinary basti procedures, and details therapies for constantly sick individuals.",
+          "uc": 37,
+          "url": "https://ayureader.in/CS/Si/11"
+        },
+        {
+          "n": 12,
+          "deva": "उत्तरबस्तिसिद्धि",
+          "iast": "Uttarabastisiddhi",
+          "summary": "Carakasaṃhitā Siddhisthāna Chapter 12 details post-cleansing care, eight prohibited activities, 216 Yāpana enema recipes, and thirty-six hermeneutic canons (tantrayukti).",
+          "uc": 98,
+          "url": "https://ayureader.in/CS/Si/12"
+        }
+      ]
+    }
+  ]
+}

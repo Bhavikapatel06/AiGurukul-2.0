@@ -1,0 +1,46 @@
+{
+  "title": "Patanjali Yoga Sutras",
+  "sanskritTitle": "पातञ्जलयोगसूत्राणि",
+  "source": "VedicPupil",
+  "sourceUrl": "https://vedicpupil.in/library/books/yoga-sutras",
+  "totalPadas": 4,
+  "totalSutras": 195,
+  "padas": [
+    {
+      "pada": 1,
+      "sanskritName": "समाधिपादः",
+      "iastName": "Samādhi Pāda",
+      "englishTitle": "On Contemplative Stillness",
+      "sutraCount": 51,
+      "sourceUrl": "https://vedicpupil.in/library/books/yoga-sutras/chapter-1",
+      "summaryEn": "The Samadhi Pada opens Patanjali's book by saying what yoga is. Yoga is calming the movements of the mind."
+    },
+    {
+      "pada": 2,
+      "sanskritName": "साधनापादः",
+      "iastName": "Sādhana Pāda",
+      "englishTitle": "On Daily Practice (Ashtanga Yoga)",
+      "sutraCount": 55,
+      "sourceUrl": "https://vedicpupil.in/library/books/yoga-sutras/chapter-2",
+      "summaryEn": "The Sadhana Pada is Patanjali's pada of practice, and it names the eight limbs of yoga. It starts with the yoga of action: effort, self-study and surrender to the Lord."
+    },
+    {
+      "pada": 3,
+      "sanskritName": "विभूतिपादः",
+      "iastName": "Vibhūti Pāda",
+      "englishTitle": "On Samyama & Inner Powers",
+      "sutraCount": 55,
+      "sourceUrl": "https://vedicpupil.in/library/books/yoga-sutras/chapter-3",
+      "summaryEn": "The Vibhuti Pada takes up the three inner limbs: holding the mind, steady attention and samadhi. Together they are called samyama."
+    },
+    {
+      "pada": 4,
+      "sanskritName": "कैवल्यपादः",
+      "iastName": "Kaivalya Pāda",
+      "englishTitle": "On Liberation & Absolute Freedom",
+      "sutraCount": 34,
+      "sourceUrl": "https://vedicpupil.in/library/books/yoga-sutras/chapter-4",
+      "summaryEn": "The Kaivalya Pada is the last pada of Patanjali's book, and it is about freedom. It speaks of karma and the impressions that follow on from birth to birth."
+    }
+  ]
+}

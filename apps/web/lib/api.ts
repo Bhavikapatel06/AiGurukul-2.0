@@ -73,6 +73,20 @@ export function resetRefreshCooldown(): void {
   refreshBlockedUntil = 0;
 }
 
+function isJwtExpired(token: string, skewSeconds = 10): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const jsonStr = atob(base64);
+    const payload = JSON.parse(jsonStr) as { exp?: number };
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp <= Math.floor(Date.now() / 1000) + skewSeconds;
+  } catch {
+    return false;
+  }
+}
+
 export async function apiClient<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -81,6 +95,15 @@ export async function apiClient<T>(
   const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${API_BASE_URL}${normalizedEndpoint}`;
 
+  const isAuthBypassEndpoint =
+    normalizedEndpoint.startsWith('/auth/session') ||
+    normalizedEndpoint.startsWith('/auth/login') ||
+    normalizedEndpoint.startsWith('/auth/quick-login') ||
+    normalizedEndpoint.startsWith('/auth/register') ||
+    normalizedEndpoint.startsWith('/auth/google') ||
+    normalizedEndpoint.startsWith('/auth/refresh') ||
+    normalizedEndpoint.startsWith('/auth/logout');
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
@@ -88,7 +111,20 @@ export async function apiClient<T>(
 
   if (typeof window !== 'undefined') {
     try {
-      const token = localStorage.getItem('aigurukul_access_token');
+      let token = localStorage.getItem('aigurukul_access_token');
+      if (!isAuthBypassEndpoint && token && isJwtExpired(token)) {
+        const refreshed = allowRetry ? await attemptSessionRefresh() : false;
+        if (refreshed) {
+          token = localStorage.getItem('aigurukul_access_token');
+        } else {
+          localStorage.removeItem('aigurukul_access_token');
+          localStorage.removeItem('aigurukul_user');
+          window.dispatchEvent(
+            new CustomEvent('aigurukul_auth_state_changed', { detail: { user: null } })
+          );
+          token = null;
+        }
+      }
       if (token && !headers['Authorization'] && !headers['authorization']) {
         headers['Authorization'] = `Bearer ${token}`;
       }
